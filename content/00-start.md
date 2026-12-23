@@ -7,6 +7,12 @@
 <div class="actions"><a class="button main" id="continue" href="#how-programs-run">Start with lesson 1</a><a class="button" href="#paths">Choose a path</a><a class="button" href="#map">See every lesson</a></div>
 </div>
 
+## Pick a goal
+
+The whole course takes months, and nobody needs all of it. A path is a short list that leads to one goal.
+
+@generate pathcards
+
 ## What you will find
 
 @generate parts

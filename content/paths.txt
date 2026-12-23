@@ -1,5 +1,5 @@
 From zero to your first web app
-For complete beginners. About three months at an hour a day.
+For complete beginners. Take your time, and try every example yourself.
 how-programs-run values-and-names decisions-and-loops functions collections text-and-files errors-and-debugging terminal git-basics html css-basics layout js-values dom-and-events http what-is-a-backend why-databases sql-basics sql-joins react-components react-state
 
 Frontend engineer
@@ -20,7 +20,7 @@ big-o arrays hash-tables linked-lists search-trees heaps graphs two-pointers bin
 
 System design interviews
 First the building blocks, then the classic questions.
-design-method estimation scaling load-balancing caching indexes replication sharding consistent-hashing message-queues idempotency unique-ids read-and-write-paths design-url-shortener design-rate-limiter design-news-feed design-chat design-ticketing design-payments design-ride-hailing
+design-method estimation caching scaling load-balancing indexes replication sharding consistent-hashing message-queues idempotency unique-ids read-and-write-paths design-url-shortener design-rate-limiter design-news-feed design-chat design-ticketing design-payments design-ride-hailing
 
 Low-level design interviews
 Objects, patterns, a method, and ten worked problems.
@@ -28,7 +28,7 @@ oop-basics solid uml creational-patterns structural-patterns behavioural-pattern
 
 Cloud and DevOps
 Run what others write: servers, containers, networks, pipelines, and calm nights.
-terminal linux-servers processes ip-and-routing dns what-is-cloud cloud-compute cloud-storage cloud-networking cloud-iam containers kubernetes ci-cd infrastructure-as-code deployment-strategies observability slos incidents high-availability cloud-cost kubernetes-deeper gitops-and-platforms chaos-engineering
+terminal processes linux-servers ip-and-routing dns what-is-cloud cloud-compute cloud-storage cloud-networking cloud-iam containers kubernetes ci-cd infrastructure-as-code deployment-strategies observability slos incidents high-availability cloud-cost kubernetes-deeper gitops-and-platforms chaos-engineering
 
 Distributed systems, in depth
 For those who want to know how the large systems really work.
@@ -36,4 +36,4 @@ why-distributed time-and-clocks failures-and-detection replication consistency-m
 
 From senior to staff
 Fewer lines, larger effect: architecture, writing, migrations and people.
-what-is-architecture monolith microservices domain-driven-design hexagonal events-and-cqrs resilience evolving-systems writing-docs code-review planning refactoring ai-coding-tools slos threat-modeling career
+what-is-architecture monolith microservices domain-driven-design hexagonal events-and-cqrs resilience refactoring evolving-systems writing-docs code-review planning ai-coding-tools slos threat-modeling career
