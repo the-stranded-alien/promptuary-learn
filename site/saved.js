@@ -1,6 +1,7 @@
 // The only file that touches this browser's storage. Everything it keeps is small text.
-export const APP_VERSION = "0.1";
+export const APP_VERSION = "0.1.1";
 export const RELEASES = [
+  { version: "0.1.1", date: "2026-12-23", notes: ["A link to the course now shows a picture when you share it"] },
   { version: "0.1", date: "2026-12-23", notes: ["A course on software engineering, from the first line of code to the design of large systems", "Drawings to step through, charts with sliders, and code with the output it really printed", "Paths for different goals, a practice quiz and flashcards", "Lessons you can keep for reading without a connection"] },
 ];
 // Names are permanent: they hold people's progress.
