@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       matrix:
-        part: ["look1", "look2", "look3", "look4", "look5", "look6", "look7", "look8", "sizes", "use"]
+        part: ["look1", "look2", "look3", "look4", "look5", "look6", "look7", "look8", "look9", "look10", "look11", "sizes", "use"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
