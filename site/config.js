@@ -1,6 +1,7 @@
 // What is special about this course. Everything in kit/ is shared and copied from ../learn-kit: never edit it here.
-export const APP_VERSION = "0.6";
+export const APP_VERSION = "0.7";
 export const RELEASES = [
+  { version: "0.7", date: "2026-12-24", notes: ["New buttons on every lesson: listen, pause, share and change the font", "In some browsers, summarise or translate a lesson on your own device", "A thin line shows how far you have read, and every lesson has a link to report a mistake"] },
   { version: "0.6", date: "2026-12-24", notes: ["Every lesson has its own address, so you can share it and find it by searching", "Old links still open the right lesson, and Back returns to where you were reading", "Lessons can be read without a connection, and also without JavaScript"] },
   { version: "0.5", date: "2026-12-24", notes: ["Your library: where you stopped, what you saved and what you have done", "Mark a lesson as done, or not done, whenever you like", "A backup now holds your library and settings, and shows what is inside before you add it"] },
   { version: "0.4", date: "2026-12-23", notes: ["Sepia, a warm theme for long reading", "Settings has new sections: Accessibility, Features and App", "Choose the column width, straight edges, and the voice and speed of Listen", "Reset my settings, in Storage, with Undo"], open: ["appearance", "Choose your theme"] },
@@ -11,7 +12,7 @@ export const RELEASES = [
 ];
 
 // Names are permanent: they hold people's progress.
-export const KEYS = { look: "learn-look", seen: "learn-seen-version", read: "learn-read", theme: "learn-theme", contrast: "learn-contrast", motion: "learn-motion", speech: "learn-speech", library: "learn-library", remember: "learn-remember", backup: "learn-last-backup", reading: "learn-reading" };
+export const KEYS = { look: "learn-look", seen: "learn-seen-version", read: "learn-read", theme: "learn-theme", contrast: "learn-contrast", motion: "learn-motion", speech: "learn-speech", library: "learn-library", remember: "learn-remember", ai: "learn-ai", language: "learn-language", backup: "learn-last-backup", reading: "learn-reading" };
 
 export const COURSE = {
   app: "promptuary-learn", // in the names of backups, and the repo on GitHub: never change it
@@ -23,12 +24,13 @@ export const COURSE = {
   tryWord: "cache", // a word the search always finds
   offline: true, // is there a sw.js?
   colour: (name) => `var(--pr-${name})`, // the colour of a module, named in its first line in content/
+  corrections: {}, // lesson: [["2026-12-24", "What was wrong, and what is right now"]]. Readers see it at the end of the lesson
   kinds: { v: "pr-violet-ink", m: "pr-magenta-ink", c: "pr-coral-ink", a: "pr-amber-ink", t: "pr-teal-ink" }, // the colours of boxes in drawings
   help: [
     ["Getting started", "<p>New to all of this? Begin with the first lesson and press Next. Know some already? Choose a path for your goal, or search for a topic.</p><p><button class=\"btn\" data-go=\"paths\">Show the paths</button></p>"],
     ["Levels", "<p>Every lesson is marked Beginner, Intermediate or Advanced. “Read first” names the lessons it builds on.</p>"],
     ["Drawings and charts", "<p>Press Next under a drawing to go one step on, or Play to watch it. Move the sliders of a chart: the sentence below says what changed.</p>"],
     ["Code", "<p>Every example marked Output was really run, and that is what it printed. Copy it, change one thing, and run it again.</p><p><button class=\"btn\" data-go=\"set-up\">Set up your computer</button></p>"],
-    ["Listen, print, or read without a connection", "<p>Listen, at the top of a lesson, reads it aloud with the voice of your device. Your browser prints lessons without the menus. To keep all lessons on this device, open Storage.</p>"],
+    ["Listen, print, or read without a connection", "<p>The buttons at the top of a lesson read it aloud, share it and, in some browsers, summarise or translate it on your device. Your browser prints lessons without the menus. To keep all lessons on this device, open Storage.</p>"],
   ],
 };
