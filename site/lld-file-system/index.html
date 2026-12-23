@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design an in-memory file system · Learn</title>
+<meta name="description" content="mkdir, write, ls, find, mv. A tree with rules, and the best practice for the composite pattern.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design an in-memory file system · Promptuary Learn">
+<meta property="og:description" content="mkdir, write, ls, find, mv. A tree with rules, and the best practice for the composite pattern.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/lld-file-system/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/lld-file-system/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design an in-memory file system","description":"mkdir, write, ls, find, mv. A tree with rules, and the best practice for the composite pattern.","url":"https://learn.promptuary.in/lld-file-system/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT6M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="lld-file-system">
+<p class="facts" data-still><span>Low-level design: worked problems</span><span>Intermediate</span><span>6 min</span></p>
+<h1>Design an in-memory file system</h1>
+<p class="lead"><code>mkdir</code>, <code>write</code>, <code>ls</code>, <code>find</code>, <code>mv</code>. A tree with rules, and the best practice for the composite pattern.</p>
+<h2 id="the-questions">The questions</h2>
+<ul>
+<li>Paths? <em>Absolute, <code>/a/b</code>.</em></li>
+<li>Searching? <em>By name and by size, combined.</em></li>
+<li>Permissions, links? <em>Out of scope.</em></li>
+</ul>
+<h2 id="the-design">The design</h2>
+<p>A <code>Folder</code> contains nodes, and a node is a <code>File</code> or a <code>Folder</code>. Whoever asks for the size needn’t know which one it is.</p>
+<figure class="example"><figcaption><b>A small file system</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A small file system"><span class="k">from</span> fnmatch <span class="k">import</span> fnmatch
+
+<span class="k">class</span> Node:
+    <span class="k">def</span> __init__(self, name): self.name, self.parent = name, <span class="k">None</span>
+    <span class="k">def</span> path(self): <span class="k">return</span> <span class="s">&#34;&#34;</span> <span class="k">if</span> self.parent <span class="k">is</span> <span class="k">None</span> <span class="k">else</span> <span class="s">f&#34;{self.parent.path()}/{self.name}&#34;</span>
+<span class="k">class</span> File(Node):
+    <span class="k">def</span> __init__(self, name, data=<span class="s">&#34;&#34;</span>): super().__init__(name); self.data = data
+    <span class="k">def</span> size(self): <span class="k">return</span> len(self.data)
+    <span class="k">def</span> walk(self): <span class="k">yield</span> self
+<span class="k">class</span> Folder(Node):
+    <span class="k">def</span> __init__(self, name): super().__init__(name); self.children = {}
+    <span class="k">def</span> add(self, node):
+        <span class="k">if</span> node.name <span class="k">in</span> self.children: <span class="k">raise</span> FileExistsError(node.name)
+        self.children[node.name] = node; node.parent = self
+    <span class="k">def</span> size(self): <span class="k">return</span> sum(c.size() <span class="k">for</span> c <span class="k">in</span> self.children.values())
+    <span class="k">def</span> walk(self):
+        <span class="k">yield</span> self
+        <span class="k">for</span> name <span class="k">in</span> sorted(self.children): <span class="k">yield</span> <span class="k">from</span> self.children[name].walk()
+
+<span class="k">class</span> FileSystem:
+    <span class="k">def</span> __init__(self): self.root = Folder(<span class="s">&#34;&#34;</span>)
+    <span class="k">def</span> _find(self, path):
+        node = self.root
+        <span class="k">for</span> part <span class="k">in</span> filter(<span class="k">None</span>, path.split(<span class="s">&#34;/&#34;</span>)):
+            <span class="k">if</span> <span class="k">not</span> isinstance(node, Folder): <span class="k">raise</span> NotADirectoryError(node.path())
+            <span class="k">if</span> part <span class="k">not</span> <span class="k">in</span> node.children: <span class="k">raise</span> FileNotFoundError(path)
+            node = node.children[part]
+        <span class="k">return</span> node
+    <span class="k">def</span> _split(self, path): folder, _, name = path.rstrip(<span class="s">&#34;/&#34;</span>).rpartition(<span class="s">&#34;/&#34;</span>); <span class="k">return</span> self._find(folder), name
+    <span class="k">def</span> mkdir(self, path):
+        node = self.root
+        <span class="k">for</span> part <span class="k">in</span> filter(<span class="k">None</span>, path.split(<span class="s">&#34;/&#34;</span>)):
+            <span class="k">if</span> part <span class="k">not</span> <span class="k">in</span> node.children: node.add(Folder(part))
+            node = node.children[part]
+    <span class="k">def</span> write(self, path, data):
+        folder, name = self._split(path)
+        <span class="k">if</span> name <span class="k">in</span> folder.children: folder.children[name].data = data
+        <span class="k">else</span>: folder.add(File(name, data))
+    <span class="k">def</span> move(self, src, dst):
+        node, target = self._find(src), self._find(dst)
+        n = target
+        <span class="k">while</span> n:                                                  <span class="m"># not into itself</span>
+            <span class="k">if</span> n <span class="k">is</span> node: <span class="k">raise</span> ValueError(<span class="s">&#34;can&#39;t move a folder into itself&#34;</span>)
+            n = n.parent
+        <span class="k">if</span> node.name <span class="k">in</span> target.children: <span class="k">raise</span> FileExistsError(node.name)      <span class="m"># check before changing anything</span>
+        <span class="k">del</span> node.parent.children[node.name]; target.add(node)
+    <span class="k">def</span> search(self, path, *rules): <span class="k">return</span> [n.path() <span class="k">for</span> n <span class="k">in</span> self._find(path).walk() <span class="k">if</span> all(r(n) <span class="k">for</span> r <span class="k">in</span> rules)]
+
+name = <span class="k">lambda</span> pattern: <span class="k">lambda</span> n: fnmatch(n.name, pattern)
+larger = <span class="k">lambda</span> size: <span class="k">lambda</span> n: isinstance(n, File) <span class="k">and</span> n.size() &#62; size
+
+fs = FileSystem(); fs.mkdir(<span class="s">&#34;/home/ada&#34;</span>); fs.mkdir(<span class="s">&#34;/tmp&#34;</span>)
+fs.write(<span class="s">&#34;/home/ada/notes.txt&#34;</span>, <span class="s">&#34;buy tea&#34;</span>); fs.write(<span class="s">&#34;/home/ada/book.txt&#34;</span>, <span class="s">&#34;x&#34;</span> * <span class="n">5000</span>); fs.write(<span class="s">&#34;/tmp/a.log&#34;</span>, <span class="s">&#34;z&#34;</span> * <span class="n">300</span>)
+print(fs.root.size(), fs.search(<span class="s">&#34;/&#34;</span>, name(<span class="s">&#34;*.txt&#34;</span>), larger(<span class="n">100</span>)))
+fs.move(<span class="s">&#34;/tmp&#34;</span>, <span class="s">&#34;/home/ada&#34;</span>); print(fs.search(<span class="s">&#34;/&#34;</span>, name(<span class="s">&#34;*.log&#34;</span>)))
+<span class="k">try</span>: fs.move(<span class="s">&#34;/home&#34;</span>, <span class="s">&#34;/home/ada&#34;</span>)
+<span class="k">except</span> ValueError <span class="k">as</span> e: print(e)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A small file system">5307 ['/home/ada/book.txt']
+['/home/ada/tmp/a.log']
+can't move a folder into itself</pre></figure>
+<h2 id="why-like-this">Why like this?</h2>
+<ul>
+<li><strong>Composite:</strong> <code>size</code> and <code>walk</code> work for both. There’s no <code>if isinstance</code> in the search.</li>
+<li><strong>Rules as functions</strong> that can be combined freely. A new filter is one line. With “or” and “not”, this becomes the <em>specification</em> pattern.</li>
+<li><code>path()</code> is worked out from the parent, not stored. After <code>move</code>, all paths are right by themselves.</li>
+<li>The case that breaks most solutions: moving a folder <strong>into itself</strong>. The whole branch would be cut off from the tree.</li>
+</ul>
+<h2 id="going-further">Going further</h2>
+<ul>
+<li><code>size</code> of a large tree goes through everything. Remember it in each folder, and when something changes, correct it upwards along the parents.</li>
+<li><strong>Links:</strong> then it’s no longer a tree but a graph, and <code>walk</code> must notice circles.</li>
+<li><strong>Snapshots:</strong> never change nodes; copy the path to the root (<em>copy on write</em>). ZFS and Git work this way.</li>
+</ul>
+<div class="remember"><p>Files and folders share an interface. Rules are functions, paths are worked out, and check before you change.</p></div>
+<quick-check><p>What goes wrong if you allow moving <code>/home</code> to <code>/home/ada</code>?</p><ul><li>The name is used twice</li><li right>The branch hangs on itself and can’t be reached from the root any more</li><li>Nothing</li></ul><div>The tree would get a circle, and <code>walk</code> from there would never end. So look at all parents of the target.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://refactoring.guru/design-patterns/composite">Refactoring.Guru: Composite</a></li><li><a href="https://leetcode.com/problems/design-in-memory-file-system/">LeetCode 588: Design in-memory file system</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../lld-logger/"><small>Back</small>Design a logging library</a><a class="next-link on" href="../lld-task-scheduler/"><small>Next</small>Design a job scheduler</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

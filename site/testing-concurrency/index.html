@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding concurrency bugs · Learn</title>
+<meta name="description" content="A race can hide for years. Tests that pass a thousand times prove little. You need ways to make the bad order happen.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Finding concurrency bugs · Promptuary Learn">
+<meta property="og:description" content="A race can hide for years. Tests that pass a thousand times prove little. You need ways to make the bad order happen.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/testing-concurrency/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/testing-concurrency/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Finding concurrency bugs","description":"A race can hide for years. Tests that pass a thousand times prove little. You need ways to make the bad order happen.","url":"https://learn.promptuary.in/testing-concurrency/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT6M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="testing-concurrency">
+<p class="facts" data-still><span>Concurrent programs</span><span>Advanced</span><span>6 min</span></p>
+<h1>Finding concurrency bugs</h1>
+<p class="lead">A race can hide for years. Tests that pass a thousand times prove little. You need ways to make the bad order happen.</p>
+<h2 id="control-the-order">Control the order</h2>
+<p>Don’t hope for bad luck. Produce it. If the code under test is written as steps, a test can try <strong>every</strong> order:</p>
+<figure class="example"><figcaption><b>Check all interleavings</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Check all interleavings"><span class="k">from</span> itertools <span class="k">import</span> permutations
+
+<span class="k">def</span> orders(*threads):
+    tags = [i <span class="k">for</span> i, t <span class="k">in</span> enumerate(threads) <span class="k">for</span> _ <span class="k">in</span> range(t)]
+    <span class="k">return</span> set(permutations(tags))
+
+<span class="k">def</span> transfer(state, locked):
+    <span class="k">def</span> step1(me): me[<span class="s">&#34;seen&#34;</span>] = state[<span class="s">&#34;n&#34;</span>]
+    <span class="k">def</span> step2(me): state[<span class="s">&#34;n&#34;</span>] = me[<span class="s">&#34;seen&#34;</span>] + <span class="n">1</span>
+    <span class="k">return</span> [<span class="k">lambda</span> me: (step1(me), step2(me))] <span class="k">if</span> locked <span class="k">else</span> [step1, step2]
+
+<span class="k">def</span> try_all(locked):
+    bad, all_orders = <span class="n">0</span>, orders(*(<span class="n">1</span>, <span class="n">1</span>) <span class="k">if</span> locked <span class="k">else</span> (<span class="n">2</span>, <span class="n">2</span>))
+    <span class="k">for</span> order <span class="k">in</span> all_orders:
+        state, mine, at = {<span class="s">&#34;n&#34;</span>: <span class="n">0</span>}, [{}, {}], [<span class="n">0</span>, <span class="n">0</span>]
+        steps = transfer(state, locked)
+        <span class="k">for</span> t <span class="k">in</span> order: steps[at[t]](mine[t]); at[t] += <span class="n">1</span>
+        bad += state[<span class="s">&#34;n&#34;</span>] != <span class="n">2</span>
+    <span class="k">return</span> <span class="s">f&#34;{bad} of {len(all_orders)} orders lose an update&#34;</span>
+
+print(<span class="s">&#34;two steps:&#34;</span>, try_all(<span class="k">False</span>)); print(<span class="s">&#34;one locked step:&#34;</span>, try_all(<span class="k">True</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Check all interleavings">two steps: 4 of 6 orders lose an update
+one locked step: 0 of 2 orders lose an update</pre></figure>
+<p>Four of six orders are wrong, and a normal test would probably never see one. Tools do this for real code: <strong>loom</strong> for Rust, <strong>jcstress</strong> for Java, <strong>TLA+</strong> for designs.</p>
+<h2 id="tools-that-watch">Tools that watch</h2>
+<ul>
+<li><strong>ThreadSanitizer</strong> (C, C++, Go with <code>go test -race</code>) reports two unordered accesses <em>even when the result was right this time</em>. Turn it on in your tests.</li>
+<li><strong>Thread dumps</strong> show what each thread waits for. Two that wait for each other: deadlock.</li>
+<li><strong>Stress:</strong> more threads than cores, random pauses at dangerous places, many repeats.</li>
+</ul>
+<h2 id="test-the-design-instead">Test the design instead</h2>
+<ul>
+<li>Keep the part with decisions <strong>pure</strong> and without threads. Test it normally.</li>
+<li>Keep the part with threads tiny, and build it from known pieces.</li>
+<li>Use a clock and a scheduler that the test controls. <code>sleep(1)</code> in a test is slow, and still sometimes wrong. Wait for a <em>condition</em> instead.</li>
+</ul>
+<p><strong>Deterministic simulation</strong> takes this to the end. FoundationDB runs a whole cluster in one thread, with simulated network, disks and time, all from one random seed. A failure can be repeated exactly. Such systems have gone through the equivalent of centuries of accidents before customers saw them.</p>
+<h2 id="signs-in-production">Signs in production</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Suspect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Totals that are a little off</td>
+<td>a lost update</td>
+</tr>
+<tr>
+<td>Everything stands still, processor idle</td>
+<td>deadlock, or an exhausted pool</td>
+</tr>
+<tr>
+<td>Processor at 100%, no progress</td>
+<td>livelock, or spinning</td>
+</tr>
+<tr>
+<td>Only fails under load</td>
+<td>a race, or a missing limit</td>
+</tr>
+<tr>
+<td>Slower with more threads</td>
+<td>competition for a lock, false sharing</td>
+</tr>
+</tbody>
+</table></div>
+<div class="remember"><p>Make the order something you control. Turn on the race detector, keep threads out of the logic, and never “fix” a race with a sleep.</p></div>
+<quick-check><p>A flaky test passes after someone adds <code>sleep(0.5)</code>. What do you say?</p><ul><li>Good, it is fixed</li><li right>The race is still there and only less likely</li><li>Use a longer sleep</li></ul><div>On a busy machine the pause will be too short. Wait for the event itself, or control the order.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://go.dev/doc/articles/race_detector">Go documentation: Data race detector</a></li><li><a href="https://apple.github.io/foundationdb/testing.html">FoundationDB: Simulation and testing</a></li><li><a href="https://clang.llvm.org/docs/ThreadSanitizer.html">Clang: ThreadSanitizer</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../atomics-and-memory/"><small>Back</small>Atomics and memory order</a><a class="next-link on" href="../how-languages-run/"><small>Next</small>How languages run</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

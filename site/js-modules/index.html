@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modules, npm and bundlers · Learn</title>
+<meta name="description" content="A browser once needed twenty script tags in the right order. Now files import each other, and tools turn thousands of them into a few small ones.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Modules, npm and bundlers · Promptuary Learn">
+<meta property="og:description" content="A browser once needed twenty script tags in the right order. Now files import each other, and tools turn thousands of them into a few small ones.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/js-modules/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/js-modules/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Modules, npm and bundlers","description":"A browser once needed twenty script tags in the right order. Now files import each other, and tools turn thousands of them into a few small ones.","url":"https://learn.promptuary.in/js-modules/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="js-modules">
+<p class="facts" data-still><span>JavaScript and TypeScript</span><span>Intermediate</span><span>8 min</span></p>
+<h1>Modules, npm and bundlers</h1>
+<p class="lead">A browser once needed twenty script tags in the right order. Now files import each other, and tools turn thousands of them into a few small ones.</p>
+<h2 id="modules">Modules</h2>
+<figure class="example"><figcaption><b>JavaScript</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: JavaScript"><span class="m">// prices.js</span>
+<span class="k">export</span> <span class="k">const</span> TAX = <span class="n">0.2</span>;
+<span class="k">export</span> <span class="k">function</span> withTax(cents) { <span class="k">return</span> Math.round(cents * (<span class="n">1</span> + TAX)); }
+
+<span class="m">// shop.js</span>
+<span class="k">import</span> { withTax } <span class="k">from</span> <span class="s">&#34;./prices.js&#34;</span>;
+<span class="k">const</span> { drawChart } = <span class="k">await</span> <span class="k">import</span>(<span class="s">&#34;./chart.js&#34;</span>);   <span class="m">// only when needed</span></pre></figure>
+<p>A module runs once, has its own names, and is strict by default. Older Node.js code uses <code>require</code> and <code>module.exports</code> (<strong>CommonJS</strong>). New code uses <code>import</code> (<strong>ES modules</strong>).</p>
+<h2 id="package-json">package.json</h2>
+<figure class="example"><figcaption><b>JSON</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: JSON">{
+  <span class="s">&#34;name&#34;</span>: <span class="s">&#34;shop&#34;</span>,
+  <span class="s">&#34;type&#34;</span>: <span class="s">&#34;module&#34;</span>,
+  <span class="s">&#34;scripts&#34;</span>: { <span class="s">&#34;dev&#34;</span>: <span class="s">&#34;vite&#34;</span>, <span class="s">&#34;build&#34;</span>: <span class="s">&#34;vite build&#34;</span>, <span class="s">&#34;test&#34;</span>: <span class="s">&#34;vitest&#34;</span> },
+  <span class="s">&#34;dependencies&#34;</span>: { <span class="s">&#34;react&#34;</span>: <span class="s">&#34;^19.2.0&#34;</span> },
+  <span class="s">&#34;devDependencies&#34;</span>: { <span class="s">&#34;vite&#34;</span>: <span class="s">&#34;^8.0.0&#34;</span>, <span class="s">&#34;vitest&#34;</span>: <span class="s">&#34;^4.0.0&#34;</span> }
+}</pre></figure>
+<p><code>^19.2.0</code> allows everything below 20. <code>npm ci</code> installs exactly what the lockfile says: use it on servers. <code>npm install</code> may change it.</p>
+<p>npm packages may run scripts while they are installed. Attackers have used this more than once. Be careful with small, unknown packages, and see <a href="../supply-chain/">the supply chain</a>.</p>
+<h2 id="what-a-bundler-does">What a bundler does</h2>
+<step-diagram name="bundler" heading="From many files to a few"><noscript><p><b>From many files to a few</b></p><ol><li>The bundler starts at one file and follows each <code>import</code>.</li><li>So it gets to know the whole graph.</li><li>Only 2 of the 50 functions are used. The rest is dropped: <b>tree shaking</b>.</li><li>What's left is translated, joined and shrunk.</li><li>The name contains a fingerprint. Browsers may keep the file forever.</li></ol></noscript></step-diagram>
+<ol>
+<li><strong>Follow the imports</strong> from the start file and draw a graph.</li>
+<li><strong>Translate</strong> TypeScript and JSX.</li>
+<li><strong>Drop what nobody uses</strong> (<em>tree shaking</em>). It works because <code>import</code> and <code>export</code> are fixed and can be read without running anything.</li>
+<li><strong>Split</strong> into pieces: one per page, one for libraries that change rarely.</li>
+<li><strong>Shrink</strong>, and put a fingerprint in the name (<code>shop.8f3a1c.js</code>), so that browsers may keep it forever.</li>
+</ol>
+<p><strong>Vite</strong> is the usual choice for new projects. During development, it serves files nearly as they are and replaces only what changed. <strong>esbuild</strong>, <strong>SWC</strong> and <strong>Rolldown</strong>, written in Go and Rust, made builds many times faster.</p>
+<h2 id="the-size-of-things">The size of things</h2>
+<p>Look at what is in your bundle from time to time (<code>npx vite-bundle-visualizer</code>). Typical finds:</p>
+<ul>
+<li>a date library with all languages of the world,</li>
+<li>a whole icon set for three icons,</li>
+<li>the same package in two versions.</li>
+</ul>
+<p>JavaScript costs more than a picture of the same size: it must be downloaded, parsed <em>and</em> run, on the phones of your users and not on your laptop.</p>
+<div class="remember"><p>Modules have clear borders. A bundler follows imports, removes what is unused, splits and fingerprints. Keep an eye on the size.</p></div>
+<quick-check><p>Why do bundlers put a fingerprint in file names?</p><ul><li>To hide the source</li><li right>Browsers can keep files forever, because changed content gets a new name</li><li>It makes them smaller</li></ul><div>A new version has a new address, so nobody ever sees an old copy, and nothing unchanged is loaded twice.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules">MDN: JavaScript modules</a></li><li><a href="https://vite.dev/guide/why">Vite: Why Vite</a></li><li><a href="https://docs.npmjs.com/cli/configuring-npm/package-lock-json">npm docs: package-lock.json</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../dom-and-events/"><small>Back</small>The DOM and events</a><a class="next-link on" href="../typescript-basics/"><small>Next</small>TypeScript</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

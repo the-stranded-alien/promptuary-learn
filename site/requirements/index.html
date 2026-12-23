@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From wish to requirement · Learn</title>
+<meta name="description" content="The most expensive mistake is building the wrong thing well. A few good questions at the start save weeks.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="From wish to requirement · Promptuary Learn">
+<meta property="og:description" content="The most expensive mistake is building the wrong thing well. A few good questions at the start save weeks.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/requirements/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/requirements/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"From wish to requirement","description":"The most expensive mistake is building the wrong thing well. A few good questions at the start save weeks.","url":"https://learn.promptuary.in/requirements/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT5M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="requirements">
+<p class="facts" data-still><span>Software engineering</span><span>Beginner</span><span>5 min</span></p>
+<h1>From wish to requirement</h1>
+<p class="lead">The most expensive mistake is building the wrong thing well. A few good questions at the start save weeks.</p>
+<h2 id="ask-for-the-problem">Ask for the problem</h2>
+<p>“We need an export to Excel” is a solution. Ask: <em>What do you do with it?</em> “Every Monday I check which invoices are open.” Perhaps a list on Monday morning is better, and easier.</p>
+<p>Ask <strong>why</strong> several times. Watch people at work instead of only asking them. They forget to mention the detours they’ve got used to.</p>
+<h2 id="write-it-down-so-it-can-be-checked">Write it down so it can be checked</h2>
+<figure class="example"><figcaption><b>As a story</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: As a story">As a bookkeeper I want to see unpaid invoices older than 30 days,
+so that I can remind customers.
+
+Done when:
+- the list shows customer, amount, due date, days late, oldest first
+- a paid invoice disappears within a minute
+- with none, it says &#34;Everything is paid&#34;
+- only bookkeepers can open it</pre></figure>
+<p>The last lines are <strong>acceptance criteria</strong>. They make tests, and they prevent the discussion about whether it is finished. Ask especially about: none, very many, wrong input, no permission, twice at once.</p>
+<h2 id="what-nobody-says-aloud">What nobody says aloud</h2>
+<p><strong>Non-functional</strong> requirements shape the design more than features do:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Not</th>
+<th>But</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speed</td>
+<td>“fast”</td>
+<td>95% of pages under 300 ms</td>
+</tr>
+<tr>
+<td>Amount</td>
+<td>“many users”</td>
+<td>2,000 at once, 5 million orders</td>
+</tr>
+<tr>
+<td>Availability</td>
+<td>“always”</td>
+<td>99.9%, maintenance at night allowed</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>“safe”</td>
+<td>at most 5 minutes lost, back within an hour</td>
+</tr>
+<tr>
+<td>Law</td>
+<td></td>
+<td>keep for ten years, delete on request</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-smallest-useful-version">The smallest useful version</h2>
+<p>Cut a <strong>vertical slice</strong>: from the button to the database, but only for one case. Not “first all tables, then all APIs, then all pages”, or for months there is nothing to try. After the first slice you know if the idea holds.</p>
+<p><strong>MVP</strong> doesn’t mean “bad version one”. It is the smallest version from which you <em>learn</em> something.</p>
+<h2 id="sometimes-don-t-build">Sometimes: don’t build</h2>
+<p>Could a spreadsheet, a purchased product or a changed rule do the job? Code costs for as long as it lives. The best feature is often the one you leave out.</p>
+<div class="remember"><p>Understand the problem, write checkable criteria, put numbers on qualities, and deliver a thin slice early.</p></div>
+<quick-check><p>“The page must be fast.” What do you do with it?</p><ul><li>Build it as fast as possible</li><li right>Agree on a number, for example 95% of requests under 300 ms with 500 users at once</li><li>Ignore it</li></ul><div>Only a number can be tested. And it decides whether you need a cache at all.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://basecamp.com/shapeup">Shape Up, Ryan Singer (free)</a></li><li><a href="https://www.mountaingoatsoftware.com/agile/user-stories">Mountain Goat Software: User stories</a></li><li><a href="https://www.svpg.com/books/inspired-how-to-create-tech-products-customers-love-2nd-edition/">Marty Cagan: Inspired</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../code-review/"><small>Back</small>Code review</a><a class="next-link on" href="../planning/"><small>Next</small>Planning, estimating and agile</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

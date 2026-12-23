@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load balancing · Learn</title>
+<meta name="description" content="One address outside, many servers inside. The load balancer decides who gets the next request, and above all, who doesn’t.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Load balancing · Promptuary Learn">
+<meta property="og:description" content="One address outside, many servers inside. The load balancer decides who gets the next request, and above all, who doesn’t.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/load-balancing/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/load-balancing/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Load balancing","description":"One address outside, many servers inside. The load balancer decides who gets the next request, and above all, who doesn’t.","url":"https://learn.promptuary.in/load-balancing/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="load-balancing">
+<p class="facts" data-still><span>System design: the building blocks</span><span>Intermediate</span><span>7 min</span></p>
+<h1>Load balancing</h1>
+<p class="lead">One address outside, many servers inside. The load balancer decides who gets the next request, and above all, who doesn’t.</p>
+<h2 id="methods">Methods</h2>
+<step-diagram name="load-balancer" heading="One in, many behind"><noscript><p><b>One in, many behind</b></p><ol><li>Everything arrives at one address.</li><li>It keeps asking everyone. Server 3 doesn't answer: nothing more goes there.</li><li>Who has the least to do right now?</li><li>Server 1. In turn would have been worse, since server 2 is busy with long requests.</li><li>When server 3 is back, it gets a little at first.</li></ol></noscript></step-diagram>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Idea</th>
+<th>Good when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Round robin</strong></td>
+<td>in turn</td>
+<td>all requests are alike</td>
+</tr>
+<tr>
+<td><strong>Weighted</strong></td>
+<td>the strong get more</td>
+<td>different machines</td>
+</tr>
+<tr>
+<td><strong>Least requests</strong></td>
+<td>the freest</td>
+<td>requests of different length</td>
+</tr>
+<tr>
+<td><strong>Two at random</strong></td>
+<td>the freer of two</td>
+<td>many balancers without a common view</td>
+</tr>
+<tr>
+<td><strong>Hash</strong></td>
+<td>same key, same server</td>
+<td>local caches, connections</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>Short and long requests</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Short and long requests"><span class="k">import</span> heapq, random
+<span class="k">def</span> p99(choose, seed=<span class="n">1</span>, servers=<span class="n">10</span>, n=<span class="n">40_000</span>):
+    rng = random.Random(seed); free_at = [<span class="n">0.0</span>] * servers; queues = [[] <span class="k">for</span> _ <span class="k">in</span> range(servers)]; t, waits = <span class="n">0.0</span>, []
+    <span class="k">for</span> i <span class="k">in</span> range(n):
+        t += rng.expovariate(<span class="n">1</span> / <span class="n">1.5</span>)
+        work = <span class="n">200</span> <span class="k">if</span> rng.random() &#60; <span class="n">0.02</span> <span class="k">else</span> <span class="n">6</span>                      <span class="m"># ms: a few long ones</span>
+        <span class="k">for</span> q <span class="k">in</span> queues:
+            <span class="k">while</span> q <span class="k">and</span> q[<span class="n">0</span>] &#60;= t: heapq.heappop(q)
+        s = choose(i, [len(q) <span class="k">for</span> q <span class="k">in</span> queues], rng)
+        start = max(t, free_at[s]); free_at[s] = start + work; heapq.heappush(queues[s], free_at[s]); waits.append(start - t + work)
+    <span class="k">return</span> sorted(waits)[n * <span class="n">99</span> // <span class="n">100</span>]
+print(<span class="s">f&#34;in turn:         p99 {p99(lambda i, q, r: i % len(q)):.0f} ms&#34;</span>)
+print(<span class="s">f&#34;least requests:  p99 {p99(lambda i, q, r: q.index(min(q))):.0f} ms&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Short and long requests">in turn:         p99 530 ms
+least requests:  p99 200 ms</pre></figure>
+<p>In turn, some requests queue behind a long one although a neighbour is free.</p>
+<h2 id="health-checks">Health checks</h2>
+<ul>
+<li><strong>Active:</strong> every few seconds, call <code>/ready</code>.</li>
+<li><strong>Passive:</strong> whoever delivers many errors is taken out.</li>
+</ul>
+<p>Take care of two things. First, <strong>if all are sick, send to all</strong>. Then the check is probably wrong, and nobody is better than somebody. Second, a new server is cold: give it traffic slowly (<em>slow start</em>).</p>
+<h2 id="sticky-sessions">Sticky sessions</h2>
+<p>“This user always goes to server 3.” It helps if state lies on the server, and takes away the freedom to replace it. Better: state into Redis.</p>
+<h2 id="who-balances-the-load-balancer">Who balances the load balancer?</h2>
+<ul>
+<li>Two of them with a shared address: if one fails, the other takes over.</li>
+<li><strong>DNS</strong> with several addresses.</li>
+<li><strong>Anycast:</strong> the same address in many places in the world, and the network leads to the nearest.</li>
+</ul>
+<p>Typically in layers: DNS or anycast → layer 4 → layer 7 → server.</p>
+<h2 id="across-regions">Across regions</h2>
+<p>DNS leads users to the nearest region (<em>geo DNS</em>). If a region fails, the entry changes, but some devices remember old answers longer than they should. Anycast switches faster.</p>
+<div class="remember"><p>Least requests is a good default. Don’t trust checks blindly, warm up new servers, and keep state off the servers.</p></div>
+<quick-check><p>Requests take between 5 ms and 2 s. Which method fits better?</p><ul><li>Round robin</li><li right>Least requests</li><li>Alphabetical</li></ul><div>In turn, a server with several long requests gets just as many new ones. “Least” notices that it’s busy.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://aws.amazon.com/builders-library/implementing-health-checks/">AWS Builders' Library: Implementing health checks</a></li><li><a href="https://samwho.dev/load-balancing/">Sam Rose: Load balancing, a visual explanation</a></li><li><a href="https://research.google/pubs/maglev-a-fast-and-reliable-software-network-load-balancer/">Google: Maglev, a fast and reliable network load balancer</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../scaling/"><small>Back</small>From one server to millions of users</a><a class="next-link on" href="../unique-ids/"><small>Next</small>Unique ids</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

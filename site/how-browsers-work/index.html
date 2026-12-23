@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How browsers work · Learn</title>
+<meta name="description" content="A browser turns text into pixels, sixty or more times a second. If you know the steps, you know which changes are cheap and which make a page stutter.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="How browsers work · Promptuary Learn">
+<meta property="og:description" content="A browser turns text into pixels, sixty or more times a second. If you know the steps, you know which changes are cheap and which make a page stutter.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/how-browsers-work/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/how-browsers-work/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"How browsers work","description":"A browser turns text into pixels, sixty or more times a second. If you know the steps, you know which changes are cheap and which make a page stutter.","url":"https://learn.promptuary.in/how-browsers-work/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="how-browsers-work">
+<p class="facts" data-still><span>HTML, CSS and the browser</span><span>Intermediate</span><span>7 min</span></p>
+<h1>How browsers work</h1>
+<p class="lead">A browser turns text into pixels, sixty or more times a second. If you know the steps, you know which changes are cheap and which make a page stutter.</p>
+<step-diagram name="render-pipeline" heading="From HTML to pixels"><noscript><p><b>From HTML to pixels</b></p><ol><li>From HTML comes a tree, from CSS a set of rules.</li><li>For each element, it's now clear how it looks.</li><li>Layout works out the place and size of every box.</li><li>Paint lists what to draw, layer by layer.</li><li>The graphics card puts the layers together. That's a picture.</li><li>Change <code>width</code>, and everything from layout on must be done again.</li><li>Change <code>transform</code>, and only the last step is needed. So it stays smooth.</li></ol></noscript></step-diagram>
+<h2 id="the-steps">The steps</h2>
+<ol>
+<li><strong>Parse.</strong> HTML becomes the DOM, CSS becomes a set of rules.</li>
+<li><strong>Style.</strong> For each element, find out which rules win.</li>
+<li><strong>Layout.</strong> Work out the size and place of each box.</li>
+<li><strong>Paint.</strong> List what to draw: background, text, border.</li>
+<li><strong>Composite.</strong> Put layers together, on the graphics card.</li>
+</ol>
+<p>CSS <strong>blocks drawing</strong>: the browser doesn’t show a page without styles. A classic <code>&lt;script&gt;</code> blocks <em>reading</em>, because it could change the page. So use <code>type=&quot;module&quot;</code> or <code>defer</code>.</p>
+<h2 id="what-does-a-change-cost">What does a change cost?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You change</th>
+<th>Must be done again</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>width</code>, <code>top</code>, <code>font-size</code>, text</td>
+<td>layout, paint, composite</td>
+</tr>
+<tr>
+<td><code>color</code>, <code>box-shadow</code></td>
+<td>paint, composite</td>
+</tr>
+<tr>
+<td><code>transform</code>, <code>opacity</code></td>
+<td>only composite</td>
+</tr>
+</tbody>
+</table></div>
+<p>For smooth movement, animate <code>transform</code> and <code>opacity</code>. A box that moves with <code>left</code> recalculates the layout at every step. With <code>transform</code>, the graphics card just moves a picture.</p>
+<h2 id="layout-thrashing">Layout thrashing</h2>
+<figure class="example"><figcaption><b>Bad and good</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Bad and good"><span class="k">for</span> (<span class="k">const</span> el <span class="k">of</span> items) el.style.width = el.offsetWidth + <span class="n">10</span> + <span class="s">&#34;px&#34;</span>;   <span class="m">// read, write, read, write …</span>
+
+<span class="k">const</span> widths = items.map((el) =&#62; el.offsetWidth);                       <span class="m">// read everything</span>
+items.forEach((el, i) =&#62; (el.style.width = widths[i] + <span class="n">10</span> + <span class="s">&#34;px&#34;</span>));     <span class="m">// then write everything</span></pre></figure>
+<p>Reading <code>offsetWidth</code> after a change forces a layout <em>now</em>. In a loop, that is a layout for every item.</p>
+<h2 id="one-main-thread">One main thread</h2>
+<p>JavaScript, style, layout and most of the painting share <strong>one thread</strong>. While your script calculates for 300 ms, no click works. For 60 pictures a second, there are 16 ms for everything. Tasks longer than 50 ms are called <strong>long tasks</strong>. Cut them up, or move the work to a <a href="../browser-apis/">web worker</a>.</p>
+<h2 id="many-processes">Many processes</h2>
+<p>Modern browsers give each site its own process (<strong>site isolation</strong>). A crash hits one tab only, and a malicious page can’t read another site’s memory.</p>
+<h2 id="help-the-browser">Help the browser</h2>
+<ul>
+<li><code>content-visibility: auto</code> skips what is off the screen.</li>
+<li><code>contain: layout</code> promises that changes inside don’t affect the outside.</li>
+<li>Very long lists: draw only the visible rows (<strong>virtualisation</strong>).</li>
+</ul>
+<p>The performance panel in the developer tools shows all this on a timeline: purple is layout, green is paint, yellow is script.</p>
+<div class="remember"><p>Style, layout, paint, composite. Animate <code>transform</code> and <code>opacity</code>, read before you write, and keep the main thread free.</p></div>
+<quick-check><p>Which animation is smoothest?</p><ul><li>Changing <code>left</code> from 0 to 200px</li><li right>Changing <code>transform</code> from <code>translateX(0)</code> to <code>translateX(200px)</code></li><li>Changing <code>margin-left</code></li></ul><div><code>transform</code> needs neither layout nor paint. The other two calculate the positions of the page again for every picture.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.chrome.com/blog/inside-browser-part1">Chrome: Inside look at a modern web browser</a></li><li><a href="https://web.dev/articles/rendering-performance">web.dev: Rendering performance</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path">MDN: Critical rendering path</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../forms/"><small>Back</small>Forms</a><a class="next-link on" href="../js-values/"><small>Next</small>JavaScript: values and surprises</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

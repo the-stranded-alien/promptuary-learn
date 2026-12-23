@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limits · Learn</title>
+<meta name="description" content="One client with a bug in a loop can take down a service for everybody. Limits keep a system fair and alive.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Limits · Promptuary Learn">
+<meta property="og:description" content="One client with a bug in a loop can take down a service for everybody. Limits keep a system fair and alive.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/rate-limiting/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/rate-limiting/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Limits","description":"One client with a bug in a loop can take down a service for everybody. Limits keep a system fair and alive.","url":"https://learn.promptuary.in/rate-limiting/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="rate-limiting">
+<p class="facts" data-still><span>Backend</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Limits</h1>
+<p class="lead">One client with a bug in a loop can take down a service for everybody. Limits keep a system fair and alive.</p>
+<h2 id="four-algorithms">Four algorithms</h2>
+<p><strong>Fixed window:</strong> 100 per minute, and the counter starts at zero with each new minute. Simple, but someone can send 100 at 11:59:59 and another 100 at 12:00:00.</p>
+<p><strong>Sliding window log:</strong> keep the time of every request. Exact, but needs memory.</p>
+<p><strong>Sliding window counter:</strong> weigh the last window with the current one. Almost exact with two numbers.</p>
+<p><strong>Token bucket:</strong> a bucket fills steadily, and each request takes one token. It allows short bursts and limits the average. This is the usual choice.</p>
+<figure class="example"><figcaption><b>A token bucket</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A token bucket"><span class="k">class</span> TokenBucket:
+    <span class="k">def</span> __init__(self, rate, size): self.rate, self.size, self.tokens, self.last = rate, size, size, <span class="n">0.0</span>
+    <span class="k">def</span> allow(self, now, cost=<span class="n">1</span>):
+        self.tokens = min(self.size, self.tokens + (now - self.last) * self.rate)
+        self.last = now
+        <span class="k">if</span> self.tokens &#60; cost: <span class="k">return</span> <span class="k">False</span>
+        self.tokens -= cost; <span class="k">return</span> <span class="k">True</span>
+
+b = TokenBucket(rate=<span class="n">2</span>, size=<span class="n">5</span>)                     <span class="m"># 2 per second, up to 5 at once</span>
+print([b.allow(<span class="n">0</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">7</span>)])
+print([b.allow(<span class="n">1.0</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">3</span>)], b.allow(<span class="n">10.0</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A token bucket">[True, True, True, True, True, False, False]
+[True, True, False] True</pre></figure>
+<live-chart name="bucket" heading="A burst meets a token bucket"><noscript><p>A burst meets a token bucket: this chart needs JavaScript.</p></noscript></live-chart>
+<p>You need no clock that ticks. The tokens are worked out when somebody asks.</p>
+<h2 id="many-servers">Many servers</h2>
+<p>If each of ten servers counts for itself, the real limit is ten times as high. So count in one place, usually Redis. Reading and writing must be <strong>one</strong> step, or two servers read the same value. A small Lua script in Redis does this.</p>
+<p>What if Redis is down? Then <em>let requests through</em> (fail open) for normal limits, and refuse for things such as login attempts.</p>
+<h2 id="a-clear-answer">A clear answer</h2>
+<figure class="example"><figcaption><b>HTTP</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTTP">HTTP/1.1 429 Too Many Requests
+Retry-After: 12</pre></figure>
+<p>A good client waits that long. A bad one repeats at once and makes it worse.</p>
+<h2 id="limit-by-what">Limit by what?</h2>
+<p>By user or API key, by address (careful: a whole company may share one), by endpoint, and by <strong>cost</strong>: a search may cost 10, a simple read 1. For logins, count per account <em>and</em> per address, or an attacker tries one password on a million accounts.</p>
+<h2 id="overload-is-something-else">Overload is something else</h2>
+<p>Rate limits say: <em>you</em> are asking too much. <strong>Load shedding</strong> says: <em>we</em> have too much. When a server is full, it should refuse some requests at once, cheaply, and the unimportant ones first. Otherwise it takes on everything, everything takes 30 seconds, all clients have given up by then, and it does only useless work.</p>
+<p>How many can it take at once? The limit on <strong>concurrent</strong> requests protects better than one on requests per second, because it adapts when things get slow.</p>
+<div class="remember"><p>A token bucket for fairness, a shared counter for many servers, 429 with <code>Retry-After</code>, and refusing early when full.</p></div>
+<quick-check><p>Why does a token bucket allow bursts?</p><ul><li right>Unused tokens collect up to the size of the bucket</li><li>It ignores the limit for a moment</li><li>It counts per hour</li></ul><div>Someone who was quiet has a full bucket and may use it at once. After that, only the steady rate remains.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://blog.cloudflare.com/counting-things-a-lot-of-different-things/">Cloudflare: Counting things, a lot of different things</a></li><li><a href="https://stripe.com/blog/rate-limiters">Stripe: Scaling your API with rate limiters</a></li><li><a href="https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/">AWS Builders' Library: Using load shedding to avoid overload</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../idempotency/"><small>Back</small>Safe to repeat</a><a class="next-link on" href="../graphql-and-grpc/"><small>Next</small>GraphQL and gRPC</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

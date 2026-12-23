@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebSockets, SSE and friends · Learn</title>
+<meta name="description" content="HTTP waits to be asked. A chat, a live score or a shared document needs the server to speak first.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="WebSockets, SSE and friends · Promptuary Learn">
+<meta property="og:description" content="HTTP waits to be asked. A chat, a live score or a shared document needs the server to speak first.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/realtime-protocols/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/realtime-protocols/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"WebSockets, SSE and friends","description":"HTTP waits to be asked. A chat, a live score or a shared document needs the server to speak first.","url":"https://learn.promptuary.in/realtime-protocols/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT5M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="realtime-protocols">
+<p class="facts" data-still><span>Networking</span><span>Intermediate</span><span>5 min</span></p>
+<h1>WebSockets, SSE and friends</h1>
+<p class="lead">HTTP waits to be asked. A chat, a live score or a shared document needs the server to speak first.</p>
+<h2 id="four-ways">Four ways</h2>
+<p><strong>Polling.</strong> Ask every few seconds: “anything new?” Simple, works everywhere, mostly wasted. Fine when a delay of 30 seconds is acceptable.</p>
+<p><strong>Long polling.</strong> The server holds the request until there is news, then answers. The client asks again at once. Nearly immediate, and it goes through every proxy.</p>
+<p><strong>Server-sent events (SSE).</strong> One HTTP answer that never ends. The server keeps adding lines:</p>
+<figure class="example"><figcaption><b>HTTP</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTTP">HTTP/1.1 200 OK
+Content-Type: text/event-stream
+
+id: 81
+data: {&#34;price&#34;: 1204}
+
+id: 82
+data: {&#34;price&#34;: 1207}</pre></figure>
+<p>In the browser: <code>new EventSource(&quot;/prices&quot;).onmessage = (e) =&gt; …</code>. It reconnects by itself and sends the last id, so the server can fill the gap. One direction only. The answers of AI chat services are streamed like this.</p>
+<p><strong>WebSocket.</strong> Starts as an HTTP request and turns into a connection where both sides send messages at any time. For chats, games and shared editing. You must take care of reconnecting, missed messages and signs of life yourself.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Direction</th>
+<th>Reconnects</th>
+<th>Through proxies</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Polling</td>
+<td>client asks</td>
+<td>not needed</td>
+<td>always</td>
+<td>rare changes</td>
+</tr>
+<tr>
+<td>SSE</td>
+<td>server → client</td>
+<td>built in</td>
+<td>nearly always</td>
+<td>feeds, progress, AI answers</td>
+</tr>
+<tr>
+<td>WebSocket</td>
+<td>both</td>
+<td>do it yourself</td>
+<td>mostly</td>
+<td>chat, games, editing</td>
+</tr>
+<tr>
+<td>WebRTC</td>
+<td>browser ↔ browser</td>
+<td>complicated</td>
+<td>needs helpers</td>
+<td>voice and video</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="open-connections-change-the-server">Open connections change the server</h2>
+<p>With normal requests, any server can answer. With open connections, a user is attached to <em>one</em> server. If Ada is on server 1 and Bo on server 2, how does a message get across? The servers need something in between, such as Redis or a message broker. And a deployment cuts all connections at once: a hundred thousand clients then return at the same moment. Let them wait a random time. The <a href="../design-chat/">chat system</a> design works this out.</p>
+<div class="remember"><p>Take the simplest that fits: polling, then SSE, then WebSocket. Open connections make servers stateful.</p></div>
+<quick-check><p>A page shows the progress of a long export. What fits best?</p><ul><li right>Server-sent events</li><li>WebSocket</li><li>WebRTC</li></ul><div>Only the server has something to say. SSE is plain HTTP and reconnects by itself.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events">MDN: Server-sent events</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API">MDN: The WebSocket API</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6455">RFC 6455: The WebSocket protocol</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../tls/"><small>Back</small>TLS: the lock in the address bar</a><a class="next-link on" href="../cdn-and-proxies/"><small>Next</small>Proxies, load balancers and CDNs</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

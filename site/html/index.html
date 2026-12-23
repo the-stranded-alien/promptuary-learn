@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML: structure and meaning · Learn</title>
+<meta name="description" content="HTML says what things are: a heading, a list, a button. Not how they look. Get this right, and you get accessibility, search engines and keyboard control…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="HTML: structure and meaning · Promptuary Learn">
+<meta property="og:description" content="HTML says what things are: a heading, a list, a button. Not how they look. Get this right, and you get accessibility, search engines and keyboard control…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/html/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/html/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"HTML: structure and meaning","description":"HTML says what things are: a heading, a list, a button. Not how they look. Get this right, and you get accessibility, search engines and keyboard control nearly for free.","url":"https://learn.promptuary.in/html/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT6M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="html">
+<p class="facts" data-still><span>HTML, CSS and the browser</span><span>Beginner</span><span>6 min</span></p>
+<h1>HTML: structure and meaning</h1>
+<p class="lead">HTML says what things <em>are</em>: a heading, a list, a button. Not how they look. Get this right, and you get accessibility, search engines and keyboard control nearly for free.</p>
+<h2 id="a-page">A page</h2>
+<figure class="example"><figcaption><b>A small, complete page</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A small, complete page"><span class="d">&#60;!doctype</span> html<span class="d">&#62;</span>
+<span class="d">&#60;html</span> lang=<span class="s">&#34;en&#34;</span><span class="d">&#62;</span>
+  <span class="d">&#60;head</span><span class="d">&#62;</span>
+    <span class="d">&#60;meta</span> charset=<span class="s">&#34;utf-8&#34;</span><span class="d">&#62;</span>
+    <span class="d">&#60;meta</span> name=<span class="s">&#34;viewport&#34;</span> content=<span class="s">&#34;width=device-width, initial-scale=1&#34;</span><span class="d">&#62;</span>
+    <span class="d">&#60;title</span><span class="d">&#62;</span>Teapots · Little Shop<span class="d">&#60;/title</span><span class="d">&#62;</span>
+    <span class="d">&#60;link</span> rel=<span class="s">&#34;stylesheet&#34;</span> href=<span class="s">&#34;style.css&#34;</span><span class="d">&#62;</span>
+  <span class="d">&#60;/head</span><span class="d">&#62;</span>
+  <span class="d">&#60;body</span><span class="d">&#62;</span>
+    <span class="d">&#60;header</span><span class="d">&#62;</span><span class="d">&#60;nav</span> aria-label=<span class="s">&#34;Main&#34;</span><span class="d">&#62;</span><span class="d">&#60;a</span> href=<span class="s">&#34;/&#34;</span><span class="d">&#62;</span>Home<span class="d">&#60;/a</span><span class="d">&#62;</span> <span class="d">&#60;a</span> href=<span class="s">&#34;/teapots&#34;</span><span class="d">&#62;</span>Teapots<span class="d">&#60;/a</span><span class="d">&#62;</span><span class="d">&#60;/nav</span><span class="d">&#62;</span><span class="d">&#60;/header</span><span class="d">&#62;</span>
+    <span class="d">&#60;main</span><span class="d">&#62;</span>
+      <span class="d">&#60;h1</span><span class="d">&#62;</span>Teapots<span class="d">&#60;/h1</span><span class="d">&#62;</span>
+      <span class="d">&#60;article</span><span class="d">&#62;</span>
+        <span class="d">&#60;h2</span><span class="d">&#62;</span>Brown Betty<span class="d">&#60;/h2</span><span class="d">&#62;</span>
+        <span class="d">&#60;img</span> src=<span class="s">&#34;betty.webp&#34;</span> alt=<span class="s">&#34;A round, brown teapot&#34;</span> width=<span class="s">&#34;640&#34;</span> height=<span class="s">&#34;480&#34;</span><span class="d">&#62;</span>
+        <span class="d">&#60;p</span><span class="d">&#62;</span>Keeps tea warm for an hour.<span class="d">&#60;/p</span><span class="d">&#62;</span>
+        <span class="d">&#60;button</span> type=<span class="s">&#34;button&#34;</span><span class="d">&#62;</span>Add to basket<span class="d">&#60;/button</span><span class="d">&#62;</span>
+      <span class="d">&#60;/article</span><span class="d">&#62;</span>
+    <span class="d">&#60;/main</span><span class="d">&#62;</span>
+    <span class="d">&#60;footer</span><span class="d">&#62;</span><span class="d">&#60;p</span><span class="d">&#62;</span><span class="d">&#60;small</span><span class="d">&#62;</span>© Little Shop<span class="d">&#60;/small</span><span class="d">&#62;</span><span class="d">&#60;/p</span><span class="d">&#62;</span><span class="d">&#60;/footer</span><span class="d">&#62;</span>
+    <span class="d">&#60;script</span> type=<span class="s">&#34;module&#34;</span> src=<span class="s">&#34;app.js&#34;</span><span class="d">&#62;</span><span class="d">&#60;/script</span><span class="d">&#62;</span>
+  <span class="d">&#60;/body</span><span class="d">&#62;</span>
+<span class="d">&#60;/html</span><span class="d">&#62;</span></pre></figure>
+<p>An <strong>element</strong> has a start tag, content and an end tag. <strong>Attributes</strong> give details. Elements nest, so a page is a tree: the <strong>DOM</strong>, the document object model.</p>
+<h2 id="choose-the-element-by-its-meaning">Choose the element by its meaning</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You need</th>
+<th>Use</th>
+<th>Not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Something that does an action</td>
+<td><code>&lt;button&gt;</code></td>
+<td><code>&lt;div onclick&gt;</code></td>
+</tr>
+<tr>
+<td>Something that goes somewhere</td>
+<td><code>&lt;a href&gt;</code></td>
+<td>a button with JavaScript</td>
+</tr>
+<tr>
+<td>Main content, navigation, section</td>
+<td><code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code></td>
+<td><code>&lt;div&gt;</code> for all</td>
+</tr>
+<tr>
+<td>Data in rows and columns</td>
+<td><code>&lt;table&gt;</code> with <code>&lt;th&gt;</code></td>
+<td>a grid of divs</td>
+</tr>
+<tr>
+<td>Opens and closes</td>
+<td><code>&lt;details&gt;</code></td>
+<td>a script</td>
+</tr>
+<tr>
+<td>A dialog</td>
+<td><code>&lt;dialog&gt;</code></td>
+<td>a div above everything</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <code>&lt;button&gt;</code> can be reached with Tab, reacts to Enter and Space, is announced as a button, and can be disabled. A <code>&lt;div&gt;</code> can do none of that until you rebuild it, and people always forget a part.</p>
+<h2 id="headings-are-an-outline">Headings are an outline</h2>
+<p>One <code>&lt;h1&gt;</code> for the topic, <code>&lt;h2&gt;</code> for its sections, <code>&lt;h3&gt;</code> inside them. Don’t choose a level for its size: that is the job of CSS. Many people who use screen readers jump from heading to heading.</p>
+<h2 id="pictures">Pictures</h2>
+<ul>
+<li><code>alt</code> describes the picture for those who can’t see it. If it is only decoration, write <code>alt=&quot;&quot;</code>.</li>
+<li><code>width</code> and <code>height</code> reserve the space, so that the text doesn’t jump when the picture arrives.</li>
+<li><code>loading=&quot;lazy&quot;</code> waits until it is near the screen. Not for the main picture at the top.</li>
+<li><code>srcset</code> offers several sizes, and the browser takes the best one.</li>
+</ul>
+<h2 id="head-matters">Head matters</h2>
+<p>The <code>lang</code> attribute decides pronunciation and hyphenation. The <code>viewport</code> line makes the page fit on phones. The title is the name in tabs, bookmarks and search results. <code>&lt;script type=&quot;module&quot;&gt;</code> waits until the page has been read, so it doesn’t hold it up.</p>
+<div class="remember"><p>Choose elements for their meaning. A real button, link and heading bring behaviour that a div doesn’t have.</p></div>
+<quick-check><p>A card opens a product page when clicked. Which element is right?</p><ul><li><code>&lt;div&gt;</code> with a click handler</li><li><code>&lt;button&gt;</code></li><li right><code>&lt;a href=&quot;/products/42&quot;&gt;</code></li></ul><div>It goes somewhere. A link can be opened in a new tab, copied, and followed by search engines.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content">MDN: Structuring content with HTML</a></li><li><a href="https://web.dev/learn/html">web.dev: Learn HTML</a></li><li><a href="https://html.spec.whatwg.org/multipage/">HTML living standard</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../choosing-a-language/"><small>Back</small>Choosing a language</a><a class="next-link on" href="../css-basics/"><small>Next</small>CSS: how styles are chosen</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

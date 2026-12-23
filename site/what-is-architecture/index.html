@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What architecture is · Learn</title>
+<meta name="description" content="Architecture is the sum of the decisions that are hard to change later. The rest is design. So the art lies in making few of them, making them late, and…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="What architecture is · Promptuary Learn">
+<meta property="og:description" content="Architecture is the sum of the decisions that are hard to change later. The rest is design. So the art lies in making few of them, making them late, and…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/what-is-architecture/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/what-is-architecture/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"What architecture is","description":"Architecture is the sum of the decisions that are hard to change later. The rest is design. So the art lies in making few of them, making them late, and making them on purpose.","url":"https://learn.promptuary.in/what-is-architecture/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="what-is-architecture">
+<p class="facts" data-still><span>Software architecture</span><span>Intermediate</span><span>7 min</span></p>
+<h1>What architecture is</h1>
+<p class="lead">Architecture is the sum of the decisions that are hard to change later. The rest is design. So the art lies in making few of them, making them late, and making them on purpose.</p>
+<h2 id="everything-is-a-trade">Everything is a trade</h2>
+<p>The first law, after Mark Richards and Neal Ford: <em>everything in software architecture is a trade-off</em>. If you’ve found something with only advantages, you haven’t found the price yet. The second: <em>why</em> is more important than <em>how</em>.</p>
+<h2 id="qualities-drive-the-structure">Qualities drive the structure</h2>
+<p>Features hardly decide the structure. You could write a shop as a single file. What decides is how it should <em>be</em>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Quality</th>
+<th>Question</th>
+<th>Pushes towards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Changeable</td>
+<td>how quickly can we add something?</td>
+<td>clear borders</td>
+</tr>
+<tr>
+<td>Scalable</td>
+<td>ten times the load?</td>
+<td>stateless, divided</td>
+</tr>
+<tr>
+<td>Available</td>
+<td>what if a part is missing?</td>
+<td>copies, isolation</td>
+</tr>
+<tr>
+<td>Quick</td>
+<td>how long may it take?</td>
+<td>closeness, cache</td>
+</tr>
+<tr>
+<td>Secure</td>
+<td>what if somebody gets in?</td>
+<td>walls, few rights</td>
+</tr>
+<tr>
+<td>Testable</td>
+<td>can I check a part alone?</td>
+<td>dependencies from outside</td>
+</tr>
+<tr>
+<td>Affordable</td>
+<td>what does it cost to run and to maintain?</td>
+<td>few parts</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can’t have all of them. <strong>Choose three</strong> that really matter, and say so.</p>
+<step-diagram name="architecture-forces" heading="Wishes that pull against each other"><noscript><p><b>Wishes that pull against each other</b></p><ol><li>Everybody would like to have everything.</li><li>Those who scale by dividing get more parts. That's less simple.</li><li>Those who want never to fail pay for copies.</li><li>Those who tune for the last millisecond make changes harder.</li><li>So choose three, say which, and accept the rest.</li></ol></noscript></step-diagram>
+<p>Make them measurable: “answer in 200 ms at the 99th percentile with 500 requests per second”. Such a sentence can be tested automatically (<strong>fitness function</strong>), for instance a test that forbids module A to import module B:</p>
+<figure class="example"><figcaption><b>A border guarded by a test</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A border guarded by a test"><span class="k">import</span> ast
+FORBIDDEN = {(<span class="s">&#34;orders&#34;</span>, <span class="s">&#34;billing.internal&#34;</span>), (<span class="s">&#34;shared&#34;</span>, <span class="s">&#34;orders&#34;</span>)}
+sources = {<span class="s">&#34;orders/api.py&#34;</span>: <span class="s">&#34;from billing import charge\nimport billing.internal.tables&#34;</span>, <span class="s">&#34;shared/dates.py&#34;</span>: <span class="s">&#34;import datetime&#34;</span>}
+<span class="k">for</span> path, code <span class="k">in</span> sources.items():
+    module = path.split(<span class="s">&#34;/&#34;</span>)[<span class="n">0</span>]
+    <span class="k">for</span> node <span class="k">in</span> ast.walk(ast.parse(code)):
+        names = [a.name <span class="k">for</span> a <span class="k">in</span> node.names] <span class="k">if</span> isinstance(node, ast.Import) <span class="k">else</span> [node.module] <span class="k">if</span> isinstance(node, ast.ImportFrom) <span class="k">else</span> []
+        <span class="k">for</span> n <span class="k">in</span> names:
+            <span class="k">for</span> who, what <span class="k">in</span> FORBIDDEN:
+                <span class="k">if</span> module == who <span class="k">and</span> n.startswith(what): print(<span class="s">f&#34;{path}:{node.lineno} must not use {n}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A border guarded by a test">orders/api.py:2 must not use billing.internal.tables</pre></figure>
+<h2 id="two-kinds-of-doors">Two kinds of doors</h2>
+<ul>
+<li><strong>One-way:</strong> language, main database, public API, how data is divided. Think, discuss, write down.</li>
+<li><strong>Two-way:</strong> which library for dates. Just decide.</li>
+</ul>
+<p>Most doors go both ways. If a decision takes weeks, look for a way to make it <em>reversible</em>, and then simply try.</p>
+<h2 id="late-but-not-too-late">Late, but not too late</h2>
+<p>The best moment is the <em>last responsible</em> one: later, not deciding would itself cost something. Until then, you learn more. A small prototype, a <strong>walking skeleton</strong> through all layers, answers more than ten meetings.</p>
+<h2 id="how-to-know-it-s-good">How to know it’s good</h2>
+<p>A new colleague understands the drawing in ten minutes. A typical change touches <em>one</em> part. A failure stays small. And the team can run it without heroes.</p>
+<div class="remember"><p>Architecture is what is expensive to change. Choose the few qualities that count, write down the reasons, and keep doors open.</p></div>
+<quick-check><p>What decides most about the structure of a system?</p><ul><li>The list of features</li><li right>The required qualities, such as load, availability and changeability</li><li>The programming language</li></ul><div>The same features can be built as one program or as fifty services. Which is right depends on how the system should behave.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.oreilly.com/library/view/fundamentals-of-software/9781098175504/">Fundamentals of Software Architecture, Richards and Ford</a></li><li><a href="https://martinfowler.com/architecture/">Martin Fowler: Software architecture guide</a></li><li><a href="https://aosabook.org/">The architecture of open source applications (free)</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../great-papers/"><small>Back</small>Systems that shaped the field</a><a class="next-link on" href="../monolith/"><small>Next</small>The monolith, well built</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

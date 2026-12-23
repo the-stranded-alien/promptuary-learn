@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Availability and disasters · Learn</title>
+<meta name="description" content="“How available must it be?” is a question about money. Each further nine costs about ten times as much as the last. First you need to know what it’s about.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Availability and disasters · Promptuary Learn">
+<meta property="og:description" content="“How available must it be?” is a question about money. Each further nine costs about ten times as much as the last. First you need to know what it’s about.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/high-availability/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/high-availability/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Availability and disasters","description":"“How available must it be?” is a question about money. Each further nine costs about ten times as much as the last. First you need to know what it’s about.","url":"https://learn.promptuary.in/high-availability/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="high-availability">
+<p class="facts" data-still><span>Cloud</span><span>Advanced</span><span>9 min</span></p>
+<h1>Availability and disasters</h1>
+<p class="lead">“How available must it be?” is a question about money. Each further nine costs about ten times as much as the last. First you need to know what it’s about.</p>
+<h2 id="nines">Nines</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Availability</th>
+<th>Down per year</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>99%</td>
+<td>3.7 days</td>
+</tr>
+<tr>
+<td>99.9%</td>
+<td>8.8 hours</td>
+</tr>
+<tr>
+<td>99.99%</td>
+<td>53 minutes</td>
+</tr>
+<tr>
+<td>99.999%</td>
+<td>5 minutes</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>In a row and side by side</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: In a row and side by side"><span class="k">def</span> series(*a):
+    p = <span class="n">1</span>
+    <span class="k">for</span> x <span class="k">in</span> a: p *= x
+    <span class="k">return</span> p
+<span class="k">def</span> parallel(a, n): <span class="k">return</span> <span class="n">1</span> - (<span class="n">1</span> - a) ** n
+print(<span class="s">f&#34;five services at 99.9% in a row: {series(*[0.999] * 5):.3%}&#34;</span>)
+print(<span class="s">f&#34;two servers at 99%, side by side: {parallel(0.99, 2):.3%}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: In a row and side by side">five services at 99.9% in a row: 99.501%
+two servers at 99%, side by side: 99.990%</pre></figure>
+<p>What you <em>all need</em> multiplies downwards. What <em>replaces each other</em> multiplies upwards, but only if the failures are independent. Two servers on the same power supply aren’t.</p>
+<live-chart name="availability" heading="More parts, more copies"><noscript><p>More parts, more copies: this chart needs JavaScript.</p></noscript></live-chart>
+<h2 id="remove-single-points-of-failure">Remove single points of failure</h2>
+<p>Go through your drawing and ask at each box: <em>what if this disappears now?</em> Load balancer, application in several zones, database with a standby in another zone, NAT per zone, DNS. And: the certificate that expires, the one person who knows the password.</p>
+<p><strong>Static stability:</strong> when a zone fails, the others must manage <em>without starting anything new first</em>. If you need six servers, run nine in three zones. In a large failure, everybody wants new machines at the same moment.</p>
+<h2 id="when-the-region-is-gone">When the region is gone</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Back after</th>
+<th>Lost</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Backup and restore</strong></td>
+<td>hours to a day</td>
+<td>hours</td>
+<td>small</td>
+</tr>
+<tr>
+<td><strong>Pilot light:</strong> database runs along, the rest is off</td>
+<td>tens of minutes</td>
+<td>seconds to minutes</td>
+<td>low</td>
+</tr>
+<tr>
+<td><strong>Warm standby:</strong> everything runs, small</td>
+<td>minutes</td>
+<td>seconds</td>
+<td>medium</td>
+</tr>
+<tr>
+<td><strong>Active-active</strong></td>
+<td>practically none</td>
+<td>possibly conflicts</td>
+<td>at least double, and complicated</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>RTO:</strong> how long until it’s back?</li>
+<li><strong>RPO:</strong> how much data may be missing?</li>
+</ul>
+<p>Ask the business. “Nothing may ever fail” lasts until somebody sees the price.</p>
+<step-diagram name="failover" heading="From one region to another"><noscript><p><b>From one region to another</b></p><ol><li>Normally everybody is led to region 1.</li><li>It does all the work.</li><li>Data is copied over continuously, about a second behind.</li><li>Region 1 fails. The last second may be missing: that's the <b>RPO</b>.</li><li>Region 2 grows and takes over the database.</li><li>DNS leads to it. The time until here is the <b>RTO</b>.</li></ol></noscript></step-diagram>
+<h2 id="practise">Practise</h2>
+<p>A plan that nobody has carried out is fiction. Typical discoveries at the first test: the backup lacks a table, the DNS entry is valid for 24 hours, the login system stood in the region that failed.</p>
+<p><strong>Game day:</strong> on a Tuesday morning, switch off a zone on purpose, with everybody at the table. See <a href="../chaos-engineering/">chaos engineering</a>.</p>
+<h2 id="what-really-fails">What really fails</h2>
+<p>It’s seldom hardware. Most outages come from <strong>changes</strong>: a deployment, a setting, an expired certificate, a wrong command. So the best investment in availability is often careful <a href="../deployment-strategies/">deployment</a> and not a second region.</p>
+<div class="remember"><p>Know RTO and RPO, spread over zones, have enough in reserve, and practise the emergency. Most failures come from changes.</p></div>
+<quick-check><p>Your service needs four others, each 99.9% available. What can you reach at most, without precautions?</p><ul><li>99.9%</li><li right>About 99.6%</li><li>99.99%</li></ul><div>0.999⁴ ≈ 0.996. Only if some of them may be missing (a cache, a fallback) do you get better than that.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html">AWS: Disaster recovery options in the cloud</a></li><li><a href="https://aws.amazon.com/builders-library/static-stability-using-availability-zones/">AWS Builders' Library: Static stability using availability zones</a></li><li><a href="https://sre.google/sre-book/embracing-risk/">Google SRE book: Embracing risk</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../managed-services/"><small>Back</small>Databases, queues and other building blocks</a><a class="next-link on" href="../cloud-cost/"><small>Next</small>What it costs</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

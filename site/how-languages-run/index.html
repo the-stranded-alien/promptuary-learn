@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How languages run · Learn</title>
+<meta name="description" content="Between your text and the processor stands a translator. When it does its work decides how fast a program starts, how fast it runs, and which mistakes it…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="How languages run · Promptuary Learn">
+<meta property="og:description" content="Between your text and the processor stands a translator. When it does its work decides how fast a program starts, how fast it runs, and which mistakes it…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/how-languages-run/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/how-languages-run/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"How languages run","description":"Between your text and the processor stands a translator. When it does its work decides how fast a program starts, how fast it runs, and which mistakes it finds.","url":"https://learn.promptuary.in/how-languages-run/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="how-languages-run">
+<p class="facts" data-still><span>Languages and compilers</span><span>Intermediate</span><span>7 min</span></p>
+<h1>How languages run</h1>
+<p class="lead">Between your text and the processor stands a translator. When it does its work decides how fast a program starts, how fast it runs, and which mistakes it finds.</p>
+<h2 id="three-ways">Three ways</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>When</th>
+<th>Start</th>
+<th>Speed</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ahead of time</strong></td>
+<td>before</td>
+<td>instant</td>
+<td>high</td>
+<td>C, Rust, Go</td>
+</tr>
+<tr>
+<td><strong>Interpreter</strong></td>
+<td>line by line, from bytecode</td>
+<td>quick</td>
+<td>low</td>
+<td>Python, Ruby</td>
+</tr>
+<tr>
+<td><strong>Just in time</strong> (JIT)</td>
+<td>while running, for busy parts</td>
+<td>slow at first</td>
+<td>high after warming up</td>
+<td>Java, JavaScript, C#</td>
+</tr>
+</tbody>
+</table></div>
+<p>A language isn’t “compiled” or “interpreted” by nature. That is a decision of the program that runs it.</p>
+<h2 id="python-looks-at-itself">Python looks at itself</h2>
+<p>Python first translates to <strong>bytecode</strong>, small steps for an imaginary machine, and then interprets them.</p>
+<figure class="example"><figcaption><b>Look at the bytecode</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Look at the bytecode"><span class="k">import</span> dis
+<span class="k">def</span> area(w, h): <span class="k">return</span> w * h + <span class="n">1</span>
+print([i.opname <span class="k">for</span> i <span class="k">in</span> dis.get_instructions(area) <span class="k">if</span> i.opname <span class="k">not</span> <span class="k">in</span> (<span class="s">&#34;RESUME&#34;</span>, <span class="s">&#34;CACHE&#34;</span>)])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Look at the bytecode">['LOAD_FAST_BORROW_LOAD_FAST_BORROW', 'BINARY_OP', 'LOAD_SMALL_INT', 'BINARY_OP', 'RETURN_VALUE']</pre></figure>
+<p>For each step, the interpreter must find out what the values are: is it a number, a text, a list? That is why a loop in Python is 30 to 100 times slower than in C. Libraries such as NumPy do the loop in C.</p>
+<h2 id="what-a-jit-does">What a JIT does</h2>
+<p>V8, the engine in Chrome and Node.js, starts with an interpreter and watches. If a function runs often and always with numbers, it compiles a version <em>for numbers</em>. If a text turns up later, it throws this version away and starts again (<strong>deoptimisation</strong>).</p>
+<step-diagram name="jit" heading="From slow start to fast code"><noscript><p><b>From slow start to fast code</b></p><ol><li>The source becomes simple instructions right away.</li><li>An interpreter carries them out. Slow, but it starts at once.</li><li>It counts: this function has run 10,000 times, and always with whole numbers. It's <b>hot</b>.</li><li>Now compiling is worth it: machine code just for whole numbers.</li><li>If something else comes one day, the guess was wrong: back to the interpreter (<b>deoptimise</b>).</li></ol></noscript></step-diagram>
+<p>This rewards steady code: functions that always get the same kinds of values, objects always built with the same fields in the same order.</p>
+<h2 id="bytecode-as-a-common-ground">Bytecode as a common ground</h2>
+<p>Java, Kotlin and Scala all become bytecode for the Java virtual machine. <strong>WebAssembly</strong> is a compact bytecode for browsers and servers, and Rust, C++ and Go can produce it. <strong>LLVM</strong> is a common middle for compilers: many languages in, many processors out.</p>
+<h2 id="choosing">Choosing</h2>
+<ul>
+<li><strong>Command-line tools and small serverless functions</strong> start often: ahead-of-time compilation shines.</li>
+<li><strong>Servers that run for days</strong> profit from a JIT.</li>
+<li><strong>Gluing and data work</strong> mostly waits or calls libraries: an interpreter is fine.</li>
+<li>Java can compile ahead of time as well (GraalVM), and Python has gained an experimental JIT. The borders are moving.</li>
+</ul>
+<div class="remember"><p>Compile before, interpret, or compile while running. The choice trades start time, speed and flexibility.</p></div>
+<quick-check><p>A Java service is slow for the first minute after each deployment, then fast. Why?</p><ul><li>The network is warming up</li><li right>Busy code is still interpreted until the JIT has compiled it</li><li>The garbage collector is off</li></ul><div>Send some practice traffic before real users arrive, or shift traffic over gradually.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://v8.dev/blog/maglev">V8 blog: Maglev and V8's compiler tiers</a></li><li><a href="https://docs.python.org/3/library/dis.html">Python docs: dis</a></li><li><a href="https://webassembly.org/">WebAssembly</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../testing-concurrency/"><small>Back</small>Finding concurrency bugs</a><a class="next-link on" href="../build-a-language/"><small>Next</small>Build a small language</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing for engineers · Learn</title>
+<meta name="description" content="The higher you rise, the more you write. A clear page replaces ten meetings and still works when you’re asleep or gone.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Writing for engineers · Promptuary Learn">
+<meta property="og:description" content="The higher you rise, the more you write. A clear page replaces ten meetings and still works when you’re asleep or gone.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/writing-docs/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/writing-docs/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Writing for engineers","description":"The higher you rise, the more you write. A clear page replaces ten meetings and still works when you’re asleep or gone.","url":"https://learn.promptuary.in/writing-docs/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT5M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="writing-docs">
+<p class="facts" data-still><span>Software engineering</span><span>Intermediate</span><span>5 min</span></p>
+<h1>Writing for engineers</h1>
+<p class="lead">The higher you rise, the more you write. A clear page replaces ten meetings and still works when you’re asleep or gone.</p>
+<h2 id="four-kinds-of-documentation">Four kinds of documentation</h2>
+<p>The <strong>Diátaxis</strong> model. Mixing them is the usual reason why documentation doesn’t help.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Answers</th>
+<th>Form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tutorial</strong></td>
+<td>“I’m new, take me along”</td>
+<td>one safe path that works</td>
+</tr>
+<tr>
+<td><strong>How-to</strong></td>
+<td>“How do I do X?”</td>
+<td>steps, no theory</td>
+</tr>
+<tr>
+<td><strong>Reference</strong></td>
+<td>“What exactly does this parameter do?”</td>
+<td>complete, dry</td>
+</tr>
+<tr>
+<td><strong>Explanation</strong></td>
+<td>“Why is it like this?”</td>
+<td>background, trade-offs</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>README</strong> answers in the first ten lines: what is it, for whom, how do I start it?</p>
+<h2 id="the-design-document">The design document</h2>
+<p>Before a larger change, two to five pages:</p>
+<figure class="example"><figcaption><b>Text</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Text">Title, author, date, status
+1. Problem and goals. And what is NOT a goal
+2. Background a newcomer needs
+3. The proposal, with a drawing
+4. Alternatives, and why not
+5. Risks: security, data, operation, cost, how do we get back?
+6. Open questions</pre></figure>
+<p>The greatest value is in part 4. Whoever writes down only one solution hasn’t thought long enough. Changing a paragraph takes a minute, and changing a finished system takes months.</p>
+<h2 id="decisions-adr">Decisions: ADR</h2>
+<p>An <strong>architecture decision record</strong> is one page per decision, in the repository: <em>context, decision, consequences</em>. It is never changed, only replaced by a new one. In two years, somebody will ask “why on earth do we use X?” Here is the answer.</p>
+<h2 id="writing-clearly">Writing clearly</h2>
+<ul>
+<li>The most important thing first. Many read only the first paragraph.</li>
+<li>Short sentences, common words, one thought per paragraph.</li>
+<li>Active: “the worker deletes the file”, not “the file is deleted”. By whom?</li>
+<li>Say it concretely: “answers in 40 ms”, not “very fast”.</li>
+<li>An example is worth more than a definition.</li>
+<li>Remove the first draft’s introduction. It was for you, not for the reader.</li>
+</ul>
+<h2 id="asking-well">Asking well</h2>
+<p>Say what you want to achieve, what you tried, what you expected and what happened, with the exact message. While writing it down, you’ll solve a third of your questions yourself (<em>rubber duck</em>). And ask the actual question at once, instead of just “hi, do you have a minute?”</p>
+<h2 id="keeping-it-true">Keeping it true</h2>
+<p>Documentation lives next to the code and is changed in the same commit. Test examples automatically. Delete what is outdated: wrong documentation costs more than none.</p>
+<div class="remember"><p>Know which of the four kinds you’re writing. Put decisions and their reasons in the repository. The most important thing goes first.</p></div>
+<quick-check><p>Which section of a design document prevents the most later discussion?</p><ul><li>The title</li><li right>The alternatives, with reasons why they weren’t chosen</li><li>The list of files</li></ul><div>It shows that you looked at them, and it answers “why didn’t you simply…” before anyone asks.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://diataxis.fr/">Diátaxis</a></li><li><a href="https://developers.google.com/tech-writing">Google: Technical writing courses (free)</a></li><li><a href="https://www.industrialempathy.com/posts/design-docs-at-google/">Malte Ubl: Design docs at Google</a></li><li><a href="https://adr.github.io/">Architecture decision records</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../planning/"><small>Back</small>Planning, estimating and agile</a><a class="next-link on" href="../ai-coding-tools/"><small>Next</small>Working with AI</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

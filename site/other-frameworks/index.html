@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vue, Svelte, Angular, Solid · Learn</title>
+<meta name="description" content="The frameworks have become more alike. If you know one well, you can read the others after an afternoon. Here is the same counter in each.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Vue, Svelte, Angular, Solid · Promptuary Learn">
+<meta property="og:description" content="The frameworks have become more alike. If you know one well, you can read the others after an afternoon. Here is the same counter in each.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/other-frameworks/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/other-frameworks/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Vue, Svelte, Angular, Solid","description":"The frameworks have become more alike. If you know one well, you can read the others after an afternoon. Here is the same counter in each.","url":"https://learn.promptuary.in/other-frameworks/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT13M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="other-frameworks">
+<p class="facts" data-still><span>React and frameworks</span><span>Intermediate</span><span>13 min</span></p>
+<h1>Vue, Svelte, Angular, Solid</h1>
+<p class="lead">The frameworks have become more alike. If you know one well, you can read the others after an afternoon. Here is the same counter in each.</p>
+<h2 id="react">React</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React"><span class="k">function</span> Counter() {
+  <span class="k">const</span> [n, setN] = useState(<span class="n">0</span>);
+  <span class="k">const</span> double = n * <span class="n">2</span>;
+  <span class="k">return</span> <span class="d">&#60;button</span> onClick={() =&#62; setN(n + <span class="n">1</span>)}&#62;{n}, doubled {double}<span class="d">&#60;/button</span>&#62;;
+}</pre></figure>
+<p>The function runs again with every change.</p>
+<h2 id="vue">Vue</h2>
+<figure class="example"><figcaption><b>HTML</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTML"><span class="d">&#60;script</span> setup<span class="d">&#62;</span>
+import { ref, computed } from <span class="s">&#34;vue&#34;</span>;
+const n = ref(<span class="n">0</span>);
+const double = computed(() =<span class="d">&#62;</span> n.value * <span class="n">2</span>);
+<span class="d">&#60;/script</span><span class="d">&#62;</span>
+<span class="d">&#60;template</span><span class="d">&#62;</span><span class="d">&#60;button</span> @click=<span class="s">&#34;n++&#34;</span><span class="d">&#62;</span>{{ n }}, doubled {{ double }}<span class="d">&#60;/button</span><span class="d">&#62;</span><span class="d">&#60;/template</span><span class="d">&#62;</span></pre></figure>
+<p>The script runs <strong>once</strong>. Vue remembers who reads <code>n</code>.</p>
+<h2 id="svelte-5">Svelte 5</h2>
+<figure class="example"><figcaption><b>HTML</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTML, 238"><span class="d">&#60;script</span><span class="d">&#62;</span>
+  let n = $state(<span class="n">0</span>);
+  let double = $derived(n * <span class="n">2</span>);
+<span class="d">&#60;/script</span><span class="d">&#62;</span>
+<span class="d">&#60;button</span> onclick={() =<span class="d">&#62;</span> n++}<span class="d">&#62;</span>{n}, doubled {double}<span class="d">&#60;/button</span><span class="d">&#62;</span></pre></figure>
+<p>A compiler turns this into small, direct updates. Little is sent to the browser.</p>
+<h2 id="solid">Solid</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 239"><span class="k">function</span> Counter() {
+  <span class="k">const</span> [n, setN] = createSignal(<span class="n">0</span>);
+  <span class="k">const</span> double = () =&#62; n() * <span class="n">2</span>;
+  <span class="k">return</span> <span class="d">&#60;button</span> onClick={() =&#62; setN(n() + <span class="n">1</span>)}&#62;{n()}, doubled {double()}<span class="d">&#60;/button</span>&#62;;
+}</pre></figure>
+<p>It looks like React but runs once. Only the text that reads <code>n()</code> changes.</p>
+<h2 id="angular">Angular</h2>
+<figure class="example"><figcaption><b>TypeScript</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: TypeScript">@Component({ selector: <span class="s">&#34;app-counter&#34;</span>, template: <span class="s">`&#60;button (click)=&#34;n.set(n() + 1)&#34;&#62;{{ n() }}, doubled {{ double() }}&#60;/button&#62;`</span> })
+<span class="k">export</span> <span class="k">class</span> Counter {
+  n = signal(<span class="n">0</span>);
+  double = computed(() =&#62; <span class="k">this</span>.n() * <span class="n">2</span>);
+}</pre></figure>
+<p>A complete set: routing, forms, HTTP, dependency injection and tests, with one way to do things. Large companies like it.</p>
+<h2 id="signals-in-thirty-lines">Signals in thirty lines</h2>
+<p>All but React share this mechanism. It isn’t magic:</p>
+<figure class="example"><figcaption><b>A tiny signal library</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A tiny signal library"><span class="k">let</span> reader = <span class="k">null</span>;
+<span class="k">function</span> signal(value) {
+  <span class="k">const</span> readers = <span class="k">new</span> Set();
+  <span class="k">return</span> [() =&#62; { <span class="k">if</span> (reader) readers.add(reader); <span class="k">return</span> value; },
+          (v) =&#62; { value = v; [...readers].forEach((r) =&#62; r()); }];
+}
+<span class="k">function</span> effect(fn) { <span class="k">const</span> run = () =&#62; { reader = run; fn(); reader = <span class="k">null</span>; }; run(); }
+
+<span class="k">const</span> [n, setN] = signal(<span class="n">1</span>), [name, setName] = signal(<span class="s">&#34;Ada&#34;</span>);
+effect(() =&#62; console.log(<span class="s">&#34;count is&#34;</span>, n()));
+effect(() =&#62; console.log(<span class="s">&#34;name is&#34;</span>, name()));
+setN(<span class="n">2</span>);                      <span class="m">// only the first effect runs again</span></pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A tiny signal library">count is 1
+name is Ada
+count is 2</pre></figure>
+<p>While an effect runs, every signal that it reads writes down its name.</p>
+<h2 id="how-to-choose">How to choose</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Strong at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>React</td>
+<td>largest ecosystem and job market, native apps with React Native</td>
+</tr>
+<tr>
+<td>Vue</td>
+<td>gentle start, good defaults</td>
+</tr>
+<tr>
+<td>Svelte</td>
+<td>little code, small bundles</td>
+</tr>
+<tr>
+<td>Angular</td>
+<td>large teams, everything included</td>
+</tr>
+<tr>
+<td>Solid</td>
+<td>speed</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ask: what does the team know, which libraries do we need, who will maintain it? The differences in speed rarely decide.</p>
+<div class="remember"><p>React runs again and compares. The others remember who reads what. The concepts, that is components, state, derived values and effects, are the same.</p></div>
+<quick-check><p>In Vue and Solid, the component function runs once. How does the page still change?</p><ul><li>It is reloaded</li><li right>Each value knows which parts of the page read it, and updates only those</li><li>A timer checks the values</li></ul><div>That is the idea of signals: reading subscribes you, writing tells the subscribers.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://stateofjs.com/en-US">State of JavaScript survey</a></li><li><a href="https://vuejs.org/guide/extras/reactivity-in-depth.html">Vue: Reactivity in depth</a></li><li><a href="https://svelte.dev/tutorial/svelte/welcome-to-svelte">Svelte tutorial</a></li><li><a href="https://angular.dev/guide/signals">Angular: Signals</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../react-performance/"><small>Back</small>Making React fast</a><a class="next-link on" href="../web-performance/"><small>Next</small>Fast pages</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

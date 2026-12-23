@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logs, metrics and traces · Learn</title>
+<meta name="description" content="“The site is slow.” For whom? Since when? Which part? A system is observable if you can answer such questions without shipping new code.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Logs, metrics and traces · Promptuary Learn">
+<meta property="og:description" content="“The site is slow.” For whom? Since when? Which part? A system is observable if you can answer such questions without shipping new code.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/observability/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/observability/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Logs, metrics and traces","description":"“The site is slow.” For whom? Since when? Which part? A system is observable if you can answer such questions without shipping new code.","url":"https://learn.promptuary.in/observability/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="observability">
+<p class="facts" data-still><span>DevOps and reliability</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Logs, metrics and traces</h1>
+<p class="lead">“The site is slow.” For whom? Since when? Which part? A system is <strong>observable</strong> if you can answer such questions without shipping new code.</p>
+<h2 id="three-signals">Three signals</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Answers</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Metrics</strong></td>
+<td>how much, how often, how fast?</td>
+<td>low, constant</td>
+</tr>
+<tr>
+<td><strong>Traces</strong></td>
+<td>where in the chain was the time lost?</td>
+<td>medium, take samples</td>
+</tr>
+<tr>
+<td><strong>Logs</strong></td>
+<td>what exactly happened with this one?</td>
+<td>grows with traffic</td>
+</tr>
+</tbody>
+</table></div>
+<p>The typical path: a <em>metric</em> raises the alarm, a <em>trace</em> shows the place, a <em>log</em> explains it. All three carry the same <strong>trace id</strong>.</p>
+<h2 id="what-to-measure">What to measure</h2>
+<p>For services, <strong>RED</strong>: <em>rate</em> (requests per second), <em>errors</em>, <em>duration</em>.
+For resources, <strong>USE</strong>: <em>utilisation</em>, <em>saturation</em> (what is waiting?), <em>errors</em>.
+Google’s four golden signals are nearly the same: latency, traffic, errors, saturation.</p>
+<h2 id="never-the-average">Never the average</h2>
+<figure class="example"><figcaption><b>What the average hides</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: What the average hides"><span class="k">import</span> random
+rng = random.Random(<span class="n">2</span>)
+ms = sorted([rng.gauss(<span class="n">80</span>, <span class="n">10</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">970</span>)] + [rng.uniform(<span class="n">2000</span>, <span class="n">4000</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">30</span>)])
+q = <span class="k">lambda</span> p: ms[int(len(ms) * p)]
+print(<span class="s">f&#34;average {sum(ms) / len(ms):.0f} ms | p50 {q(.5):.0f} | p95 {q(.95):.0f} | p99 {q(.99):.0f}&#34;</span>)
+print(<span class="s">f&#34;a page with 40 such calls hits a slow one in {1 - 0.97 ** 40:.0%} of cases&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: What the average hides">average 165 ms | p50 80 | p95 100 | p99 3290
+a page with 40 such calls hits a slow one in 70% of cases</pre></figure>
+<p>Use <strong>percentiles</strong>: p99 = “99% were faster”. And you can’t average percentiles of several servers. Therefore, histograms are stored, which can be added up.</p>
+<live-chart name="percentiles" heading="Average and percentiles"><noscript><p>Average and percentiles: this chart needs JavaScript.</p></noscript></live-chart>
+<h2 id="traces">Traces</h2>
+<step-diagram name="trace" heading="One request through four services"><noscript><p><b>One request through four services</b></p><ol><li>A request took 820 ms. Why? At the entrance, it was given a <b>trace id</b>.</li><li>It travels in the header from service to service.</li><li>The database needed 12 ms. It isn't that.</li><li>The price service: 760 ms. Found.</li><li>Then look at the <b>logs</b> with this id: &quot;waiting for connection&quot;. Its pool was full.</li></ol></noscript></step-diagram>
+<p>Each step is a <strong>span</strong> with start, duration and parent. At a glance, you see 40 database queries in a row, or that somebody waits for a slow partner.</p>
+<p>The trace id travels in the header <code>traceparent</code>. <strong>OpenTelemetry</strong> is the open standard for all three signals: instrument once, and send it to Grafana, Datadog, Honeycomb or others.</p>
+<h2 id="cardinality">Cardinality</h2>
+<p>Each combination of labels is its own time series. <code>method × status × route</code> is a few hundred. Add <code>user_id</code>, and it’s millions, and your metrics system falls over. Things with many values belong in traces and logs.</p>
+<h2 id="alarms-that-nobody-hates">Alarms that nobody hates</h2>
+<ul>
+<li>Alert on what <strong>users feel</strong> (errors, slowness), not on “processor at 90%”.</li>
+<li>Every alarm at night requires action <em>now</em>. Otherwise it’s a ticket for tomorrow.</li>
+<li>Every alarm links to a <strong>runbook</strong>: what does it mean, what do I check, what can I do?</li>
+<li>If the same one comes three times without consequences, delete it. People who get too many alarms overlook the real one.</li>
+</ul>
+<p>And ask from outside too: a small check from another place, “can one buy something?”, notices what your own systems don’t.</p>
+<div class="remember"><p>Metrics raise the alarm, traces show where, logs explain. Percentiles rather than averages, and alarms only for what users feel.</p></div>
+<quick-check><p>p50 is 80 ms, p99 is 3 seconds. What do you say?</p><ul><li>All is well, the average is low</li><li right>One request in a hundred is very slow, and as pages make many requests, many visitors feel it</li><li>The measurement is wrong</li></ul><div>With 40 requests per page, about a third of pages hit at least one from the slowest hundredth.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE book: Monitoring distributed systems</a></li><li><a href="https://opentelemetry.io/docs/concepts/">OpenTelemetry: Concepts</a></li><li><a href="https://prometheus.io/docs/practices/histograms/">Prometheus: Histograms and summaries</a></li><li><a href="https://www.brendangregg.com/usemethod.html">Brendan Gregg: The USE method</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../deployment-strategies/"><small>Back</small>Deploying without fear</a><a class="next-link on" href="../slos/"><small>Next</small>Service levels and error budgets</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

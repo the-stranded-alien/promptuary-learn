@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Databases, queues and other building blocks · Learn</title>
+<meta name="description" content="The greatest advantage of the cloud isn’t renting machines but not having to run a database at three in the morning.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Databases, queues and other building blocks · Promptuary Learn">
+<meta property="og:description" content="The greatest advantage of the cloud isn’t renting machines but not having to run a database at three in the morning.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/managed-services/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/managed-services/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Databases, queues and other building blocks","description":"The greatest advantage of the cloud isn’t renting machines but not having to run a database at three in the morning.","url":"https://learn.promptuary.in/managed-services/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="managed-services">
+<p class="facts" data-still><span>Cloud</span><span>Intermediate</span><span>7 min</span></p>
+<h1>Databases, queues and other building blocks</h1>
+<p class="lead">The greatest advantage of the cloud isn’t renting machines but not having to run a database at three in the morning.</p>
+<h2 id="managed-databases">Managed databases</h2>
+<p>You get backups, updates, failover and monitoring. You still have to do: schema, indexes, queries, connection limits, and the test that a restore works.</p>
+<ul>
+<li><strong>RDS, Cloud SQL:</strong> ordinary PostgreSQL or MySQL, run by somebody else. The sensible default.</li>
+<li><strong>Aurora, AlloyDB, Neon:</strong> separate compute from storage. Replicas share the same storage, so they’re created quickly and lag very little.</li>
+<li><strong>DynamoDB, Firestore, Cosmos DB:</strong> no servers visible at all, and the bill goes by access. Excellent if you know your <a href="../nosql-families/">access patterns</a> in advance.</li>
+</ul>
+<step-diagram name="storage-compute" heading="Compute here, storage there"><noscript><p><b>Compute here, storage there</b></p><ol><li>The database server sends only its <b>log</b> to a distributed storage.</li><li>A reader uses the same storage. Nothing has to be copied.</li><li>If the writer fails, no data is lost …</li><li>… and a reader can take over within seconds.</li><li>The storage backs itself up continuously.</li></ol></noscript></step-diagram>
+<h2 id="queues-and-events">Queues and events</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Pattern</th>
+<th>After reading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SQS, Pub/Sub</strong> queue</td>
+<td>one message, one worker</td>
+<td>gone</td>
+</tr>
+<tr>
+<td><strong>SNS, EventBridge</strong> topic</td>
+<td>one message to all who are interested</td>
+<td>gone</td>
+</tr>
+<tr>
+<td><strong>Kinesis, managed Kafka</strong> stream</td>
+<td>many readers, in order</td>
+<td>stays for days</td>
+</tr>
+</tbody>
+</table></div>
+<p>The typical combination: one <strong>topic</strong>, and behind it a separate <strong>queue</strong> per receiver. If one receiver is down, its queue simply fills up, and the others notice nothing.</p>
+<h2 id="other-blocks">Other blocks</h2>
+<ul>
+<li><strong>API gateway:</strong> login, limits and routing in front of your services.</li>
+<li><strong>Secrets and keys:</strong> Secrets Manager, KMS.</li>
+<li><strong>Workflows:</strong> Step Functions, for processes with waiting and repeats.</li>
+<li><strong>Mail, search, maps, identity:</strong> there’s something for everything.</li>
+</ul>
+<h2 id="buy-or-build-yourself">Buy or build yourself?</h2>
+<figure class="example"><figcaption><b>A rough calculation</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A rough calculation">hours_per_month, rate = <span class="n">12</span>, <span class="n">80</span>                      <span class="m"># care for your own database: updates, backups, alarms</span>
+own = <span class="n">150</span> + hours_per_month * rate                  <span class="m"># machine + working time</span>
+managed = <span class="n">400</span>
+print(<span class="s">f&#34;your own: about €{own} a month, managed: about €{managed}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A rough calculation">your own: about €1110 a month, managed: about €400</pre></figure>
+<p>The machine is cheaper, the time isn’t. This turns around when you have <em>many</em> and a team for them.</p>
+<h2 id="lock-in">Lock-in</h2>
+<p>Fear of dependence often leads to building everything yourself. Look at it soberly: <em>what would it cost to leave?</em></p>
+<ul>
+<li>PostgreSQL as a service: a day or a few. Low.</li>
+<li>S3: many others speak the same API. Low.</li>
+<li>DynamoDB, Step Functions, a hundred Lambda functions: rewriting. High.</li>
+</ul>
+<p>High can be right if the gain is large. Decide on purpose. “Multi-cloud for safety” usually doubles the effort and leaves you with only what both can do.</p>
+<div class="remember"><p>Leave the running of databases and queues to others as long as you’re small. Calculate with working time, and know the price of leaving.</p></div>
+<quick-check><p>One event should inform mail, stock and statistics, and a failure in one mustn’t affect the others. What do you build?</p><ul><li>One queue for all three</li><li right>One topic, with a queue of its own for each receiver</li><li>Three direct calls</li></ul><div>In a shared queue, each message would reach only one. Direct calls hang when one of them hangs.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.amazon.science/publications/amazon-aurora-design-considerations-for-high-throughput-cloud-native-relational-databases">Amazon Aurora: Design considerations for high throughput cloud-native relational databases</a></li><li><a href="https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html">AWS: Fanout to Amazon SQS queues</a></li><li><a href="https://martinfowler.com/articles/oss-lockin.html">Gregor Hohpe: Don't get locked up into avoiding lock-in</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../cloud-iam/"><small>Back</small>Identity and permissions</a><a class="next-link on" href="../high-availability/"><small>Next</small>Availability and disasters</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

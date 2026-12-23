@@ -1,6 +1,7 @@
 // What is special about this course. Everything in kit/ is shared and copied from ../learn-kit: never edit it here.
-export const APP_VERSION = "0.5";
+export const APP_VERSION = "0.6";
 export const RELEASES = [
+  { version: "0.6", date: "2026-12-24", notes: ["Every lesson has its own address, so you can share it and find it by searching", "Old links still open the right lesson, and Back returns to where you were reading", "Lessons can be read without a connection, and also without JavaScript"] },
   { version: "0.5", date: "2026-12-24", notes: ["Your library: where you stopped, what you saved and what you have done", "Mark a lesson as done, or not done, whenever you like", "A backup now holds your library and settings, and shows what is inside before you add it"] },
   { version: "0.4", date: "2026-12-23", notes: ["Sepia, a warm theme for long reading", "Settings has new sections: Accessibility, Features and App", "Choose the column width, straight edges, and the voice and speed of Listen", "Reset my settings, in Storage, with Undo"], open: ["appearance", "Choose your theme"] },
   { version: "0.3", date: "2026-12-23", notes: ["A calmer look that is easier on the eyes when you read for long", "The look you know is still there: choose Bold in Settings, Appearance"], open: ["appearance", "Choose your look"] },

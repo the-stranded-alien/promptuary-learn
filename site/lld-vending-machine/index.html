@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a vending machine · Learn</title>
+<meta name="description" content="Put in coins, choose, receive the goods and change. The appeal lies in the phases: in each, other things are allowed. This is a task for a state machine.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design a vending machine · Promptuary Learn">
+<meta property="og:description" content="Put in coins, choose, receive the goods and change. The appeal lies in the phases: in each, other things are allowed. This is a task for a state machine.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/lld-vending-machine/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/lld-vending-machine/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design a vending machine","description":"Put in coins, choose, receive the goods and change. The appeal lies in the phases: in each, other things are allowed. This is a task for a state machine.","url":"https://learn.promptuary.in/lld-vending-machine/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="lld-vending-machine">
+<p class="facts" data-still><span>Low-level design: worked problems</span><span>Intermediate</span><span>8 min</span></p>
+<h1>Design a vending machine</h1>
+<p class="lead">Put in coins, choose, receive the goods and change. The appeal lies in the <em>phases</em>: in each, other things are allowed. This is a task for a state machine.</p>
+<h2 id="the-questions">The questions</h2>
+<ul>
+<li>Coins only? <em>Yes. Cards later.</em></li>
+<li>Change? <em>Yes, from the coins inside. If it can’t give change, it refuses.</em></li>
+<li>Cancel? <em>At any time before the goods are given out.</em></li>
+</ul>
+<h2 id="states">States</h2>
+<step-diagram name="vending" heading="What is allowed when"><noscript><p><b>What is allowed when</b></p><ol><li>In <b>Idle</b>, you can only insert money. Choosing is refused.</li><li>With the first coin, the state changes.</li><li>More coins: the state remains.</li><li>Cancelling gives everything back.</li><li>Choosing: enough money? In stock? Change possible? <b>Everything</b> is checked first.</li><li>Only then does anything change, and it's idle again.</li></ol></noscript></step-diagram>
+<h2 id="the-code">The code</h2>
+<figure class="example"><figcaption><b>States as objects</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: States as objects"><span class="k">from</span> collections <span class="k">import</span> Counter
+
+<span class="k">class</span> Refused(Exception): <span class="k">pass</span>
+
+<span class="k">class</span> Idle:
+    <span class="k">def</span> insert(self, m, coin): m.paid.append(coin); m.state = HasMoney()
+    <span class="k">def</span> choose(self, m, code): <span class="k">raise</span> Refused(<span class="s">&#34;insert money first&#34;</span>)
+    <span class="k">def</span> cancel(self, m): <span class="k">return</span> []
+<span class="k">class</span> HasMoney:
+    <span class="k">def</span> insert(self, m, coin): m.paid.append(coin)
+    <span class="k">def</span> cancel(self, m):
+        back, m.paid, m.state = m.paid, [], Idle()
+        <span class="k">return</span> back
+    <span class="k">def</span> choose(self, m, code):
+        name, price, left = m.shelf.get(code) <span class="k">or</span> (<span class="k">None</span>, <span class="n">0</span>, <span class="n">0</span>)
+        <span class="k">if</span> <span class="k">not</span> left: <span class="k">raise</span> Refused(<span class="s">f&#34;{code} is sold out&#34;</span>)
+        <span class="k">if</span> sum(m.paid) &#60; price: <span class="k">raise</span> Refused(<span class="s">f&#34;{price - sum(m.paid)} cents missing&#34;</span>)
+        coins = m.coins + Counter(m.paid)
+        change = make_change(sum(m.paid) - price, coins)
+        <span class="k">if</span> change <span class="k">is</span> <span class="k">None</span>: <span class="k">raise</span> Refused(<span class="s">&#34;can&#39;t give change&#34;</span>)
+        m.coins = coins - Counter(change)                     <span class="m"># only now does anything change</span>
+        m.shelf[code] = (name, price, left - <span class="n">1</span>)
+        m.paid, m.state = [], Idle()
+        <span class="k">return</span> name, change
+
+<span class="k">def</span> make_change(amount, coins):
+    best = {<span class="n">0</span>: []}                                            <span class="m"># amount → fewest coins, with a limited supply</span>
+    <span class="k">for</span> value <span class="k">in</span> sorted(coins, reverse=<span class="k">True</span>):
+        <span class="k">for</span> _ <span class="k">in</span> range(coins[value]):
+            <span class="k">for</span> a <span class="k">in</span> sorted(best, reverse=<span class="k">True</span>):
+                b = a + value
+                <span class="k">if</span> b &#60;= amount <span class="k">and</span> (b <span class="k">not</span> <span class="k">in</span> best <span class="k">or</span> len(best[a]) + <span class="n">1</span> &#60; len(best[b])): best[b] = best[a] + [value]
+    <span class="k">return</span> best.get(amount)
+
+<span class="k">class</span> Machine:
+    <span class="k">def</span> __init__(self, shelf, coins): self.shelf, self.coins, self.paid, self.state = shelf, Counter(coins), [], Idle()
+    <span class="k">def</span> insert(self, coin):
+        <span class="k">if</span> coin <span class="k">not</span> <span class="k">in</span> (<span class="n">5</span>, <span class="n">10</span>, <span class="n">20</span>, <span class="n">50</span>, <span class="n">100</span>, <span class="n">200</span>): <span class="k">raise</span> Refused(<span class="s">&#34;unknown coin&#34;</span>)
+        self.state.insert(self, coin)
+    <span class="k">def</span> choose(self, code): <span class="k">return</span> self.state.choose(self, code)
+    <span class="k">def</span> cancel(self): <span class="k">return</span> self.state.cancel(self)
+
+m = Machine({<span class="s">&#34;A1&#34;</span>: (<span class="s">&#34;Tea&#34;</span>, <span class="n">130</span>, <span class="n">1</span>), <span class="s">&#34;A2&#34;</span>: (<span class="s">&#34;Water&#34;</span>, <span class="n">90</span>, <span class="n">5</span>)}, {<span class="n">20</span>: <span class="n">3</span>, <span class="n">50</span>: <span class="n">1</span>})
+<span class="k">def</span> attempt(f, *a):
+    <span class="k">try</span>: print(f(*a))
+    <span class="k">except</span> Refused <span class="k">as</span> e: print(<span class="s">&#34;refused:&#34;</span>, e)
+attempt(m.choose, <span class="s">&#34;A1&#34;</span>)
+m.insert(<span class="n">100</span>); attempt(m.choose, <span class="s">&#34;A1&#34;</span>)
+m.insert(<span class="n">100</span>); attempt(m.choose, <span class="s">&#34;A1&#34;</span>)
+m.insert(<span class="n">100</span>); attempt(m.choose, <span class="s">&#34;A1&#34;</span>); attempt(m.cancel)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: States as objects">refused: insert money first
+refused: 30 cents missing
+('Tea', [50, 20])
+refused: A1 is sold out
+[100]</pre></figure>
+<p>The third attempt had 200 cents, and 70 were given back as 50 + 20.</p>
+<h2 id="why-like-this">Why like this?</h2>
+<ul>
+<li><strong>Check everything, then change everything.</strong> If change isn’t possible, nothing has happened yet. It’s a small transaction.</li>
+<li>Change with <strong>limited</strong> coins is a real little algorithm. The greedy way, “always the largest”, fails: for 60 with coins 50, 20, 20, 20, it takes 50 and gets stuck. Three twenties would have worked.</li>
+<li>Each state contains only what is possible in it. A new state such as “maintenance” is a new class.</li>
+</ul>
+<h2 id="is-it-too-much">Is it too much?</h2>
+<p>With two states, <code>if self.paid:</code> would do as well. The state pattern pays off from three or four states with different behaviour. In an interview, say that you know both, and why you choose one.</p>
+<div class="remember"><p>Give each phase its own object. Check first, change afterwards. Change with limited coins needs more than greedy.</p></div>
+<quick-check><p>The machine can’t give change. When must it notice?</p><ul><li>After giving out the goods</li><li right>Before anything is changed</li><li>It doesn’t matter</li></ul><div>Otherwise the drink is gone and the customer’s money too, and it would have to undo everything.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://refactoring.guru/design-patterns/state">Refactoring.Guru: State</a></li><li><a href="https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/vending-machine.md">Awesome Low Level Design: Vending machine</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../lld-lru-cache/"><small>Back</small>Design an LRU cache</a><a class="next-link on" href="../lld-elevator/"><small>Next</small>Design a lift</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding out why it is slow · Learn</title>
+<meta name="description" content="People are bad at guessing where a program spends its time. A profiler measures it. Always measure first.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Finding out why it is slow · Promptuary Learn">
+<meta property="og:description" content="People are bad at guessing where a program spends its time. A profiler measures it. Always measure first.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/profiling/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/profiling/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Finding out why it is slow","description":"People are bad at guessing where a program spends its time. A profiler measures it. Always measure first.","url":"https://learn.promptuary.in/profiling/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="profiling">
+<p class="facts" data-still><span>The developer’s tools</span><span>Intermediate</span><span>7 min</span></p>
+<h1>Finding out why it is slow</h1>
+<p class="lead">People are bad at guessing where a program spends its time. A profiler measures it. Always measure first.</p>
+<h2 id="profile-then-change">Profile, then change</h2>
+<figure class="example"><figcaption><b>Where does the time go?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Where does the time go?"><span class="k">import</span> cProfile, io, pstats
+
+<span class="k">def</span> has_duplicates(items):
+    seen = []                        <span class="m"># the mistake: a list</span>
+    <span class="k">for</span> x <span class="k">in</span> items:
+        <span class="k">if</span> x <span class="k">in</span> seen: <span class="k">return</span> <span class="k">True</span>
+        seen.append(x)
+    <span class="k">return</span> <span class="k">False</span>
+
+<span class="k">def</span> load(): <span class="k">return</span> [i * <span class="n">7</span> <span class="k">for</span> i <span class="k">in</span> range(<span class="n">3000</span>)]
+<span class="k">def</span> main(): <span class="k">return</span> has_duplicates(load())
+
+profile = cProfile.Profile()
+profile.runcall(main)
+stats = pstats.Stats(profile)
+slowest = max((v[<span class="n">2</span>], k[<span class="n">2</span>]) <span class="k">for</span> k, v <span class="k">in</span> stats.stats.items())
+print(<span class="s">&#34;most of the time is spent in:&#34;</span>, slowest[<span class="n">1</span>])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Where does the time go?">most of the time is spent in: has_duplicates</pre></figure>
+<p>Now you know what to change: <code>seen = set()</code>. Without measuring, you might have “optimised” <code>load</code>.</p>
+<h2 id="kinds-of-tools">Kinds of tools</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which function uses the processor?</td>
+<td>A sampling profiler: <code>py-spy</code>, <code>perf</code>, the Chrome performance panel</td>
+</tr>
+<tr>
+<td>Who calls it?</td>
+<td>A <strong>flame graph</strong></td>
+</tr>
+<tr>
+<td>Who uses the memory?</td>
+<td>A heap profiler: <code>tracemalloc</code>, heap snapshots in the browser</td>
+</tr>
+<tr>
+<td>Which calls to the system or disk?</td>
+<td><code>strace</code>, <code>dtrace</code></td>
+</tr>
+<tr>
+<td>Which step of a request is slow across services?</td>
+<td><a href="../observability/">Tracing</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>In a <strong>flame graph</strong>, each bar is a function and its width is the share of time. Look for wide bars at the top. The height only shows how deep the calls go.</p>
+<h2 id="is-it-computing-or-waiting">Is it computing or waiting?</h2>
+<p>If the processor is busy, look at the code. If it is idle, the program is <em>waiting</em>: for the disk, the network, a database, a lock. A faster algorithm doesn’t help a program that sends 200 database queries one after another. In web applications, waiting is the usual answer.</p>
+<h2 id="measure-honestly">Measure honestly</h2>
+<ul>
+<li>Test with <strong>realistic data</strong>. Everything is fast with ten rows.</li>
+<li>Repeat, and look at the spread, not one number.</li>
+<li>Watch the <strong>slow tail</strong>: the 99th percentile, not the average. If a page makes 50 calls, one of them is nearly always in the slowest two percent.</li>
+<li>Change one thing, measure again, and keep the change only if it helped.</li>
+</ul>
+<h2 id="amdahl-s-law">Amdahl’s law</h2>
+<p>If a part takes 20 percent of the time, making it a hundred times faster saves at most 20 percent.</p>
+<div class="maths" tabindex="0" role="region" aria-label="Formula 1"><math display="block" class="tml-display" style="display:block math;"><mrow><mtext>speed-up</mtext><mo>=</mo><mfrac><mn>1</mn><mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mi>p</mi><mi>/</mi><mi>s</mi></mrow></mfrac></mrow></math></div>
+<p>Here <span class="m"><math><mi>p</mi></math></span> is the share you improve and <span class="m"><math><mi>s</mi></math></span> is how much faster it gets. Work on the biggest share first. The same law limits what more processors can bring:</p>
+<live-chart name="amdahl" heading="How much faster can it get?"><noscript><p>How much faster can it get?: this chart needs JavaScript.</p></noscript></live-chart>
+<div class="remember"><p>Measure, find the widest bar, change it, measure again. First ask whether the program computes or waits.</p></div>
+<quick-check><p>A function takes 5% of the run time. You make it 10 times faster. How much faster is the program?</p><ul><li>About 10 times</li><li>About 50%</li><li right>Less than 5%</li></ul><div>At most 5 percent can be saved, and here 4.5. The other 95 percent is where the work is.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.brendangregg.com/flamegraphs.html">Brendan Gregg: Flame graphs</a></li><li><a href="https://docs.python.org/3/library/profile.html">Python docs: The Python profilers</a></li><li><a href="https://www.brendangregg.com/usemethod.html">Brendan Gregg: The USE method</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../build-systems/"><small>Back</small>Builds and dependencies</a><a class="next-link on" href="../logic/"><small>Next</small>Logic</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

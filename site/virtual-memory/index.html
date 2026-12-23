@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual memory · Learn</title>
+<meta name="description" content="Every process believes it has all addresses for itself, starting near zero. None of these addresses is real. The hardware translates each one, and this trick…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Virtual memory · Promptuary Learn">
+<meta property="og:description" content="Every process believes it has all addresses for itself, starting near zero. None of these addresses is real. The hardware translates each one, and this trick…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/virtual-memory/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/virtual-memory/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Virtual memory","description":"Every process believes it has all addresses for itself, starting near zero. None of these addresses is real. The hardware translates each one, and this trick solves several problems at once.","url":"https://learn.promptuary.in/virtual-memory/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="virtual-memory">
+<p class="facts" data-still><span>Operating systems</span><span>Intermediate</span><span>7 min</span></p>
+<h1>Virtual memory</h1>
+<p class="lead">Every process believes it has all addresses for itself, starting near zero. None of these addresses is real. The hardware translates each one, and this trick solves several problems at once.</p>
+<h2 id="pages">Pages</h2>
+<p>Memory is divided into <strong>pages</strong> of 4 KB (16 KB on Apple’s chips). Each process has a <strong>page table</strong>: virtual page 5 is in physical frame 912, and so on. The processor looks it up for every access.</p>
+<step-diagram name="virtual-memory" heading="From a virtual address to a real one"><noscript><p><b>From a virtual address to a real one</b></p><ol><li>Each program has its own, imaginary addresses. They must be translated.</li><li>Usually the answer is in the TLB, and it costs nothing.</li><li>If not, the hardware looks in the page table in memory.</li><li>The answer is remembered for next time.</li><li>If the page isn't in memory at all, that's a <b>page fault</b>: the system fetches it.</li><li>Another program's page 7 leads elsewhere. That's why programs can't disturb each other.</li></ol></noscript></step-diagram>
+<figure class="example"><figcaption><b>Translate an address</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Translate an address">PAGE = <span class="n">4096</span>
+table = {<span class="n">0</span>: <span class="n">912</span>, <span class="n">1</span>: <span class="n">37</span>, <span class="n">5</span>: <span class="n">400</span>}          <span class="m"># virtual page → physical frame</span>
+
+<span class="k">def</span> translate(address):
+    page, offset = divmod(address, PAGE)
+    <span class="k">if</span> page <span class="k">not</span> <span class="k">in</span> table: <span class="k">return</span> <span class="s">f&#34;{address:&#62;6}: page fault, page {page} isn&#39;t there&#34;</span>
+    <span class="k">return</span> <span class="s">f&#34;{address:&#62;6}: page {page}, offset {offset} → {table[page] * PAGE + offset}&#34;</span>
+
+<span class="k">for</span> a <span class="k">in</span> (<span class="n">10</span>, <span class="n">5000</span>, <span class="n">20500</span>, <span class="n">9000</span>): print(translate(a))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Translate an address">    10: page 0, offset 10 → 3735562
+  5000: page 1, offset 904 → 152456
+ 20500: page 5, offset 20 → 1638420
+  9000: page fault, page 2 isn't there</pre></figure>
+<h2 id="what-it-gives-us">What it gives us</h2>
+<ul>
+<li><strong>Isolation:</strong> a process can’t even name another’s memory.</li>
+<li><strong>Sharing:</strong> the same library is in memory once and appears in many processes.</li>
+<li><strong>More than there is:</strong> pages that nobody uses can be on the disk (<strong>swap</strong>).</li>
+<li><strong>Laziness:</strong> ask for 10 GB, and get real memory only when you touch it.</li>
+<li><strong>Files as memory:</strong> <code>mmap</code> makes a file look like an array. Pages are loaded when you read them.</li>
+</ul>
+<h2 id="the-tlb">The TLB</h2>
+<p>Looking up a table for every access would double the work. So the processor remembers recent translations in a small, fast cache: the <strong>TLB</strong>. Programs that jump over a large area miss it often. <strong>Huge pages</strong> (2 MB or 1 GB) help databases and virtual machines, because one entry covers more.</p>
+<h2 id="page-faults">Page faults</h2>
+<p>If a page isn’t in memory, the processor calls the kernel. That is a <strong>page fault</strong>, and usually nothing bad:</p>
+<ul>
+<li>first use of fresh memory: give a page of zeros,</li>
+<li>on disk: load it, which takes about 100 µs or more,</li>
+<li>not allowed at all: a <strong>segmentation fault</strong>, and the program ends.</li>
+</ul>
+<h2 id="running-out">Running out</h2>
+<p>When memory gets tight, the kernel throws out pages. If it must throw out what will be needed a moment later, the machine does nothing but move pages. That is <strong>thrashing</strong>: the disk is busy, and everything stands still.</p>
+<p>Linux promises more memory than it has (<strong>overcommit</strong>), because programs rarely use all they ask for. When the promise breaks, the <strong>OOM killer</strong> ends a process, usually the largest. In containers, the limit is enforced in the same way. If your service disappears with exit code 137 and no message in the log, it was killed for using too much memory.</p>
+<div class="remember"><p>Virtual addresses give isolation, sharing and lazy loading. The TLB makes it fast. Page faults are normal, thrashing isn’t.</p></div>
+<quick-check><p>Two processes both print the address 0x5000 of a variable, with different values. How?</p><ul><li>One of them is wrong</li><li right>Each has its own page table, so the same address leads to different places</li><li>They share the variable</li></ul><div>Addresses are private to a process. The hardware sends them to different physical frames.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf">OSTEP: Paging and faster translations</a></li><li><a href="https://jvns.ca/blog/2014/12/14/fun-with-threads/">Julia Evans: What is a page fault? (memory posts)</a></li><li><a href="https://docs.kernel.org/admin-guide/mm/concepts.html">Linux kernel docs: Memory management concepts</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../scheduling/"><small>Back</small>Who runs next?</a><a class="next-link on" href="../threads-and-locks/"><small>Next</small>Threads and locks</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

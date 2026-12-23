@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estimating · Learn</title>
+<meta name="description" content="Five minutes of arithmetic tells you whether you need one server or a thousand. It isn’t about accuracy, only about the number of zeros.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Estimating · Promptuary Learn">
+<meta property="og:description" content="Five minutes of arithmetic tells you whether you need one server or a thousand. It isn’t about accuracy, only about the number of zeros.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/estimation/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/estimation/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Estimating","description":"Five minutes of arithmetic tells you whether you need one server or a thousand. It isn’t about accuracy, only about the number of zeros.","url":"https://learn.promptuary.in/estimation/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="estimation">
+<p class="facts" data-still><span>System design: the building blocks</span><span>Beginner</span><span>7 min</span></p>
+<h1>Estimating</h1>
+<p class="lead">Five minutes of arithmetic tells you whether you need one server or a thousand. It isn’t about accuracy, only about the number of zeros.</p>
+<h2 id="numbers-to-remember">Numbers to remember</h2>
+<ul>
+<li>A day has about <strong>100,000 seconds</strong> (86,400).</li>
+<li>1 million per day ≈ <strong>12 per second</strong>. The peak is two to ten times as high.</li>
+<li>1 KB × 1 million = 1 GB. 1 KB × 1 billion = 1 TB.</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr>
+<th>One server can, roughly</th>
+<td></td>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web application</td>
+<td>1,000 to 10,000 requests/s</td>
+</tr>
+<tr>
+<td>PostgreSQL, simple queries</td>
+<td>10,000 to 50,000 reads/s, several thousand writes/s</td>
+</tr>
+<tr>
+<td>Redis</td>
+<td>100,000 operations/s</td>
+</tr>
+<tr>
+<td>Kafka broker</td>
+<td>hundreds of MB/s</td>
+</tr>
+<tr>
+<td>Open WebSocket connections</td>
+<td>100,000 and more</td>
+</tr>
+</tbody>
+</table></div>
+<p>Today’s machines are large: 100 cores, terabytes of memory, SSDs with millions of operations per second. Many “big data” problems fit on one of them.</p>
+<live-chart name="latency-map" heading="How long things take"><noscript><p>How long things take: this chart needs JavaScript.</p></noscript></live-chart>
+<h2 id="an-example">An example</h2>
+<p><em>A photo service: 10 million daily users, each uploads one photo every five days and looks at 50.</em></p>
+<figure class="example"><figcaption><b>Do the sums</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Do the sums">users, day = <span class="n">10_000_000</span>, <span class="n">86_400</span>
+uploads, views = users / <span class="n">5</span>, users * <span class="n">50</span>
+print(<span class="s">f&#34;uploads: {uploads / day:&#62;8,.0f} per second, peak ×3 = {3 * uploads / day:,.0f}&#34;</span>)
+print(<span class="s">f&#34;views:   {views / day:&#62;8,.0f} per second, peak ×3 = {3 * views / day:,.0f}   → {views / uploads:.0f} views per upload&#34;</span>)
+size = <span class="n">0</span>.5e6
+print(<span class="s">f&#34;storage: {uploads * size * 365 / 1e12:&#62;8,.0f} TB per year, with small versions and copies about double&#34;</span>)
+print(<span class="s">f&#34;traffic: {views * size / day * 8 / 1e9:&#62;8,.0f} Gbit/s on average if every view loads the full picture&#34;</span>)
+print(<span class="s">f&#34;metadata at 500 bytes: {uploads * 500 * 365 / 1e9:,.0f} GB per year&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Do the sums">uploads:       23 per second, peak ×3 = 69
+views:      5,787 per second, peak ×3 = 17,361   → 250 views per upload
+storage:      365 TB per year, with small versions and copies about double
+traffic:       23 Gbit/s on average if every view loads the full picture
+metadata at 500 bytes: 365 GB per year</pre></figure>
+<p>What follows from it?</p>
+<ul>
+<li>70 uploads per second: harmless for a database.</li>
+<li><strong>Reading is the theme:</strong> 250 times as much. So CDN and small versions.</li>
+<li>Photos belong in object storage; metadata fits easily in one PostgreSQL.</li>
+<li>23 Gbit/s must not go through your servers.</li>
+</ul>
+<p>The numbers have <em>decided</em> something. That’s what they are for. Otherwise, leave them out.</p>
+<h2 id="little-s-law">Little’s law</h2>
+<p><em>Requests at the same time = requests per second × duration.</em></p>
+<p>2,000 per second at 100 ms each: 200 at the same time. If each needs a database connection for 10 ms, you need about 20 connections. If the duration rises to 1 s because a partner is slow, it’s suddenly 2,000 at once. That is why things tip over.</p>
+<h2 id="techniques">Techniques</h2>
+<ol>
+<li>Round boldly: 86,400 → 10⁵.</li>
+<li>Work with powers of ten: 10⁷ users × 50 = 5 × 10⁸; divided by 10⁵ = 5 × 10³ per second.</li>
+<li>State assumptions aloud.</li>
+<li>Check for sense: more photos per second than people on earth? A zero too many.</li>
+</ol>
+<div class="remember"><p>100,000 seconds per day, a peak of several times the average, and then ask: what does the number decide?</p></div>
+<quick-check><p>50 million requests per day, peak five times as high. How many per second at the peak?</p><ul><li>About 600</li><li right>About 3,000</li><li>About 50,000</li></ul><div>50 million ÷ 100,000 = 500 (exactly 580) on average, times five gives about 3,000. One or a few servers.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://colin-scott.github.io/personal_website/research/interactive_latency.html">Jeff Dean: Numbers everyone should know, interactive</a></li><li><a href="https://github.com/sirupsen/napkin-math">Simon Eskildsen: Napkin math</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../design-method/"><small>Back</small>How to approach a system design</a><a class="next-link on" href="../scaling/"><small>Next</small>From one server to millions of users</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

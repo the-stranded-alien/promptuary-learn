@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage · Learn</title>
+<meta name="description" content="Three kinds of storage, for three kinds of need. Choosing the wrong one costs money or sleep.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Storage · Promptuary Learn">
+<meta property="og:description" content="Three kinds of storage, for three kinds of need. Choosing the wrong one costs money or sleep.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/cloud-storage/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/cloud-storage/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Storage","description":"Three kinds of storage, for three kinds of need. Choosing the wrong one costs money or sleep.","url":"https://learn.promptuary.in/cloud-storage/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="cloud-storage">
+<p class="facts" data-still><span>Cloud</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Storage</h1>
+<p class="lead">Three kinds of storage, for three kinds of need. Choosing the wrong one costs money or sleep.</p>
+<h2 id="three-kinds">Three kinds</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Like</th>
+<th>Access</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Object</strong> (S3)</td>
+<td>a giant dictionary of files</td>
+<td>HTTP, whole files</td>
+<td>pictures, backups, logs, data lakes</td>
+</tr>
+<tr>
+<td><strong>Block</strong> (EBS)</td>
+<td>a disk in a computer</td>
+<td>one machine, blocks</td>
+<td>databases</td>
+</tr>
+<tr>
+<td><strong>File</strong> (EFS)</td>
+<td>a network drive</td>
+<td>many machines, folders</td>
+<td>old applications, shared folders</td>
+</tr>
+</tbody>
+</table></div>
+<p>There’s also the <strong>local disk</strong> of the machine: very fast, and gone when the machine is gone.</p>
+<h2 id="object-storage">Object storage</h2>
+<p>The foundation of the cloud. Practically without limit, cheap, and built for eleven nines of durability (99.999999999%): objects are spread over several zones.</p>
+<ul>
+<li>There are no folders. <code>photos/2026/cat.jpg</code> is one long name.</li>
+<li>You replace whole objects. You can’t change the middle.</li>
+<li>Since 2020, S3 shows new data at once (strongly consistent).</li>
+<li>With <code>If-None-Match</code> and <code>If-Match</code>, you write only if nobody was faster. Whole databases are built on this today.</li>
+</ul>
+<step-diagram name="object-lifecycle" heading="Getting older, getting cheaper"><noscript><p><b>Getting older, getting cheaper</b></p><ol><li>A new file is often read. It lies in the standard class.</li><li>After a month, hardly anyone asks. It moves by a rule. Keeping gets cheaper, reading gets dearer.</li><li>Then to the archive, for a fraction of the price.</li><li>And when the law no longer requires it, it's deleted automatically.</li></ol></noscript></step-diagram>
+<p><strong>Lifecycle rules</strong> move old data to cheaper classes. The archive costs a fraction, but reading takes hours and has a price.</p>
+<h2 id="how-durable-how-available">How durable, how available?</h2>
+<p><strong>Durability:</strong> is it still there? <strong>Availability:</strong> can I get it right now? Eleven nines of durability don’t mean that it always answers. And they don’t help if <em>you</em> delete it.</p>
+<figure class="example"><figcaption><b>What eleven nines mean</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: What eleven nines mean">objects = <span class="n">10_000_000</span>
+print(<span class="s">f&#34;expected loss: one object every {1 / (objects * 1e-11):,.0f} years&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: What eleven nines mean">expected loss: one object every 10,000 years</pre></figure>
+<p>Against your own mistakes: <strong>versioning</strong> (deleting only sets a marker) and <strong>object lock</strong> (nobody can delete before a date).</p>
+<h2 id="erasure-coding">Erasure coding</h2>
+<p>Three copies cost three times the space. <strong>Erasure coding</strong> divides data into, say, 10 parts and calculates 4 more. Any 10 of the 14 are enough. That survives four failures and needs only 1.4 times the space.</p>
+<figure class="example"><figcaption><b>The smallest version: XOR</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The smallest version: XOR">a, b = <span class="s">b&#34;tea for &#34;</span>, <span class="s">b&#34;two cups&#34;</span>
+parity = bytes(x ^ y <span class="k">for</span> x, y <span class="k">in</span> zip(a, b))
+print(<span class="s">&#34;b is lost, rebuilt from a and parity:&#34;</span>, bytes(x ^ y <span class="k">for</span> x, y <span class="k">in</span> zip(a, parity)).decode())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The smallest version: XOR">b is lost, rebuilt from a and parity: two cups</pre></figure>
+<h2 id="safe-settings">Safe settings</h2>
+<ul>
+<li><strong>Block public access</strong> for the whole account. For websites, let only the CDN read the bucket.</li>
+<li>Access for a limited time with <a href="../webhooks-and-files/">presigned URLs</a>.</li>
+<li>Encryption is on by default. With your own key, you can also control and record who decrypts.</li>
+</ul>
+<h2 id="hidden-costs">Hidden costs</h2>
+<ul>
+<li><strong>Traffic out</strong> to the internet costs, often more than the storage itself. Inside a region it’s usually free or cheap. Some providers don’t charge for it.</li>
+<li>Millions of tiny files cost through <em>requests</em>. Pack them together.</li>
+<li>Interrupted uploads and old versions remain and cost. Clean them up with a rule.</li>
+</ul>
+<div class="remember"><p>Object storage for files, block storage for databases. Durability doesn’t protect against deletion: turn on versioning.</p></div>
+<quick-check><p>Someone deletes all customer pictures by mistake. S3 promises eleven nines. What saves you?</p><ul><li>The eleven nines</li><li right>Versioning, or a protected copy</li><li>A larger bucket</li></ul><div>The storage did exactly what it was told. Durability is about broken disks and not about commands.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/DataDurability.html">Amazon S3: Data durability</a></li><li><a href="https://www.allthingsdistributed.com/2023/07/building-and-operating-a-pretty-big-storage-system.html">Building and operating a pretty big storage system called S3</a></li><li><a href="https://docs.cloud.google.com/storage/docs/storage-classes">Google Cloud: Storage classes</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../cloud-compute/"><small>Back</small>Machines, containers, functions</a><a class="next-link on" href="../cloud-networking/"><small>Next</small>Networks in the cloud</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domain-driven design · Learn</title>
+<meta name="description" content="The hardest part isn’t the technology but understanding what the business really means. DDD, by Eric Evans, puts this understanding at the centre and gives…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Domain-driven design · Promptuary Learn">
+<meta property="og:description" content="The hardest part isn’t the technology but understanding what the business really means. DDD, by Eric Evans, puts this understanding at the centre and gives…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/domain-driven-design/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/domain-driven-design/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Domain-driven design","description":"The hardest part isn’t the technology but understanding what the business really means. DDD, by Eric Evans, puts this understanding at the centre and gives it a form in code.","url":"https://learn.promptuary.in/domain-driven-design/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="domain-driven-design">
+<p class="facts" data-still><span>Software architecture</span><span>Advanced</span><span>8 min</span></p>
+<h1>Domain-driven design</h1>
+<p class="lead">The hardest part isn’t the technology but understanding what the business really means. DDD, by Eric Evans, puts this understanding at the centre and gives it a form in code.</p>
+<h2 id="one-language">One language</h2>
+<p>If the warehouse says “picking” and the code says <code>processItems2</code>, every conversation needs a translation, and in translations mistakes hide. The <strong>ubiquitous language</strong>: the same words in conversation, documents and code. If an expert doesn’t understand your class names, look for better ones.</p>
+<h2 id="bounded-contexts">Bounded contexts</h2>
+<p>“Customer” isn’t one thing:</p>
+<ul>
+<li>in sales: name, wishes, chances,</li>
+<li>in billing: tax number, address, payment terms,</li>
+<li>in support: open questions, history.</li>
+</ul>
+<p>One class <code>Customer</code> with 80 fields for all serves nobody. A <strong>bounded context</strong> is an area in which a word has <em>exactly one</em> meaning.</p>
+<step-diagram name="bounded-contexts" heading="One word, three meanings"><noscript><p><b>One word, three meanings</b></p><ol><li>Everybody says &quot;customer&quot;. Do they mean the same?</li><li>Sales means a person with interests.</li><li>Billing means a legal person with a tax number.</li><li>Support means a history of problems.</li><li>So three models, each small and clear, connected by the customer <b>number</b>.</li></ol></noscript></step-diagram>
+<p>These borders are the best candidates for modules and services. To find them: <strong>event storming</strong>. Everybody at a wall, orange notes for what happens (“order placed”, “payment received”), in order of time. Where the words change or another department takes over is a border.</p>
+<h2 id="between-contexts">Between contexts</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Relation</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Customer/supplier</strong></td>
+<td>the supplier takes the other’s needs into account</td>
+</tr>
+<tr>
+<td><strong>Conformist</strong></td>
+<td>you take what you get</td>
+</tr>
+<tr>
+<td><strong>Anti-corruption layer</strong></td>
+<td>you translate at the border, so foreign terms don’t seep in</td>
+</tr>
+<tr>
+<td><strong>Published language</strong></td>
+<td>a documented, shared format</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="core-supporting-generic">Core, supporting, generic</h2>
+<ul>
+<li><strong>Core domain:</strong> what sets you apart. Your best people, build it yourself.</li>
+<li><strong>Supporting:</strong> needed, nothing special.</li>
+<li><strong>Generic:</strong> login, bills, mail. Buy it.</li>
+</ul>
+<p>Many teams lovingly build their own login system and have no time for what customers pay for.</p>
+<h2 id="tactics-aggregates">Tactics: aggregates</h2>
+<p>An <strong>aggregate</strong> is a group of objects that is changed only <em>as a whole</em>, through one <strong>root</strong>, and whose rules always hold.</p>
+<figure class="example"><figcaption><b>An order that protects its rules</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: An order that protects its rules"><span class="k">from</span> dataclasses <span class="k">import</span> dataclass, field
+<span class="d">@dataclass</span>(frozen=<span class="k">True</span>)
+<span class="k">class</span> Money:
+    cents: int; currency: str = <span class="s">&#34;EUR&#34;</span>
+    <span class="k">def</span> __add__(self, o):
+        <span class="k">if</span> o.currency != self.currency: <span class="k">raise</span> ValueError(<span class="s">&#34;different currencies&#34;</span>)
+        <span class="k">return</span> Money(self.cents + o.cents, self.currency)
+
+<span class="k">class</span> Order:                                                      <span class="m"># the root</span>
+    LIMIT = Money(<span class="n">100_000</span>)
+    <span class="k">def</span> __init__(self, id_): self.id, self._lines, self.status, self.events = id_, [], <span class="s">&#34;draft&#34;</span>, []
+<span class="d">    @property</span>
+    <span class="k">def</span> total(self):
+        t = Money(<span class="n">0</span>)
+        <span class="k">for</span> _, price <span class="k">in</span> self._lines: t = t + price
+        <span class="k">return</span> t
+    <span class="k">def</span> add(self, product, price):
+        <span class="k">if</span> self.status != <span class="s">&#34;draft&#34;</span>: <span class="k">raise</span> ValueError(<span class="s">&#34;already submitted&#34;</span>)
+        <span class="k">if</span> (self.total + price).cents &#62; self.LIMIT.cents: <span class="k">raise</span> ValueError(<span class="s">&#34;above the credit limit&#34;</span>)
+        self._lines.append((product, price))
+    <span class="k">def</span> submit(self):
+        <span class="k">if</span> <span class="k">not</span> self._lines: <span class="k">raise</span> ValueError(<span class="s">&#34;an empty order&#34;</span>)
+        self.status = <span class="s">&#34;submitted&#34;</span>; self.events.append((<span class="s">&#34;OrderSubmitted&#34;</span>, self.id, self.total.cents))
+
+o = Order(<span class="n">42</span>); o.add(<span class="s">&#34;teapot&#34;</span>, Money(<span class="n">2900</span>)); o.submit(); print(o.events)
+<span class="k">for</span> bad <span class="k">in</span> (<span class="k">lambda</span>: o.add(<span class="s">&#34;tea&#34;</span>, Money(<span class="n">450</span>)), <span class="k">lambda</span>: Order(<span class="n">43</span>).submit()):
+    <span class="k">try</span>: bad()
+    <span class="k">except</span> ValueError <span class="k">as</span> e: print(<span class="s">&#34;refused:&#34;</span>, e)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: An order that protects its rules">[('OrderSubmitted', 42, 2900)]
+refused: already submitted
+refused: an empty order</pre></figure>
+<p>Rules:</p>
+<ul>
+<li><strong>One transaction, one aggregate.</strong> Between them, events.</li>
+<li>Keep them <strong>small</strong>. An aggregate “customer with all orders” locks everything.</li>
+<li>Refer to others by id, not by object.</li>
+</ul>
+<p>Further words: <strong>entity</strong> and <strong>value</strong> (see <a href="../oop-basics/">Objects</a>), <strong>repository</strong> (loads and stores whole aggregates), <strong>domain service</strong> (logic that belongs to no object).</p>
+<h2 id="when-is-it-worth-it">When is it worth it?</h2>
+<p>With complicated rules and experts whom you can ask. For a list with “create, change, delete”, it’s too much. The language and the borders, though, always help.</p>
+<div class="remember"><p>One word, one meaning, one area. Put your best effort into the core, and let small aggregates guard the rules.</p></div>
+<quick-check><p>Billing and support both speak of the “customer”, but mean different things. What do you do?</p><ul><li>One class with all fields</li><li right>Two models, each in its own context, connected by the customer number</li><li>Forbid one of them to use the word</li></ul><div>Each area gets what it needs, and a change for support can’t break the bills.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.domainlanguage.com/ddd/reference/">Eric Evans: Domain-driven design reference (free)</a></li><li><a href="https://martinfowler.com/bliki/BoundedContext.html">Martin Fowler: Bounded context</a></li><li><a href="https://www.dddcommunity.org/library/vernon_2011/">Vaughn Vernon: Effective aggregate design</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../microservices/"><small>Back</small>Microservices</a><a class="next-link on" href="../hexagonal/"><small>Next</small>Keep the core clean</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lists: pages, filters and cursors · Learn</title>
+<meta name="description" content="GET /orders works well with 50 orders. With five million, it kills the database, the network and the browser. Every list needs a limit from the first day.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Lists: pages, filters and cursors · Promptuary Learn">
+<meta property="og:description" content="GET /orders works well with 50 orders. With five million, it kills the database, the network and the browser. Every list needs a limit from the first day.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/pagination/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/pagination/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Lists: pages, filters and cursors","description":"GET /orders works well with 50 orders. With five million, it kills the database, the network and the browser. Every list needs a limit from the first day.","url":"https://learn.promptuary.in/pagination/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT6M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="pagination">
+<p class="facts" data-still><span>Backend</span><span>Intermediate</span><span>6 min</span></p>
+<h1>Lists: pages, filters and cursors</h1>
+<p class="lead"><code>GET /orders</code> works well with 50 orders. With five million, it kills the database, the network and the browser. Every list needs a limit from the first day.</p>
+<h2 id="pages-by-number">Pages by number</h2>
+<p><code>?page=3&amp;size=20</code> becomes <code>LIMIT 20 OFFSET 40</code>. Simple, and you can jump to page 17. But:</p>
+<ul>
+<li><strong>Slow at the back.</strong> For <code>OFFSET 1000000</code>, the database reads a million rows and throws them away.</li>
+<li><strong>Wrong when data changes.</strong> If a new order appears at the top while you read, everything moves by one, and you see an entry twice.</li>
+</ul>
+<h2 id="cursors">Cursors</h2>
+<p>Remember <em>where you stopped</em>, not <em>how many you have seen</em>.</p>
+<figure class="example"><figcaption><b>Offset repeats a row, a cursor doesn’t</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Offset repeats a row, a cursor doesn't"><span class="k">CREATE</span> <span class="k">TABLE</span> orders (id <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>, created <span class="k">TEXT</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> orders <span class="k">VALUES</span> (<span class="n">1</span>,<span class="s">&#39;10:00&#39;</span>),(<span class="n">2</span>,<span class="s">&#39;10:01&#39;</span>),(<span class="n">3</span>,<span class="s">&#39;10:02&#39;</span>),(<span class="n">4</span>,<span class="s">&#39;10:02&#39;</span>),(<span class="n">5</span>,<span class="s">&#39;10:03&#39;</span>);
+<span class="k">SELECT</span> id <span class="k">AS</span> page_1 <span class="k">FROM</span> orders <span class="k">ORDER</span> <span class="k">BY</span> created <span class="k">DESC</span>, id <span class="k">DESC</span> <span class="k">LIMIT</span> <span class="n">2</span>;
+<span class="k">INSERT</span> <span class="k">INTO</span> orders <span class="k">VALUES</span> (<span class="n">6</span>,<span class="s">&#39;10:04&#39;</span>);
+<span class="k">SELECT</span> id <span class="k">AS</span> page_2_by_offset <span class="k">FROM</span> orders <span class="k">ORDER</span> <span class="k">BY</span> created <span class="k">DESC</span>, id <span class="k">DESC</span> <span class="k">LIMIT</span> <span class="n">2</span> <span class="k">OFFSET</span> <span class="n">2</span>;
+<span class="k">SELECT</span> id <span class="k">AS</span> page_2_by_cursor <span class="k">FROM</span> orders <span class="k">WHERE</span> (created, id) &#60; (<span class="s">&#39;10:02&#39;</span>, <span class="n">4</span>) <span class="k">ORDER</span> <span class="k">BY</span> created <span class="k">DESC</span>, id <span class="k">DESC</span> <span class="k">LIMIT</span> <span class="n">2</span>;</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Offset repeats a row, a cursor doesn't">page_1
+------
+5
+4
+
+page_2_by_offset
+----------------
+4
+3
+
+page_2_by_cursor
+----------------
+3
+2</pre></figure>
+<p>The offset showed order 4 again, the cursor didn’t. With an index on <code>(created, id)</code>, page 50,000 is as quick as page 1.</p>
+<p>Two details matter:</p>
+<ul>
+<li><strong>The order must be unique.</strong> Orders 3 and 4 have the same time. Without <code>id</code> as a second key, one would be lost at the border.</li>
+<li><strong>The cursor is opaque.</strong> Send it encoded, for instance <code>next_cursor: &quot;eyJjIjoiMTA6MDIi…&quot;</code>. Clients shouldn’t read or build it, so you can change how it works.</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Offset</th>
+<th>Cursor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jump to a page</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Speed at the back</td>
+<td>bad</td>
+<td>constant</td>
+</tr>
+<tr>
+<td>Changing data</td>
+<td>repeats and gaps</td>
+<td>steady</td>
+</tr>
+<tr>
+<td>For</td>
+<td>small admin tables</td>
+<td>feeds, APIs, exports</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="filters-and-sorting">Filters and sorting</h2>
+<p><code>?status=open&amp;created_after=2026-01-01&amp;sort=-created</code>. Allow only the fields you have an index for. An open “sort by anything” is an invitation to slow queries. And never put a field name from the outside straight into SQL.</p>
+<h2 id="the-total-number">The total number</h2>
+<p>“1 to 20 of 4,812,331” needs a <code>COUNT(*)</code> over everything, each time. Do people need it? Often “more than 1,000” or simply a button “Next” is enough. Ask for one more row than you show: if you get it, there is a next page.</p>
+<h2 id="limits">Limits</h2>
+<p>Set a default and a maximum: <code>limit=1000000</code> becomes 100. For really large exports, offer a <a href="../background-jobs/">job</a> that creates a file.</p>
+<div class="remember"><p>Give every list a limit. Cursors with a unique order are quick and steady, offsets are for small tables.</p></div>
+<quick-check><p>Why does the cursor contain the id in addition to the time?</p><ul><li>To make it longer</li><li right>Several rows may have the same time, and the id decides between them</li><li>The id is faster to read</li></ul><div>Without a second key, the border would lie in the middle of equal rows, and some would be skipped or repeated.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://use-the-index-luke.com/no-offset">Use the index, Luke: We need tool support for keyset pagination</a></li><li><a href="https://slack.engineering/evolving-api-pagination-at-slack/">Slack: Evolving API pagination</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../rest-apis/"><small>Back</small>Designing a REST API</a><a class="next-link on" href="../validation-and-errors/"><small>Next</small>Input, errors and trust</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

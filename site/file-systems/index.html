@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Files and disks · Learn</title>
+<meta name="description" content="A disk is a long row of numbered blocks. File systems turn it into folders and names, and see to it that a power cut doesn’t leave a mess.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Files and disks · Promptuary Learn">
+<meta property="og:description" content="A disk is a long row of numbered blocks. File systems turn it into folders and names, and see to it that a power cut doesn’t leave a mess.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/file-systems/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/file-systems/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Files and disks","description":"A disk is a long row of numbered blocks. File systems turn it into folders and names, and see to it that a power cut doesn’t leave a mess.","url":"https://learn.promptuary.in/file-systems/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="file-systems">
+<p class="facts" data-still><span>Operating systems</span><span>Intermediate</span><span>8 min</span></p>
+<h1>Files and disks</h1>
+<p class="lead">A disk is a long row of numbered blocks. File systems turn it into folders and names, and see to it that a power cut doesn’t leave a mess.</p>
+<h2 id="names-inodes-blocks">Names, inodes, blocks</h2>
+<p>On Unix-like systems, a file is an <strong>inode</strong>: size, owner, permissions, times, and the list of blocks. It does not contain its name. A <strong>folder</strong> is a list of names with inode numbers.</p>
+<figure class="example"><figcaption><b>Two names, one file</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two names, one file"><span class="k">import</span> os, tempfile
+os.chdir(tempfile.mkdtemp())
+open(<span class="s">&#34;a.txt&#34;</span>, <span class="s">&#34;w&#34;</span>).write(<span class="s">&#34;hello&#34;</span>)
+os.link(<span class="s">&#34;a.txt&#34;</span>, <span class="s">&#34;b.txt&#34;</span>)                       <span class="m"># a second name (hard link)</span>
+print(os.stat(<span class="s">&#34;a.txt&#34;</span>).st_ino == os.stat(<span class="s">&#34;b.txt&#34;</span>).st_ino, <span class="s">&#34;names:&#34;</span>, os.stat(<span class="s">&#34;a.txt&#34;</span>).st_nlink)
+os.remove(<span class="s">&#34;a.txt&#34;</span>)
+print(open(<span class="s">&#34;b.txt&#34;</span>).read())                     <span class="m"># the content is still there</span></pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two names, one file">True names: 2
+hello</pre></figure>
+<p>A file goes away when it has no names left <em>and</em> nobody has it open. That explains a classic puzzle: you delete a huge log, and the disk stays full. The server still has it open.</p>
+<h2 id="your-write-isn-t-on-the-disk">Your write isn’t on the disk</h2>
+<p><code>write</code> copies into the kernel’s <strong>page cache</strong> and returns. The disk gets it seconds later. A power cut in between loses it. To be sure, call <code>fsync</code> and wait. It is slow, from a tenth of a millisecond to several, so databases do it once for a group of transactions.</p>
+<figure class="example"><figcaption><b>Replace a file safely</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Replace a file safely"><span class="k">import</span> os
+<span class="k">def</span> save(path, data):
+    temp = path + <span class="s">&#34;.tmp&#34;</span>
+    <span class="k">with</span> open(temp, <span class="s">&#34;wb&#34;</span>) <span class="k">as</span> f:
+        f.write(data); f.flush(); os.fsync(f.fileno())
+    os.replace(temp, path)        <span class="m"># all or nothing</span>
+    <span class="m"># for full safety, fsync the folder as well</span></pre></figure>
+<p>Renaming is <strong>atomic</strong>. A reader sees the old file or the new one, never half of each. Never overwrite an important file in place.</p>
+<h2 id="crashes-in-the-middle">Crashes in the middle</h2>
+<p>Adding to a file changes several blocks: the data, the inode, the map of free blocks. If the power fails between them, they don’t agree. The answer is a <strong>journal</strong>: first write down what you will do, then do it. After a crash, repeat or drop what is in the journal. ext4, NTFS and XFS do this. Databases use the same idea and call it a <a href="../wal-and-recovery/">write-ahead log</a>.</p>
+<p>ZFS, Btrfs and APFS take another way, <strong>copy on write</strong>: never overwrite anything, write the new version elsewhere, then switch one pointer. Snapshots come for free.</p>
+<h2 id="hard-disks-and-ssds">Hard disks and SSDs</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Hard disk</th>
+<th>SSD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One random read</td>
+<td>5 to 10 ms, the head must move</td>
+<td>about 0.05 to 0.1 ms</td>
+</tr>
+<tr>
+<td>Random reads per second</td>
+<td>about 100</td>
+<td>hundreds of thousands</td>
+</tr>
+<tr>
+<td>In a row</td>
+<td>200 MB/s</td>
+<td>several GB/s</td>
+</tr>
+<tr>
+<td>Peculiarity</td>
+<td>order matters a lot</td>
+<td>can’t overwrite; erases large blocks, wears out</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reading and writing in a row is faster on both. Whole designs rest on it, such as <a href="../btree-and-lsm/">LSM trees</a> and <a href="../event-streams/">Kafka’s log</a>.</p>
+<h2 id="several-disks-raid">Several disks: RAID</h2>
+<ul>
+<li><strong>RAID 0:</strong> spread data over disks. Fast, and any failure loses everything.</li>
+<li><strong>RAID 1:</strong> two copies.</li>
+<li><strong>RAID 5 and 6:</strong> parity; survives one or two failed disks.</li>
+</ul>
+<p>RAID isn’t a backup. If you delete a file, all copies delete it.</p>
+<div class="remember"><p>A name points to an inode, the inode to blocks. Writes wait in memory until <code>fsync</code>. To replace a file, write a new one and rename it.</p></div>
+<quick-check><p>A program saves settings by opening the file and writing over it. The computer crashes at that moment. What can happen?</p><ul><li>The old settings are always kept</li><li right>The file can be empty or half written</li><li>The new settings are always saved</li></ul><div>Opening for writing cuts the file to zero first. Write to a second file, flush it, and rename.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-journaling.pdf">OSTEP: Crash consistency, FSCK and journaling</a></li><li><a href="https://danluu.com/file-consistency/">Dan Luu: Files are hard</a></li><li><a href="https://lwn.net/Articles/457667/">LWN: Ensuring data reaches disk</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../coordination/"><small>Back</small>Semaphores, conditions and deadlock</a><a class="next-link on" href="../io-models/"><small>Next</small>Waiting for thousands of connections</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

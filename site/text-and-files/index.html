@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text, files and JSON · Learn</title>
+<meta name="description" content="Programs talk to the world through text and files. A little care here saves you from broken names, lost data and strange signs like Ã©.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Text, files and JSON · Promptuary Learn">
+<meta property="og:description" content="Programs talk to the world through text and files. A little care here saves you from broken names, lost data and strange signs like Ã©.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/text-and-files/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/text-and-files/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Text, files and JSON","description":"Programs talk to the world through text and files. A little care here saves you from broken names, lost data and strange signs like Ã©.","url":"https://learn.promptuary.in/text-and-files/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT12M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="text-and-files">
+<p class="facts" data-still><span>Programming from zero</span><span>Beginner</span><span>12 min</span></p>
+<h1>Text, files and JSON</h1>
+<p class="lead">Programs talk to the world through text and files. A little care here saves you from broken names, lost data and strange signs like Ã©.</p>
+<h2 id="working-with-text">Working with text</h2>
+<figure class="example"><figcaption><b>Everyday string work</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Everyday string work">line = <span class="s">&#34;  Ada Lovelace, 1815, London  &#34;</span>
+name, year, city = [part.strip() <span class="k">for</span> part <span class="k">in</span> line.split(<span class="s">&#34;,&#34;</span>)]
+print(name.upper(), int(year) + <span class="n">100</span>, city[:<span class="n">3</span>])
+print(<span class="s">&#34; | &#34;</span>.join([name, city]))
+print(<span class="s">f&#34;{name:&#62;20}|{3.14159:.2f}|{1234567:,}|{7:03}&#34;</span>)
+print(<span class="s">&#34;love&#34;</span> <span class="k">in</span> name.lower(), name.replace(<span class="s">&#34;Ada&#34;</span>, <span class="s">&#34;A.&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Everyday string work">ADA LOVELACE 1915 Lon
+Ada Lovelace | London
+        Ada Lovelace|3.14|1,234,567|007
+True A. Lovelace</pre></figure>
+<p>A string can’t be changed. Every operation returns a new one. Joining ten thousand pieces with <code>+</code> in a loop copies the text again and again; <code>&quot;&quot;.join(pieces)</code> does it once.</p>
+<h2 id="text-is-numbers">Text is numbers</h2>
+<p>A file holds <strong>bytes</strong>, numbers from 0 to 255. An <strong>encoding</strong> says which bytes mean which letters. <strong>UTF-8</strong> can write every script in the world and is the right answer today.</p>
+<figure class="example"><figcaption><b>One letter can be several bytes</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: One letter can be several bytes">word = <span class="s">&#34;né 😀&#34;</span>
+data = word.encode(<span class="s">&#34;utf-8&#34;</span>)
+print(len(word), <span class="s">&#34;characters,&#34;</span>, len(data), <span class="s">&#34;bytes&#34;</span>)
+print(data)
+print(data.decode(<span class="s">&#34;utf-8&#34;</span>) == word)
+print(<span class="s">&#34;é&#34;</span>.encode(<span class="s">&#34;utf-8&#34;</span>).decode(<span class="s">&#34;latin-1&#34;</span>))   <span class="m"># the wrong encoding</span></pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: One letter can be several bytes">4 characters, 8 bytes
+b'n\xc3\xa9 \xf0\x9f\x98\x80'
+True
+Ã©</pre></figure>
+<p>The last line is the famous broken é. If you see it, someone read UTF-8 as something else. Always say <code>encoding=&quot;utf-8&quot;</code> when you open a file.</p>
+<h2 id="files">Files</h2>
+<figure class="example"><figcaption><b>Write, then read</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Write, then read"><span class="k">from</span> pathlib <span class="k">import</span> Path
+
+path = Path(<span class="s">&#34;notes.txt&#34;</span>)
+path.write_text(<span class="s">&#34;milk\nbread\n&#34;</span>, encoding=<span class="s">&#34;utf-8&#34;</span>)
+
+<span class="k">with</span> path.open(<span class="s">&#34;a&#34;</span>, encoding=<span class="s">&#34;utf-8&#34;</span>) <span class="k">as</span> f:    <span class="m"># &#34;a&#34; adds to the end</span>
+    f.write(<span class="s">&#34;tea\n&#34;</span>)
+
+<span class="k">with</span> path.open(encoding=<span class="s">&#34;utf-8&#34;</span>) <span class="k">as</span> f:
+    <span class="k">for</span> number, line <span class="k">in</span> enumerate(f, start=<span class="n">1</span>):
+        print(number, line.rstrip())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Write, then read">1 milk
+2 bread
+3 tea</pre></figure>
+<p><code>with</code> closes the file even when something fails in between. Reading line by line works for files larger than memory, because only one line is held at a time.</p>
+<h2 id="json">JSON</h2>
+<p><strong>JSON</strong> is text that describes lists, dictionaries, strings, numbers, booleans and null. Almost every web service speaks it.</p>
+<figure class="example"><figcaption><b>There and back</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: There and back"><span class="k">import</span> json
+
+user = {<span class="s">&#34;name&#34;</span>: <span class="s">&#34;Ada&#34;</span>, <span class="s">&#34;tags&#34;</span>: [<span class="s">&#34;maths&#34;</span>, <span class="s">&#34;code&#34;</span>], <span class="s">&#34;active&#34;</span>: <span class="k">True</span>, <span class="s">&#34;boss&#34;</span>: <span class="k">None</span>}
+text = json.dumps(user)
+print(text)
+print(json.loads(text) == user)
+
+<span class="k">try</span>:
+    json.loads(<span class="s">&#34;{&#39;name&#39;: &#39;Ada&#39;}&#34;</span>)
+<span class="k">except</span> json.JSONDecodeError <span class="k">as</span> e:
+    print(<span class="s">&#34;not JSON:&#34;</span>, e)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: There and back">{&quot;name&quot;: &quot;Ada&quot;, &quot;tags&quot;: [&quot;maths&quot;, &quot;code&quot;], &quot;active&quot;: true, &quot;boss&quot;: null}
+True
+not JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)</pre></figure>
+<p>JSON needs double quotes, allows no comments, and has no type for dates. People send dates as text in the form <code>2026-12-23T09:30:00Z</code> (ISO 8601, in UTC).</p>
+<h2 id="regular-expressions-in-one-minute">Regular expressions, in one minute</h2>
+<p>A <strong>regular expression</strong> describes a pattern in text: <code>\d+</code> is one or more digits, <code>[a-z]*</code> any number of small letters, <code>^</code> the start, <code>$</code> the end, <code>( )</code> a group to keep.</p>
+<figure class="example"><figcaption><b>Find the pattern</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Find the pattern"><span class="k">import</span> re
+log = <span class="s">&#34;2026-12-23 ERROR disk full; 2026-12-24 INFO ok; 2026-12-25 ERROR no route&#34;</span>
+print(re.findall(<span class="s">r&#34;(\d{4}-\d{2}-\d{2}) ERROR ([^;]+)&#34;</span>, log))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Find the pattern">[('2026-12-23', 'disk full'), ('2026-12-25', 'no route')]</pre></figure>
+<p>They are excellent for searching and simple formats. For nested formats such as HTML, JSON or a programming language, use a real parser.</p>
+<div class="remember"><p>Files hold bytes, and an encoding turns them into text. Use UTF-8 everywhere, <code>with</code> for files, and JSON to exchange data.</p></div>
+<quick-check><p>A name shows up as “JosÃ©”. What went wrong?</p><ul><li>The file is damaged</li><li right>UTF-8 bytes were read with another encoding</li><li>The font has no é</li></ul><div>In UTF-8, é is two bytes. An older encoding shows each as its own sign: Ã and ©.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.joelonsoftware.com/2003/10/08/the-absolute-minimum-every-software-developer-absolutely-positively-must-know-about-unicode-and-character-sets-no-excuses/">Joel Spolsky: The absolute minimum every developer must know about Unicode</a></li><li><a href="https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files">Python docs: Reading and writing files</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259: The JSON data interchange format</a></li><li><a href="https://docs.python.org/3/howto/regex.html">Python docs: Regular expression how-to</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../collections/"><small>Back</small>Lists, dictionaries and sets</a><a class="next-link on" href="../errors-and-debugging/"><small>Next</small>Errors and debugging</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

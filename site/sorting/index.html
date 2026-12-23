@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorting · Learn</title>
+<meta name="description" content="Sorted data is easy to search, compare, group and show. You will call a library function. Knowing how it works tells you what it costs and when you can do…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Sorting · Promptuary Learn">
+<meta property="og:description" content="Sorted data is easy to search, compare, group and show. You will call a library function. Knowing how it works tells you what it costs and when you can do…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/sorting/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/sorting/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Sorting","description":"Sorted data is easy to search, compare, group and show. You will call a library function. Knowing how it works tells you what it costs and when you can do better.","url":"https://learn.promptuary.in/sorting/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="sorting">
+<p class="facts" data-still><span>Algorithms</span><span>Beginner</span><span>9 min</span></p>
+<h1>Sorting</h1>
+<p class="lead">Sorted data is easy to search, compare, group and show. You will call a library function. Knowing how it works tells you what it costs and when you can do better.</p>
+<h2 id="the-simple-ones-quadratic">The simple ones: quadratic</h2>
+<p><strong>Insertion sort</strong> works like sorting cards in your hand: take the next one and slide it into place. It needs <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> steps in general, but almost none if the data is nearly sorted. For fewer than about 30 items it beats everything, so the fast algorithms use it for small pieces.</p>
+<h2 id="merge-sort-split-sort-merge">Merge sort: split, sort, merge</h2>
+<p>Two sorted lists can be merged in one pass by comparing their first items. So: split in half, sort each half the same way, merge.</p>
+<figure class="example"><figcaption><b>Merge sort</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Merge sort"><span class="k">def</span> merge_sort(a, key=<span class="k">lambda</span> x: x):
+    <span class="k">if</span> len(a) &#60; <span class="n">2</span>: <span class="k">return</span> a
+    left, right = merge_sort(a[:len(a)//<span class="n">2</span>], key), merge_sort(a[len(a)//<span class="n">2</span>:], key)
+    out, i, j = [], <span class="n">0</span>, <span class="n">0</span>
+    <span class="k">while</span> i &#60; len(left) <span class="k">and</span> j &#60; len(right):
+        <span class="k">if</span> key(right[j]) &#60; key(left[i]): out.append(right[j]); j += <span class="n">1</span>
+        <span class="k">else</span>: out.append(left[i]); i += <span class="n">1</span>             <span class="m"># equal: left first</span>
+    <span class="k">return</span> out + left[i:] + right[j:]
+
+print(merge_sort([<span class="n">5</span>, <span class="n">2</span>, <span class="n">8</span>, <span class="n">1</span>, <span class="n">9</span>, <span class="n">3</span>]))
+print(merge_sort([(<span class="s">&#34;Bo&#34;</span>, <span class="n">2</span>), (<span class="s">&#34;Al&#34;</span>, <span class="n">1</span>), (<span class="s">&#34;Cy&#34;</span>, <span class="n">2</span>)], key=<span class="k">lambda</span> p: p[<span class="n">1</span>]))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Merge sort">[1, 2, 3, 5, 8, 9]
+[('Al', 1), ('Bo', 2), ('Cy', 2)]</pre></figure>
+<p>There are <span class="m"><math><mrow><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi></mrow></math></span> levels and each handles <span class="m"><math><mi>n</mi></math></span> items: <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, always. It needs extra memory. It is <strong>stable</strong>: equal items keep their order, as Bo and Cy did.</p>
+<step-diagram name="merge-sort" heading="Split down, merge up"><noscript><p><b>Split down, merge up</b></p><ol><li>Divide the list in the middle.</li><li>And again, until each piece is trivial.</li><li>Two numbers are quickly put in order.</li><li>The other half in the same way.</li><li>Merge: compare only the <b>first</b> of each, and take the smaller.</li><li>Each level looks at every number once, and there are log₂ n levels: n log n.</li></ol></noscript></step-diagram>
+<h2 id="quicksort-choose-a-pivot">Quicksort: choose a pivot</h2>
+<p>Pick an item, the <strong>pivot</strong>. Put smaller ones left, larger ones right. Sort both sides. It works in place and is very fast in practice. If the pivot is always the worst choice, it becomes quadratic, so good versions pick it at random, and switch to heapsort if things go badly.</p>
+<p>The same idea finds the median or the k-th smallest in <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> on average: only go into the side that holds it (<strong>quickselect</strong>).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Time</th>
+<th>Extra memory</th>
+<th>Stable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Insertion sort</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> if nearly sorted</td>
+<td>none</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Merge sort</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Quicksort</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> on average</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Heapsort</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>none</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Counting sort</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>+</mo><mi>k</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>k</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Python and Java (for objects) use relatives of <strong>Timsort</strong>: merge sort that finds runs which are already sorted. Real data has many.</p>
+<h2 id="can-it-be-faster">Can it be faster?</h2>
+<p>Not by comparing. There are <span class="m"><math><mrow><mi>n</mi><mo form="postfix" stretchy="false">!</mo></mrow></math></span> possible orders, and each comparison halves them at best, so you need at least <span class="m"><math><mrow><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo form="postfix" stretchy="false">!</mo><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>≈</mo><mi>n</mi><mspace width="0.1667em"></mspace><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>n</mi></mrow></math></span> comparisons. But if the values are small whole numbers, you don’t have to compare. <strong>Counting sort</strong> counts how often each appears, and <strong>radix sort</strong> does this digit by digit.</p>
+<h2 id="sorting-in-practice">Sorting in practice</h2>
+<figure class="example"><figcaption><b>By several keys</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: By several keys">people = [(<span class="s">&#34;Ada&#34;</span>, <span class="s">&#34;UK&#34;</span>, <span class="n">36</span>), (<span class="s">&#34;Bo&#34;</span>, <span class="s">&#34;SE&#34;</span>, <span class="n">25</span>), (<span class="s">&#34;Cy&#34;</span>, <span class="s">&#34;UK&#34;</span>, <span class="n">25</span>), (<span class="s">&#34;Di&#34;</span>, <span class="s">&#34;SE&#34;</span>, <span class="n">41</span>)]
+print([p[<span class="n">0</span>] <span class="k">for</span> p <span class="k">in</span> sorted(people, key=<span class="k">lambda</span> p: (p[<span class="n">1</span>], -p[<span class="n">2</span>]))])   <span class="m"># country, then oldest first</span></pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: By several keys">['Di', 'Bo', 'Ada', 'Cy']</pre></figure>
+<p>If the data doesn’t fit in memory: sort pieces that do, write them to disk, then merge all the files with a <a href="../heaps/">heap</a>. This <strong>external merge sort</strong> is what databases do for a large <code>ORDER BY</code>.</p>
+<div class="remember"><p>Good general sorting is <span class="m"><math><mrow><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi></mrow></math></span> and can’t be better by comparing. Stability matters when you sort by one thing after another.</p></div>
+<quick-check><p>You sort orders by date, then by customer with a stable sort. What do you get?</p><ul><li right>Orders by customer, and by date within each customer</li><li>Orders by date only</li><li>A random order within each customer</li></ul><div>A stable sort keeps the earlier order of equal items. So sort by the least important key first.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://visualgo.net/en/sorting">VisuAlgo: Sorting</a></li><li><a href="https://github.com/python/cpython/blob/main/Objects/listsort.txt">Tim Peters: listsort.txt, how Python sorts</a></li><li><a href="https://algs4.cs.princeton.edu/20sorting/">Algorithms, 4th edition: Sorting</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../binary-search/"><small>Back</small>Binary search</a><a class="next-link on" href="../two-pointers/"><small>Next</small>Two pointers and sliding windows</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

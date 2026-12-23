@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thinking like an attacker · Learn</title>
+<meta name="description" content="Security isn’t a feature you add at the end. It begins with four questions that a team can answer in an hour at a whiteboard.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Thinking like an attacker · Promptuary Learn">
+<meta property="og:description" content="Security isn’t a feature you add at the end. It begins with four questions that a team can answer in an hour at a whiteboard.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/threat-modeling/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/threat-modeling/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Thinking like an attacker","description":"Security isn’t a feature you add at the end. It begins with four questions that a team can answer in an hour at a whiteboard.","url":"https://learn.promptuary.in/threat-modeling/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT5M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="threat-modeling">
+<p class="facts" data-still><span>Security</span><span>Intermediate</span><span>5 min</span></p>
+<h1>Thinking like an attacker</h1>
+<p class="lead">Security isn’t a feature you add at the end. It begins with four questions that a team can answer in an hour at a whiteboard.</p>
+<h2 id="four-questions">Four questions</h2>
+<ol>
+<li><strong>What are we building?</strong> Draw the parts and what flows between them.</li>
+<li><strong>What can go wrong?</strong></li>
+<li><strong>What do we do about it?</strong></li>
+<li><strong>Did we do a good job?</strong></li>
+</ol>
+<h2 id="trust-boundaries">Trust boundaries</h2>
+<p>Mark every place where data passes from less trusted to more trusted: browser to server, partner to API, user’s text to database. Nearly every hole lies on such a line.</p>
+<step-diagram name="trust-boundaries" heading="Where must something be checked?"><noscript><p><b>Where must something be checked?</b></p><ol><li>Everything in the browser can be changed: prices, hidden fields, code.</li><li><b>Boundary 1:</b> so the server checks everything and looks up the price itself.</li><li><b>Boundary 2:</b> anyone can call this address. So check the signature.</li><li><b>Boundary 3:</b> text from users must never become a command. So parameters.</li><li><b>Boundary 4:</b> a partner's answer is input too.</li></ol></noscript></step-diagram>
+<h2 id="stride-a-list-for-question-2">STRIDE: a list for question 2</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Threat</th>
+<th>Example</th>
+<th>Counter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>S</strong></td>
+<td>Spoofing</td>
+<td>someone pretends to be Ada</td>
+<td>authentication</td>
+</tr>
+<tr>
+<td><strong>T</strong></td>
+<td>Tampering</td>
+<td>changes the price in the request</td>
+<td>signatures, checks on the server</td>
+</tr>
+<tr>
+<td><strong>R</strong></td>
+<td>Repudiation</td>
+<td>“I never ordered that”</td>
+<td>audit log</td>
+</tr>
+<tr>
+<td><strong>I</strong></td>
+<td>Information disclosure</td>
+<td>reads others’ invoices</td>
+<td>authorisation, encryption</td>
+</tr>
+<tr>
+<td><strong>D</strong></td>
+<td>Denial of service</td>
+<td>10 GB in a form</td>
+<td>limits</td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td>Elevation of privilege</td>
+<td>customer becomes admin</td>
+<td>least privilege</td>
+</tr>
+</tbody>
+</table></div>
+<p>Go along each arrow in your drawing and ask all six.</p>
+<h2 id="what-matters-most">What matters most?</h2>
+<p>Risk = how likely × how bad. A list of 80 threats without an order helps nobody. Take the top five and decide for each: <strong>reduce</strong> it, <strong>avoid</strong> it (don’t store what you don’t need), <strong>pass it on</strong> (let a provider handle cards), or <strong>accept</strong> it, in writing.</p>
+<h2 id="principles-that-hold">Principles that hold</h2>
+<ul>
+<li><strong>Defence in depth:</strong> several layers. If one fails, the next one holds.</li>
+<li><strong>Least privilege:</strong> the report service may read, not delete.</li>
+<li><strong>Secure by default:</strong> forgetting something should lead to a closed door.</li>
+<li><strong>Keep it simple:</strong> what nobody understands, nobody can protect.</li>
+<li><strong>No security by secrecy:</strong> assume the attacker has your source code. Only keys are secret.</li>
+<li><strong>Assume it will happen:</strong> can you notice it, limit it, recover?</li>
+</ul>
+<h2 id="attackers-are-people-with-budgets">Attackers are people with budgets</h2>
+<p>Most aren’t after <em>you</em>. They scan the whole internet for known holes, leaked passwords and open databases. If you do the basics well, that is updates, second factors, backups and no public databases, you are out of reach of the great majority.</p>
+<p>And the easiest way in is often a person: a convincing mail, a call to support. Processes must hold even when somebody is friendly and in a hurry.</p>
+<div class="remember"><p>Draw it, mark the trust boundaries, ask STRIDE at each arrow, and treat the five worst things.</p></div>
+<quick-check><p>A form sends the price of the product along with the order. What is the threat?</p><ul><li right>Tampering: the customer changes the price</li><li>Denial of service</li><li>None, the page shows the right price</li></ul><div>The browser belongs to the user. The server must look up the price itself.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://owasp.org/www-community/Threat_Modeling">OWASP: Threat modeling</a></li><li><a href="https://www.threatmodelingmanifesto.org/">Threat Modeling Manifesto</a></li><li><a href="https://owasp.org/www-project-top-ten/">OWASP Top 10</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../webhooks-and-files/"><small>Back</small>Webhooks and file uploads</a><a class="next-link on" href="../common-attacks/"><small>Next</small>The holes attackers use</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

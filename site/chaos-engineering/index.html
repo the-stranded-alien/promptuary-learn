@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing for failure · Learn</title>
+<meta name="description" content="You have built in retries, a standby and a fallback. Do they work? You’ll find out either on a Tuesday at eleven, with coffee and colleagues, or on a Sunday…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Testing for failure · Promptuary Learn">
+<meta property="og:description" content="You have built in retries, a standby and a fallback. Do they work? You’ll find out either on a Tuesday at eleven, with coffee and colleagues, or on a Sunday…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/chaos-engineering/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/chaos-engineering/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Testing for failure","description":"You have built in retries, a standby and a fallback. Do they work? You’ll find out either on a Tuesday at eleven, with coffee and colleagues, or on a Sunday at three.","url":"https://learn.promptuary.in/chaos-engineering/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="chaos-engineering">
+<p class="facts" data-still><span>DevOps and reliability</span><span>Advanced</span><span>7 min</span></p>
+<h1>Testing for failure</h1>
+<p class="lead">You have built in retries, a standby and a fallback. Do they work? You’ll find out either on a Tuesday at eleven, with coffee and colleagues, or on a Sunday at three.</p>
+<h2 id="an-experiment-not-mischief">An experiment, not mischief</h2>
+<ol>
+<li><strong>Steady state:</strong> which number shows that all is well? <em>Orders per minute.</em></li>
+<li><strong>Hypothesis:</strong> “if a cache node fails, orders stay the same”.</li>
+<li><strong>Smallest attempt:</strong> one node, in test, then 1% in production.</li>
+<li><strong>Stop condition</strong> and an off switch, tested beforehand.</li>
+<li>Compare. If you were wrong, you’ve found a hole cheaply.</li>
+</ol>
+<step-diagram name="chaos" heading="Guess, break, compare"><noscript><p><b>Guess, break, compare</b></p><ol><li>&quot;If a cache node fails, orders go on.&quot; Do they really?</li><li>Switch one off, in daylight, with a stop button at hand.</li><li>Orders fall by 40%. The guess was wrong.</li><li>Stop at once. Few people were affected.</li><li>The hole is found on a Tuesday instead of on a Sunday night.</li></ol></noscript></step-diagram>
+<p>If you already <em>know</em> that it’ll break, repair it first. That isn’t an experiment.</p>
+<h2 id="what-to-try">What to try</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Fault</th>
+<th>What it often reveals</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>End a process</td>
+<td>long start, lost jobs</td>
+</tr>
+<tr>
+<td><strong>Slow</strong> dependency (+3 s)</td>
+<td>missing timeouts, full thread pools</td>
+</tr>
+<tr>
+<td>Dependency answers 500</td>
+<td>no fallback, retry storms</td>
+</tr>
+<tr>
+<td>Zone gone</td>
+<td>everything lay in one after all</td>
+</tr>
+<tr>
+<td>Disk full</td>
+<td>logs stop everything</td>
+</tr>
+<tr>
+<td>Clock off by minutes</td>
+<td>tokens invalid, certificates</td>
+</tr>
+<tr>
+<td>DNS doesn’t answer</td>
+<td>everything is affected</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Slow is worse than dead.</strong> A dead service refuses at once. A slow one holds on to connections until everybody is stuck. So start with that.</p>
+<figure class="example"><figcaption><b>Why a timeout saves the rest</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Why a timeout saves the rest"><span class="k">def</span> capacity(threads, slow_share, slow_s, fast_s=<span class="n">0.05</span>): <span class="k">return</span> threads / (slow_share * slow_s + (<span class="n">1</span> - slow_share) * fast_s)
+print(<span class="s">f&#34;healthy:                    {capacity(50, 0, 0):&#62;5.0f} requests/s&#34;</span>)
+print(<span class="s">f&#34;10% hang for 30 s:          {capacity(50, 0.1, 30):&#62;5.0f} requests/s&#34;</span>)
+print(<span class="s">f&#34;10% hang, timeout after 1 s:{capacity(50, 0.1, 1):&#62;5.0f} requests/s&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Why a timeout saves the rest">healthy:                     1000 requests/s
+10% hang for 30 s:             16 requests/s
+10% hang, timeout after 1 s:  345 requests/s</pre></figure>
+<p>One part in ten being slow takes away 98% of your capacity. With a timeout of one second, the system handles about twenty times as much again. Not healthy, but alive.</p>
+<h2 id="load-tests">Load tests</h2>
+<p>The other half: what happens with <em>more</em>?</p>
+<ul>
+<li><strong>Load:</strong> the expected peak. Do the targets hold?</li>
+<li><strong>Stress:</strong> beyond it, until something breaks. <em>What</em> breaks first, and does it recover by itself afterwards?</li>
+<li><strong>Soak:</strong> hours at normal load. Finds leaks.</li>
+<li><strong>Spike:</strong> ten times as much within a minute.</li>
+</ul>
+<p>Tools: k6, Gatling, Locust. Use realistic data: if all test users look at the same product, you only test the cache. And send at a <em>fixed rate</em>. A tool that waits for each answer before sending the next goes easy on a slow system without your noticing (<strong>coordinated omission</strong>).</p>
+<h2 id="tabletop-exercise">Tabletop exercise</h2>
+<p>It costs nothing: an hour, all at one table. “It’s Friday, 17:00. The database answers with <em>read-only</em>. What do you do?” Within ten minutes you’ll find that nobody knows who has the access.</p>
+<div class="remember"><p>State a hypothesis, break something small, compare. Slow is worse than dead. And first practise at a table.</p></div>
+<quick-check><p>Which fault should you simulate first?</p><ul><li>An earthquake</li><li right>A dependency that becomes slow</li><li>Two regions failing at once</li></ul><div>It happens most often, hurts most, and quickly shows missing timeouts.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://principlesofchaos.org/">Principles of chaos engineering</a></li><li><a href="https://www.youtube.com/watch?v=lJ8ydIuPFeU">Gil Tene: How not to measure latency</a></li><li><a href="https://grafana.com/docs/k6/latest/testing-guides/test-types/">Grafana k6 documentation</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../gitops-and-platforms/"><small>Back</small>GitOps and platforms</a><a class="next-link on" href="../why-distributed/"><small>Next</small>Why it’s so hard</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitOps and platforms · Learn</title>
+<meta name="description" content="With five teams, everybody can take care of everything. With fifty, each team would build its own pipeline, its own monitoring, its own mistakes. Then you…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="GitOps and platforms · Promptuary Learn">
+<meta property="og:description" content="With five teams, everybody can take care of everything. With fifty, each team would build its own pipeline, its own monitoring, its own mistakes. Then you…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/gitops-and-platforms/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/gitops-and-platforms/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"GitOps and platforms","description":"With five teams, everybody can take care of everything. With fifty, each team would build its own pipeline, its own monitoring, its own mistakes. Then you need common paths.","url":"https://learn.promptuary.in/gitops-and-platforms/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="gitops-and-platforms">
+<p class="facts" data-still><span>DevOps and reliability</span><span>Advanced</span><span>7 min</span></p>
+<h1>GitOps and platforms</h1>
+<p class="lead">With five teams, everybody can take care of everything. With fifty, each team would build its own pipeline, its own monitoring, its own mistakes. Then you need common paths.</p>
+<h2 id="gitops">GitOps</h2>
+<p>The desired state of all environments lies in <strong>Git</strong>. A program in the cluster (<strong>Argo CD</strong>, <strong>Flux</strong>) compares and adjusts.</p>
+<step-diagram name="gitops" heading="Git says what should be"><noscript><p><b>Git says what should be</b></p><ol><li>You change a number in Git. Somebody reviews it.</li><li>A program in the cluster looks regularly.</li><li>It adjusts the cluster. The pipeline needs no access to it.</li><li>Someone changes something by hand.</li><li>At the next comparison, it's turned back. Git is right.</li><li>To go back, revert the commit.</li></ol></noscript></step-diagram>
+<ul>
+<li><strong>What’s running?</strong> Look in Git.</li>
+<li><strong>Who changed it?</strong> <code>git log</code>.</li>
+<li><strong>Back?</strong> <code>git revert</code>.</li>
+<li><strong>Somebody changed something by hand?</strong> It’s turned back.</li>
+<li>The pipeline needs <em>no access</em> to the cluster. The cluster fetches. One dangerous key less.</li>
+</ul>
+<p>Secrets don’t belong in Git in plain text. Either encrypted (SOPS) or only a reference to the secret manager.</p>
+<h2 id="platform-engineering">Platform engineering</h2>
+<p>“You build it, you run it” is right, but if it means that each team has to learn Kubernetes, Terraform, Prometheus and IAM, nobody writes software any more. A <strong>platform team</strong> builds the paved road:</p>
+<figure class="example"><figcaption><b>Text</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Text">$ platform new service checkout --kind web --database postgres
+✓ repository with pipeline      ✓ database with backups
+✓ deployment with canary        ✓ dashboards and alarms
+✓ address and certificate       ✓ entry in the catalogue</pre></figure>
+<p>A <strong>golden path</strong> is an offer, not a duty: well built, documented, maintained. Whoever leaves it may do so, but then takes care of it themselves.</p>
+<h2 id="a-platform-is-a-product">A platform is a product</h2>
+<ul>
+<li>The teams are <strong>customers</strong>. Ask them, watch them, measure whether they use it voluntarily.</li>
+<li>Start with the largest pain, not with a portal.</li>
+<li>Start <em>thin</em>: a good template and a page of documentation already are a platform.</li>
+<li>Measure: how long until a new service is live? Until a new colleague’s first commit is in production?</li>
+</ul>
+<p><strong>Backstage</strong> is a well-known open portal: a catalogue of who owns what. The question “who’s responsible for this service?” alone justifies a list.</p>
+<h2 id="team-topologies">Team topologies</h2>
+<p>Four kinds of teams, after Skelton and Pais:</p>
+<ul>
+<li><strong>Stream-aligned:</strong> along the product. Most of them.</li>
+<li><strong>Platform:</strong> takes load off the others.</li>
+<li><strong>Enabling:</strong> teaches for some weeks, then moves on.</li>
+<li><strong>Complicated subsystem:</strong> for something that needs special knowledge, such as a video codec.</li>
+</ul>
+<p><strong>Conway’s law:</strong> systems resemble the communication of the organisations that build them. Three teams build a compiler in three passes. So shape the teams in the way the architecture should be.</p>
+<div class="remember"><p>The desired state is in Git, and the cluster fetches it. A platform is a product with voluntary customers and one good, paved road.</p></div>
+<quick-check><p>Someone changes the number of replicas by hand in a cluster with GitOps. What happens?</p><ul><li>It stays that way</li><li right>It’s turned back to the state in Git</li><li>The cluster stops</li></ul><div>Git is the truth. Whoever wants something else changes it there, with a review.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://opengitops.dev/">OpenGitOps: Principles</a></li><li><a href="https://teamtopologies.com/key-concepts">Team Topologies: Key concepts</a></li><li><a href="https://tag-app-delivery.cncf.io/whitepapers/platforms/">CNCF: Platforms white paper</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../incidents/"><small>Back</small>When it breaks</a><a class="next-link on" href="../chaos-engineering/"><small>Next</small>Testing for failure</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

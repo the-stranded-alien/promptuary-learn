@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indexes · Learn</title>
+<meta name="description" content="Without an index, the database reads the whole table. With the right one, it reads three pages. No other change makes so much difference for so little work.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Indexes · Promptuary Learn">
+<meta property="og:description" content="Without an index, the database reads the whole table. With the right one, it reads three pages. No other change makes so much difference for so little work.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/indexes/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/indexes/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Indexes","description":"Without an index, the database reads the whole table. With the right one, it reads three pages. No other change makes so much difference for so little work.","url":"https://learn.promptuary.in/indexes/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="indexes">
+<p class="facts" data-still><span>Databases and SQL</span><span>Intermediate</span><span>8 min</span></p>
+<h1>Indexes</h1>
+<p class="lead">Without an index, the database reads the whole table. With the right one, it reads three pages. No other change makes so much difference for so little work.</p>
+<h2 id="a-sorted-copy">A sorted copy</h2>
+<p>An index is a separate, sorted structure, nearly always a <a href="../balanced-trees/">B-tree</a>. It holds the column’s values and says where the row is.</p>
+<figure class="example"><figcaption><b>Before and after</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Before and after"><span class="k">CREATE</span> <span class="k">TABLE</span> orders (id <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>, customer_id <span class="k">INTEGER</span>, status <span class="k">TEXT</span>, created <span class="k">TEXT</span>, cents <span class="k">INTEGER</span>);
+<span class="k">EXPLAIN</span> QUERY PLAN <span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> customer_id = <span class="n">7</span>;
+<span class="k">CREATE</span> <span class="k">INDEX</span> orders_customer <span class="k">ON</span> orders (customer_id, created);
+<span class="k">EXPLAIN</span> QUERY PLAN <span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> customer_id = <span class="n">7</span>;
+<span class="k">EXPLAIN</span> QUERY PLAN <span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> customer_id = <span class="n">7</span> <span class="k">ORDER</span> <span class="k">BY</span> created <span class="k">DESC</span> <span class="k">LIMIT</span> <span class="n">10</span>;
+<span class="k">EXPLAIN</span> QUERY PLAN <span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> created &#62; <span class="s">&#39;2026-01-01&#39;</span>;</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Before and after">id  parent  notused  detail
+--  ------  -------  -----------
+2   0       216      SCAN orders
+
+id  parent  notused  detail
+--  ------  -------  ---------------------------------------------------------
+3   0       62       SEARCH orders USING INDEX orders_customer (customer_id=?)
+
+id  parent  notused  detail
+--  ------  -------  ---------------------------------------------------------
+5   0       62       SEARCH orders USING INDEX orders_customer (customer_id=?)
+
+id  parent  notused  detail
+--  ------  -------  -----------
+2   0       216      SCAN orders</pre></figure>
+<p><code>SCAN</code> reads everything, <code>SEARCH</code> jumps to the right place. Look at the third query: no sorting is needed, because the entries for customer 7 are already in order of time.</p>
+<live-chart name="index" heading="Rows read, with and without an index"><noscript><p>Rows read, with and without an index: this chart needs JavaScript.</p></noscript></live-chart>
+<h2 id="the-order-of-columns">The order of columns</h2>
+<p>An index on <code>(customer_id, created)</code> is like a phone book, sorted by last name, then first name. You can look for a last name. You can look for a last name and first name. You <em>can’t</em> look for a first name alone: see the fourth query.</p>
+<p>Rule: first the columns compared with <strong>=</strong>, then the one with a <strong>range</strong> or a <strong>sort</strong>.</p>
+<h2 id="when-an-index-isn-t-used">When an index isn’t used</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Problem</th>
+<th>Instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lower(email) = 'ada@…'</code></td>
+<td>the index holds <code>email</code></td>
+<td>index on <code>lower(email)</code></td>
+</tr>
+<tr>
+<td><code>created::date = '2026-01-01'</code></td>
+<td>calculation on the column</td>
+<td><code>created &gt;= '…' AND created &lt; '…'</code></td>
+</tr>
+<tr>
+<td><code>name LIKE '%pot'</code></td>
+<td>the beginning is unknown</td>
+<td>trigram or full-text index</td>
+</tr>
+<tr>
+<td><code>status = 'done'</code>, 95% of rows</td>
+<td>reading everything is quicker</td>
+<td>partial index for the rest</td>
+</tr>
+<tr>
+<td>small table</td>
+<td>not worth it</td>
+<td>fine as it is</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="special-kinds">Special kinds</h2>
+<ul>
+<li><strong>Covering:</strong> the index holds all columns the query needs, so the table isn’t touched: <code>INCLUDE (cents)</code>.</li>
+<li><strong>Partial:</strong> only some rows: <code>CREATE INDEX … ON jobs (run_at) WHERE status = 'queued'</code>. Tiny and quick.</li>
+<li><strong>Unique:</strong> also a rule.</li>
+<li><strong>GIN:</strong> for lists, <code>jsonb</code> and words. <strong>GiST:</strong> for places and ranges. <strong>BRIN:</strong> for huge tables that are sorted by time anyway.</li>
+</ul>
+<h2 id="the-price">The price</h2>
+<p>Each index must be updated with <em>every</em> write, and it takes space. Ten indexes can make inserts several times slower. PostgreSQL counts how often each is used (<code>pg_stat_user_indexes</code>). Remove those that nobody uses.</p>
+<p>An index on <code>(a)</code> is unnecessary if there is one on <code>(a, b)</code>.</p>
+<p>Foreign keys: PostgreSQL does <strong>not</strong> create an index on the referring column by itself. Without one, deleting a customer reads the whole order table.</p>
+<p>In production, always <code>CREATE INDEX CONCURRENTLY</code>, or writing stops for as long as it takes.</p>
+<div class="remember"><p>An index is a sorted copy. Equality first, then range. Leave the column untouched in the query. Each one costs with every write.</p></div>
+<quick-check><p>There is an index on <code>(country, city)</code>. Which query can’t use it well?</p><ul><li><code>WHERE country = 'FR'</code></li><li><code>WHERE country = 'FR' AND city = 'Lyon'</code></li><li right><code>WHERE city = 'Lyon'</code></li></ul><div>The index is sorted by country first. Cities are spread over all of it.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://use-the-index-luke.com/">Use the index, Luke (free book)</a></li><li><a href="https://www.postgresql.org/docs/current/indexes.html">PostgreSQL docs: Indexes</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../database-design/"><small>Back</small>Designing tables</a><a class="next-link on" href="../query-plans/"><small>Next</small>Reading query plans</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

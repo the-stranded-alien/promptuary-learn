@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checking a cloud design · Learn</title>
+<meta name="description" content="All large providers have written down what a good system needs. The lists are alike, and they make an excellent checklist for your own.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Checking a cloud design · Promptuary Learn">
+<meta property="og:description" content="All large providers have written down what a good system needs. The lists are alike, and they make an excellent checklist for your own.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/well-architected/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/well-architected/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Checking a cloud design","description":"All large providers have written down what a good system needs. The lists are alike, and they make an excellent checklist for your own.","url":"https://learn.promptuary.in/well-architected/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT5M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="well-architected">
+<p class="facts" data-still><span>Cloud</span><span>Intermediate</span><span>5 min</span></p>
+<h1>Checking a cloud design</h1>
+<p class="lead">All large providers have written down what a good system needs. The lists are alike, and they make an excellent checklist for your own.</p>
+<h2 id="six-pillars">Six pillars</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Pillar</th>
+<th>The question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Operation</strong></td>
+<td>Can we change it safely and see what happens?</td>
+</tr>
+<tr>
+<td><strong>Security</strong></td>
+<td>Who may do what, and would we notice abuse?</td>
+</tr>
+<tr>
+<td><strong>Reliability</strong></td>
+<td>What if a part fails?</td>
+</tr>
+<tr>
+<td><strong>Performance</strong></td>
+<td>Do the means fit the load?</td>
+</tr>
+<tr>
+<td><strong>Cost</strong></td>
+<td>What do we pay for, and does it bring something?</td>
+</tr>
+<tr>
+<td><strong>Sustainability</strong></td>
+<td>How little energy will do?</td>
+</tr>
+</tbody>
+</table></div>
+<p>They pull against each other. Another region improves reliability and hurts cost and operation. A good design says <em>which</em> was preferred and why.</p>
+<h2 id="a-reference-design">A reference design</h2>
+<step-diagram name="web-reference" heading="A web application in the cloud"><noscript><p><b>A web application in the cloud</b></p><ol><li>Most requests end here already.</li><li>Everything else goes to your servers.</li><li>Any of them can answer, because they keep no state.</li><li>What's often needed comes from memory.</li><li>The rest from the database.</li><li>Slow things happen afterwards. This carries most products very far.</li></ol></noscript></step-diagram>
+<p>This carries the great majority of products, up to millions of users:</p>
+<ol>
+<li><strong>CDN</strong> for files, with protection against attacks.</li>
+<li><strong>Load balancer</strong> over three zones.</li>
+<li><strong>Containers</strong>, stateless, scaled automatically.</li>
+<li><strong>PostgreSQL</strong>, managed, with a standby in another zone and a read replica.</li>
+<li><strong>Redis</strong> for cache and sessions.</li>
+<li><strong>Object storage</strong> for files.</li>
+<li><strong>Queue and workers</strong> for everything slow.</li>
+<li><strong>Logs, metrics, traces, alarms.</strong></li>
+<li>Everything described <a href="../infrastructure-as-code/">as code</a>.</li>
+</ol>
+<p>And before that? One server with a database on it, a backup to object storage, and a monitor from outside. For the first hundred customers, it’s enough. Grow from there in steps, when a number asks for it.</p>
+<h2 id="a-review-in-one-hour">A review in one hour</h2>
+<ul>
+<li>What happens when each of these boxes disappears?</li>
+<li>When was the last restore?</li>
+<li>Who can delete everything, and with what?</li>
+<li>How do we notice that customers have a problem, before they write?</li>
+<li>How long from commit to production, and how do we get back?</li>
+<li>What was the largest surprise on the last bill?</li>
+<li>What would we do with ten times the load? What would break first?</li>
+</ul>
+<p>Each question to which nobody knows the answer is a task.</p>
+<h2 id="the-strangest-mistakes">The strangest mistakes</h2>
+<ul>
+<li>Designing for a million users before there are a hundred.</li>
+<li>A cluster, a service mesh and five databases for three developers.</li>
+<li>Clicking everything together by hand in the console, so that nobody can build it a second time.</li>
+<li>One account for everything.</li>
+</ul>
+<div class="remember"><p>Check operation, security, reliability, performance, cost and energy. Start with a simple reference design, and ask of each box what happens without it.</p></div>
+<quick-check><p>What is the best first step for a new product with 50 users?</p><ul><li>Three regions, Kubernetes, service mesh</li><li right>A small, simple set-up with backups, monitoring and infrastructure as code</li><li>Its own data centre</li></ul><div>The simple system can grow. The complicated one costs time every day that the product needs.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html">AWS Well-Architected Framework</a></li><li><a href="https://docs.cloud.google.com/architecture/framework">Google Cloud: Well-Architected Framework</a></li><li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/">Azure: Cloud design patterns</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../cloud-cost/"><small>Back</small>What it costs</a><a class="next-link on" href="../linux-servers/"><small>Next</small>Running a Linux server</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unique ids · Learn</title>
+<meta name="description" content="A growing number from one database is simple. With many servers or shards, you need ids that don’t clash without asking anybody.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Unique ids · Promptuary Learn">
+<meta property="og:description" content="A growing number from one database is simple. With many servers or shards, you need ids that don’t clash without asking anybody.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/unique-ids/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/unique-ids/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Unique ids","description":"A growing number from one database is simple. With many servers or shards, you need ids that don’t clash without asking anybody.","url":"https://learn.promptuary.in/unique-ids/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="unique-ids">
+<p class="facts" data-still><span>System design: the building blocks</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Unique ids</h1>
+<p class="lead">A growing number from <em>one</em> database is simple. With many servers or shards, you need ids that don’t clash without asking anybody.</p>
+<h2 id="the-candidates">The candidates</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Bits</th>
+<th>Sorted by time</th>
+<th>Coordination</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Counter in the database</td>
+<td>64</td>
+<td>yes</td>
+<td>at every id</td>
+</tr>
+<tr>
+<td><strong>UUIDv4</strong></td>
+<td>128</td>
+<td>no</td>
+<td>none</td>
+</tr>
+<tr>
+<td><strong>UUIDv7</strong></td>
+<td>128</td>
+<td>yes, about</td>
+<td>none</td>
+</tr>
+<tr>
+<td><strong>Snowflake</strong></td>
+<td>64</td>
+<td>yes, about</td>
+<td>one number per machine</td>
+</tr>
+<tr>
+<td>Range per server</td>
+<td>64</td>
+<td>roughly</td>
+<td>rarely</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-likely-is-a-clash">How likely is a clash?</h2>
+<figure class="example"><figcaption><b>Birthday problem</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Birthday problem"><span class="k">from</span> math <span class="k">import</span> expm1
+<span class="k">def</span> clash(n, bits): <span class="k">return</span> -expm1(-n * (n - <span class="n">1</span>) / <span class="n">2</span> / <span class="n">2</span> ** bits)
+<span class="k">for</span> bits, name <span class="k">in</span> ((<span class="n">32</span>, <span class="s">&#34;32 bits&#34;</span>), (<span class="n">64</span>, <span class="s">&#34;64 bits&#34;</span>), (<span class="n">122</span>, <span class="s">&#34;UUIDv4, 122 random bits&#34;</span>)):
+    print(<span class="s">f&#34;{name:24} &#34;</span> + <span class="s">&#34;, &#34;</span>.join(<span class="s">f&#34;{n:.0e} ids: {clash(n, bits):.1e}&#34;</span> <span class="k">for</span> n <span class="k">in</span> (1e5, 1e9, 1e12)))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Birthday problem">32 bits                  1e+05 ids: 6.9e-01, 1e+09 ids: 1.0e+00, 1e+12 ids: 1.0e+00
+64 bits                  1e+05 ids: 2.7e-10, 1e+09 ids: 2.7e-02, 1e+12 ids: 1.0e+00
+UUIDv4, 122 random bits  1e+05 ids: 9.4e-28, 1e+09 ids: 9.4e-20, 1e+12 ids: 9.4e-14</pre></figure>
+<p>32 random bits clash at once. With UUIDv4, you needn’t think about it.</p>
+<h2 id="snowflake">Snowflake</h2>
+<p>Twitter invented it in 2010 to number tweets.</p>
+<step-diagram name="snowflake" heading="64 bits, three parts"><noscript><p><b>64 bits, three parts</b></p><ol><li>At the front is the time. So ids are sorted by when they were made.</li><li>Then the number of the machine. Two machines never make the same one.</li><li>Then a counter for the same millisecond: 4,096 of them.</li><li>Together: a number that each machine makes by itself, without asking anyone.</li><li>But if the clock runs backwards, there could be repeats. So then: wait or refuse.</li></ol></noscript></step-diagram>
+<p>41 bits of milliseconds (69 years), 10 bits of machine, 12 bits of counter: 4,096 ids per millisecond and machine.</p>
+<figure class="example"><figcaption><b>Build one</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Build one"><span class="k">import</span> threading
+<span class="k">class</span> Snowflake:
+    EPOCH = <span class="n">1_767_225_600_000</span>                                    <span class="m"># 1 January 2026</span>
+    <span class="k">def</span> __init__(self, machine, clock): self.machine, self.clock, self.last, self.seq, self.lock = machine, clock, -<span class="n">1</span>, <span class="n">0</span>, threading.Lock()
+    <span class="k">def</span> next(self):
+        <span class="k">with</span> self.lock:
+            now = self.clock()
+            <span class="k">if</span> now &#60; self.last: <span class="k">raise</span> RuntimeError(<span class="s">&#34;the clock went backwards&#34;</span>)
+            self.seq = (self.seq + <span class="n">1</span>) &#38; <span class="n">4095</span> <span class="k">if</span> now == self.last <span class="k">else</span> <span class="n">0</span>
+            <span class="k">if</span> now == self.last <span class="k">and</span> self.seq == <span class="n">0</span>:
+                <span class="k">while</span> now &#60;= self.last: now = self.clock()       <span class="m"># used up: wait for the next millisecond</span>
+            self.last = now
+            <span class="k">return</span> (now - self.EPOCH) &#60;&#60; <span class="n">22</span> | self.machine &#60;&#60; <span class="n">12</span> | self.seq
+t = Snowflake.EPOCH + <span class="n">5000</span>
+g = Snowflake(machine=<span class="n">7</span>, clock=<span class="k">lambda</span>: t)
+a, b = g.next(), g.next(); print(a, b, a &#60; b)
+print(<span class="s">f&#34;read back: {a &#62;&#62; 22} ms after the start, machine {a &#62;&#62; 12 &#38; 1023}, number {a &#38; 4095}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Build one">20971548672 20971548673 True
+read back: 5000 ms after the start, machine 7, number 0</pre></figure>
+<p>The clock must <strong>not</strong> run backwards. In JavaScript, numbers this large lose digits (<a href="../numbers-in-memory/">2⁵³</a>), so send them as text.</p>
+<h2 id="what-do-you-want-to-reveal">What do you want to reveal?</h2>
+<ul>
+<li>Growing numbers show how many orders you have. Competitors count along.</li>
+<li>Time-sorted ids reveal when something was created.</li>
+<li>For the outside, you can use a second, random id: <code>ord_8Fk2mQ…</code>. The prefix helps people and logs, as with Stripe.</li>
+</ul>
+<p>An id that can’t be guessed doesn’t replace <a href="../authorization/">checking permissions</a>.</p>
+<h2 id="what-to-take">What to take</h2>
+<p>A single database: an ordinary counter, or UUIDv7. Several writers: <strong>UUIDv7</strong>. If 64 bits matter: Snowflake.</p>
+<div class="remember"><p>UUIDv7 is the simple answer: created anywhere, sorted, no clashes. Snowflake if it must fit in 64 bits.</p></div>
+<quick-check><p>Why does UUIDv4 slow down inserts in a large table?</p><ul><li>It’s too long</li><li right>The values are random, so every insert lands on another page of the index</li><li>It must be calculated</li></ul><div>Sorted ids always go to the end, on a page that is already in memory. Random ones hit the whole tree.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.rfc-editor.org/rfc/rfc9562">RFC 9562: Universally unique identifiers</a></li><li><a href="https://blog.x.com/engineering/en_us/a/2010/announcing-snowflake">Twitter: Announcing Snowflake</a></li><li><a href="https://instagram-engineering.tumblr.com/post/10853187575/sharding-ids-at-instagram">Instagram: Sharding and IDs at Instagram</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../load-balancing/"><small>Back</small>Load balancing</a><a class="next-link on" href="../read-and-write-paths/"><small>Next</small>Reading and writing separately</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Objects and classes · Learn</title>
+<meta name="description" content="An object keeps data together with the functions that look after it. The goal isn’t to model the world but to keep rules in one place.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Objects and classes · Promptuary Learn">
+<meta property="og:description" content="An object keeps data together with the functions that look after it. The goal isn’t to model the world but to keep rules in one place.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/oop-basics/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/oop-basics/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Objects and classes","description":"An object keeps data together with the functions that look after it. The goal isn’t to model the world but to keep rules in one place.","url":"https://learn.promptuary.in/oop-basics/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="oop-basics">
+<p class="facts" data-still><span>Object design and patterns</span><span>Beginner</span><span>9 min</span></p>
+<h1>Objects and classes</h1>
+<p class="lead">An object keeps data together with the functions that look after it. The goal isn’t to model the world but to keep rules in one place.</p>
+<h2 id="a-class-with-a-purpose">A class with a purpose</h2>
+<figure class="example"><figcaption><b>An account that guards its rule</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: An account that guards its rule"><span class="k">class</span> Account:
+    <span class="k">def</span> __init__(self, owner: str):
+        self.owner = owner
+        self._cents = <span class="n">0</span>                       <span class="m"># &#34;_&#34; says: please don&#39;t touch from outside</span>
+
+    <span class="k">def</span> deposit(self, cents: int) -&#62; <span class="k">None</span>:
+        <span class="k">if</span> cents &#60;= <span class="n">0</span>: <span class="k">raise</span> ValueError(<span class="s">&#34;must be positive&#34;</span>)
+        self._cents += cents
+
+    <span class="k">def</span> withdraw(self, cents: int) -&#62; <span class="k">None</span>:
+        <span class="k">if</span> cents &#62; self._cents: <span class="k">raise</span> ValueError(<span class="s">f&#34;only {self._cents} available&#34;</span>)
+        self._cents -= cents
+<span class="d">
+    @property</span>
+    <span class="k">def</span> balance(self) -&#62; int: <span class="k">return</span> self._cents
+
+a = Account(<span class="s">&#34;Ada&#34;</span>); a.deposit(<span class="n">1000</span>); a.withdraw(<span class="n">300</span>)
+print(a.balance)
+<span class="k">try</span>: a.withdraw(<span class="n">5000</span>)
+<span class="k">except</span> ValueError <span class="k">as</span> e: print(e)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: An account that guards its rule">700
+only 700 available</pre></figure>
+<p>If anybody could change <code>_cents</code>, you’d have to check the whole program to know that the balance is never negative. Like this, it’s these few lines. That is an <strong>invariant</strong>: something that always holds.</p>
+<h2 id="four-words">Four words</h2>
+<ul>
+<li><strong>Encapsulation:</strong> the inside is hidden, and rules are kept.</li>
+<li><strong>Abstraction:</strong> a simple view of something complicated. You call <code>send()</code>, not twelve steps of SMTP.</li>
+<li><strong>Polymorphism:</strong> the same call, different behaviour.</li>
+<li><strong>Inheritance:</strong> a class takes over another’s behaviour.</li>
+</ul>
+<figure class="example"><figcaption><b>Polymorphism: no if needed</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Polymorphism: no if needed"><span class="k">from</span> abc <span class="k">import</span> ABC, abstractmethod
+<span class="k">class</span> Shape(ABC):
+<span class="d">    @abstractmethod</span>
+    <span class="k">def</span> area(self) -&#62; float: ...
+<span class="k">class</span> Square(Shape):
+    <span class="k">def</span> __init__(self, a): self.a = a
+    <span class="k">def</span> area(self): <span class="k">return</span> self.a ** <span class="n">2</span>
+<span class="k">class</span> Circle(Shape):
+    <span class="k">def</span> __init__(self, r): self.r = r
+    <span class="k">def</span> area(self): <span class="k">return</span> <span class="n">3.14159</span> * self.r ** <span class="n">2</span>
+
+print([round(s.area(), <span class="n">1</span>) <span class="k">for</span> s <span class="k">in</span> (Square(<span class="n">2</span>), Circle(<span class="n">1</span>))])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Polymorphism: no if needed">[4, 3.1]</pre></figure>
+<p>A new shape is a new class. The loop doesn’t change.</p>
+<h2 id="composition-over-inheritance">Composition over inheritance</h2>
+<p>Inheritance is the strongest tie there is. A change in the parent can break all children. And you quickly want things that don’t fit in a tree: a penguin is a bird and doesn’t fly.</p>
+<figure class="example"><figcaption><b>Put it together instead of inheriting it</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Put it together instead of inheriting it"><span class="k">class</span> Duck:
+    <span class="k">def</span> __init__(self, name, fly, sound): self.name, self.fly, self.sound = name, fly, sound
+    <span class="k">def</span> show(self): <span class="k">return</span> <span class="s">f&#34;{self.name}: {self.fly()}, {self.sound()}&#34;</span>
+wings, none = <span class="k">lambda</span>: <span class="s">&#34;flies&#34;</span>, <span class="k">lambda</span>: <span class="s">&#34;stays on the ground&#34;</span>
+print(Duck(<span class="s">&#34;Mallard&#34;</span>, wings, <span class="k">lambda</span>: <span class="s">&#34;quack&#34;</span>).show())
+print(Duck(<span class="s">&#34;Rubber duck&#34;</span>, none, <span class="k">lambda</span>: <span class="s">&#34;squeak&#34;</span>).show())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Put it together instead of inheriting it">Mallard: flies, quack
+Rubber duck: stays on the ground, squeak</pre></figure>
+<p>Rule: inherit only if <em>every</em> place that expects the parent can also work with the child. Otherwise, an object <strong>has</strong> another.</p>
+<h2 id="values-and-entities">Values and entities</h2>
+<ul>
+<li>A <strong>value</strong> is defined by its content: 5 euros, a date, an address. Two equal ones are interchangeable. Make them unchangeable.</li>
+<li>An <strong>entity</strong> has an identity: customer 7 remains customer 7, even with a new name.</li>
+</ul>
+<p><code>Money(500, &quot;EUR&quot;)</code> as a type of its own prevents adding euros to dollars. Passing plain numbers and texts everywhere is a smell called <em>primitive obsession</em>.</p>
+<div class="remember"><p>Hide data behind methods that keep a rule. Compose rather than inherit. Make values unchangeable.</p></div>
+<quick-check><p>Why shouldn’t everybody be able to change <code>_cents</code> directly?</p><ul><li>It would be slower</li><li right>Then nobody could guarantee any more that the balance stays valid</li><li>Python forbids it</li></ul><div>The rule “never below zero” holds only if every change goes through the method that checks it.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://refactoring.guru/design-patterns/book">Refactoring.Guru: Basics of OOP</a></li><li><a href="https://docs.python.org/3/tutorial/classes.html">Python docs: Classes</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/concepts/">Oracle: Object-oriented programming concepts</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../career/"><small>Back</small>Growing as an engineer</a><a class="next-link on" href="../solid/"><small>Next</small>SOLID, coupling and cohesion</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

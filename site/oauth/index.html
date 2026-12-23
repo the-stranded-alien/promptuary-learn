@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OAuth and &quot;Sign in with…&quot; · Learn</title>
+<meta name="description" content="You want an app to print photos from your cloud. You could give it your password. OAuth is how you give it only what it needs, for as long as you like.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="OAuth and &quot;Sign in with…&quot; · Promptuary Learn">
+<meta property="og:description" content="You want an app to print photos from your cloud. You could give it your password. OAuth is how you give it only what it needs, for as long as you like.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/oauth/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/oauth/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"OAuth and \"Sign in with…\"","description":"You want an app to print photos from your cloud. You could give it your password. OAuth is how you give it only what it needs, for as long as you like.","url":"https://learn.promptuary.in/oauth/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="oauth">
+<p class="facts" data-still><span>Backend</span><span>Advanced</span><span>7 min</span></p>
+<h1>OAuth and &quot;Sign in with…&quot;</h1>
+<p class="lead">You want an app to print photos from your cloud. You could give it your password. OAuth is how you give it only what it needs, for as long as you like.</p>
+<h2 id="four-roles">Four roles</h2>
+<ul>
+<li><strong>You</strong>, the owner.</li>
+<li>The <strong>app</strong> that wants access (client).</li>
+<li>The <strong>authorisation server</strong>, where you log in.</li>
+<li>The <strong>API</strong> with your data (resource server).</li>
+</ul>
+<h2 id="the-authorisation-code-flow-with-pkce">The authorisation code flow with PKCE</h2>
+<step-diagram name="oauth-flow" heading="Access without a password"><noscript><p><b>Access without a password</b></p><ol><li>The app needs your photos, but shouldn't get your password.</li><li>It sends you to the login, with the <b>fingerprint</b> of a secret it has just invented.</li><li>You log in <b>there</b> and agree to exactly this access.</li><li>You come back with a code. By itself, it's worthless.</li><li>The app exchanges it, and shows the secret that matches the fingerprint.</li><li>Now it gets a token: only read photos, only for an hour.</li><li>With it, the app fetches your pictures. You can take the access back at any time.</li></ol></noscript></step-diagram>
+<ol>
+<li>The app invents a secret (<strong>verifier</strong>) and sends you to the login page with its fingerprint (<strong>challenge</strong>).</li>
+<li>You log in <em>there</em> and agree to “read photos”.</li>
+<li>You come back with a short-lived <strong>code</strong> in the address.</li>
+<li>The app exchanges the code <em>and the verifier</em> for tokens.</li>
+<li>It calls the API with the access token.</li>
+</ol>
+<figure class="example"><figcaption><b>Why a stolen code is useless</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Why a stolen code is useless"><span class="k">import</span> base64, hashlib, secrets
+verifier = secrets.token_urlsafe(<span class="n">32</span>)                         <span class="m"># stays in the app</span>
+fingerprint = <span class="k">lambda</span> v: base64.urlsafe_b64encode(hashlib.sha256(v.encode()).digest()).rstrip(<span class="s">b&#34;=&#34;</span>).decode()
+challenge = fingerprint(verifier)                            <span class="m"># travels through the browser</span>
+
+<span class="k">def</span> exchange(code, v): <span class="k">return</span> <span class="s">&#34;tokens&#34;</span> <span class="k">if</span> fingerprint(v) == challenge <span class="k">else</span> <span class="s">&#34;refused&#34;</span>
+print(<span class="s">&#34;the app:  &#34;</span>, exchange(<span class="s">&#34;code123&#34;</span>, verifier))
+print(<span class="s">&#34;the thief:&#34;</span>, exchange(<span class="s">&#34;code123&#34;</span>, <span class="s">&#34;a guess&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Why a stolen code is useless">the app:   tokens
+the thief: refused</pre></figure>
+<p>The code travels through the browser, where it can be seen in logs or by other apps. Without the verifier, nobody can use it.</p>
+<p>Also check the <code>state</code> value on return (it proves that <em>you</em> started this), and allow only exact return addresses.</p>
+<h2 id="oauth-isn-t-login-openid-connect-is">OAuth isn’t login. OpenID Connect is</h2>
+<p>OAuth says “whoever has this token may read photos”. It doesn’t say <em>who</em> is there. <strong>OpenID Connect</strong> (OIDC) adds an <strong>ID token</strong>: a signed statement “this is Ada, she logged in at 9:30, <em>for your app</em>”. “Sign in with Google” is OIDC. Check the signature, the issuer, the audience and the <code>nonce</code>.</p>
+<h2 id="machine-to-machine">Machine to machine</h2>
+<p>With no person involved: the <strong>client credentials</strong> flow. A service proves itself and gets a token. In the cloud, use the identity the platform gives you instead of a secret in a file. That also works between clouds and CI systems (<strong>workload identity federation</strong>).</p>
+<h2 id="old-ways-not-any-more">Old ways, not any more</h2>
+<p>The <em>implicit</em> flow and the <em>password</em> flow are dropped in OAuth 2.1. PKCE is for all clients.</p>
+<h2 id="should-you-build-it">Should you build it?</h2>
+<p>Building your own authorisation server is a project for experts. Use a proven product (Keycloak, Ory, Auth0, Cognito, Entra ID) or a good library. On your side, keep sessions as usual: the login at Google ends with <em>your</em> session cookie.</p>
+<div class="remember"><p>OAuth gives limited access without a password, OIDC tells who logged in. Use the code flow with PKCE, and don’t write the server yourself.</p></div>
+<quick-check><p>An app uses the access token from Google as proof of who the user is. What is wrong with that?</p><ul><li>Nothing</li><li right>The token may have been issued to another app; only an ID token names your app as its audience</li><li>Tokens are too long</li></ul><div>A bad app could take a token it received and present it to yours. The audience check prevents this.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.oauth.com/">OAuth 2.0 simplified</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9700">RFC 9700: Best current practice for OAuth 2.0 security</a></li><li><a href="https://openid.net/developers/how-connect-works/">OpenID: How OpenID Connect works</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../authentication/"><small>Back</small>Who are you? Sessions and tokens</a><a class="next-link on" href="../authorization/"><small>Next</small>What are you allowed to do?</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

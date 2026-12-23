@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a web crawler · Learn</title>
+<meta name="description" content="Follow links, load pages, remember which you’ve had. In principle a breadth-first search. In practice, the web is endless, full of traps, and belongs to…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design a web crawler · Promptuary Learn">
+<meta property="og:description" content="Follow links, load pages, remember which you’ve had. In principle a breadth-first search. In practice, the web is endless, full of traps, and belongs to…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/design-web-crawler/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/design-web-crawler/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design a web crawler","description":"Follow links, load pages, remember which you’ve had. In principle a breadth-first search. In practice, the web is endless, full of traps, and belongs to other people.","url":"https://learn.promptuary.in/design-web-crawler/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="design-web-crawler">
+<p class="facts" data-still><span>System design: worked problems</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Design a web crawler</h1>
+<p class="lead">Follow links, load pages, remember which you’ve had. In principle a <a href="../graphs/">breadth-first search</a>. In practice, the web is endless, full of traps, and belongs to other people.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>1 billion pages per month, store the text.</li>
+<li><strong>Polite:</strong> not overload any site, respect <code>robots.txt</code>.</li>
+<li>Continue after failures. Visit changing pages again.</li>
+</ul>
+<figure class="example"><figcaption><b>How much is that?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: How much is that?">pages = 1e9; s = <span class="n">30</span> * <span class="n">86_400</span>
+print(<span class="s">f&#34;{pages / s:.0f} pages/s, {pages * 100e3 * 8 / s / 1e9:.1f} Gbit/s, {pages * 20e3 / 1e12:.0f} TB of compressed text a month&#34;</span>)
+print(<span class="s">f&#34;at 2 s per page: {pages / s * 2:.0f} downloads at the same time&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: How much is that?">386 pages/s, 0.3 Gbit/s, 20 TB of compressed text a month
+at 2 s per page: 772 downloads at the same time</pre></figure>
+<p>A few machines with <a href="../io-models/">asynchronous input and output</a> are enough.</p>
+<h2 id="design">Design</h2>
+<step-diagram name="crawler" heading="A circle"><noscript><p><b>A circle</b></p><ol><li>The next address whose host has had its rest.</li><li>The page is stored first. If the reader has a bug, nobody needs to be bothered again.</li><li>Then text and links are taken out.</li><li>Have we had these already?</li><li>Only new ones go back into the queue. And so on, for a billion pages.</li></ol></noscript></step-diagram>
+<ol>
+<li><strong>Frontier:</strong> which addresses come next?</li>
+<li><strong>Fetch</strong> (with DNS cache, timeout, maximum size).</li>
+<li><strong>Store</strong> the raw page in object storage.</li>
+<li><strong>Read:</strong> text and links.</li>
+<li><strong>Filter:</strong> seen already? Allowed? Back to 1.</li>
+</ol>
+<p>Separate fetching from reading. If reading has a bug, you repeat it with the stored pages and don’t bother any site again.</p>
+<h2 id="the-frontier-politeness">The frontier: politeness</h2>
+<p>The core. Not one queue but one <strong>per host</strong>, and each has a time at which it may be asked again.</p>
+<figure class="example"><figcaption><b>One queue per host</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: One queue per host"><span class="k">import</span> heapq
+<span class="k">from</span> collections <span class="k">import</span> deque
+<span class="k">from</span> urllib.parse <span class="k">import</span> urlsplit
+<span class="k">class</span> Frontier:
+    <span class="k">def</span> __init__(self, delay=<span class="n">2</span>): self.q, self.ready, self.delay = {}, [], delay
+    <span class="k">def</span> add(self, url):
+        host = urlsplit(url).netloc
+        <span class="k">if</span> host <span class="k">not</span> <span class="k">in</span> self.q: self.q[host] = deque(); heapq.heappush(self.ready, (<span class="n">0</span>, host))
+        self.q[host].append(url)
+    <span class="k">def</span> next(self, now):
+        <span class="k">if</span> <span class="k">not</span> self.ready <span class="k">or</span> self.ready[<span class="n">0</span>][<span class="n">0</span>] &#62; now: <span class="k">return</span> <span class="k">None</span>
+        _, host = heapq.heappop(self.ready); url = self.q[host].popleft()
+        <span class="k">if</span> self.q[host]: heapq.heappush(self.ready, (now + self.delay, host))
+        <span class="k">else</span>: <span class="k">del</span> self.q[host]
+        <span class="k">return</span> url
+f = Frontier()
+<span class="k">for</span> u <span class="k">in</span> (<span class="s">&#34;https://a.org/1&#34;</span>, <span class="s">&#34;https://a.org/2&#34;</span>, <span class="s">&#34;https://a.org/3&#34;</span>, <span class="s">&#34;https://b.org/1&#34;</span>): f.add(u)
+<span class="k">for</span> now <span class="k">in</span> range(<span class="n">5</span>): print(now, f.next(now))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: One queue per host">0 https://a.org/1
+1 https://b.org/1
+2 https://a.org/2
+3 None
+4 https://a.org/3</pre></figure>
+<p>(A real one also remembers the waiting time of hosts whose queue is empty.) Assign hosts to machines by <a href="../consistent-hashing/">consistent hashing</a>. Then <em>one</em> machine is responsible for the politeness towards a host, and nothing needs to be agreed on.</p>
+<h2 id="seen-already">Seen already?</h2>
+<ul>
+<li><strong>Addresses:</strong> first normalise (<code>HTTP://A.org:80/x#y</code> → <code>http://a.org/x</code>). Then a <a href="../probabilistic-structures/">Bloom filter</a>: 10 billion addresses in about 12 GB with 1% error. A false “seen” costs one page. That’s all right.</li>
+<li><strong>Contents:</strong> the same page under ten addresses. A hash finds identical ones, <strong>SimHash</strong> similar ones.</li>
+</ul>
+<h2 id="traps">Traps</h2>
+<ul>
+<li>Calendars with “next month” without end. So limits on depth and pages per host.</li>
+<li>Session ids in addresses.</li>
+<li>Pages of 10 GB, or that send one byte per second.</li>
+<li>Addresses that lead into your own network (<a href="../common-attacks/">SSRF</a>).</li>
+<li>Pages that only JavaScript fills. A real browser costs a hundred times as much. Only where it’s needed.</li>
+</ul>
+<h2 id="again">Again?</h2>
+<p>Visit news hourly and an old article once a year. Measure how often a page <em>has</em> changed and adapt the interval. <code>If-Modified-Since</code> and sitemaps save work.</p>
+<p>And say who you are: a user agent with a contact address. Respect prohibitions, terms and copyright.</p>
+<div class="remember"><p>A queue per host keeps you polite, a Bloom filter remembers, raw pages are stored first, and everything has limits.</p></div>
+<quick-check><p>Why assign each host to exactly one machine?</p><ul><li>Because of the DNS cache</li><li right>Then that machine alone can keep the pause between requests, without agreeing with others</li><li>Hosts are small</li></ul><div>If twenty machines each waited two seconds, the site would still get ten requests per second.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://nlp.stanford.edu/IR-book/html/htmledition/web-crawling-and-indexes-1.html">Introduction to Information Retrieval: Web crawling</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9309">RFC 9309: Robots exclusion protocol</a></li><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/web-crawler">Hello Interview: Design a web crawler</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../design-file-sync/"><small>Back</small>Design file sync</a><a class="next-link on" href="../design-typeahead/"><small>Next</small>Design search suggestions</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

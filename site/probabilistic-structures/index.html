@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloom filters, HyperLogLog and sketches · Learn</title>
+<meta name="description" content="When data is too large for exact answers, allow a small, known error. The memory shrinks by a factor of a hundred or a thousand.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Bloom filters, HyperLogLog and sketches · Promptuary Learn">
+<meta property="og:description" content="When data is too large for exact answers, allow a small, known error. The memory shrinks by a factor of a hundred or a thousand.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/probabilistic-structures/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/probabilistic-structures/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Bloom filters, HyperLogLog and sketches","description":"When data is too large for exact answers, allow a small, known error. The memory shrinks by a factor of a hundred or a thousand.","url":"https://learn.promptuary.in/probabilistic-structures/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="probabilistic-structures">
+<p class="facts" data-still><span>Data structures</span><span>Advanced</span><span>9 min</span></p>
+<h1>Bloom filters, HyperLogLog and sketches</h1>
+<p class="lead">When data is too large for exact answers, allow a small, known error. The memory shrinks by a factor of a hundred or a thousand.</p>
+<h2 id="bloom-filter-have-i-seen-this">Bloom filter: have I seen this?</h2>
+<p>A row of bits, all 0, and <span class="m"><math><mi>k</mi></math></span> hash functions. To add an item, set <span class="m"><math><mi>k</mi></math></span> bits. To ask, look at those bits. If one is 0, the item was <strong>certainly never added</strong>. If all are 1, it <strong>probably</strong> was: others may have set them.</p>
+<figure class="example"><figcaption><b>A Bloom filter</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A Bloom filter"><span class="k">from</span> hashlib <span class="k">import</span> sha256
+
+<span class="k">class</span> Bloom:
+    <span class="k">def</span> __init__(self, bits, k): self.bits, self.k, self.field = bits, k, <span class="n">0</span>
+    <span class="k">def</span> _spots(self, item):
+        d = sha256(item.encode()).digest()
+        a, b = int.from_bytes(d[:<span class="n">8</span>]), int.from_bytes(d[<span class="n">8</span>:<span class="n">16</span>])
+        <span class="k">return</span> [(a + i * b) % self.bits <span class="k">for</span> i <span class="k">in</span> range(self.k)]
+    <span class="k">def</span> add(self, item):
+        <span class="k">for</span> s <span class="k">in</span> self._spots(item): self.field |= <span class="n">1</span> &#60;&#60; s
+    <span class="k">def</span> might_have(self, item): <span class="k">return</span> all(self.field &#62;&#62; s &#38; <span class="n">1</span> <span class="k">for</span> s <span class="k">in</span> self._spots(item))
+
+b = Bloom(bits=<span class="n">10_000</span>, k=<span class="n">7</span>)
+<span class="k">for</span> i <span class="k">in</span> range(<span class="n">1000</span>): b.add(<span class="s">f&#34;user{i}&#34;</span>)
+print(<span class="s">&#34;misses among members:&#34;</span>, sum(<span class="k">not</span> b.might_have(<span class="s">f&#34;user{i}&#34;</span>) <span class="k">for</span> i <span class="k">in</span> range(<span class="n">1000</span>)))
+wrong = sum(b.might_have(<span class="s">f&#34;other{i}&#34;</span>) <span class="k">for</span> i <span class="k">in</span> range(<span class="n">10_000</span>))
+print(<span class="s">f&#34;false alarms: {wrong / 10_000:.1%} with {b.bits // 1000} bits per item&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A Bloom filter">misses among members: 0
+false alarms: 0.8% with 10 bits per item</pre></figure>
+<p>Ten bits for each item give about 1% false alarms, however long the items are. Databases ask a Bloom filter first, “could this file contain the key?”, and save most useless reads from disk. You can’t remove items from the simple version.</p>
+<live-chart name="bloom" heading="False alarms and memory"><noscript><p>False alarms and memory: this chart needs JavaScript.</p></noscript></live-chart>
+<h2 id="hyperloglog-how-many-different-ones">HyperLogLog: how many different ones?</h2>
+<p>Count the different visitors of a page. An exact set needs memory for each. HyperLogLog looks at hashes: the more different items, the longer the longest run of leading zeros you will see, just as rare coin runs show that someone has thrown many times. Averaging over thousands of small registers makes it steady.</p>
+<figure class="example"><figcaption><b>Count a million with 4 KB</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Count a million with 4 KB"><span class="k">from</span> hashlib <span class="k">import</span> sha256
+<span class="k">def</span> estimate(items, p=<span class="n">12</span>):
+    m = <span class="n">1</span> &#60;&#60; p
+    reg = bytearray(m)
+    <span class="k">for</span> x <span class="k">in</span> items:
+        h = int.from_bytes(sha256(str(x).encode()).digest()[:<span class="n">8</span>])
+        i, rest = h &#62;&#62; (<span class="n">64</span> - p), h &#38; ((<span class="n">1</span> &#60;&#60; (<span class="n">64</span> - p)) - <span class="n">1</span>)
+        reg[i] = max(reg[i], (<span class="n">64</span> - p) - rest.bit_length() + <span class="n">1</span>)
+    <span class="k">return</span> <span class="n">0.7213</span> / (<span class="n">1</span> + <span class="n">1.079</span> / m) * m * m / sum(<span class="n">2.0</span> ** -r <span class="k">for</span> r <span class="k">in</span> reg)
+
+guess = estimate(range(<span class="n">1_000_000</span>))
+print(<span class="s">f&#34;error: {abs(guess - 1_000_000) / 1_000_000:.1%} with 4096 registers&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Count a million with 4 KB">error: 2.8% with 4096 registers</pre></figure>
+<p>Two HyperLogLogs can be <strong>merged</strong> by taking the larger of each register: Monday and Tuesday together give the visitors of both days. You can’t do that with two plain counts, because you don’t know who came twice.</p>
+<h2 id="count-min-sketch-how-often">Count-min sketch: how often?</h2>
+<p>Several rows of counters, one hash function each. Adding increases one counter in every row. The answer is the <em>smallest</em> of them: collisions can only make it too large. It finds heavy users and trending topics in a stream.</p>
+<h2 id="choosing">Choosing</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Structure</th>
+<th>Error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is it in the set?</td>
+<td>Bloom filter, cuckoo filter</td>
+<td>sometimes “yes” when it’s no</td>
+</tr>
+<tr>
+<td>How many different?</td>
+<td>HyperLogLog</td>
+<td>about 1 to 2% either way</td>
+</tr>
+<tr>
+<td>How often?</td>
+<td>Count-min sketch</td>
+<td>sometimes too high</td>
+</tr>
+<tr>
+<td>Which percentile?</td>
+<td>t-digest, HDR histogram</td>
+<td>small, smallest at the ends</td>
+</tr>
+</tbody>
+</table></div>
+<div class="remember"><p>Trade a little certainty for a lot of memory. Know which way the error goes.</p></div>
+<quick-check><p>A Bloom filter says “no, this key isn’t here”. What do you do?</p><ul><li right>Trust it and skip the disk</li><li>Check the disk to be sure</li><li>Add the key</li></ul><div>“No” is always right. Only “yes” may be wrong, and then the disk decides.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://dl.acm.org/doi/10.1145/362686.362692">Bloom: Space/time trade-offs in hash coding with allowable errors</a></li><li><a href="https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf">Flajolet and others: HyperLogLog</a></li><li><a href="https://redis.io/docs/latest/develop/data-types/probabilistic/">Redis docs: Probabilistic data types</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../graphs/"><small>Back</small>Graphs</a><a class="next-link on" href="../range-structures/"><small>Next</small>Prefix sums, Fenwick and segment trees</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

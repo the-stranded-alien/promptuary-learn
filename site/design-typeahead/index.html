@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design search suggestions · Learn</title>
+<meta name="description" content="You type “tea”, and before your finger is up, there’s “teapot, tea towel, team”. There are 100 milliseconds for it, network included.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design search suggestions · Promptuary Learn">
+<meta property="og:description" content="You type “tea”, and before your finger is up, there’s “teapot, tea towel, team”. There are 100 milliseconds for it, network included.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/design-typeahead/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/design-typeahead/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design search suggestions","description":"You type “tea”, and before your finger is up, there’s “teapot, tea towel, team”. There are 100 milliseconds for it, network included.","url":"https://learn.promptuary.in/design-typeahead/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="design-typeahead">
+<p class="facts" data-still><span>System design: worked problems</span><span>Intermediate</span><span>7 min</span></p>
+<h1>Design search suggestions</h1>
+<p class="lead">You type “tea”, and before your finger is up, there’s “teapot, tea towel, team”. There are 100 milliseconds for it, network included.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>The ten most popular completions for each beginning.</li>
+<li>5 billion searches a day, about four requests each: 230,000 per second, peak twice that.</li>
+<li>New trends within an hour.</li>
+</ul>
+<h2 id="the-idea-do-everything-beforehand">The idea: do everything beforehand</h2>
+<p>At request time, there’s no time to think. So for each beginning, the finished list already exists.</p>
+<step-diagram name="typeahead" heading="Count now, answer later"><noscript><p><b>Count now, answer later</b></p><ol><li><b>The slow half:</b> all searches are collected.</li><li>For each beginning, the best ten are worked out in advance.</li><li><b>The fast half:</b> you type two letters.</li><li>The answer is the same for all, so it's often waiting at the edge.</li><li>If not, it's one lookup. Nothing gets sorted while you wait.</li></ol></noscript></step-diagram>
+<figure class="example"><figcaption><b>A trie that knows its best</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A trie that knows its best"><span class="k">from</span> collections <span class="k">import</span> Counter
+<span class="k">class</span> Suggest:
+    <span class="k">def</span> __init__(self, counts, k=<span class="n">3</span>):
+        self.top = {}
+        <span class="k">for</span> text, n <span class="k">in</span> sorted(counts.items(), key=<span class="k">lambda</span> x: (-x[<span class="n">1</span>], x[<span class="n">0</span>])):      <span class="m"># most popular first</span>
+            <span class="k">for</span> i <span class="k">in</span> range(<span class="n">1</span>, len(text) + <span class="n">1</span>):
+                best = self.top.setdefault(text[:i], [])
+                <span class="k">if</span> len(best) &#60; k: best.append(text)
+    <span class="k">def</span> ask(self, prefix): <span class="k">return</span> self.top.get(<span class="s">&#34; &#34;</span>.join(prefix.lower().split()), [])
+counts = Counter({<span class="s">&#34;teapot&#34;</span>: <span class="n">900</span>, <span class="s">&#34;tea towel&#34;</span>: <span class="n">300</span>, <span class="s">&#34;team&#34;</span>: <span class="n">700</span>, <span class="s">&#34;teapot glass&#34;</span>: <span class="n">400</span>, <span class="s">&#34;coffee&#34;</span>: <span class="n">1000</span>})
+s = Suggest(counts)
+<span class="k">for</span> p <span class="k">in</span> (<span class="s">&#34;te&#34;</span>, <span class="s">&#34;Tea &#34;</span>, <span class="s">&#34;teap&#34;</span>, <span class="s">&#34;x&#34;</span>): print(repr(p), s.ask(p))
+print(len(s.top), <span class="s">&#34;beginnings for&#34;</span>, len(counts), <span class="s">&#34;searches&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A trie that knows its best">'te' ['teapot', 'team', 'teapot glass']
+'Tea ' ['teapot', 'team', 'teapot glass']
+'teap' ['teapot', 'teapot glass']
+'x' []
+25 beginnings for 5 searches</pre></figure>
+<p>A lookup is <em>one</em> step. A <a href="../tries-and-union-find/">trie</a> with the best at each node saves space, and a key-value store with the beginning as key does it as well.</p>
+<h2 id="two-halves">Two halves</h2>
+<p><strong>Collecting (slow, large):</strong> searches into a stream, count per hour, let old ones fade (<em>yesterday counts half</em>), leave out rare and forbidden ones, build the table, distribute. If something goes wrong, the old table is still there.</p>
+<p><strong>Answering (fast, simple):</strong> the table in memory on many machines, only read. In front of that a CDN: the answers for “t”, “te”, “a” are the same for all and good for an hour. That takes away most requests.</p>
+<h2 id="in-the-browser">In the browser</h2>
+<ul>
+<li>Wait 100 to 150 ms after the last key (<a href="../js-functions/">debounce</a>).</li>
+<li>Remember answers: going back a letter costs nothing.</li>
+<li>Drop late answers (<a href="../frontend-system-design/">example</a>).</li>
+<li>If “teap” gave no results, “teapx” won’t either.</li>
+</ul>
+<h2 id="fresh-trends">Fresh trends</h2>
+<p>Rebuild the large table daily, plus a small one for the last hour. Merge both when answering.</p>
+<h2 id="going-further">Going further</h2>
+<ul>
+<li><strong>Typing errors:</strong> “taepot”. Allow a distance of one, or note frequent misspellings.</li>
+<li><strong>Personal:</strong> your own last searches, from the device, before all others.</li>
+<li><strong>Languages:</strong> a table for each. In Japanese, people type sounds and look for characters.</li>
+<li><strong>Responsibility:</strong> suggestions influence. Filters for insults, private persons and dangerous advice are a must, with a list that takes effect <em>at once</em>, without rebuilding.</li>
+</ul>
+<h2 id="large-tables">Large tables</h2>
+<p>Divide by the beginning? “s” is much larger than “x”. So by hash of the beginning, or by <em>measured</em> load.</p>
+<div class="remember"><p>Work out all answers beforehand, only look them up when asked, caches in front, and a second, small table for what’s new.</p></div>
+<quick-check><p>Why isn’t <code>WHERE text LIKE 'tea%' ORDER BY count DESC LIMIT 10</code> enough?</p><ul><li>It gives wrong results</li><li right>For short beginnings, it has to sort millions of rows, 200,000 times a second</li><li>LIKE is forbidden</li></ul><div>With an index, it’s a good start for a small shop. At this size, the sorting must be done before.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview">Hello Interview: Design search autocomplete</a></li><li><a href="https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-suggesters">Elastic: Completion suggester</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../design-web-crawler/"><small>Back</small>Design a web crawler</a><a class="next-link on" href="../design-ticketing/"><small>Next</small>Design ticket sales for a stadium</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

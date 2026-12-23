@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic programming · Learn</title>
+<meta name="description" content="If a recursion solves the same small problems again and again, solve each once and write down the answer. That is all dynamic programming is. The name was…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Dynamic programming · Promptuary Learn">
+<meta property="og:description" content="If a recursion solves the same small problems again and again, solve each once and write down the answer. That is all dynamic programming is. The name was…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/dynamic-programming/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/dynamic-programming/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Dynamic programming","description":"If a recursion solves the same small problems again and again, solve each once and write down the answer. That is all dynamic programming is. The name was chosen to sound impressive.","url":"https://learn.promptuary.in/dynamic-programming/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT11M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="dynamic-programming">
+<p class="facts" data-still><span>Algorithms</span><span>Intermediate</span><span>11 min</span></p>
+<h1>Dynamic programming</h1>
+<p class="lead">If a recursion solves the same small problems again and again, solve each once and write down the answer. That is all dynamic programming is. The name was chosen to sound impressive.</p>
+<h2 id="from-slow-to-fast-in-two-steps">From slow to fast in two steps</h2>
+<p><em>The fewest coins for an amount.</em></p>
+<p><strong>1. Write the recursion.</strong> The last coin is one of the coins. Whatever it was, the rest must be paid best as well:</p>
+<div class="maths" tabindex="0" role="region" aria-label="Formula 1"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>a</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><munder><mi>min</mi><mrow><mi>c</mi><mo>∈</mo><mtext>coins</mtext></mrow></munder><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>c</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo separator="true">,</mo><mspace width="2em"></mspace><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>0</mn></mrow></math></div>
+<p><strong>2. Don’t repeat work.</strong> Either remember results (<strong>top-down</strong>), or fill a table from small to large (<strong>bottom-up</strong>).</p>
+<figure class="example"><figcaption><b>Both ways</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Both ways"><span class="k">from</span> functools <span class="k">import</span> cache
+coins = (<span class="n">4</span>, <span class="n">3</span>, <span class="n">1</span>)
+<span class="d">
+@cache</span>
+<span class="k">def</span> fewest(a):
+    <span class="k">if</span> a == <span class="n">0</span>: <span class="k">return</span> <span class="n">0</span>
+    <span class="k">return</span> <span class="n">1</span> + min(fewest(a - c) <span class="k">for</span> c <span class="k">in</span> coins <span class="k">if</span> c &#60;= a)
+
+<span class="k">def</span> table(amount):
+    f = [<span class="n">0</span>] + [float(<span class="s">&#34;inf&#34;</span>)] * amount
+    <span class="k">for</span> a <span class="k">in</span> range(<span class="n">1</span>, amount + <span class="n">1</span>):
+        f[a] = <span class="n">1</span> + min(f[a - c] <span class="k">for</span> c <span class="k">in</span> coins <span class="k">if</span> c &#60;= a)
+    <span class="k">return</span> f
+
+print(fewest(<span class="n">6</span>), table(<span class="n">10</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Both ways">2 [0, 1, 2, 1, 1, 2, 2, 2, 2, 3, 3]</pre></figure>
+<p>Amount × coins steps, instead of an exponential number.</p>
+<step-diagram name="dp-calls" heading="The same question, asked many times"><noscript><p><b>The same question, asked many times</b></p><ol><li><code>fib(5)</code> needs <code>fib(4)</code> …</li><li>… and <code>fib(3)</code>.</li><li>But <code>fib(4)</code> needs <code>fib(3)</code> as well. The same work twice, and further down much more often.</li><li>For <code>fib(50)</code>, that would be over 20 billion calls.</li><li>So write down each answer when it's first found.</li><li>The second time, just look it up. Now it takes 50 steps.</li></ol></noscript></step-diagram>
+<h2 id="a-recipe">A recipe</h2>
+<ol>
+<li><strong>State:</strong> what do I need to know to go on? Here, the amount left.</li>
+<li><strong>Choice:</strong> what can I do next? Take one of the coins.</li>
+<li><strong>Recurrence:</strong> the answer for a state from smaller states.</li>
+<li><strong>Base case:</strong> the smallest states.</li>
+<li><strong>Order:</strong> compute what you need before you need it.</li>
+</ol>
+<p>Cost = number of states × work for each. If the state has too much in it, the table explodes. Finding a <em>small</em> state is the art.</p>
+<h2 id="two-sequences-edit-distance">Two sequences: edit distance</h2>
+<p>How many letters must be inserted, deleted or replaced to turn one word into another? Spell checkers, <code>diff</code> and DNA comparison ask this.</p>
+<figure class="example"><figcaption><b>Edit distance</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Edit distance"><span class="k">def</span> distance(a, b):
+    row = list(range(len(b) + <span class="n">1</span>))
+    <span class="k">for</span> i, x <span class="k">in</span> enumerate(a, <span class="n">1</span>):
+        before, row[<span class="n">0</span>] = row[<span class="n">0</span>], i
+        <span class="k">for</span> j, y <span class="k">in</span> enumerate(b, <span class="n">1</span>):
+            before, row[j] = row[j], min(row[j] + <span class="n">1</span>, row[j - <span class="n">1</span>] + <span class="n">1</span>, before + (x != y))
+    <span class="k">return</span> row[-<span class="n">1</span>]
+
+<span class="k">for</span> pair <span class="k">in</span> [(<span class="s">&#34;kitten&#34;</span>, <span class="s">&#34;sitting&#34;</span>), (<span class="s">&#34;cache&#34;</span>, <span class="s">&#34;cash&#34;</span>), (<span class="s">&#34;same&#34;</span>, <span class="s">&#34;same&#34;</span>)]: print(*pair, distance(*pair))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Edit distance">kitten sitting 3
+cache cash 2
+same same 0</pre></figure>
+<p>The state is “the first i letters of a and the first j of b”. Only the previous row is needed, so the memory is one row.</p>
+<h2 id="choose-or-skip-the-knapsack">Choose or skip: the knapsack</h2>
+<figure class="example"><figcaption><b>Best value within a budget</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Best value within a budget"><span class="k">def</span> knapsack(items, budget):
+    best = [<span class="n">0</span>] * (budget + <span class="n">1</span>)
+    <span class="k">for</span> cost, value <span class="k">in</span> items:
+        <span class="k">for</span> b <span class="k">in</span> range(budget, cost - <span class="n">1</span>, -<span class="n">1</span>):      <span class="m"># backwards: each item at most once</span>
+            best[b] = max(best[b], best[b - cost] + value)
+    <span class="k">return</span> best[budget]
+
+print(knapsack([(<span class="n">3</span>, <span class="n">4</span>), (<span class="n">4</span>, <span class="n">5</span>), (<span class="n">2</span>, <span class="n">3</span>), (<span class="n">5</span>, <span class="n">8</span>)], <span class="n">9</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Best value within a budget">13</pre></figure>
+<p>Going backwards uses each item once. Going forwards allows it many times. One line of difference between two problems.</p>
+<h2 id="families-to-know">Families to know</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>State</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One line</td>
+<td>position</td>
+<td>climbing stairs, best days to trade</td>
+</tr>
+<tr>
+<td>Two sequences</td>
+<td>(i, j)</td>
+<td>edit distance, longest common subsequence</td>
+</tr>
+<tr>
+<td>Knapsack</td>
+<td>(item, budget)</td>
+<td>equal partition, coin change</td>
+</tr>
+<tr>
+<td>Intervals</td>
+<td>(start, end)</td>
+<td>order of matrix products, optimal search tree</td>
+</tr>
+<tr>
+<td>Trees</td>
+<td>node</td>
+<td>largest set without neighbours</td>
+</tr>
+<tr>
+<td>Subsets</td>
+<td>bit mask</td>
+<td>shortest tour through up to 20 cities</td>
+</tr>
+</tbody>
+</table></div>
+<div class="remember"><p>Define a small state, write the recurrence, solve each state once. Cost is states times choices.</p></div>
+<quick-check><p>How do you notice that dynamic programming could help?</p><ul><li>The input is sorted</li><li right>The recursion reaches the same smaller problem by different ways</li><li>The problem has numbers in it</li></ul><div>Overlapping subproblems are the sign. If all subproblems differ, as in merge sort, there is nothing to remember.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-15-dynamic-programming-part-1-srtbot-fib-dags-bowling/">MIT 6.006 Lecture 15: Dynamic programming</a></li><li><a href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf">Algorithms by Jeff Erickson: Dynamic programming</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../greedy/"><small>Back</small>Greedy algorithms</a><a class="next-link on" href="../graph-algorithms/"><small>Next</small>Graph algorithms</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

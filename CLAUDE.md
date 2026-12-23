@@ -32,3 +32,7 @@ $x^2$ and $$x^2$$                                             money: \$5
 - Links to lessons: `[text](#lesson-id)`. SQL that should fail has `-- fails` in it.
 - Drawings: the format is at the top of `tools/scenes.mjs`. Every step lights a box, titles stay under 18 letters.
 - Say what is simplified. No hype, nothing claimed without a source or a calculation. AI belongs to the AI course.
+
+## Addresses
+
+Every lesson is a real page, such as `/raft/`, written by the build from `tools/kit/page.template.html`. Never edit `<lesson>/index.html`, `index.html`, `404.html`, `sitemap.xml`, `robots.txt`, `built.js` or `sw.js` by hand: run `npm run build`. In the lessons a link is still `#id` or `#id/section`; the build and the page turn it into an address. Old links such as `/#id/section` must work for ever. A lesson that gets a new id loses its links, so don't rename one.

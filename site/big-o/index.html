@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big O: how cost grows · Learn</title>
+<meta name="description" content="Two programs give the same answer. With a hundred items both are instant. With a million, one takes a second and the other takes a week. Big O notation says…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Big O: how cost grows · Promptuary Learn">
+<meta property="og:description" content="Two programs give the same answer. With a hundred items both are instant. With a million, one takes a second and the other takes a week. Big O notation says…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/big-o/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/big-o/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Big O: how cost grows","description":"Two programs give the same answer. With a hundred items both are instant. With a million, one takes a second and the other takes a week. Big O notation says which is which before you wait.","url":"https://learn.promptuary.in/big-o/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT10M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="big-o">
+<p class="facts" data-still><span>Data structures</span><span>Beginner</span><span>10 min</span></p>
+<h1>Big O: how cost grows</h1>
+<p class="lead">Two programs give the same answer. With a hundred items both are instant. With a million, one takes a second and the other takes a week. Big O notation says which is which before you wait.</p>
+<h2 id="count-steps-not-seconds">Count steps, not seconds</h2>
+<p>Seconds depend on the machine. What stays is how the work <strong>grows</strong> with the size of the input, <span class="m"><math><mi>n</mi></math></span>. Ask: <em>if the input doubles, what happens to the work?</em></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Written</th>
+<th>Name</th>
+<th>Doubling the input</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>constant</td>
+<td>no change</td>
+<td>read <code>list[i]</code>, look in a dictionary</td>
+</tr>
+<tr>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>logarithmic</td>
+<td>one step more</td>
+<td>binary search</td>
+</tr>
+<tr>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>linear</td>
+<td>doubles</td>
+<td>go through a list</td>
+</tr>
+<tr>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td></td>
+<td>a little more than doubles</td>
+<td>good sorting</td>
+</tr>
+<tr>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>quadratic</td>
+<td>four times</td>
+<td>compare every pair</td>
+</tr>
+<tr>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mn>2</mn><mi>n</mi></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>exponential</td>
+<td>squared</td>
+<td>try all subsets</td>
+</tr>
+</tbody>
+</table></div>
+<live-chart name="growth" heading="Steps for a growing input"><noscript><p>Steps for a growing input: this chart needs JavaScript.</p></noscript></live-chart>
+<figure class="example"><figcaption><b>Count the steps of two solutions</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Count the steps of two solutions"><span class="k">def</span> pair_slow(nums, target):
+    steps = <span class="n">0</span>
+    <span class="k">for</span> i <span class="k">in</span> range(len(nums)):
+        <span class="k">for</span> j <span class="k">in</span> range(i + <span class="n">1</span>, len(nums)):
+            steps += <span class="n">1</span>
+            <span class="k">if</span> nums[i] + nums[j] == target: <span class="k">return</span> steps
+    <span class="k">return</span> steps
+
+<span class="k">def</span> pair_fast(nums, target):
+    seen, steps = set(), <span class="n">0</span>
+    <span class="k">for</span> n <span class="k">in</span> nums:
+        steps += <span class="n">1</span>
+        <span class="k">if</span> target - n <span class="k">in</span> seen: <span class="k">return</span> steps
+        seen.add(n)
+    <span class="k">return</span> steps
+
+<span class="k">for</span> n <span class="k">in</span> (<span class="n">100</span>, <span class="n">1000</span>, <span class="n">4000</span>):
+    nums = list(range(n))
+    print(<span class="s">f&#34;n = {n:5}: {pair_slow(nums, -1):&#62;9,} steps against {pair_fast(nums, -1):,}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Count the steps of two solutions">n =   100:     4,950 steps against 100
+n =  1000:   499,500 steps against 1,000
+n =  4000: 7,998,000 steps against 4,000</pre></figure>
+<h2 id="the-rules">The rules</h2>
+<ol>
+<li><strong>Drop constants.</strong> <span class="m"><math><mrow><mn>3</mn><mi>n</mi><mo>+</mo><mn>20</mn></mrow></math></span> is <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>. We care about the shape of the curve.</li>
+<li><strong>Keep the largest term.</strong> <span class="m"><math><mrow><msup><mi>n</mi><mn>2</mn></msup><mo>+</mo><mn>1000</mn><mi>n</mi></mrow></math></span> is <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</li>
+<li><strong>One after the other adds, nested multiplies.</strong> Two loops in a row are <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, one inside the other <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</li>
+<li><strong>Different inputs keep different names.</strong> For every user, for every product: <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>u</mi><mo>⋅</mo><mi>p</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</li>
+</ol>
+<h2 id="hidden-loops">Hidden loops</h2>
+<figure class="example"><figcaption><b>Looks like one loop</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Looks like one loop"><span class="k">def</span> unique(items):
+    result = []
+    <span class="k">for</span> x <span class="k">in</span> items:
+        <span class="k">if</span> x <span class="k">not</span> <span class="k">in</span> result:      <span class="m"># walks through result each time</span>
+            result.append(x)
+    <span class="k">return</span> result</pre></figure>
+<p><code>in</code> on a list is a loop. So is <code>list.insert(0, x)</code>, slicing, <code>max</code>, and a database query in a template. The function above is <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</p>
+<h2 id="worst-average-amortised">Worst, average, amortised</h2>
+<ul>
+<li><strong>Worst case:</strong> the promise you can rely on.</li>
+<li><strong>Average case:</strong> over typical inputs. Hash tables are <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> on average and <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> at worst.</li>
+<li><strong>Amortised:</strong> an expensive step now and then, spread over many cheap ones. Appending to a list is an example, as the <a href="../arrays/">next lesson</a> shows.</li>
+</ul>
+<p>Memory counts too: ”<span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> space” means that the extra memory grows with the input. Often you can buy time with memory, as <code>pair_fast</code> does.</p>
+<h2 id="when-not-to-care">When not to care</h2>
+<p>For twenty items, choose what is easiest to read. Constants matter in practice as well: an <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> walk through an array can beat a clever <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> structure for a few hundred items, because it is kind to the <a href="../memory-hierarchy/">cache</a>.</p>
+<div class="remember"><p>Ask what happens when the input doubles. Look for loops inside loops, including the hidden ones.</p></div>
+<quick-check><p>A function sorts a list, then goes through it once. What is its cost?</p><ul><li><code>O(n²)</code></li><li right><code>O(n log n)</code></li><li><code>O(n)</code></li></ul><div>Sorting is <span class="m"><math><mrow><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi></mrow></math></span>, the walk is <span class="m"><math><mi>n</mi></math></span>. They come one after the other, so you add and keep the larger.</div></quick-check>
+<quick-check><p>For 1,000 items a quadratic program takes 1 second. How long for 100,000?</p><ul><li>100 seconds</li><li right>Nearly 3 hours</li><li>1,000 seconds</li></ul><div>The input is 100 times larger, so the work is 100² = 10,000 times larger: 10,000 seconds.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">MIT 6.006: Introduction to Algorithms</a></li><li><a href="https://www.bigocheatsheet.com/">Big-O Cheat Sheet</a></li><li><a href="https://wiki.python.org/moin/TimeComplexity">Python wiki: Time complexity of the built-in types</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../stack-and-heap/"><small>Back</small>Stack, heap and pointers</a><a class="next-link on" href="../arrays/"><small>Next</small>Arrays and growing lists</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

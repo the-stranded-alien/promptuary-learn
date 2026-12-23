@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Places on a map · Learn</title>
+<meta name="description" content="“Which cafés are nearby?” An ordinary index can sort by one number. A place has two. The trick is to turn two into one, so that neighbours stay neighbours.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Places on a map · Promptuary Learn">
+<meta property="og:description" content="“Which cafés are nearby?” An ordinary index can sort by one number. A place has two. The trick is to turn two into one, so that neighbours stay neighbours.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/geo-systems/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/geo-systems/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Places on a map","description":"“Which cafés are nearby?” An ordinary index can sort by one number. A place has two. The trick is to turn two into one, so that neighbours stay neighbours.","url":"https://learn.promptuary.in/geo-systems/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="geo-systems">
+<p class="facts" data-still><span>System design: the building blocks</span><span>Advanced</span><span>7 min</span></p>
+<h1>Places on a map</h1>
+<p class="lead">“Which cafés are nearby?” An ordinary index can sort by <em>one</em> number. A place has two. The trick is to turn two into one, so that neighbours stay neighbours.</p>
+<h2 id="why-not-two-indexes">Why not two indexes?</h2>
+<p><code>WHERE lat BETWEEN … AND lon BETWEEN …</code>: an index on <code>lat</code> finds a strip around the whole world, thousands of kilometres long, of which you need one per mille.</p>
+<h2 id="geohash">Geohash</h2>
+<p>Halve the world again and again: left or right, below or above. Each answer is a bit. Five bits become a letter.</p>
+<step-diagram name="geohash" heading="Halve, and halve again"><noscript><p><b>Halve, and halve again</b></p><ol><li>Where is the Eiffel Tower? Divide the world in the middle.</li><li>East of Greenwich: 1. West would be 0.</li><li>Then across: north of the equator: 1.</li><li>After 40 halvings, the cell is about 20 to 40 metres wide. Five bits make one letter.</li><li>Just across the border, the code may be quite different. So always search the neighbouring cells as well.</li></ol></noscript></step-diagram>
+<figure class="example"><figcaption><b>Turn a place into a word</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Turn a place into a word"><span class="k">def</span> geohash(lat, lon, length=<span class="n">8</span>):
+    box, bits, out = [[-<span class="n">180.0</span>, <span class="n">180.0</span>], [-<span class="n">90.0</span>, <span class="n">90.0</span>]], [], <span class="s">&#34;&#34;</span>
+    <span class="k">while</span> len(out) &#60; length:
+        i = len(bits) % <span class="n">2</span>; v = (lon, lat)[i]; mid = sum(box[i]) / <span class="n">2</span>
+        bits.append(v &#62;= mid); box[i][<span class="n">0</span> <span class="k">if</span> v &#62;= mid <span class="k">else</span> <span class="n">1</span>] = mid
+        <span class="k">if</span> len(bits) % <span class="n">10</span> <span class="k">in</span> (<span class="n">0</span>, <span class="n">5</span>): out += <span class="s">&#34;0123456789bcdefghjkmnpqrstuvwxyz&#34;</span>[int(<span class="s">&#34;&#34;</span>.join(<span class="s">&#34;01&#34;</span>[b] <span class="k">for</span> b <span class="k">in</span> bits[-<span class="n">5</span>:]), <span class="n">2</span>)]
+    <span class="k">return</span> out
+<span class="k">for</span> name, p <span class="k">in</span> {<span class="s">&#34;Eiffel Tower&#34;</span>: (<span class="n">48.8584</span>, <span class="n">2.2945</span>), <span class="s">&#34;Trocadéro&#34;</span>: (<span class="n">48.8616</span>, <span class="n">2.2886</span>), <span class="s">&#34;Louvre&#34;</span>: (<span class="n">48.8606</span>, <span class="n">2.3376</span>), <span class="s">&#34;Tokyo Tower&#34;</span>: (<span class="n">35.6586</span>, <span class="n">139.7454</span>)}.items(): print(<span class="s">f&#34;{name:13} {geohash(*p)}&#34;</span>)
+print(<span class="s">&#34;just left and right of Greenwich:&#34;</span>, geohash(<span class="n">51.5</span>, -<span class="n">0.0001</span>), geohash(<span class="n">51.5</span>, <span class="n">0.0001</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Turn a place into a word">Eiffel Tower  u09tunqu
+Trocadéro     u09tunfx
+Louvre        u09tvny1
+Tokyo Tower   xn76ggrq
+just left and right of Greenwich: gcpuzzrc u10hbp21</pre></figure>
+<p>The <strong>longer the common beginning, the closer</strong> the places. A prefix search in an ordinary index finds a whole cell.</p>
+<p>The last line shows the trap: at borders, neighbours have quite different codes. So always look in the <strong>cell and its eight neighbours</strong>, then calculate the real distance and sort.</p>
+<h2 id="more-methods">More methods</h2>
+<ul>
+<li><strong>Quadtree:</strong> divides only where there’s much. Small cells in the city, huge ones over the sea.</li>
+<li><strong>S2</strong> (Google): the globe on a cube, ordered along a curve that fills the plane.</li>
+<li><strong>H3</strong> (Uber): hexagons. All six neighbours are equally far away, which is pleasant for movement and prices.</li>
+<li><strong>R-tree:</strong> rectangles within rectangles. PostGIS uses it, for roads and areas as well.</li>
+</ul>
+<p>In practice: <strong>PostGIS</strong> with <code>ST_DWithin</code>, or Redis with <code>GEOSEARCH</code>. Both are good.</p>
+<h2 id="moving-things">Moving things</h2>
+<p>A million drivers report their place every four seconds: 250,000 writes per second. Those don’t belong in the main database. In memory, divided by city or cell, with an expiry time: whoever hasn’t reported for 30 seconds disappears. The history goes to a log on the side.</p>
+<h2 id="distance-isn-t-distance">Distance isn’t distance</h2>
+<p>A straight line says little if a river lies between. For arrival times, you need the road network: <a href="../graph-algorithms/">shortest paths</a>, prepared (<em>contraction hierarchies</em>), plus current traffic. First choose 20 candidates by straight line, then calculate the real route only for them.</p>
+<div class="remember"><p>Turn two coordinates into a sortable value, search the cell and its neighbours, then calculate exactly. Moving things belong in memory.</p></div>
+<quick-check><p>You search all cafés whose geohash begins with the same six letters as yours. What can go wrong?</p><ul><li>Nothing</li><li right>A café 50 metres away, across the border of the cell, is missing</li><li>The café has moved</li></ul><div>At borders, the codes jump. Hence the eight neighbouring cells as well.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.uber.com/blog/h3/">Uber: H3, hexagonal hierarchical spatial index</a></li><li><a href="https://postgis.net/workshops/postgis-intro/">PostGIS: Introduction</a></li><li><a href="https://s2geometry.io/">S2 Geometry</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../read-and-write-paths/"><small>Back</small>Reading and writing separately</a><a class="next-link on" href="../design-url-shortener/"><small>Next</small>Design a link shortener</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

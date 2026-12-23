@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When it breaks · Learn</title>
+<meta name="description" content="It will break. Good teams are recognised not by never having outages but by how calmly they deal with them and how much they learn.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="When it breaks · Promptuary Learn">
+<meta property="og:description" content="It will break. Good teams are recognised not by never having outages but by how calmly they deal with them and how much they learn.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/incidents/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/incidents/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"When it breaks","description":"It will break. Good teams are recognised not by never having outages but by how calmly they deal with them and how much they learn.","url":"https://learn.promptuary.in/incidents/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="incidents">
+<p class="facts" data-still><span>DevOps and reliability</span><span>Intermediate</span><span>7 min</span></p>
+<h1>When it breaks</h1>
+<p class="lead">It will break. Good teams are recognised not by never having outages but by how calmly they deal with them and how much they learn.</p>
+<h2 id="the-first-minutes">The first minutes</h2>
+<ol>
+<li><strong>Is it real, and how bad?</strong> Who’s affected, how many, since when?</li>
+<li><strong>Say so.</strong> Open a channel, declare an incident. Rather one too many.</li>
+<li><strong>Stop the damage before you look for the cause.</strong> Roll back, switch off the flag, redirect traffic, add capacity.</li>
+<li><strong>Then</strong> understand.</li>
+</ol>
+<p>The most useful question of all: <strong>what has changed?</strong> Deployment, setting, certificate, traffic, provider.</p>
+<step-diagram name="incident" heading="From alarm to learning"><noscript><p><b>From alarm to learning</b></p><ol><li>Errors rise. Say loudly: this is an incident, and I'm coordinating.</li><li>First stop the damage. Often it's enough to undo the last change.</li><li>The users can work again. <b>Now</b> there's time.</li><li>What exactly happened?</li><li>Why was it possible, and why did we notice so late? Two or three things to do, with names and dates.</li></ol></noscript></step-diagram>
+<h2 id="roles">Roles</h2>
+<ul>
+<li><strong>Incident commander:</strong> keeps an overview, decides, <em>doesn’t</em> repair.</li>
+<li><strong>Working group:</strong> investigates and changes, one thing at a time, and says aloud what they do.</li>
+<li><strong>Communication:</strong> informs customers and colleagues every 30 minutes, even if nothing is new.</li>
+</ul>
+<p>In a small team, one person has several roles. But say who the commander is.</p>
+<h2 id="telling-customers">Telling customers</h2>
+<figure class="example"><figcaption><b>Good</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Good">14:10  Payments are failing for some customers since 13:55. Orders are saved.
+       We&#39;ve found the cause and are undoing a change. Next update at 14:40.</pre></figure>
+<p>What’s affected, what isn’t, what are we doing, when will you hear more. No “some users may experience”, if it’s half of them.</p>
+<h2 id="afterwards-blameless">Afterwards: blameless</h2>
+<p>A <strong>postmortem</strong> within a few days: timeline, impact, what helped, what hindered, measures with an owner and a date.</p>
+<p><em>Blameless</em> doesn’t mean “no consequences”. It means: everybody acted sensibly with what they knew. If a person was able to delete the database with one wrong command, the question isn’t “why did you type that?” but ”<strong>why was it possible, and why did it look right?</strong>” Whoever is blamed says nothing next time, and the company learns nothing.</p>
+<p>There’s hardly ever one root cause. Usually several things came together. Ask for each: how would we have noticed sooner, how would it have hurt less?</p>
+<h2 id="on-call">On call</h2>
+<ul>
+<li>One week at a time, at least six to eight people in the rotation.</li>
+<li>More than two disturbances a night on average: something needs repairing, not enduring.</li>
+<li>Time off afterwards, and pay.</li>
+<li>New people come along first.</li>
+<li><strong>Runbooks</strong> for the known things. After the third time, automate it.</li>
+</ul>
+<h2 id="learning-from-others">Learning from others</h2>
+<p>Many companies publish their reports: Cloudflare, GitHub, GitLab, AWS. Reading one a week teaches more about real systems than most books.</p>
+<div class="remember"><p>Stop the damage first, then understand. One person coordinates, inform regularly, and afterwards ask why it was possible, not who it was.</p></div>
+<quick-check><p>Errors have been rising since 14:02. There was a deployment at 14:00. What do you do?</p><ul><li>Read the changes line by line</li><li right>Roll back at once, and then investigate</li><li>Wait to see if it passes</li></ul><div>The coincidence is strong enough, and going back is cheap. If it doesn’t help, you’ve ruled something out in two minutes.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://sre.google/sre-book/postmortem-culture/">Google SRE book: Postmortem culture</a></li><li><a href="https://response.pagerduty.com/">PagerDuty: Incident response documentation</a></li><li><a href="https://github.com/danluu/post-mortems">A list of public postmortems</a></li><li><a href="https://blog.cloudflare.com/18-november-2025-outage/">Cloudflare: Outage on November 18, 2025</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../slos/"><small>Back</small>Service levels and error budgets</a><a class="next-link on" href="../gitops-and-platforms/"><small>Next</small>GitOps and platforms</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

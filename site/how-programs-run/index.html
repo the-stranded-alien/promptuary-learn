@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a program is · Learn</title>
+<meta name="description" content="A program is a list of instructions that a computer follows exactly, one after another. The skill of programming is breaking a problem into steps so small…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="What a program is · Promptuary Learn">
+<meta property="og:description" content="A program is a list of instructions that a computer follows exactly, one after another. The skill of programming is breaking a problem into steps so small…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/how-programs-run/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/how-programs-run/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"What a program is","description":"A program is a list of instructions that a computer follows exactly, one after another. The skill of programming is breaking a problem into steps so small that a machine can do them.","url":"https://learn.promptuary.in/how-programs-run/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="how-programs-run">
+<p class="facts" data-still><span>Programming from zero</span><span>Beginner</span><span>8 min</span></p>
+<h1>What a program is</h1>
+<p class="lead">A program is a list of instructions that a computer follows exactly, one after another. The skill of programming is breaking a problem into steps so small that a machine can do them.</p>
+<h2 id="instructions-in-order">Instructions, in order</h2>
+<p>The computer never guesses what you mean. It does what the text says, from top to bottom.</p>
+<figure class="example"><figcaption><b>A complete program</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A complete program">price = <span class="n">40</span>
+people = <span class="n">3</span>
+total = price * people
+print(<span class="s">&#34;The tickets cost&#34;</span>, total)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A complete program">The tickets cost 120</pre></figure>
+<p>Read it line by line. <code>price = 40</code> stores a number under a name. <code>total = price * people</code> works something out and stores the result. <code>print</code> shows it. That is most of programming: <strong>store, compute, decide, repeat, show</strong>.</p>
+<h2 id="from-text-to-electricity">From text to electricity</h2>
+<p>A processor understands only numbers that stand for tiny operations: <em>add these</em>, <em>copy that</em>, <em>jump there</em>. People write in a <strong>programming language</strong>, and another program translates.</p>
+<ul>
+<li>A <strong>compiler</strong> translates everything before the program starts. C, Go and Rust work like this.</li>
+<li>An <strong>interpreter</strong> reads and carries out the program as it goes. Python works roughly like this.</li>
+<li>Many languages mix both. Java and JavaScript translate the busiest parts while the program runs. The lesson <a href="../how-languages-run/">How languages run</a> explains it.</li>
+</ul>
+<step-diagram name="program-runs" heading="What happens when you run a program"><noscript><p><b>What happens when you run a program</b></p><ol><li>Your program is only text in a file. Nothing is happening yet.</li><li>You type <code>python hello.py</code>. The operating system looks for the file.</li><li>It makes a place in <b>memory</b> and copies the program there.</li><li>The <b>processor</b> fetches one instruction after another, billions per second.</li><li>Results go back into memory.</li><li>For anything outside, such as the screen, the program asks the system.</li></ol></noscript></step-diagram>
+<h2 id="order-matters">Order matters</h2>
+<figure class="example"><figcaption><b>The same lines, another order</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The same lines, another order">x = <span class="n">5</span>
+y = x + <span class="n">1</span>
+x = <span class="n">10</span>
+print(x, y)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The same lines, another order">10 6</pre></figure>
+<p><code>y</code> is still 6. The line <code>y = x + 1</code> was carried out once, when <code>x</code> was 5. It is not a rule that stays true, as in maths. It is an action that happened.</p>
+<h2 id="errors-are-normal">Errors are normal</h2>
+<p>Programs fail in three ways:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Example</th>
+<th>When you notice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Syntax error</strong></td>
+<td>a missing bracket</td>
+<td>Before it starts</td>
+</tr>
+<tr>
+<td><strong>Runtime error</strong></td>
+<td>dividing by zero</td>
+<td>While it runs, at that line</td>
+</tr>
+<tr>
+<td><strong>Logic error</strong></td>
+<td>adding where you should multiply</td>
+<td>Nothing crashes. The answer is wrong</td>
+</tr>
+</tbody>
+</table></div>
+<p>The third is the dangerous one. Most of the methods in this course, such as tests, types and reviews, exist to catch it.</p>
+<div class="remember"><p>A program is a list of exact steps. Each line happens once, in order, with the values of that moment.</p></div>
+<quick-check><p>What does this print: <code>a = 2</code>, <code>b = a * 3</code>, <code>a = 100</code>, <code>print(b)</code>?</p><ul><li right>6</li><li>300</li><li>An error</li></ul><div><code>b</code> was worked out when <code>a</code> was 2. Changing <code>a</code> later doesn’t go back and change <code>b</code>.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.python.org/3/tutorial/introduction.html">Python tutorial: An informal introduction</a></li><li><a href="https://cs50.harvard.edu/x/">Harvard CS50x: Introduction to Computer Science</a></li><li><a href="https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/">MIT 6.100L: Introduction to CS and Programming Using Python</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../how-to-learn/"><small>Back</small>How to use this course</a><a class="next-link on" href="../values-and-names/"><small>Next</small>Values, types and names</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

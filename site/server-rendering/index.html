@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where is the page made? · Learn</title>
+<meta name="description" content="In the browser, on the server, or when you publish? Each answer makes something fast and something else hard. Modern frameworks let you choose for each page…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Where is the page made? · Promptuary Learn">
+<meta property="og:description" content="In the browser, on the server, or when you publish? Each answer makes something fast and something else hard. Modern frameworks let you choose for each page…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/server-rendering/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/server-rendering/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Where is the page made?","description":"In the browser, on the server, or when you publish? Each answer makes something fast and something else hard. Modern frameworks let you choose for each page, even for each part.","url":"https://learn.promptuary.in/server-rendering/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="server-rendering">
+<p class="facts" data-still><span>React and frameworks</span><span>Advanced</span><span>8 min</span></p>
+<h1>Where is the page made?</h1>
+<p class="lead">In the browser, on the server, or when you publish? Each answer makes something fast and something else hard. Modern frameworks let you choose for each page, even for each part.</p>
+<h2 id="four-places">Four places</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>HTML is made</th>
+<th>First view</th>
+<th>Data</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CSR</strong> in the browser</td>
+<td>after loading JavaScript</td>
+<td>slow</td>
+<td>live</td>
+<td>apps behind a login</td>
+</tr>
+<tr>
+<td><strong>SSG</strong> when publishing</td>
+<td>once</td>
+<td>fastest, from a CDN</td>
+<td>as old as the last build</td>
+<td>docs, blogs</td>
+</tr>
+<tr>
+<td><strong>ISR</strong> again from time to time</td>
+<td>in the background</td>
+<td>fast</td>
+<td>minutes old</td>
+<td>large catalogues</td>
+</tr>
+<tr>
+<td><strong>SSR</strong> for each request</td>
+<td>on the server</td>
+<td>good</td>
+<td>live, personal</td>
+<td>shops, feeds</td>
+</tr>
+</tbody>
+</table></div>
+<step-diagram name="rendering-modes" heading="When does the reader see something?"><noscript><p><b>When does the reader see something?</b></p><ol><li><b>Static:</b> the page was made when publishing. It's there at once.</li><li><b>On the server:</b> each request gets a fresh page …</li><li>… for which data must first be fetched, close to the database.</li><li><b>In the browser:</b> first an empty page and JavaScript …</li><li>… which then fetches data over the long way. Nothing can be read until then.</li><li>And in the first two cases as well: buttons work only when the JavaScript has arrived.</li></ol></noscript></step-diagram>
+<h2 id="hydration">Hydration</h2>
+<p>HTML from the server appears quickly, but nothing reacts yet. Then the JavaScript arrives, runs all components once more, and attaches the handlers. This is <strong>hydration</strong>. In between lies a trap: the button is visible and does nothing.</p>
+<p>If server and browser draw something different, for instance the time or a random number, you get a <strong>hydration mismatch</strong>. Do such things after the start, or pass the value along.</p>
+<h2 id="streaming">Streaming</h2>
+<p>Why wait for the slowest query? Send the frame at once and the rest when it is ready:</p>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React"><span class="d">&#60;main</span>&#62;
+  <span class="d">&#60;ProductDetails</span> id={id} <span class="d">/&#62;</span>
+  <span class="d">&#60;Suspense</span> fallback={<span class="d">&#60;Skeleton</span> <span class="d">/&#62;</span>}&#62;
+    <span class="d">&#60;Reviews</span> id={id} <span class="d">/&#62;</span>        {<span class="m">/* slow: arrives later, in the same answer */</span>}
+  <span class="d">&#60;/Suspense</span>&#62;
+<span class="d">&#60;/main</span>&#62;</pre></figure>
+<h2 id="server-components">Server components</h2>
+<p>React’s <strong>server components</strong> run only on the server and send their result, not their code. They may read the database directly:</p>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 233"><span class="m">// runs on the server, adds nothing to the bundle</span>
+<span class="k">async</span> <span class="k">function</span> Reviews({ id }) {
+  <span class="k">const</span> reviews = <span class="k">await</span> db.reviews.forProduct(id);
+  <span class="k">return</span> <span class="d">&#60;ul</span>&#62;{reviews.map((r) =&#62; <span class="d">&#60;li</span> key={r.id}&#62;{r.text}<span class="d">&#60;/li</span>&#62;)}<span class="d">&#60;/ul</span>&#62;;
+}</pre></figure>
+<p>What needs state or clicks is marked <code>&quot;use client&quot;</code>. The rule: server by default, and small client islands where something moves.</p>
+<p>Two warnings. A component on the server can read secrets, and everything it passes to a client component travels to the browser. And <strong>server functions</strong> are public addresses: check permissions in each of them, as in any API.</p>
+<h2 id="choosing">Choosing</h2>
+<ul>
+<li>Mostly text: Astro, or any static generator.</li>
+<li>React with everything: Next.js, or React Router in framework mode.</li>
+<li>Vue: Nuxt. Svelte: SvelteKit.</li>
+<li>An internal tool behind a login: Vite with React and no server rendering at all. It is simpler, and nobody needs Google to find it.</li>
+</ul>
+<div class="remember"><p>Make pages as early as the data allows. Send HTML first, JavaScript only for what moves, and stream what is slow.</p></div>
+<quick-check><p>A blog changes once a week and has readers worldwide. What fits best?</p><ul><li>Rendering in the browser</li><li>Rendering on the server for each request</li><li right>Static pages, made at publishing time and served from a CDN</li></ul><div>Nothing depends on the visitor. Files near the reader are the fastest and cheapest, and can hardly fail.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://web.dev/articles/rendering-on-the-web">web.dev: Rendering on the web</a></li><li><a href="https://react.dev/reference/rsc/server-components">React docs: Server Components</a></li><li><a href="https://nextjs.org/docs">Next.js docs</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../data-fetching/"><small>Back</small>Data from the server</a><a class="next-link on" href="../react-performance/"><small>Next</small>Making React fast</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

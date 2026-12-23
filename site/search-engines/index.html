@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search engines · Learn</title>
+<meta name="description" content="WHERE text LIKE '%teapot%' reads everything, finds no “teapots”, and doesn’t know which hit is best. Search needs another structure and another question: not…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Search engines · Promptuary Learn">
+<meta property="og:description" content="WHERE text LIKE '%teapot%' reads everything, finds no “teapots”, and doesn’t know which hit is best. Search needs another structure and another question: not…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/search-engines/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/search-engines/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Search engines","description":"WHERE text LIKE '%teapot%' reads everything, finds no “teapots”, and doesn’t know which hit is best. Search needs another structure and another question: not whether, but how well.","url":"https://learn.promptuary.in/search-engines/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="search-engines">
+<p class="facts" data-still><span>Inside databases, and NoSQL</span><span>Intermediate</span><span>8 min</span></p>
+<h1>Search engines</h1>
+<p class="lead"><code>WHERE text LIKE '%teapot%'</code> reads everything, finds no “teapots”, and doesn’t know which hit is best. Search needs another structure and another question: not <em>whether</em>, but <em>how well</em>.</p>
+<h2 id="the-inverted-index">The inverted index</h2>
+<p>Like the index at the back of a book: for each word, the list of documents.</p>
+<step-diagram name="inverted-index" heading="From text to word lists"><noscript><p><b>From text to word lists</b></p><ol><li>A new document passes through the analyser.</li><li>&quot;teapots&quot; becomes &quot;teapot&quot;, and the document gets into this word's list …</li><li>… and into that of &quot;clean&quot;. &quot;How&quot; and &quot;to&quot; drop out.</li><li>The question goes through the <b>same</b> analyser. Then only a list has to be read.</li><li>Documents 1 and 3. How well they fit is worked out afterwards.</li></ol></noscript></step-diagram>
+<figure class="example"><figcaption><b>A search engine with ranking</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A search engine with ranking"><span class="k">import</span> math, re
+<span class="k">from</span> collections <span class="k">import</span> Counter, defaultdict
+docs = {<span class="n">1</span>: <span class="s">&#34;Brown teapot for two cups of tea&#34;</span>, <span class="n">2</span>: <span class="s">&#34;Green tea from Japan, tea for every day&#34;</span>, <span class="n">3</span>: <span class="s">&#34;How to clean a teapot&#34;</span>, <span class="n">4</span>: <span class="s">&#34;Coffee for two&#34;</span>}
+stop = {<span class="s">&#34;for&#34;</span>, <span class="s">&#34;of&#34;</span>, <span class="s">&#34;a&#34;</span>, <span class="s">&#34;to&#34;</span>, <span class="s">&#34;from&#34;</span>, <span class="s">&#34;the&#34;</span>}
+<span class="k">def</span> words(text): <span class="k">return</span> [re.sub(<span class="s">r&#34;s$&#34;</span>, <span class="s">&#34;&#34;</span>, w) <span class="k">for</span> w <span class="k">in</span> re.findall(<span class="s">r&#34;\w+&#34;</span>, text.lower()) <span class="k">if</span> w <span class="k">not</span> <span class="k">in</span> stop]
+
+index, length = defaultdict(dict), {}
+<span class="k">for</span> d, text <span class="k">in</span> docs.items():
+    ws = words(text); length[d] = len(ws)
+    <span class="k">for</span> w, n <span class="k">in</span> Counter(ws).items(): index[w][d] = n
+avg = sum(length.values()) / len(docs)
+
+<span class="k">def</span> search(q, k=<span class="n">1.2</span>, b=<span class="n">0.75</span>):                                   <span class="m"># BM25</span>
+    score = Counter()
+    <span class="k">for</span> w <span class="k">in</span> words(q):
+        hits = index.get(w, {})
+        idf = math.log(<span class="n">1</span> + (len(docs) - len(hits) + <span class="n">0.5</span>) / (len(hits) + <span class="n">0.5</span>))
+        <span class="k">for</span> d, n <span class="k">in</span> hits.items(): score[d] += idf * n * (k + <span class="n">1</span>) / (n + k * (<span class="n">1</span> - b + b * length[d] / avg))
+    <span class="k">return</span> [(d, round(s, <span class="n">2</span>), docs[d]) <span class="k">for</span> d, s <span class="k">in</span> score.most_common()]
+<span class="k">for</span> hit <span class="k">in</span> search(<span class="s">&#34;teapots for tea&#34;</span>): print(hit)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A search engine with ranking">(1, 1.26, 'Brown teapot for two cups of tea')
+(2, 0.84, 'Green tea from Japan, tea for every day')
+(3, 0.77, 'How to clean a teapot')</pre></figure>
+<h2 id="how-it-ranks-bm25">How it ranks: BM25</h2>
+<p>Three ideas:</p>
+<ul>
+<li><strong>Rare words count more.</strong> “Teapot” says more than “two”.</li>
+<li><strong>More often is better, but less and less.</strong> Ten times isn’t ten times as good.</li>
+<li><strong>Short texts count more.</strong> A word in a title says more than in a whole book.</li>
+</ul>
+<h2 id="from-text-to-words">From text to words</h2>
+<p>Before the index, text passes through an <strong>analyser</strong>: split, make small letters, remove accents, bring words to their stem (“running” to “run”), add synonyms. The question must go through <em>the same</em> one. Most “why isn’t it found?” problems lie here.</p>
+<h2 id="which-tool">Which tool?</h2>
+<ul>
+<li><strong>PostgreSQL</strong> with <code>tsvector</code> and a GIN index: good enough for many products, with no second system.</li>
+<li><strong>Elasticsearch, OpenSearch:</strong> based on Lucene. Filters, counts per category (facets), highlighting, distribution over many machines.</li>
+<li><strong>Typesense, Meilisearch:</strong> small, quick, good at typing errors.</li>
+</ul>
+<h2 id="search-by-meaning">Search by meaning</h2>
+<p>“Something to brew in” contains no word of “teapot”. <strong>Embeddings</strong> turn texts into vectors, and similar meanings lie close together. To find neighbours among millions, an approximate index such as <strong>HNSW</strong> is used. PostgreSQL can do it with <code>pgvector</code>.</p>
+<p>The best results usually come from <em>both</em>: words for names and numbers, meaning for the rest. The lists are merged by rank (<strong>reciprocal rank fusion</strong>).</p>
+<h2 id="a-second-copy">A second copy</h2>
+<p>The search engine is never the truth. It is a copy, usually a second behind. Fill it from the database through <a href="../wal-and-recovery/">change data capture</a> or an outbox. And be able to rebuild it completely: build a new index beside the old, then switch the alias. You need this with every change to the analyser.</p>
+<h2 id="is-it-good">Is it good?</h2>
+<p>Collect 50 to 100 real questions and mark the good results. Measure how many good ones are in the top ten, <em>before</em> you change weights. Watch searches with zero results: they show what your customers want.</p>
+<div class="remember"><p>An inverted index finds, BM25 ranks, analysers decide what a word is. Treat the search engine as a copy that you can rebuild.</p></div>
+<quick-check><p>Why does “teapot” weigh more than “for” in a search?</p><ul><li>It is longer</li><li right>It appears in few documents, so it separates them better</li><li>It comes first</li></ul><div>A word found everywhere says nothing about which document fits.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://nlp.stanford.edu/IR-book/">Introduction to Information Retrieval, Stanford (free book)</a></li><li><a href="https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables">Elastic: Practical BM25</a></li><li><a href="https://www.postgresql.org/docs/current/textsearch.html">PostgreSQL docs: Full text search</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../nosql-families/"><small>Back</small>The NoSQL families</a><a class="next-link on" href="../olap-and-columns/"><small>Next</small>Analytics and column stores</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

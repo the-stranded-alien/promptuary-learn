@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locks, leases and leaders · Learn</title>
+<meta name="description" content="“Only one of our twenty servers should send the monthly bills.” It sounds like a simple lock. Across machines, locks are treacherous.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Locks, leases and leaders · Promptuary Learn">
+<meta property="og:description" content="“Only one of our twenty servers should send the monthly bills.” It sounds like a simple lock. Across machines, locks are treacherous.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/leases-and-locks/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/leases-and-locks/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Locks, leases and leaders","description":"“Only one of our twenty servers should send the monthly bills.” It sounds like a simple lock. Across machines, locks are treacherous.","url":"https://learn.promptuary.in/leases-and-locks/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="leases-and-locks">
+<p class="facts" data-still><span>Distributed systems</span><span>Advanced</span><span>9 min</span></p>
+<h1>Locks, leases and leaders</h1>
+<p class="lead">“Only one of our twenty servers should send the monthly bills.” It sounds like a simple lock. Across machines, locks are treacherous.</p>
+<h2 id="why-it-s-harder">Why it’s harder</h2>
+<p>On one computer, the system frees the lock when a program dies. In a network, nobody knows whether the owner is dead or slow. So a lock needs an <strong>expiry</strong>: a <strong>lease</strong>, “yours for 30 seconds, extend it if you need more”.</p>
+<p>And then this:</p>
+<step-diagram name="lease" heading="It ran out while you were asleep"><noscript><p><b>It ran out while you were asleep</b></p><ol><li>A gets the lock and starts to work.</li><li>A stands still for 40 seconds. It doesn't notice.</li><li>The time is up. B gets the lock, quite rightly.</li><li>B creates the bill.</li><li>A wakes up, thinks it still has the lock, and creates it <b>again</b>.</li><li>What really helps: a rule on the data itself, such as &quot;one bill per customer and month&quot;.</li></ol></noscript></step-diagram>
+<ol>
+<li>A gets the lease for 30 s.</li>
+<li>A stands still for 40 s (garbage collection, slow disk).</li>
+<li>The lease runs out, and B gets it.</li>
+<li>A wakes up and <em>believes it still has the lock</em>. Both write.</li>
+</ol>
+<p>No checking by A helps, because the pause can come between the check and the write.</p>
+<h2 id="fencing">Fencing</h2>
+<p>The lock service hands out an increasing number. The <strong>target</strong> refuses lower ones, as in <a href="../failures-and-detection/">Failures</a>. Only this makes it safe. A lock without fencing is an <em>optimisation</em>: “usually only one”.</p>
+<p>So ask first: <em>what happens if two do it?</em></p>
+<ul>
+<li><strong>Wasted work</strong> (two warm up the same cache): a simple Redis lock is fine.</li>
+<li><strong>Wrong data</strong> (two charge money): fencing, or better, no lock but <a href="../idempotency/">idempotency</a> or a unique index.</li>
+</ul>
+<h2 id="with-tools">With tools</h2>
+<figure class="example"><figcaption><b>PostgreSQL: a table is enough</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: PostgreSQL: a table is enough"><span class="k">INSERT</span> <span class="k">INTO</span> leases (name, owner, until, token) <span class="k">VALUES</span> (<span class="s">&#39;billing&#39;</span>, $<span class="n">1</span>, now() + interval <span class="s">&#39;30 s&#39;</span>, <span class="n">1</span>)
+<span class="k">ON</span> <span class="k">CONFLICT</span> (name) <span class="k">DO</span> <span class="k">UPDATE</span>
+  <span class="k">SET</span> owner = $<span class="n">1</span>, until = now() + interval <span class="s">&#39;30 s&#39;</span>, token = leases.token + <span class="n">1</span>
+  <span class="k">WHERE</span> leases.until &#60; now()
+<span class="k">RETURNING</span> token;                      <span class="m">-- no row: someone else has it</span></pre></figure>
+<p>It uses the <em>database’s</em> clock, not that of the callers.</p>
+<ul>
+<li><strong>Redis:</strong> <code>SET lock:x &lt;random&gt; NX PX 30000</code>. Delete only if the value is still your own, in a Lua script.</li>
+<li><strong>etcd, ZooKeeper, Consul:</strong> based on consensus, with an increasing number built in and a message when it becomes free.</li>
+</ul>
+<h2 id="leader-election">Leader election</h2>
+<p>The same with a longer view: whoever has the lease is the leader and extends it regularly. When it can’t extend, it must <strong>stop at once</strong>, <em>before</em> the time is up for the others. Allow a margin for drifting clocks.</p>
+<figure class="example"><figcaption><b>Stop earlier than the others start</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Stop earlier than the others start">lease, renew_every, margin = <span class="n">30</span>, <span class="n">10</span>, <span class="n">5</span>
+<span class="k">def</span> leader_may_work(last_renewal, now): <span class="k">return</span> now - last_renewal &#60; lease - margin
+<span class="k">def</span> others_may_start(last_renewal, now): <span class="k">return</span> now - last_renewal &#62;= lease
+print([(t, leader_may_work(<span class="n">0</span>, t), others_may_start(<span class="n">0</span>, t)) <span class="k">for</span> t <span class="k">in</span> (<span class="n">10</span>, <span class="n">24</span>, <span class="n">26</span>, <span class="n">30</span>)])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Stop earlier than the others start">[(10, True, False), (24, True, False), (26, False, False), (30, False, True)]</pre></figure>
+<p>Between 25 and 30 seconds, nobody works. This gap is the price of safety.</p>
+<h2 id="can-you-do-without">Can you do without?</h2>
+<p>Often you don’t need a lock:</p>
+<ul>
+<li><strong>Divide the work:</strong> each worker takes different jobs (<code>SKIP LOCKED</code>), or partitions with one reader each.</li>
+<li><strong>Compare and set:</strong> write only if the version is still the same.</li>
+<li><strong>Unique index:</strong> “one bill per customer and month”. Two try, one wins, and nothing can go wrong.</li>
+</ul>
+<div class="remember"><p>A lock across machines is a loan with an expiry date. If mistakes hurt, the target must check a number. Better still, no lock.</p></div>
+<quick-check><p>Twenty servers should create at most one bill per customer and month. What’s the most robust?</p><ul><li>A Redis lock</li><li right><code>UNIQUE (customer, month)</code> in the database</li><li>Only one server creates bills</li></ul><div>The rule sits where the data lies. Pauses, repeats and restarts can’t break it.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html">Martin Kleppmann: How to do distributed locking</a></li><li><a href="https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/">Google: The Chubby lock service</a></li><li><a href="https://aws.amazon.com/builders-library/leader-election-in-distributed-systems/">AWS Builders' Library: Leader election in distributed systems</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../raft/"><small>Back</small>Consensus: Raft</a><a class="next-link on" href="../consistent-hashing/"><small>Next</small>Consistent hashing</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

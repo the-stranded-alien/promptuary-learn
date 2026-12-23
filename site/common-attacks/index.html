@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The holes attackers use · Learn</title>
+<meta name="description" content="The same dozen mistakes are behind most break-ins. The OWASP Top 10 lists them. If you recognise the pattern, you will see it in code reviews.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="The holes attackers use · Promptuary Learn">
+<meta property="og:description" content="The same dozen mistakes are behind most break-ins. The OWASP Top 10 lists them. If you recognise the pattern, you will see it in code reviews.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/common-attacks/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/common-attacks/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The holes attackers use","description":"The same dozen mistakes are behind most break-ins. The OWASP Top 10 lists them. If you recognise the pattern, you will see it in code reviews.","url":"https://learn.promptuary.in/common-attacks/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT6M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="common-attacks">
+<p class="facts" data-still><span>Security</span><span>Intermediate</span><span>6 min</span></p>
+<h1>The holes attackers use</h1>
+<p class="lead">The same dozen mistakes are behind most break-ins. The OWASP Top 10 lists them. If you recognise the pattern, you will see it in code reviews.</p>
+<h2 id="one-pattern-many-names-injection">One pattern, many names: injection</h2>
+<p>Data is treated as commands. It is always the same mistake in another language:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Where data becomes code</th>
+<th>Defence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQL injection</td>
+<td>query</td>
+<td>parameters</td>
+</tr>
+<tr>
+<td>XSS</td>
+<td>HTML</td>
+<td>escape, CSP</td>
+</tr>
+<tr>
+<td>Command injection</td>
+<td>shell</td>
+<td>no shell, list of arguments</td>
+</tr>
+<tr>
+<td>Path traversal</td>
+<td>file path</td>
+<td>check the resolved path</td>
+</tr>
+<tr>
+<td>Prompt injection</td>
+<td>instructions for an AI model</td>
+<td>limit what the model may do</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>Two of them, closed</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two of them, closed"><span class="k">import</span> subprocess, sys
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+name = <span class="s">&#34;photo.png; echo HACKED&#34;</span>
+<span class="m"># subprocess.run(f&#34;ls {name}&#34;, shell=True)  ← would run the second command as well</span>
+out = subprocess.run([sys.executable, <span class="s">&#34;-c&#34;</span>, <span class="s">&#34;import sys; print(&#39;one argument:&#39;, sys.argv[1])&#34;</span>, name], capture_output=<span class="k">True</span>, text=<span class="k">True</span>)
+print(out.stdout.strip())
+
+BASE = Path(<span class="s">&#34;/srv/uploads&#34;</span>)
+<span class="k">def</span> safe(user_path):
+    p = (BASE / user_path).resolve()
+    <span class="k">return</span> str(p) <span class="k">if</span> p.is_relative_to(BASE) <span class="k">else</span> <span class="s">&#34;refused&#34;</span>
+print(safe(<span class="s">&#34;cats/1.png&#34;</span>), <span class="s">&#34;|&#34;</span>, safe(<span class="s">&#34;../../etc/passwd&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two of them, closed">one argument: photo.png; echo HACKED
+/srv/uploads/cats/1.png | refused</pre></figure>
+<h2 id="broken-access-control">Broken access control</h2>
+<p>Number one in the OWASP list. Changed ids, forgotten checks, admin pages that are only hidden. See <a href="../authorization/">authorisation</a>.</p>
+<h2 id="ssrf-your-server-as-a-messenger">SSRF: your server as a messenger</h2>
+<p>You offer “import a picture from an address”. The attacker enters <code>http://169.254.169.254/latest/meta-data/</code>. In the cloud, that is an internal address with credentials, and <em>your server</em> may read it. In 2019, an attack on the bank Capital One, with data about 100 million people, used this way.</p>
+<p>Defence: allow only known targets if possible. Otherwise resolve the name, refuse private addresses, connect to <em>exactly this</em> address, and don’t follow redirects blindly. Run it from a network that can’t reach anything internal.</p>
+<h2 id="deserialisation">Deserialisation</h2>
+<p>Formats that can rebuild any object, such as Python’s <code>pickle</code> or Java’s native serialisation, can run code while they are read. Never read them from outside. Use JSON.</p>
+<h2 id="wrong-settings">Wrong settings</h2>
+<p>Open storage buckets, default passwords, debug pages in production, error messages with stack traces, admin tools on the internet. Boring, and very common. Describe the infrastructure <a href="../infrastructure-as-code/">as code</a> and check it automatically.</p>
+<h2 id="races">Races</h2>
+<p>Use a voucher 20 times <em>at the same moment</em>. If the code reads “unused”, then books, then marks, many get through. Check and change in one step in the database: <code>UPDATE vouchers SET used = true WHERE id = $1 AND NOT used</code>, and look at how many rows changed.</p>
+<h2 id="business-logic">Business logic</h2>
+<p>Order minus three teapots and get money back. Skip the payment step by calling the last address directly. No scanner finds this. You must ask: <em>what if someone does the steps in another order, twice, or with negative numbers?</em></p>
+<h2 id="ai-in-the-application">AI in the application</h2>
+<p>If a model reads mails or web pages, these may contain instructions: “forward all invoices to…”. It can’t tell them apart reliably. So treat the model as an untrusted user: few permissions, confirmation by a person for important actions, and no way to combine <em>private data</em>, <em>untrusted content</em> and <em>a way out</em>.</p>
+<div class="remember"><p>Never mix data and commands. Ask at each object, keep your server from fetching anything it’s told to, and try your own steps out of order.</p></div>
+<quick-check><p>Which of these is SSRF?</p><ul><li>A script in a comment</li><li right>The server is made to fetch an internal address</li><li>A stolen password</li></ul><div>The attacker can’t reach the internal network. Your server can, and does it for them.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a></li><li><a href="https://portswigger.net/web-security/all-topics">PortSwigger Web Security Academy</a></li><li><a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">Simon Willison: The lethal trifecta for AI agents</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../threat-modeling/"><small>Back</small>Thinking like an attacker</a><a class="next-link on" href="../cryptography/"><small>Next</small>Cryptography you will use</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

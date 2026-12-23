@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State · Learn</title>
+<meta name="description" content="State is what a component remembers. Changing it makes React draw again. Most React bugs come from three misunderstandings about it.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="State · Promptuary Learn">
+<meta property="og:description" content="State is what a component remembers. Changing it makes React draw again. Most React bugs come from three misunderstandings about it.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/react-state/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/react-state/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"State","description":"State is what a component remembers. Changing it makes React draw again. Most React bugs come from three misunderstandings about it.","url":"https://learn.promptuary.in/react-state/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT13M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="react-state">
+<p class="facts" data-still><span>React and frameworks</span><span>Intermediate</span><span>13 min</span></p>
+<h1>State</h1>
+<p class="lead">State is what a component remembers. Changing it makes React draw again. Most React bugs come from three misunderstandings about it.</p>
+<h2 id="usestate">useState</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React"><span class="k">function</span> Counter() {
+  <span class="k">const</span> [count, setCount] = useState(<span class="n">0</span>);
+  <span class="k">return</span> <span class="d">&#60;button</span> onClick={() =&#62; setCount(count + <span class="n">1</span>)}&#62;Clicked {count} times<span class="d">&#60;/button</span>&#62;;
+}</pre></figure>
+<h2 id="1-state-is-a-photo-not-a-live-value">1. State is a photo, not a live value</h2>
+<p>In each drawing, <code>count</code> is a constant. <code>setCount</code> doesn’t change it. It orders a <em>new</em> drawing.</p>
+<figure class="example"><figcaption><b>Why three clicks can count as one</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Why three clicks can count as one"><span class="k">let</span> state = <span class="n">0</span>;
+<span class="k">const</span> queue = [], setCount = (x) =&#62; queue.push(x);
+<span class="k">const</span> flush = () =&#62; { <span class="k">for</span> (<span class="k">const</span> x <span class="k">of</span> queue.splice(<span class="n">0</span>)) state = <span class="k">typeof</span> x === <span class="s">&#34;function&#34;</span> ? x(state) : x; <span class="k">return</span> state; };
+
+<span class="k">const</span> count = state;                       <span class="m">// the photo in this drawing</span>
+setCount(count + <span class="n">1</span>); setCount(count + <span class="n">1</span>); setCount(count + <span class="n">1</span>);
+console.log(<span class="s">&#34;with the value:   &#34;</span>, flush());
+setCount((c) =&#62; c + <span class="n">1</span>); setCount((c) =&#62; c + <span class="n">1</span>); setCount((c) =&#62; c + <span class="n">1</span>);
+console.log(<span class="s">&#34;with a function:  &#34;</span>, flush());</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Why three clicks can count as one">with the value:    1
+with a function:   4</pre></figure>
+<p>If the new value depends on the old, pass a function: <code>setCount((c) =&gt; c + 1)</code>.</p>
+<h2 id="2-make-a-new-object-don-t-change-the-old-one">2. Make a new object, don’t change the old one</h2>
+<p>React compares with <code>Object.is</code>. The same array with one more item is still <em>the same array</em>, and nothing happens.</p>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 223">setItems([...items, item]);                                        <span class="m">// add</span>
+setItems(items.filter((i) =&#62; i.id !== id));                        <span class="m">// remove</span>
+setItems(items.map((i) =&#62; (i.id === id ? { ...i, done: <span class="k">true</span> } : i))); <span class="m">// change</span></pre></figure>
+<h2 id="3-don-t-store-what-you-can-work-out">3. Don’t store what you can work out</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 224"><span class="k">const</span> [items, setItems] = useState([]);
+<span class="k">const</span> total = items.reduce((s, i) =&#62; s + i.cents, <span class="n">0</span>);              <span class="m">// no state!</span></pre></figure>
+<p>A <code>total</code> in state would have to be kept in step. Everything that can be worked out from props and state should be. If it is slow, <code>useMemo</code> remembers it (or the compiler does).</p>
+<h2 id="where-does-state-belong">Where does state belong?</h2>
+<p>In the closest common parent of all who need it. <strong>Lift it up</strong> when a second component needs it. Move it <em>down</em> when only one does.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is the menu open?</td>
+<td>in the component</td>
+</tr>
+<tr>
+<td>Used by a few neighbours</td>
+<td>in the common parent</td>
+</tr>
+<tr>
+<td>Filter, page, tab</td>
+<td>in the <strong>address</strong>, so that it can be shared and Back works</td>
+</tr>
+<tr>
+<td>Theme, language, user</td>
+<td>context</td>
+</tr>
+<tr>
+<td>Data from the server</td>
+<td>a <a href="../data-fetching/">data library</a>, not state</td>
+</tr>
+<tr>
+<td>Complex state shared by many</td>
+<td>a store such as Zustand or Redux Toolkit</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="several-values-that-belong-together">Several values that belong together</h2>
+<p><code>isLoading</code>, <code>isError</code> and <code>data</code> allow eight combinations, and only three make sense. Use one state with a <a href="../type-systems/">union</a>: <code>{ status: &quot;loading&quot; }</code>, <code>{ status: &quot;error&quot;, message }</code>, <code>{ status: &quot;done&quot;, data }</code>. For more steps, <code>useReducer</code> puts all changes in one pure function that you can test:</p>
+<figure class="example"><figcaption><b>A reducer</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A reducer"><span class="k">type</span> State = { step: <span class="s">&#34;cart&#34;</span> | <span class="s">&#34;address&#34;</span> | <span class="s">&#34;paid&#34;</span>; items: number };
+<span class="k">type</span> Action = { <span class="k">type</span>: <span class="s">&#34;add&#34;</span> } | { <span class="k">type</span>: <span class="s">&#34;next&#34;</span> } | { <span class="k">type</span>: <span class="s">&#34;pay&#34;</span> };
+<span class="k">function</span> reduce(s: State, a: Action): State {
+  <span class="k">if</span> (a.<span class="k">type</span> === <span class="s">&#34;add&#34;</span> &#38;&#38; s.step === <span class="s">&#34;cart&#34;</span>) <span class="k">return</span> { ...s, items: s.items + <span class="n">1</span> };
+  <span class="k">if</span> (a.<span class="k">type</span> === <span class="s">&#34;next&#34;</span> &#38;&#38; s.items &#62; <span class="n">0</span>) <span class="k">return</span> { ...s, step: <span class="s">&#34;address&#34;</span> };
+  <span class="k">if</span> (a.<span class="k">type</span> === <span class="s">&#34;pay&#34;</span> &#38;&#38; s.step === <span class="s">&#34;address&#34;</span>) <span class="k">return</span> { ...s, step: <span class="s">&#34;paid&#34;</span> };
+  <span class="k">return</span> s;                                  <span class="m">// not allowed here: nothing happens</span>
+}
+<span class="k">const</span> actions: Action[] = [{ <span class="k">type</span>: <span class="s">&#34;pay&#34;</span> }, { <span class="k">type</span>: <span class="s">&#34;add&#34;</span> }, { <span class="k">type</span>: <span class="s">&#34;next&#34;</span> }, { <span class="k">type</span>: <span class="s">&#34;add&#34;</span> }, { <span class="k">type</span>: <span class="s">&#34;pay&#34;</span> }];
+<span class="k">let</span> s: State = { step: <span class="s">&#34;cart&#34;</span>, items: <span class="n">0</span> };
+<span class="k">for</span> (<span class="k">const</span> a <span class="k">of</span> actions) { s = reduce(s, a); console.log(a.<span class="k">type</span>.padEnd(<span class="n">5</span>), JSON.stringify(s)); }</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A reducer">pay   {&quot;step&quot;:&quot;cart&quot;,&quot;items&quot;:0}
+add   {&quot;step&quot;:&quot;cart&quot;,&quot;items&quot;:1}
+next  {&quot;step&quot;:&quot;address&quot;,&quot;items&quot;:1}
+add   {&quot;step&quot;:&quot;address&quot;,&quot;items&quot;:1}
+pay   {&quot;step&quot;:&quot;paid&quot;,&quot;items&quot;:1}</pre></figure>
+<div class="remember"><p>State is a photo of one moment. Replace, don’t change. Store as little as possible, as close as possible to where it is used.</p></div>
+<quick-check><p><code>items.push(x); setItems(items)</code> shows nothing new. Why?</p><ul><li><code>push</code> is asynchronous</li><li right>It is the same array as before, so React sees no change</li><li><code>setItems</code> needs a function</li></ul><div>React compares the reference. Make a new array: <code>setItems([...items, x])</code>.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://react.dev/learn/managing-state">React docs: Managing state</a></li><li><a href="https://react.dev/learn/state-as-a-snapshot">React docs: State as a snapshot</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../react-components/"><small>Back</small>Components, props and lists</a><a class="next-link on" href="../react-effects/"><small>Next</small>Effects, refs and your own hooks</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

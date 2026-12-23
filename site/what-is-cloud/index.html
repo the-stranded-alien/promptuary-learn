@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the cloud is · Learn</title>
+<meta name="description" content="The cloud is other people’s data centres with an API. What’s new isn’t the computers but that you can have a thousand of them in a minute and give them back…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="What the cloud is · Promptuary Learn">
+<meta property="og:description" content="The cloud is other people’s data centres with an API. What’s new isn’t the computers but that you can have a thousand of them in a minute and give them back…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/what-is-cloud/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/what-is-cloud/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"What the cloud is","description":"The cloud is other people’s data centres with an API. What’s new isn’t the computers but that you can have a thousand of them in a minute and give them back an hour later.","url":"https://learn.promptuary.in/what-is-cloud/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT5M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="what-is-cloud">
+<p class="facts" data-still><span>Cloud</span><span>Beginner</span><span>5 min</span></p>
+<h1>What the cloud is</h1>
+<p class="lead">The cloud is other people’s data centres with an API. What’s new isn’t the computers but that you can have a thousand of them in a minute and give them back an hour later.</p>
+<h2 id="who-does-what">Who does what?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>You take care of</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>IaaS</strong> machines</td>
+<td>operating system and everything above</td>
+<td>EC2, Compute Engine</td>
+</tr>
+<tr>
+<td><strong>CaaS</strong> containers</td>
+<td>your container</td>
+<td>Cloud Run, ECS, Kubernetes</td>
+</tr>
+<tr>
+<td><strong>PaaS</strong> platform</td>
+<td>your code</td>
+<td>Heroku, App Engine, Render</td>
+</tr>
+<tr>
+<td><strong>FaaS</strong> functions</td>
+<td>single functions</td>
+<td>Lambda</td>
+</tr>
+<tr>
+<td><strong>SaaS</strong> finished software</td>
+<td>settings</td>
+<td>Gmail, Slack</td>
+</tr>
+</tbody>
+</table></div>
+<p>The further down, the less work and the less control. <strong>Shared responsibility:</strong> the provider protects the building, the machines and the network. <em>You</em> protect your data, permissions and settings. Most incidents happen on your side.</p>
+<h2 id="regions-and-zones">Regions and zones</h2>
+<step-diagram name="regions" heading="Regions, zones and your copies"><noscript><p><b>Regions, zones and your copies</b></p><ol><li>A region is a place with several data centres.</li><li>Each <b>zone</b> has its own power, cooling and network.</li><li>Your servers run in all three. The database has a standby in another zone.</li><li>If a zone fails, the others go on.</li><li>Another region protects against the failure of a whole place. But it's far away, and much more difficult.</li></ol></noscript></step-diagram>
+<ul>
+<li><strong>Region:</strong> a place such as Frankfurt or Mumbai.</li>
+<li><strong>Availability zone:</strong> one or several data centres in it, with their own power, a few kilometres apart. Between zones, it takes 1 to 2 ms.</li>
+<li><strong>Edge:</strong> hundreds of small locations close to users, for <a href="../cdn-and-proxies/">CDN</a> and DNS.</li>
+</ul>
+<p>A machine fails now and then. A zone, rarely. A region, very rarely, but it does happen. Spread over <strong>two or three zones</strong> by default. Several regions only if you need it: that is many times more difficult.</p>
+<h2 id="the-big-three">The big three</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>AWS</th>
+<th>Google Cloud</th>
+<th>Azure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Machines</td>
+<td>EC2</td>
+<td>Compute Engine</td>
+<td>Virtual Machines</td>
+</tr>
+<tr>
+<td>Containers</td>
+<td>ECS, EKS, Fargate</td>
+<td>GKE, Cloud Run</td>
+<td>AKS, Container Apps</td>
+</tr>
+<tr>
+<td>Functions</td>
+<td>Lambda</td>
+<td>Cloud Run functions</td>
+<td>Functions</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>S3</td>
+<td>Cloud Storage</td>
+<td>Blob Storage</td>
+</tr>
+<tr>
+<td>SQL</td>
+<td>RDS, Aurora</td>
+<td>Cloud SQL, AlloyDB, Spanner</td>
+<td>SQL Database</td>
+</tr>
+<tr>
+<td>NoSQL</td>
+<td>DynamoDB</td>
+<td>Firestore, Bigtable</td>
+<td>Cosmos DB</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>SQS, SNS</td>
+<td>Pub/Sub</td>
+<td>Service Bus</td>
+</tr>
+<tr>
+<td>Analysis</td>
+<td>Redshift, Athena</td>
+<td>BigQuery</td>
+<td>Fabric</td>
+</tr>
+<tr>
+<td>Permissions</td>
+<td>IAM</td>
+<td>IAM</td>
+<td>Entra ID</td>
+</tr>
+</tbody>
+</table></div>
+<p>If you know one, you’ll find your way in the others: the ideas are the same.</p>
+<h2 id="why-and-why-not">Why, and why not?</h2>
+<p><strong>For:</strong> no purchase, growth within minutes, finished building blocks, worldwide.
+<strong>Against:</strong> with a steady, large load often more expensive than your own hardware; dependence on a provider; bills full of surprises.</p>
+<p>For a small project, a rented server for a few euros is entirely sufficient. Don’t start with fifteen services.</p>
+<h2 id="first-steps">First steps</h2>
+<ol>
+<li>Turn on a <strong>second factor</strong> for the main account, and then don’t use it for daily work.</li>
+<li>Set a <strong>budget alarm</strong> on the first day.</li>
+<li>Separate accounts for test and production.</li>
+<li>Delete what you try out.</li>
+</ol>
+<div class="remember"><p>The cloud is rented infrastructure with an API. You remain responsible for data and permissions. Two or three zones by default, several regions only with a reason.</p></div>
+<quick-check><p>A storage bucket was public, and customer data leaked. Whose responsibility is it?</p><ul><li>The provider’s</li><li right>Yours: access settings are the customer’s side</li><li>Nobody’s</li></ul><div>The provider keeps the service safe. Who may read your data is your setting.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://csrc.nist.gov/pubs/sp/800/145/final">NIST: The definition of cloud computing</a></li><li><a href="https://aws.amazon.com/compliance/shared-responsibility-model/">AWS: Shared responsibility model</a></li><li><a href="https://docs.cloud.google.com/docs/get-started/aws-azure-gcp-service-comparison">Google Cloud: Compare AWS and Azure services</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../lld-task-scheduler/"><small>Back</small>Design a job scheduler</a><a class="next-link on" href="../cloud-compute/"><small>Next</small>Machines, containers, functions</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

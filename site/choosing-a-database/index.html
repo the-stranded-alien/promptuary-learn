@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing a database · Learn</title>
+<meta name="description" content="There is no best database. There is a sensible default and a handful of good reasons to depart from it.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Choosing a database · Promptuary Learn">
+<meta property="og:description" content="There is no best database. There is a sensible default and a handful of good reasons to depart from it.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/choosing-a-database/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/choosing-a-database/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Choosing a database","description":"There is no best database. There is a sensible default and a handful of good reasons to depart from it.","url":"https://learn.promptuary.in/choosing-a-database/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="choosing-a-database">
+<p class="facts" data-still><span>Inside databases, and NoSQL</span><span>Intermediate</span><span>7 min</span></p>
+<h1>Choosing a database</h1>
+<p class="lead">There is no best database. There is a sensible default and a handful of good reasons to depart from it.</p>
+<h2 id="start-with-postgresql">Start with PostgreSQL</h2>
+<p>It can do tables, JSON, full text, vectors, maps (PostGIS), queues and time series, each <em>well enough</em>. One system means one backup, one login, one thing to learn, and <strong>transactions across all of it</strong>.</p>
+<p>Each further database costs: operation, copies that drift apart, knowledge in the team. It must bring clearly more than that.</p>
+<h2 id="six-questions">Six questions</h2>
+<ol>
+<li><strong>What are the questions?</strong> Single things by key, ranges, free combinations, whole-table analysis?</li>
+<li><strong>How much?</strong> Gigabytes, terabytes, petabytes? Per second 10 or 100,000?</li>
+<li><strong>How strict?</strong> Is a value from two seconds ago all right? May the last second be lost?</li>
+<li><strong>What does it look like?</strong> Fixed or varying, nested, highly connected?</li>
+<li><strong>Who runs it?</strong> Is it available as a managed service? Does anybody know it?</li>
+<li><strong>How do we get out again?</strong></li>
+</ol>
+<step-diagram name="choose-database" heading="A short way to an answer"><noscript><p><b>A short way to an answer</b></p><ol><li>Tables, rules, transactions, JSON, search: start here.</li><li>Is the same thing read thousands of times a second? Add a cache.</li><li>Do reports over billions of rows disturb the rest? Send a copy to a column store.</li><li>Have you <b>measured</b> that one machine can't take the writes, and are the questions simple? Then this.</li><li>Each step needs a reason with a number in it.</li></ol></noscript></step-diagram>
+<h2 id="reasons-to-depart">Reasons to depart</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Then</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cache, sessions, counters</td>
+<td>Redis or Valkey</td>
+</tr>
+<tr>
+<td>Analysis over billions of rows</td>
+<td>ClickHouse, BigQuery, DuckDB</td>
+</tr>
+<tr>
+<td>Serious search with ranking and facets</td>
+<td>OpenSearch, Typesense</td>
+</tr>
+<tr>
+<td>Very many writes, simple questions by key</td>
+<td>Cassandra, DynamoDB</td>
+</tr>
+<tr>
+<td>More than one machine, still SQL</td>
+<td>CockroachDB, Spanner, Citus</td>
+</tr>
+<tr>
+<td>Inside an app, on a device</td>
+<td>SQLite</td>
+</tr>
+<tr>
+<td>Files, pictures, videos</td>
+<td>object storage, not a database</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="calculate-before-you-choose">Calculate before you choose</h2>
+<figure class="example"><figcaption><b>A chat: do we need something special?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A chat: do we need something special?">users, per_day, size = <span class="n">2_000_000</span>, <span class="n">40</span>, <span class="n">300</span>                    <span class="m"># active users, messages each, bytes</span>
+writes = users * per_day / <span class="n">86_400</span>
+print(<span class="s">f&#34;{writes:,.0f} writes per second on average, about {writes * 4:,.0f} at the peak&#34;</span>)
+print(<span class="s">f&#34;{users * per_day * size * 365 / 1e12:.1f} TB of text per year&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A chat: do we need something special?">926 writes per second on average, about 3,704 at the peak
+8.8 TB of text per year</pre></figure>
+<p>About 900 on average and 3,700 at the peak: a good PostgreSQL server manages that. In a few years, the amount of data will ask for partitioning. With a hundred times as many users, the answer would be different.</p>
+<h2 id="traps">Traps</h2>
+<ul>
+<li>“MongoDB because we don’t know the schema yet.” You’ll need one soon, and <code>jsonb</code> exists.</li>
+<li>“Cassandra because Netflix uses it.” You don’t have the problems of Netflix.</li>
+<li><strong>Benchmarks by the maker.</strong> Measure with your data and your questions.</li>
+<li>Choosing something new for a company’s most important data. Dan McKinley’s advice is to <em>choose boring technology</em>: each team has only a few innovation tokens, and it should spend them where they make the product better.</li>
+</ul>
+<div class="remember"><p>Default to PostgreSQL. Depart for a reason that you can put in numbers, and count what one more system costs.</p></div>
+<quick-check><p>A start-up with 5,000 users plans PostgreSQL, Redis, Elasticsearch, MongoDB and Kafka. What do you say?</p><ul><li>Good, ready for growth</li><li right>Start with PostgreSQL and add something when a number shows that it’s needed</li><li>Leave out PostgreSQL</li></ul><div>Five systems need care from the first day. At this size, one does everything easily.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://boringtechnology.club/">Dan McKinley: Choose boring technology</a></li><li><a href="https://db-engines.com/en/">DB-Engines ranking and encyclopedia</a></li><li><a href="https://jepsen.io/analyses">Jepsen: Analyses of database safety</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../sharding/"><small>Back</small>Sharding</a><a class="next-link on" href="../database-operations/"><small>Next</small>Databases in production</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

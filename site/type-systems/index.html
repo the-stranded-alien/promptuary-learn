@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What types prove · Learn</title>
+<meta name="description" content="A type checker is a small proof machine. It reads your program and shows that certain mistakes can’t happen, for any input, before it runs.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="What types prove · Promptuary Learn">
+<meta property="og:description" content="A type checker is a small proof machine. It reads your program and shows that certain mistakes can’t happen, for any input, before it runs.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/type-systems/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/type-systems/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"What types prove","description":"A type checker is a small proof machine. It reads your program and shows that certain mistakes can’t happen, for any input, before it runs.","url":"https://learn.promptuary.in/type-systems/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="type-systems">
+<p class="facts" data-still><span>Languages and compilers</span><span>Intermediate</span><span>8 min</span></p>
+<h1>What types prove</h1>
+<p class="lead">A type checker is a small proof machine. It reads your program and shows that certain mistakes can’t happen, for any input, before it runs.</p>
+<h2 id="two-questions-people-mix-up">Two questions people mix up</h2>
+<ul>
+<li><strong>Static or dynamic:</strong> are types checked before running (Java, TypeScript, Rust) or while running (Python, JavaScript)?</li>
+<li><strong>Strong or weak:</strong> are kinds mixed silently? Python refuses <code>&quot;2&quot; + 3</code>. JavaScript makes <code>&quot;23&quot;</code> of it.</li>
+</ul>
+<h2 id="make-wrong-states-impossible">Make wrong states impossible</h2>
+<p>The best use of types is not to say “this is a string”, but to leave no room for nonsense.</p>
+<figure class="example"><figcaption><b>Only what can really happen</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Only what can really happen"><span class="k">type</span> Order =
+  | { state: <span class="s">&#34;open&#34;</span> }
+  | { state: <span class="s">&#34;paid&#34;</span>; paidAt: string }
+  | { state: <span class="s">&#34;shipped&#34;</span>; paidAt: string; tracking: string };
+
+<span class="k">function</span> describe(o: Order): string {
+  <span class="k">switch</span> (o.state) {
+    <span class="k">case</span> <span class="s">&#34;open&#34;</span>: <span class="k">return</span> <span class="s">&#34;waiting for payment&#34;</span>;
+    <span class="k">case</span> <span class="s">&#34;paid&#34;</span>: <span class="k">return</span> <span class="s">`paid on ${o.paidAt}`</span>;
+    <span class="k">case</span> <span class="s">&#34;shipped&#34;</span>: <span class="k">return</span> <span class="s">`on its way: ${o.tracking}`</span>;
+  }
+}
+console.log(describe({ state: <span class="s">&#34;shipped&#34;</span>, paidAt: <span class="s">&#34;2026-12-01&#34;</span>, tracking: <span class="s">&#34;ZX81&#34;</span> }));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Only what can really happen">on its way: ZX81</pre></figure>
+<p>There can’t be a shipped order without a tracking number. If you add a new state, the compiler shows every <code>switch</code> that forgot it. These are <strong>sum types</strong>: enums in Rust, sealed classes in Java and Kotlin.</p>
+<p>Compare it with one class with ten fields that may all be empty, and comments that explain which go together.</p>
+<h2 id="the-billion-dollar-mistake">The billion-dollar mistake</h2>
+<p>Tony Hoare, who introduced the null reference in 1965, later called it that. If every value may secretly be nothing, every use may crash. Newer languages make it visible: <code>string | null</code> in TypeScript, <code>Option&lt;T&gt;</code> in Rust, <code>String?</code> in Kotlin and Swift. The compiler makes you handle the empty case.</p>
+<h2 id="generics">Generics</h2>
+<p><code>first(list)</code> should work for any list and return what is in it. <strong>Generics</strong> say this: <code>function first&lt;T&gt;(items: T[]): T | undefined</code>. Not “anything comes out”, but “the same type that went in”.</p>
+<p>Containers hide a subtle question. A cat is an animal. Is a list of cats a list of animals? For <em>reading</em> yes, for <em>writing</em> no, or someone puts a dog in. This is <strong>variance</strong>.</p>
+<h2 id="names-for-plain-values">Names for plain values</h2>
+<figure class="example"><figcaption><b>Two ids that can’t be swapped</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two ids that can't be swapped"><span class="k">from</span> typing <span class="k">import</span> NewType
+UserId = NewType(<span class="s">&#34;UserId&#34;</span>, int)
+OrderId = NewType(<span class="s">&#34;OrderId&#34;</span>, int)
+
+<span class="k">def</span> cancel(user: UserId, order: OrderId): <span class="k">return</span> <span class="s">f&#34;user {user} cancels {order}&#34;</span>
+
+print(cancel(UserId(<span class="n">7</span>), OrderId(<span class="n">1042</span>)))
+<span class="m"># cancel(OrderId(1042), UserId(7))  → the type checker refuses, though both are ints</span></pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two ids that can't be swapped">user 7 cancels 1042</pre></figure>
+<h2 id="parse-don-t-validate">Parse, don’t validate</h2>
+<p>Check data once, where it enters, and turn it into a type that <em>can’t</em> be wrong. Inside, nobody has to check again. A function that takes an <code>Email</code> doesn’t ask whether there is an @ in it.</p>
+<h2 id="what-types-can-t-do">What types can’t do</h2>
+<p>They don’t know whether your formula is right, whether the server answers, or whether 200 is a sensible discount. You still need tests. But in return you get more than safety: editors that complete and rename, and documentation that never goes out of date.</p>
+<p><strong>Gradual typing</strong> (TypeScript, Python with mypy) adds types to existing code piece by piece. Begin at the borders of modules.</p>
+<div class="remember"><p>Types rule out whole classes of errors before the program runs. Design them so that nonsense can’t be written down.</p></div>
+<quick-check><p>An API returns either data or an error, never both. Which type says that?</p><ul><li><code>{ data?: User; error?: string }</code></li><li right><code>{ ok: true; data: User } | { ok: false; error: string }</code></li><li><code>any</code></li></ul><div>The first allows both and neither. The second has exactly two shapes, and checking <code>ok</code> tells the compiler which it is.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/">Alexis King: Parse, don't validate</a></li><li><a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html">TypeScript handbook: Narrowing</a></li><li><a href="https://www.cis.upenn.edu/~bcpierce/tapl/">Types and Programming Languages, Benjamin Pierce</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../build-a-language/"><small>Back</small>Build a small language</a><a class="next-link on" href="../garbage-collection/"><small>Next</small>Garbage collection</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

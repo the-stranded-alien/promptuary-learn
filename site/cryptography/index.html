@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryptography you will use · Learn</title>
+<meta name="description" content="You should never invent cryptography. But you must know which tool does what, because using the right tool wrongly is the usual mistake.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Cryptography you will use · Promptuary Learn">
+<meta property="og:description" content="You should never invent cryptography. But you must know which tool does what, because using the right tool wrongly is the usual mistake.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/cryptography/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/cryptography/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Cryptography you will use","description":"You should never invent cryptography. But you must know which tool does what, because using the right tool wrongly is the usual mistake.","url":"https://learn.promptuary.in/cryptography/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="cryptography">
+<p class="facts" data-still><span>Security</span><span>Intermediate</span><span>7 min</span></p>
+<h1>Cryptography you will use</h1>
+<p class="lead">You should never invent cryptography. But you must know which tool does what, because using the right tool wrongly is the usual mistake.</p>
+<h2 id="the-toolbox">The toolbox</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>I want</th>
+<th>Tool</th>
+<th>Take</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a fingerprint</td>
+<td><strong>hash</strong></td>
+<td>SHA-256, BLAKE3</td>
+</tr>
+<tr>
+<td>to prove that I sent it, with a shared key</td>
+<td><strong>MAC</strong></td>
+<td>HMAC-SHA-256</td>
+</tr>
+<tr>
+<td>to prove it to everyone</td>
+<td><strong>signature</strong></td>
+<td>Ed25519</td>
+</tr>
+<tr>
+<td>to hide it, with a shared key</td>
+<td><strong>symmetric encryption</strong></td>
+<td>AES-256-GCM, ChaCha20-Poly1305</td>
+</tr>
+<tr>
+<td>to agree on a key with a stranger</td>
+<td><strong>key exchange</strong></td>
+<td>X25519</td>
+</tr>
+<tr>
+<td>to store a password</td>
+<td><strong>slow hash</strong></td>
+<td>Argon2id</td>
+</tr>
+<tr>
+<td>something unpredictable</td>
+<td><strong>random numbers</strong></td>
+<td>the operating system</td>
+</tr>
+</tbody>
+</table></div>
+<step-diagram name="sign-verify" heading="Sign and check"><noscript><p><b>Sign and check</b></p><ol><li>Ada signs with her <b>private</b> key, which only she has.</li><li>Both travel openly. This isn't encryption.</li><li>Anyone can check with the <b>public</b> key: it's from Ada, and unchanged.</li><li>An attacker changes &quot;10&quot; to &quot;90&quot;.</li><li>Now the signature no longer matches. And without the private key, nobody can make a new one.</li></ol></noscript></step-diagram>
+<h2 id="hash-encoding-and-encryption">Hash, encoding and encryption</h2>
+<ul>
+<li><strong>Encoding</strong> (Base64) hides nothing. Everybody can turn it back.</li>
+<li><strong>Hashing</strong> can’t be turned back. But short, guessable inputs, such as phone numbers, can be tried out.</li>
+<li><strong>Encryption</strong> can be turned back, with the key.</li>
+</ul>
+<figure class="example"><figcaption><b>A small change, a completely different hash</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A small change, a completely different hash"><span class="k">import</span> hashlib, secrets, hmac
+print(hashlib.sha256(<span class="s">b&#34;pay 10 euros&#34;</span>).hexdigest()[:<span class="n">32</span>])
+print(hashlib.sha256(<span class="s">b&#34;pay 90 euros&#34;</span>).hexdigest()[:<span class="n">32</span>])
+key = secrets.token_bytes(<span class="n">32</span>)
+tag = hmac.new(key, <span class="s">b&#34;pay 10 euros&#34;</span>, <span class="s">&#34;sha256&#34;</span>).digest()
+print(hmac.compare_digest(tag, hmac.new(key, <span class="s">b&#34;pay 90 euros&#34;</span>, <span class="s">&#34;sha256&#34;</span>).digest()))
+print(len(secrets.token_urlsafe(<span class="n">32</span>)), <span class="s">&#34;characters of real randomness&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A small change, a completely different hash">3bc7de32111cf297803a4d9d278053ba
+d3baa6f637226fc8e8a8b9ac39e3e9d8
+False
+43 characters of real randomness</pre></figure>
+<p>A plain hash next to a message proves nothing: whoever changes the message also calculates a new hash. An HMAC needs the key.</p>
+<h2 id="always-authenticated">Always authenticated</h2>
+<p>Encryption alone doesn’t prevent changes. <strong>AEAD</strong> methods such as AES-GCM do both: hide, and notice any change. They need a <strong>nonce</strong>, a number that must never repeat with the same key. With GCM, a single repeat can reveal everything. Let the library choose it.</p>
+<h2 id="envelope-encryption">Envelope encryption</h2>
+<p>How do you encrypt a million files without giving the main key to every server? Each file gets its own <strong>data key</strong>. This key is encrypted with a <strong>main key</strong> that never leaves a key service (KMS). To change the main key, only the small data keys are encrypted again. To delete a customer’s data for certain, delete their key.</p>
+<h2 id="common-mistakes">Common mistakes</h2>
+<ul>
+<li>Randomness from <code>random</code> or <code>Math.random()</code>. It is predictable. Use <code>secrets</code> or <code>crypto.getRandomValues</code>.</li>
+<li>ECB mode: equal blocks stay equal, and patterns remain visible.</li>
+<li>MD5 and SHA-1 for security. Both are broken.</li>
+<li>Comparing signatures with <code>==</code>.</li>
+<li>A key in the code.</li>
+<li>“Encrypted in the database”, with the key on the same server. It helps against stolen disks, not against someone who has got into the application.</li>
+</ul>
+<h2 id="after-quantum-computers">After quantum computers</h2>
+<p>A large quantum computer would break RSA and elliptic curves. Data recorded today could be read then. So browsers and servers already combine X25519 with the new method <strong>ML-KEM</strong>. Symmetric encryption with 256 bits stays safe. For you it means: keep libraries up to date, and make algorithms replaceable.</p>
+<p>Good libraries make the right way the easy one: libsodium, Google’s Tink, the language’s standard library.</p>
+<div class="remember"><p>Know the job of each tool: hash, MAC, signature, encryption. Use authenticated encryption, real randomness and proven libraries.</p></div>
+<quick-check><p>You want to make sure that a downloaded file comes from you and is unchanged. What do you publish?</p><ul><li>Its SHA-256 on the same page</li><li right>A signature, and your public key through a trusted way</li><li>The file, encrypted</li></ul><div>Whoever can replace the file can replace the hash beside it. A signature needs your private key.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.coursera.org/learn/crypto">Cryptography I, Stanford (Dan Boneh)</a></li><li><a href="https://www.latacora.com/blog/2018/04/03/cryptographic-right-answers/">Cryptographic right answers</a></li><li><a href="https://cryptopals.com/">Cryptopals: learn by breaking</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../common-attacks/"><small>Back</small>The holes attackers use</a><a class="next-link on" href="../passwords/"><small>Next</small>Passwords and secrets</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

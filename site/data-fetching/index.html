@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data from the server · Learn</title>
+<meta name="description" content="Data from a server isn’t your state. It is a copy of something that others can change. This difference explains why loading data by hand gets so complicated.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Data from the server · Promptuary Learn">
+<meta property="og:description" content="Data from a server isn’t your state. It is a copy of something that others can change. This difference explains why loading data by hand gets so complicated.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/data-fetching/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/data-fetching/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Data from the server","description":"Data from a server isn’t your state. It is a copy of something that others can change. This difference explains why loading data by hand gets so complicated.","url":"https://learn.promptuary.in/data-fetching/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="data-fetching">
+<p class="facts" data-still><span>React and frameworks</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Data from the server</h1>
+<p class="lead">Data from a server isn’t your state. It is a copy of something that others can change. This difference explains why loading data by hand gets so complicated.</p>
+<h2 id="what-a-simple-request-forgets">What a simple request forgets</h2>
+<p><code>useEffect(() =&gt; { fetch(url).then(r =&gt; r.json()).then(setData) }, [url])</code> looks fine and misses: loading, errors, status 500, answers arriving in the wrong order, the same request from three components, going back without loading again, and data that is out of date.</p>
+<h2 id="let-a-library-do-it">Let a library do it</h2>
+<figure class="example"><figcaption><b>With TanStack Query</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: With TanStack Query"><span class="k">function</span> Orders({ userId }) {
+  <span class="k">const</span> { data, isPending, error, refetch } = useQuery({
+    queryKey: [<span class="s">&#34;orders&#34;</span>, userId],                     <span class="m">// the name in the cache</span>
+    queryFn: ({ signal }) =&#62; getJson(<span class="s">`/api/users/${userId}/orders`</span>, { signal }),
+    staleTime: <span class="n">30_000</span>,
+  });
+  <span class="k">if</span> (isPending) <span class="k">return</span> <span class="d">&#60;Skeleton</span> rows={<span class="n">5</span>} <span class="d">/&#62;</span>;
+  <span class="k">if</span> (error) <span class="k">return</span> <span class="d">&#60;p</span>&#62;Orders couldn&#39;t be loaded. <span class="d">&#60;button</span> onClick={() =&#62; refetch()}&#62;Try again<span class="d">&#60;/button</span>&#62;<span class="d">&#60;/p</span>&#62;;
+  <span class="k">if</span> (data.length === <span class="n">0</span>) <span class="k">return</span> <span class="d">&#60;p</span>&#62;No orders yet.<span class="d">&#60;/p</span>&#62;;
+  <span class="k">return</span> <span class="d">&#60;OrderList</span> orders={data} <span class="d">/&#62;</span>;
+}</pre></figure>
+<p>Four states: <strong>loading, error, empty, data</strong>. People forget the empty one most often.</p>
+<p>Behind it is a cache with the rule <em>show what you have, and get something newer in the background</em>. The heart of it is small:</p>
+<figure class="example"><figcaption><b>Share, remember, refresh</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Share, remember, refresh"><span class="k">const</span> cache = <span class="k">new</span> Map(); <span class="k">let</span> requests = <span class="n">0</span>;
+<span class="k">const</span> server = <span class="k">async</span> (key) =&#62; { requests++; <span class="k">return</span> <span class="s">`${key} v${requests}`</span>; };
+
+<span class="k">function</span> query(key, staleTime, now) {
+  <span class="k">const</span> hit = cache.<span class="k">get</span>(key);
+  <span class="k">if</span> (hit &#38;&#38; now - hit.at &#60; staleTime) <span class="k">return</span> hit.promise;             <span class="m">// fresh: no request</span>
+  <span class="k">const</span> promise = server(key);
+  cache.<span class="k">set</span>(key, { promise, at: now });
+  <span class="k">return</span> promise;
+}
+console.log(<span class="k">await</span> Promise.all([query(<span class="s">&#34;orders&#34;</span>, <span class="n">30</span>, <span class="n">0</span>), query(<span class="s">&#34;orders&#34;</span>, <span class="n">30</span>, <span class="n">0</span>), query(<span class="s">&#34;orders&#34;</span>, <span class="n">30</span>, <span class="n">10</span>)]));
+console.log(<span class="k">await</span> query(<span class="s">&#34;orders&#34;</span>, <span class="n">30</span>, <span class="n">45</span>), <span class="s">&#34;after&#34;</span>, requests, <span class="s">&#34;requests&#34;</span>);</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Share, remember, refresh">[ 'orders v1', 'orders v1', 'orders v1' ]
+orders v2 after 2 requests</pre></figure>
+<h2 id="changing-something">Changing something</h2>
+<p>After a change, tell the cache which data is old: <code>queryClient.invalidateQueries({ queryKey: [&quot;orders&quot;] })</code>.</p>
+<p>For quick reactions, show the result <em>before</em> the server has answered: an <strong>optimistic update</strong>. Remember the old value, and bring it back with a message if the server refuses. Good for a like, not for a payment.</p>
+<h2 id="avoid-the-waterfall">Avoid the waterfall</h2>
+<step-diagram name="waterfall" heading="One after another, or together"><noscript><p><b>One after another, or together</b></p><ol><li>The page asks for the user.</li><li>Only when the answer is there does the next component ask for orders.</li><li>Then products. 600 ms, one after another.</li><li>If the page knows what it needs, it can ask for everything together …</li><li>… and it's done after 200 ms.</li></ol></noscript></step-diagram>
+<p>If the page loads the user, then draws a component that loads the orders, then one that loads the products, every step waits for the one before. Better:</p>
+<ul>
+<li>start all requests together, at the level of the page (route <strong>loaders</strong>),</li>
+<li>let the server collect everything, where the way to the database is short,</li>
+<li>load what the user will probably need next, when the pointer touches the link.</li>
+</ul>
+<h2 id="long-lists">Long lists</h2>
+<p>Load in pages with a <a href="../pagination/">cursor</a>. Draw only the visible rows with a virtual list. Prefer a button “Show more” to endless scrolling if there is a footer that people need to reach.</p>
+<div class="remember"><p>Server data is a cached copy. Use a query library, handle four states, start requests together.</p></div>
+<quick-check><p>Three components need the current user. What happens with a query library?</p><ul><li>Three requests</li><li right>One request, and all three share the result</li><li>An error</li></ul><div>They use the same key, so they meet in the cache. No need to pass the user through ten levels.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://tanstack.com/query/latest/docs/framework/react/overview">TanStack Query: Overview</a></li><li><a href="https://tkdodo.eu/blog/practical-react-query">TkDodo: Practical React Query</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../react-effects/"><small>Back</small>Effects, refs and your own hooks</a><a class="next-link on" href="../server-rendering/"><small>Next</small>Where is the page made?</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

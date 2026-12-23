@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safe to repeat · Learn</title>
+<meta name="description" content="Networks lose answers. Clients repeat, queues repeat, users press twice. A system is only reliable if doing something twice has the same effect as once.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Safe to repeat · Promptuary Learn">
+<meta property="og:description" content="Networks lose answers. Clients repeat, queues repeat, users press twice. A system is only reliable if doing something twice has the same effect as once.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/idempotency/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/idempotency/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Safe to repeat","description":"Networks lose answers. Clients repeat, queues repeat, users press twice. A system is only reliable if doing something twice has the same effect as once.","url":"https://learn.promptuary.in/idempotency/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="idempotency">
+<p class="facts" data-still><span>Backend</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Safe to repeat</h1>
+<p class="lead">Networks lose answers. Clients repeat, queues repeat, users press twice. A system is only reliable if doing something twice has the same effect as once.</p>
+<h2 id="the-problem">The problem</h2>
+<step-diagram name="lost-answer" heading="Did it work?"><noscript><p><b>Did it work?</b></p><ol><li>The client sends the order to pay.</li><li>The server does it.</li><li>The answer gets lost on the way. The client sees a timeout.</li><li>Did it work? It can't know. Sending again could pay twice.</li><li>So it sends a <b>key</b> that belongs to this one action.</li><li>The server recognises the key …</li><li>… and gives the old answer again. Repeating is safe.</li></ol></noscript></step-diagram>
+<p>The client sends “pay 50 euros”. The server charges the card. The answer gets lost. The client sees a timeout. It can’t know whether to send it again.</p>
+<h2 id="by-nature-or-by-design">By nature or by design</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Naturally idempotent</th>
+<th>Not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>set the status to “paid”</td>
+<td>add 50 to the balance</td>
+</tr>
+<tr>
+<td>delete order 42</td>
+<td>create an order</td>
+</tr>
+<tr>
+<td>put 3 in the basket</td>
+<td>put <em>one more</em> in the basket</td>
+</tr>
+</tbody>
+</table></div>
+<p>Often you can say it differently: “set the quantity to 3” instead of “plus one”.</p>
+<h2 id="idempotency-keys">Idempotency keys</h2>
+<p>For the rest, the <em>client</em> invents a random key for each action it intends, and sends the same key with each repeat.</p>
+<figure class="example"><figcaption><b>A payment API that can be repeated</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A payment API that can be repeated"><span class="k">import</span> json
+charges, seen = [], {}
+
+<span class="k">def</span> pay(key, body):
+    <span class="k">if</span> key <span class="k">in</span> seen:
+        old_body, answer = seen[key]
+        <span class="k">return</span> answer <span class="k">if</span> old_body == body <span class="k">else</span> (<span class="n">422</span>, <span class="s">&#34;this key was used for something else&#34;</span>)
+    charges.append(body[<span class="s">&#34;cents&#34;</span>])
+    answer = (<span class="n">201</span>, <span class="s">f&#34;charge_{len(charges)}&#34;</span>)
+    seen[key] = (body, answer)
+    <span class="k">return</span> answer
+
+print(pay(<span class="s">&#34;k1&#34;</span>, {<span class="s">&#34;cents&#34;</span>: <span class="n">5000</span>}))
+print(pay(<span class="s">&#34;k1&#34;</span>, {<span class="s">&#34;cents&#34;</span>: <span class="n">5000</span>}), <span class="s">&#34;again, after a timeout&#34;</span>)
+print(pay(<span class="s">&#34;k1&#34;</span>, {<span class="s">&#34;cents&#34;</span>: <span class="n">9900</span>}))
+print(<span class="s">&#34;charged:&#34;</span>, charges)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A payment API that can be repeated">(201, 'charge_1')
+(201, 'charge_1') again, after a timeout
+(422, 'this key was used for something else')
+charged: [5000]</pre></figure>
+<p>In a real system, two details decide:</p>
+<ol>
+<li><strong>The same transaction.</strong> Key, result and change are stored together. Otherwise a crash in between breaks the promise.</li>
+<li><strong>Two at the same moment.</strong> A <code>UNIQUE</code> index on the key makes one of them fail. It then waits, or answers 409.</li>
+</ol>
+<figure class="example"><figcaption><b>SQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: SQL"><span class="k">INSERT</span> <span class="k">INTO</span> idempotency (<span class="k">key</span>, request_hash) <span class="k">VALUES</span> ($<span class="n">1</span>, $<span class="n">2</span>)
+<span class="k">ON</span> <span class="k">CONFLICT</span> (<span class="k">key</span>) <span class="k">DO</span> <span class="k">NOTHING</span>;       <span class="m">-- 0 rows: someone was here before me</span></pre></figure>
+<p>Keep keys for a day or more, longer than any client repeats.</p>
+<h2 id="natural-keys">Natural keys</h2>
+<p>Better still, if the matter itself has an identity: <em>one</em> refund per order, <em>one</em> reminder per invoice and month. Then a <code>UNIQUE (order_id)</code> is enough, and no client can forget the key.</p>
+<h2 id="calling-others">Calling others</h2>
+<p>If you call a payment provider, send them a key too, made from <em>your</em> order (<code>order-42-charge</code>). Then a repeat after a crash uses the same key. If a partner offers nothing of the kind, ask first: “is there already a payment for order 42?”</p>
+<h2 id="exactly-once">Exactly once?</h2>
+<p>People promise “exactly-once delivery”. Over a network that isn’t possible: either you may lose something, or you may repeat it. What works is <strong>at least once, plus effects that can be repeated</strong>. The result looks like exactly once.</p>
+<div class="remember"><p>Whoever wants to repeat sends a key. Whoever acts stores the key together with the effect.</p></div>
+<quick-check><p>Who should create the idempotency key?</p><ul><li>The server, at each request</li><li right>The client, once per intended action, and the same one for every repeat</li><li>The database</li></ul><div>Only the client knows that the second request means the same action as the first.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.stripe.com/api/idempotent_requests">Stripe: Idempotent requests</a></li><li><a href="https://brandur.org/idempotency-keys">brandur.org: Implementing Stripe-like idempotency keys in Postgres</a></li><li><a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS Builders' Library: Making retries safe with idempotent APIs</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../background-jobs/"><small>Back</small>Background jobs</a><a class="next-link on" href="../rate-limiting/"><small>Next</small>Limits</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

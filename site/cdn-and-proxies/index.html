@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proxies, load balancers and CDNs · Learn</title>
+<meta name="description" content="Between a user and your code there is nearly always somebody else: something that hands on requests, spreads them, or answers them itself.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Proxies, load balancers and CDNs · Promptuary Learn">
+<meta property="og:description" content="Between a user and your code there is nearly always somebody else: something that hands on requests, spreads them, or answers them itself.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/cdn-and-proxies/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/cdn-and-proxies/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Proxies, load balancers and CDNs","description":"Between a user and your code there is nearly always somebody else: something that hands on requests, spreads them, or answers them itself.","url":"https://learn.promptuary.in/cdn-and-proxies/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="cdn-and-proxies">
+<p class="facts" data-still><span>Networking</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Proxies, load balancers and CDNs</h1>
+<p class="lead">Between a user and your code there is nearly always somebody else: something that hands on requests, spreads them, or answers them itself.</p>
+<h2 id="proxy-and-reverse-proxy">Proxy and reverse proxy</h2>
+<p>A <strong>proxy</strong> acts for the <em>client</em>, such as a company’s gateway. A <strong>reverse proxy</strong> acts for the <em>server</em>: users talk to it and don’t see what is behind. nginx, Envoy, HAProxy, Caddy and cloud load balancers do this job:</p>
+<ul>
+<li>end TLS,</li>
+<li>spread requests over servers,</li>
+<li>compress, cache, limit,</li>
+<li>hold slow clients, so that your application isn’t kept busy,</li>
+<li>send <code>/api</code> here and <code>/images</code> there.</li>
+</ul>
+<figure class="example"><figcaption><b>A small reverse proxy</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A small reverse proxy"><span class="k">upstream</span> app { <span class="k">least_conn</span>; <span class="k">server</span> <span class="n">10.0.1.11</span>:<span class="n">8000</span>; <span class="k">server</span> <span class="n">10.0.1.12</span>:<span class="n">8000</span>; }
+
+<span class="k">server</span> {
+  <span class="k">listen</span> <span class="n">443</span> ssl;
+  <span class="k">location</span> /static/ { root /var/www; }
+  <span class="k">location</span> / {
+    <span class="k">proxy_pass</span> <span class="k">http</span>://app;
+    <span class="k">proxy_set_header</span> X-Forwarded-For $proxy_add_x_forwarded_for;
+  }
+}</pre></figure>
+<p>Your app now sees the proxy’s address as the sender. The real one is in <code>X-Forwarded-For</code>, which anybody can forge. Trust only what your own proxy added.</p>
+<h2 id="how-to-spread">How to spread</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Idea</th>
+<th>Weakness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Round robin</td>
+<td>one after another</td>
+<td>ignores that some requests are heavy</td>
+</tr>
+<tr>
+<td>Least connections</td>
+<td>who has the fewest open</td>
+<td>needs to know the state</td>
+</tr>
+<tr>
+<td>Two random choices</td>
+<td>pick two, take the less busy</td>
+<td>nearly as good, no central knowledge</td>
+</tr>
+<tr>
+<td>Hash of user or key</td>
+<td>always the same server</td>
+<td>uneven, and trouble when servers change</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>The power of two choices</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The power of two choices"><span class="k">import</span> random
+random.seed(<span class="n">4</span>)
+<span class="k">def</span> fullest(choices, servers=<span class="n">100</span>, jobs=<span class="n">10_000</span>):
+    load = [<span class="n">0</span>] * servers
+    <span class="k">for</span> _ <span class="k">in</span> range(jobs):
+        load[min(random.sample(range(servers), choices), key=load.__getitem__)] += <span class="n">1</span>
+    <span class="k">return</span> max(load)
+print(<span class="s">&#34;average 100 jobs each. The fullest server with 1 choice:&#34;</span>, fullest(<span class="n">1</span>), <span class="s">&#34;and with 2:&#34;</span>, fullest(<span class="n">2</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The power of two choices">average 100 jobs each. The fullest server with 1 choice: 124 and with 2: 102</pre></figure>
+<p><strong>Health checks</strong> ask each server regularly and take sick ones out. Check something real, but be careful: if every check also tests the shared database, a short database problem takes <em>all</em> servers out at once.</p>
+<p><strong>Layer 4</strong> balancers pass on connections, quickly and blindly. <strong>Layer 7</strong> balancers read each HTTP request and can decide by path or cookie.</p>
+<h2 id="cdn">CDN</h2>
+<p>A <strong>content delivery network</strong> has servers in hundreds of cities. Users reach the nearest. If it has a copy, it answers in a few milliseconds. If not, it fetches one from your <strong>origin</strong> and keeps it.</p>
+<step-diagram name="cdn" heading="The first visitor and the second"><noscript><p><b>The first visitor and the second</b></p><ol><li>Ada asks for a picture. DNS has led her to the nearest location.</li><li>It isn't there yet, so it's fetched from your server.</li><li>Your server answers and says how long it may be kept.</li><li>Ada has waited for the long way.</li><li>A minute later, Bo asks for the same.</li><li>Answered from Mumbai in 10 ms. Your server doesn't even notice.</li></ol></noscript></step-diagram>
+<p>For files, use names with a fingerprint (<code>app.3f9a.js</code>) and let them be kept for a year. For pages, a short time plus <code>stale-while-revalidate</code>: show the old copy, get a new one in the background. A CDN also absorbs attacks, ends TLS near the user, and can run small programs at the edge.</p>
+<p>The danger is caching something private. If a page with Ada’s name is stored under a public address, the next visitor sees it. Mark personal answers <code>private</code> or <code>no-store</code>.</p>
+<div class="remember"><p>A reverse proxy hides and protects servers, a balancer spreads load over healthy ones, a CDN brings copies near people.</p></div>
+<quick-check><p>Users see each other’s account pages after you added a CDN. What happened?</p><ul><li>The database is broken</li><li right>Personal pages were cached under an address that is the same for everybody</li><li>Two users have the same password</li></ul><div><code>/account</code> is one address with a different answer for each user. Such answers must not go into a shared cache.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.cloudflare.com/learning/cdn/what-is-a-cdn/">Cloudflare Learning: What is a CDN?</a></li><li><a href="https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/">nginx docs: HTTP load balancing</a></li><li><a href="https://www.eecs.harvard.edu/~michaelm/postscripts/tpds2001.pdf">Mitzenmacher: The power of two choices in randomized load balancing</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../realtime-protocols/"><small>Back</small>WebSockets, SSE and friends</a><a class="next-link on" href="../url-to-page/"><small>Next</small>From address to page, the whole story</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

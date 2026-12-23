@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The NoSQL families · Learn</title>
+<meta name="description" content="“NoSQL” isn’t one thing. It is a group of databases that each give something up to be very good at something else. The question is always: what do you give…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="The NoSQL families · Promptuary Learn">
+<meta property="og:description" content="“NoSQL” isn’t one thing. It is a group of databases that each give something up to be very good at something else. The question is always: what do you give…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/nosql-families/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/nosql-families/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The NoSQL families","description":"“NoSQL” isn’t one thing. It is a group of databases that each give something up to be very good at something else. The question is always: what do you give up?","url":"https://learn.promptuary.in/nosql-families/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="nosql-families">
+<p class="facts" data-still><span>Inside databases, and NoSQL</span><span>Intermediate</span><span>9 min</span></p>
+<h1>The NoSQL families</h1>
+<p class="lead">“NoSQL” isn’t one thing. It is a group of databases that each give something up to be very good at something else. The question is always: what do you give up?</p>
+<h2 id="key-value">Key-value</h2>
+<p>A giant dictionary. <code>GET cart:7</code>, <code>SET cart:7 …</code>. Nothing else, and therefore very fast and easily spread over many machines.</p>
+<p><strong>Redis</strong> (and its open relative <strong>Valkey</strong>) lives in memory and also has lists, sets, sorted sets, streams and counters. For caches, sessions, rate limits, leaderboards.</p>
+<h2 id="document">Document</h2>
+<p>A whole object as JSON, nested, with indexes on the inside. <strong>MongoDB</strong>, Firestore.</p>
+<figure class="example"><figcaption><b>One order, complete</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: One order, complete">{ <span class="s">&#34;_id&#34;</span>: <span class="n">42</span>, <span class="s">&#34;customer&#34;</span>: { <span class="s">&#34;id&#34;</span>: <span class="n">7</span>, <span class="s">&#34;name&#34;</span>: <span class="s">&#34;Ada&#34;</span> },
+  <span class="s">&#34;items&#34;</span>: [ { <span class="s">&#34;name&#34;</span>: <span class="s">&#34;Teapot&#34;</span>, <span class="s">&#34;cents&#34;</span>: <span class="n">2900</span>, <span class="s">&#34;quantity&#34;</span>: <span class="n">1</span> } ], <span class="s">&#34;status&#34;</span>: <span class="s">&#34;paid&#34;</span> }</pre></figure>
+<p>Embed what is <em>always read together</em> and belongs to one owner. Refer to what grows without limit or is shared. If Ada changes the name, it must be changed in all her orders, or you accept the old one.</p>
+<p>“Without a schema” isn’t quite true. The schema is then in your code, in all versions at once.</p>
+<h2 id="wide-column">Wide column</h2>
+<p><strong>Cassandra</strong>, ScyllaDB, HBase, Bigtable. The key has two parts:</p>
+<ul>
+<li>the <strong>partition key</strong> decides <em>which machine</em>,</li>
+<li>the <strong>clustering key</strong> decides <em>the order inside</em>.</li>
+</ul>
+<figure class="example"><figcaption><b>Cassandra: designed for one question</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Cassandra: designed for one question"><span class="k">CREATE</span> <span class="k">TABLE</span> messages_by_chat (
+  chat_id uuid, sent_at timeuuid, author <span class="k">text</span>, body <span class="k">text</span>,
+  <span class="k">PRIMARY</span> <span class="k">KEY</span> ((chat_id), sent_at)
+) <span class="k">WITH</span> CLUSTERING <span class="k">ORDER</span> <span class="k">BY</span> (sent_at <span class="k">DESC</span>);</pre></figure>
+<p>“The last 50 messages of a chat” is a single read on one machine. “All messages by Ada” isn’t possible without a second table that you fill as well.</p>
+<p>This turns design around. With SQL, you design the data and ask questions later. Here you <strong>write down the questions first</strong> and make a table for each. DynamoDB works in the same way.</p>
+<p>Beware of very large or very busy partitions: one chat with 100 million messages sits on one machine. Add a time bucket to the key, such as <code>(chat_id, month)</code>.</p>
+<h2 id="graph">Graph</h2>
+<p><strong>Neo4j</strong>, Memgraph. Things and relations are both stored directly. “Friends of friends who like the same band and don’t know me” is short and quick. For two or three steps, SQL is good enough too.</p>
+<h2 id="time-series">Time series</h2>
+<p>Measurements with time: mostly appended, asked for in ranges, old data summarised. <strong>TimescaleDB</strong> (an extension of PostgreSQL), InfluxDB, Prometheus. They compress strongly, because neighbouring values are alike.</p>
+<figure class="example"><figcaption><b>Why time series shrink so well</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Why time series shrink so well">values = [<span class="n">21.5</span>, <span class="n">21.5</span>, <span class="n">21.6</span>, <span class="n">21.6</span>, <span class="n">21.6</span>, <span class="n">21.7</span>, <span class="n">21.7</span>, <span class="n">21.6</span>]
+scaled = [round(v * <span class="n">10</span>) <span class="k">for</span> v <span class="k">in</span> values]
+deltas = [scaled[<span class="n">0</span>]] + [b - a <span class="k">for</span> a, b <span class="k">in</span> zip(scaled, scaled[<span class="n">1</span>:])]
+print(deltas, <span class="s">&#34;→ small numbers need few bits&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Why time series shrink so well">[215, 0, 1, 0, 0, 1, 0, -1] → small numbers need few bits</pre></figure>
+<h2 id="what-you-usually-give-up">What you usually give up</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<td></td>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Joins</td>
+<td>you copy data, or join in your program</td>
+</tr>
+<tr>
+<td>Transactions over many things</td>
+<td>sometimes possible, often limited</td>
+</tr>
+<tr>
+<td>New questions</td>
+<td>need a new table or index</td>
+</tr>
+<tr>
+<td>Rules of the schema</td>
+<td>your code must hold them</td>
+</tr>
+</tbody>
+</table></div>
+<div class="remember"><p>Each family is built for a certain access. With wide-column and key-value stores, design from the questions, not from the data.</p></div>
+<quick-check><p>In Cassandra you want “messages of a chat” and also “messages of a user”. What do you do?</p><ul><li>Two indexes, as in PostgreSQL</li><li right>Two tables with different keys, and write each message into both</li><li>A join</li></ul><div>A question that doesn’t start with the partition key would have to ask all machines. Repeated data is normal here.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/data-modeling.html">Amazon DynamoDB: Data modeling</a></li><li><a href="https://www.mongodb.com/docs/manual/data-modeling/">MongoDB: Data modeling</a></li><li><a href="https://cassandra.apache.org/doc/latest/cassandra/developing/data-modeling/index.html">Cassandra documentation: Data modeling</a></li><li><a href="https://redis.io/docs/latest/develop/data-types/">Redis data types</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../wal-and-recovery/"><small>Back</small>The log, and what happens after a crash</a><a class="next-link on" href="../search-engines/"><small>Next</small>Search engines</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity and permissions · Learn</title>
+<meta name="description" content="In the cloud, every click and every program is an API call, and IAM decides on each one. A mistake here opens everything.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Identity and permissions · Promptuary Learn">
+<meta property="og:description" content="In the cloud, every click and every program is an API call, and IAM decides on each one. A mistake here opens everything.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/cloud-iam/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/cloud-iam/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Identity and permissions","description":"In the cloud, every click and every program is an API call, and IAM decides on each one. A mistake here opens everything.","url":"https://learn.promptuary.in/cloud-iam/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="cloud-iam">
+<p class="facts" data-still><span>Cloud</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Identity and permissions</h1>
+<p class="lead">In the cloud, every click and every program is an API call, and IAM decides on each one. A mistake here opens everything.</p>
+<h2 id="who-may-do-what-with-which">Who may do what with which?</h2>
+<figure class="example"><figcaption><b>An AWS policy</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: An AWS policy">{
+  <span class="s">&#34;Effect&#34;</span>: <span class="s">&#34;Allow&#34;</span>,
+  <span class="s">&#34;Action&#34;</span>: [<span class="s">&#34;s3:GetObject&#34;</span>, <span class="s">&#34;s3:PutObject&#34;</span>],
+  <span class="s">&#34;Resource&#34;</span>: <span class="s">&#34;arn:aws:s3:::shop-uploads/invoices/*&#34;</span>,
+  <span class="s">&#34;Condition&#34;</span>: { <span class="s">&#34;Bool&#34;</span>: { <span class="s">&#34;aws:SecureTransport&#34;</span>: <span class="s">&#34;true&#34;</span> } }
+}</pre></figure>
+<ul>
+<li><strong>Principal:</strong> who? A person, a program, another account.</li>
+<li><strong>Action:</strong> what? <code>s3:GetObject</code>.</li>
+<li><strong>Resource:</strong> with which?</li>
+<li><strong>Condition:</strong> under what circumstances?</li>
+</ul>
+<figure class="example"><figcaption><b>How the decision is made</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: How the decision is made"><span class="k">from</span> fnmatch <span class="k">import</span> fnmatch
+<span class="k">def</span> decide(policies, action, resource):
+    hits = [p[<span class="s">&#34;effect&#34;</span>] <span class="k">for</span> p <span class="k">in</span> policies <span class="k">if</span> fnmatch(action, p[<span class="s">&#34;action&#34;</span>]) <span class="k">and</span> fnmatch(resource, p[<span class="s">&#34;resource&#34;</span>])]
+    <span class="k">return</span> <span class="s">&#34;denied (explicitly)&#34;</span> <span class="k">if</span> <span class="s">&#34;deny&#34;</span> <span class="k">in</span> hits <span class="k">else</span> <span class="s">&#34;allowed&#34;</span> <span class="k">if</span> <span class="s">&#34;allow&#34;</span> <span class="k">in</span> hits <span class="k">else</span> <span class="s">&#34;denied (nobody allowed it)&#34;</span>
+policies = [{<span class="s">&#34;effect&#34;</span>: <span class="s">&#34;allow&#34;</span>, <span class="s">&#34;action&#34;</span>: <span class="s">&#34;s3:*&#34;</span>, <span class="s">&#34;resource&#34;</span>: <span class="s">&#34;shop/*&#34;</span>}, {<span class="s">&#34;effect&#34;</span>: <span class="s">&#34;deny&#34;</span>, <span class="s">&#34;action&#34;</span>: <span class="s">&#34;s3:Delete*&#34;</span>, <span class="s">&#34;resource&#34;</span>: <span class="s">&#34;*&#34;</span>}]
+<span class="k">for</span> a, r <span class="k">in</span> [(<span class="s">&#34;s3:GetObject&#34;</span>, <span class="s">&#34;shop/a.pdf&#34;</span>), (<span class="s">&#34;s3:DeleteObject&#34;</span>, <span class="s">&#34;shop/a.pdf&#34;</span>), (<span class="s">&#34;s3:GetObject&#34;</span>, <span class="s">&#34;bank/x&#34;</span>)]: print(<span class="s">f&#34;{a:16} {r:11} {decide(policies, a, r)}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: How the decision is made">s3:GetObject     shop/a.pdf  allowed
+s3:DeleteObject  shop/a.pdf  denied (explicitly)
+s3:GetObject     bank/x      denied (nobody allowed it)</pre></figure>
+<p>Nothing is allowed by default. An explicit <strong>deny</strong> beats every allow.</p>
+<h2 id="roles-rather-than-keys">Roles rather than keys</h2>
+<p>An access key in a file is a password that never expires and turns up in Git. Instead, a program gets a <strong>role</strong>: the platform gives it credentials that change after a few hours by themselves.</p>
+<ul>
+<li>Machine, container, function: a role attached to it.</li>
+<li>CI such as GitHub Actions: through <strong>OIDC</strong>, the pipeline proves who it is and gets a role for this run. No stored key.</li>
+<li>People: single sign-on with a second factor, and roles for a limited time.</li>
+</ul>
+<step-diagram name="cloud-role" heading="Short-lived access instead of a key"><noscript><p><b>Short-lived access instead of a key</b></p><ol><li>The program needs a file. There's no key anywhere.</li><li>The platform vouches for it and asks for the role.</li><li>It gets a key that soon becomes worthless.</li><li>The role allows exactly this folder.</li><li>And nothing else.</li></ol></noscript></step-diagram>
+<h2 id="least-privilege-in-practice">Least privilege, in practice</h2>
+<ol>
+<li>Start with little and add what is missing, not the other way round.</li>
+<li>Look at what is really used. The providers have analysers for it.</li>
+<li><code>&quot;Action&quot;: &quot;*&quot;</code> and <code>&quot;Resource&quot;: &quot;*&quot;</code> together: only for real administrators.</li>
+<li>Limits from above: organisation rules that even an administrator can’t get round, for instance “only in the EU” or “nobody switches off the audit log”.</li>
+<li><strong>Accounts as walls.</strong> Separate accounts for production, test and logs are the strongest separation. A mistake in one stays there.</li>
+</ol>
+<p>Careful with <em>indirect</em> rights: whoever may start a machine <strong>with any role</strong> effectively has all roles (<code>iam:PassRole</code>).</p>
+<h2 id="emergency-and-record">Emergency and record</h2>
+<ul>
+<li>A <strong>break-glass</strong> access for emergencies, sealed. Every use sets off an alarm.</li>
+<li><strong>Audit log</strong> (CloudTrail and others) into a separate account where nobody can delete it.</li>
+</ul>
+<div class="remember"><p>Forbidden by default, roles rather than keys, separate accounts, and an audit log that can’t be deleted.</p></div>
+<quick-check><p>How should a GitHub Actions workflow get access to AWS?</p><ul><li>An access key in the repository’s secrets</li><li right>Through OIDC, with a role that lasts only for this run</li><li>With the administrator’s password</li></ul><div>What isn’t stored can’t be stolen. And the role can be limited to one repository and one branch.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html">AWS: Security best practices in IAM</a></li><li><a href="https://docs.github.com/en/actions/concepts/security/openid-connect">GitHub docs: OpenID Connect in cloud providers</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../cloud-networking/"><small>Back</small>Networks in the cloud</a><a class="next-link on" href="../managed-services/"><small>Next</small>Databases, queues and other building blocks</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing interfaces · Learn</title>
+<meta name="description" content="An interface has endless states. You can’t test all of them. Test what users do, at the level that gives the most confidence for the least effort.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Testing interfaces · Promptuary Learn">
+<meta property="og:description" content="An interface has endless states. You can’t test all of them. Test what users do, at the level that gives the most confidence for the least effort.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/frontend-testing/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/frontend-testing/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Testing interfaces","description":"An interface has endless states. You can’t test all of them. Test what users do, at the level that gives the most confidence for the least effort.","url":"https://learn.promptuary.in/frontend-testing/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="frontend-testing">
+<p class="facts" data-still><span>Frontend engineering</span><span>Intermediate</span><span>7 min</span></p>
+<h1>Testing interfaces</h1>
+<p class="lead">An interface has endless states. You can’t test all of them. Test what users do, at the level that gives the most confidence for the least effort.</p>
+<h2 id="which-level">Which level?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Tests</th>
+<th>Speed</th>
+<th>Tools</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Static</strong></td>
+<td>types, lint</td>
+<td>instant</td>
+<td>TypeScript, ESLint</td>
+</tr>
+<tr>
+<td><strong>Unit</strong></td>
+<td>pure logic: prices, dates, reducers</td>
+<td>ms</td>
+<td>Vitest</td>
+</tr>
+<tr>
+<td><strong>Component</strong></td>
+<td>a component as the user sees it</td>
+<td>10 to 100 ms</td>
+<td>Testing Library, Vitest browser mode</td>
+</tr>
+<tr>
+<td><strong>End to end</strong></td>
+<td>the whole application in a browser</td>
+<td>seconds</td>
+<td>Playwright</td>
+</tr>
+<tr>
+<td><strong>Visual</strong></td>
+<td>pictures compared with the last version</td>
+<td>seconds</td>
+<td>Playwright, Chromatic</td>
+</tr>
+</tbody>
+</table></div>
+<p>Many component tests, some end-to-end tests for the paths that earn money, units for tricky logic.</p>
+<h2 id="test-like-a-user">Test like a user</h2>
+<figure class="example"><figcaption><b>Find things as people do</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Find things as people do">test(<span class="s">&#34;adds a product to the basket&#34;</span>, <span class="k">async</span> () =&#62; {
+  render(<span class="d">&#60;Shop</span> products={[tea]} <span class="d">/&#62;</span>);
+  <span class="k">await</span> userEvent.click(screen.getByRole(<span class="s">&#34;button&#34;</span>, { name: <span class="s">&#34;Add tea to basket&#34;</span> }));
+  expect(screen.getByRole(<span class="s">&#34;status&#34;</span>)).toHaveTextContent(<span class="s">&#34;1 item in your basket&#34;</span>);
+});</pre></figure>
+<p>Look for <strong>role and name</strong>, not for <code>.btn-primary</code> or a test id. If the test can’t find the button by its name, neither can a screen reader. And you can rebuild the inside without touching the test.</p>
+<p>Don’t test the inside: which state a component has, which function was called. Such tests break with every change and find nothing.</p>
+<h2 id="fake-the-network-at-the-edge">Fake the network at the edge</h2>
+<p>Don’t replace your own functions. Answer at the level of HTTP, for instance with <strong>MSW</strong> (Mock Service Worker). Then your real code for requests, errors and parsing runs too. Also test the slow answer, the 500, and the empty list.</p>
+<h2 id="end-to-end">End to end</h2>
+<figure class="example"><figcaption><b>Playwright</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Playwright">test(<span class="s">&#34;buy a teapot&#34;</span>, <span class="k">async</span> ({ page }) =&#62; {
+  <span class="k">await</span> page.goto(<span class="s">&#34;/teapots&#34;</span>);
+  <span class="k">await</span> page.getByRole(<span class="s">&#34;link&#34;</span>, { name: <span class="s">&#34;Brown Betty&#34;</span> }).click();
+  <span class="k">await</span> page.getByRole(<span class="s">&#34;button&#34;</span>, { name: <span class="s">&#34;Add to basket&#34;</span> }).click();
+  <span class="k">await</span> page.getByRole(<span class="s">&#34;link&#34;</span>, { name: <span class="s">&#34;Checkout&#34;</span> }).click();
+  <span class="k">await</span> expect(page.getByRole(<span class="s">&#34;heading&#34;</span>, { name: <span class="s">&#34;Your order&#34;</span> })).toBeVisible();
+});</pre></figure>
+<p>Playwright waits by itself until the button is there and can be clicked. Never write <code>waitForTimeout(3000)</code>.</p>
+<p>A test that fails sometimes is worse than none: people learn to ignore red. Repair or remove it on the same day. The usual causes are fixed waiting times, tests that share data, and animations.</p>
+<h2 id="accessibility-along-the-way">Accessibility along the way</h2>
+<p><code>@axe-core/playwright</code> checks each page in the same run. A few lines find missing labels and poor contrast before anyone sees them.</p>
+<div class="remember"><p>Test behaviour through roles and names, fake only the network, and keep a few complete journeys for what must never break.</p></div>
+<quick-check><p>You rename a CSS class and 40 tests fail. What does it say about the tests?</p><ul><li>They are thorough</li><li right>They look at the inside and not at what users see</li><li>CSS classes should never be renamed</li></ul><div>Nothing changed for the user, so no test should fail. Search by role and name.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://testing-library.com/docs/guiding-principles">Testing Library: Guiding principles</a></li><li><a href="https://playwright.dev/docs/best-practices">Playwright: Best practices</a></li><li><a href="https://web.dev/learn/testing">web.dev: Learn Testing</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../web-performance/"><small>Back</small>Fast pages</a><a class="next-link on" href="../xss-and-csrf/"><small>Next</small>Security in the browser</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

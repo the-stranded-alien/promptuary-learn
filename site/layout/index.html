@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout: flex, grid and position · Learn</title>
+<meta name="description" content="Placing things side by side used to need tricks. Today two tools do nearly everything: flex for one direction, grid for two.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Layout: flex, grid and position · Promptuary Learn">
+<meta property="og:description" content="Placing things side by side used to need tricks. Today two tools do nearly everything: flex for one direction, grid for two.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/layout/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/layout/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Layout: flex, grid and position","description":"Placing things side by side used to need tricks. Today two tools do nearly everything: flex for one direction, grid for two.","url":"https://learn.promptuary.in/layout/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="layout">
+<p class="facts" data-still><span>HTML, CSS and the browser</span><span>Beginner</span><span>9 min</span></p>
+<h1>Layout: flex, grid and position</h1>
+<p class="lead">Placing things side by side used to need tricks. Today two tools do nearly everything: <strong>flex</strong> for one direction, <strong>grid</strong> for two.</p>
+<h2 id="normal-flow-first">Normal flow first</h2>
+<p>Without any layout, blocks stack from top to bottom and text flows inside them. That is often right. Add layout only where you need it.</p>
+<h2 id="flex-a-row-or-a-column">Flex: a row or a column</h2>
+<figure class="example"><figcaption><b>The usual header</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The usual header">.header { display: <span class="k">flex</span>; align-items: center; gap: 12px; }
+.header .logo { margin-inline-end: <span class="k">auto</span>; }   <span class="m">/* pushes the rest to the right */</span>
+.header input { <span class="k">flex</span>: <span class="n">1</span>; <span class="k">min</span>-width: <span class="n">0</span>; }     <span class="m">/* takes the free space, may shrink */</span></pre></figure>
+<ul>
+<li><code>justify-content</code> spreads things <em>along</em> the direction, <code>align-items</code> <em>across</em> it.</li>
+<li><code>flex: 1</code> means “take a share of the free space”.</li>
+<li><code>flex-wrap: wrap</code> lets things go to a new line.</li>
+</ul>
+<p>By default, a flex item doesn’t get smaller than its content. A long word or a table pushes the page wide. <code>min-width: 0</code> allows it to shrink. This solves half of all “why does it overflow?” questions.</p>
+<h2 id="grid-rows-and-columns">Grid: rows and columns</h2>
+<figure class="example"><figcaption><b>A page and a gallery</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A page and a gallery">.page { display: <span class="k">grid</span>; <span class="k">grid</span>-template: <span class="s">&#34;head head&#34;</span> <span class="k">auto</span> <span class="s">&#34;side main&#34;</span> 1fr / 240px 1fr; <span class="k">min</span>-height: 100dvh; }
+.page &#62; nav { <span class="k">grid</span>-area: side; }
+.page &#62; main { <span class="k">grid</span>-area: main; }
+
+.gallery { display: <span class="k">grid</span>; gap: 16px; <span class="k">grid</span>-template-columns: <span class="k">repeat</span>(<span class="k">auto</span>-fit, <span class="k">minmax</span>(240px, 1fr)); }</pre></figure>
+<p>The last line is worth learning by heart. As many columns as fit, at least 240 pixels each, sharing the rest. It adapts to every screen without a single media query.</p>
+<p><code>subgrid</code> lets children use the lines of their parent, so that the titles and buttons of neighbouring cards line up.</p>
+<h2 id="centring">Centring</h2>
+<figure class="example"><figcaption><b>CSS</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: CSS">.center { display: <span class="k">grid</span>; place-items: center; }</pre></figure>
+<h2 id="position">Position</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>relative</code></td>
+<td>moved from its normal place; reference for children</td>
+</tr>
+<tr>
+<td><code>absolute</code></td>
+<td>taken out of the flow, placed in the nearest positioned ancestor</td>
+</tr>
+<tr>
+<td><code>fixed</code></td>
+<td>attached to the window</td>
+</tr>
+<tr>
+<td><code>sticky</code></td>
+<td>scrolls along, then sticks at an edge</td>
+</tr>
+</tbody>
+</table></div>
+<p>For menus and tooltips, the browser now helps: the <code>popover</code> attribute puts something above everything and closes it on Escape, and <strong>anchor positioning</strong> attaches it to a button.</p>
+<h2 id="why-doesn-t-z-index-work">Why doesn’t z-index work?</h2>
+<p><code>z-index: 9999</code> compares only inside the same <strong>stacking context</strong>. Things such as <code>transform</code>, <code>opacity</code> below 1 or a positioned element with <code>z-index</code> start a new one. If the parent lies below, no number lifts the child out. <code>isolation: isolate</code> starts one on purpose, so that a component keeps its numbers to itself.</p>
+<div class="remember"><p>Flex for a line, grid for an area, <code>gap</code> between, <code>min-width: 0</code> against overflow.</p></div>
+<quick-check><p>A gallery should show as many columns as fit, without media queries. What do you use?</p><ul><li><code>float: left</code></li><li right><code>grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))</code></li><li><code>position: absolute</code></li></ul><div>The browser calculates how many columns of at least 240 px fit and shares the free space.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://css-tricks.com/snippets/css/a-guide-to-flexbox/">CSS-Tricks: A complete guide to flexbox</a></li><li><a href="https://www.joshwcomeau.com/css/interactive-guide-to-grid/">Josh Comeau: An interactive guide to CSS grid</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout">MDN: CSS layout</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../css-basics/"><small>Back</small>CSS: how styles are chosen</a><a class="next-link on" href="../responsive-design/"><small>Next</small>Every screen, every preference</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

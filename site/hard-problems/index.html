@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What computers can’t do · Learn</title>
+<meta name="description" content="Some problems have no fast algorithm that anyone knows, and some have none at all. Recognising them saves you months.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="What computers can’t do · Promptuary Learn">
+<meta property="og:description" content="Some problems have no fast algorithm that anyone knows, and some have none at all. Recognising them saves you months.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/hard-problems/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/hard-problems/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"What computers can’t do","description":"Some problems have no fast algorithm that anyone knows, and some have none at all. Recognising them saves you months.","url":"https://learn.promptuary.in/hard-problems/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT6M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="hard-problems">
+<p class="facts" data-still><span>Algorithms</span><span>Advanced</span><span>6 min</span></p>
+<h1>What computers can’t do</h1>
+<p class="lead">Some problems have no fast algorithm that anyone knows, and some have none at all. Recognising them saves you months.</p>
+<h2 id="easy-to-check-hard-to-find">Easy to check, hard to find</h2>
+<p><strong>P</strong> is the set of problems that can be <em>solved</em> in polynomial time, such as sorting and shortest paths. <strong>NP</strong> is the set whose solutions can be <em>checked</em> in polynomial time. A filled Sudoku is quickly checked. Filling one in general is hard.</p>
+<p>Is P = NP? If checking is easy, is finding always easy too? Nearly everybody believes not. Nobody has proved it. There is a prize of one million dollars.</p>
+<p><strong>NP-complete</strong> problems are the hardest in NP. If you could solve <em>one</em> of them quickly, you could solve them all. Thousands are known:</p>
+<ul>
+<li><strong>Travelling salesman</strong> (as a yes-or-no question): a tour through all cities shorter than L?</li>
+<li><strong>Knapsack, bin packing:</strong> fit things into limited space.</li>
+<li><strong>SAT:</strong> can these logical conditions all be true?</li>
+<li><strong>Graph colouring:</strong> colour a map, make a timetable, assign registers in a compiler.</li>
+</ul>
+<h2 id="you-meet-one-at-work-what-now">You meet one at work. What now?</h2>
+<p>“Assign the drivers to tours in the best way.” “Place services on as few machines as possible.” These are NP-hard. Don’t look for the perfect fast algorithm. Ask:</p>
+<ol>
+<li><strong>Is the input small?</strong> For 20 items, trying all subsets is fine.</li>
+<li><strong>Is there something special?</strong> Trees, intervals or small numbers often make it easy. Knapsack with a small budget is quick with <a href="../dynamic-programming/">dynamic programming</a>.</li>
+<li><strong>Is good enough good enough?</strong> Greedy, or improve step by step. Many approximations come with a guarantee.</li>
+<li><strong>Can a solver do it?</strong> SAT, constraint and integer programming solvers handle surprisingly large practical cases.</li>
+</ol>
+<figure class="example"><figcaption><b>Improve step by step: 2-opt for a round trip</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Improve step by step: 2-opt for a round trip"><span class="k">from</span> math <span class="k">import</span> dist
+<span class="k">import</span> random
+random.seed(<span class="n">7</span>)
+cities = [(random.random(), random.random()) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">40</span>)]
+<span class="k">def</span> length(t): <span class="k">return</span> sum(dist(cities[t[i - <span class="n">1</span>]], cities[t[i]]) <span class="k">for</span> i <span class="k">in</span> range(len(t)))
+
+tour = list(range(<span class="n">40</span>)); print(<span class="s">f&#34;at random: {length(tour):.2f}&#34;</span>)
+better = <span class="k">True</span>
+<span class="k">while</span> better:
+    better = <span class="k">False</span>
+    <span class="k">for</span> i <span class="k">in</span> range(<span class="n">1</span>, <span class="n">39</span>):
+        <span class="k">for</span> j <span class="k">in</span> range(i + <span class="n">1</span>, <span class="n">40</span>):
+            new = tour[:i] + tour[i:j + <span class="n">1</span>][::-<span class="n">1</span>] + tour[j + <span class="n">1</span>:]     <span class="m"># turn one piece around</span>
+            <span class="k">if</span> length(new) &#60; length(tour) - 1e-<span class="n">9</span>: tour, better = new, <span class="k">True</span>
+print(<span class="s">f&#34;improved:  {length(tour):.2f}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Improve step by step: 2-opt for a round trip">at random: 19.37
+improved:  5.13</pre></figure>
+<p>There are about 10⁴⁶ possible tours. This finds a good one in moments, without a promise that it is the best.</p>
+<h2 id="no-algorithm-at-all">No algorithm at all</h2>
+<p>In 1936, Alan Turing showed that no program can decide for <em>every</em> program whether it will stop. Suppose <code>halts(p)</code> existed. Write a program that asks <code>halts</code> about itself and then does the opposite. Whatever <code>halts</code> says is wrong. So it can’t exist.</p>
+<p>This <strong>halting problem</strong> has practical children: no tool can find <em>all</em> bugs without false alarms, and no compiler can remove <em>all</em> dead code. Useful tools therefore choose: they miss some things, or they warn too often.</p>
+<h2 id="hard-is-useful">Hard is useful</h2>
+<p>Modern cryptography depends on problems that are easy in one direction and hard in the other. A large quantum computer would break the ones used in RSA and elliptic curves, though none exists today that is big enough. New methods, standardised in 2024, rest on other problems, and browsers have already begun to use them.</p>
+<div class="remember"><p>If your problem is NP-hard, change the question: small, special, good enough, or a solver. And no tool can decide everything about programs.</p></div>
+<quick-check><p>Your manager wants the <em>guaranteed best</em> delivery routes for 500 stops, calculated in a second. What do you answer?</p><ul><li>We need a faster server</li><li right>A very good route is possible in that time, a proof that it is the best usually isn’t</li><li>It is impossible to calculate any route</li></ul><div>Finding tours close to the best is routine. The guarantee is the expensive part, and seldom worth it.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.claymath.org/millennium/p-vs-np/">Clay Mathematics Institute: P vs NP</a></li><li><a href="https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/">MIT 18.404J: Theory of Computation</a></li><li><a href="https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards">NIST: First finalized post-quantum encryption standards</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../bit-tricks/"><small>Back</small>Working with bits</a><a class="next-link on" href="../coding-interviews/"><small>Next</small>Solving problems under pressure</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

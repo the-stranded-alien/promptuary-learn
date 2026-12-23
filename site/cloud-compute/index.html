@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machines, containers, functions · Learn</title>
+<meta name="description" content="Where does your code run? Four answers, from “a computer of my own” to “I only bring a function”.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Machines, containers, functions · Promptuary Learn">
+<meta property="og:description" content="Where does your code run? Four answers, from “a computer of my own” to “I only bring a function”.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/cloud-compute/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/cloud-compute/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Machines, containers, functions","description":"Where does your code run? Four answers, from “a computer of my own” to “I only bring a function”.","url":"https://learn.promptuary.in/cloud-compute/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="cloud-compute">
+<p class="facts" data-still><span>Cloud</span><span>Intermediate</span><span>7 min</span></p>
+<h1>Machines, containers, functions</h1>
+<p class="lead">Where does your code run? Four answers, from “a computer of my own” to “I only bring a function”.</p>
+<h2 id="the-choice">The choice</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Start</th>
+<th>You pay for</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Virtual machine</strong></td>
+<td>minute</td>
+<td>running time</td>
+<td>everything, full control</td>
+</tr>
+<tr>
+<td><strong>Container service</strong></td>
+<td>seconds</td>
+<td>running time or requests</td>
+<td>most web applications</td>
+</tr>
+<tr>
+<td><strong>Kubernetes</strong></td>
+<td>seconds</td>
+<td>the cluster</td>
+<td>many services, own platform</td>
+</tr>
+<tr>
+<td><strong>Function</strong></td>
+<td>ms to seconds</td>
+<td>calls</td>
+<td>occasional events, glue</td>
+</tr>
+</tbody>
+</table></div>
+<p>A good default: a <strong>container service</strong> without a cluster, such as Cloud Run, Fargate or Container Apps. Your container also runs elsewhere, and there are no servers to maintain.</p>
+<h2 id="virtual-machines">Virtual machines</h2>
+<p>Names such as <code>m7g.large</code> say: family (m = general, c = compute, r = memory), generation, processor (g = ARM, often cheaper), size.</p>
+<p>Three ways of paying:</p>
+<ul>
+<li><strong>On demand:</strong> full price, no commitment.</li>
+<li><strong>Reserved:</strong> one to three years, up to about 70% cheaper. For the base load.</li>
+<li><strong>Spot:</strong> spare capacity, up to 90% cheaper, may be taken back with two minutes’ notice. For work that can be repeated.</li>
+</ul>
+<h2 id="scaling-automatically">Scaling automatically</h2>
+<step-diagram name="autoscaling" heading="Measure, decide, start"><noscript><p><b>Measure, decide, start</b></p><ol><li>Load rises: 85% with four servers.</li><li>4 × 85 ÷ 60 ≈ 6. So two are missing.</li><li>Starting takes a minute or more. That's why the target isn't 95%.</li><li>Only when they're healthy do they get requests.</li><li>At night, the reverse. But slowly, so that it doesn't swing back and forth.</li></ol></noscript></step-diagram>
+<p>An <strong>autoscaling group</strong> keeps, say, processor load near 60%. New machines need a minute or more, so don’t aim for 95%. If the queue is the bottleneck, scale by the age of the oldest job, not by the processor.</p>
+<p>The condition is that your servers are <a href="../what-is-a-backend/">stateless</a>.</p>
+<h2 id="functions">Functions</h2>
+<p>You upload code, and it runs when something happens: a request, a file, a message, a time.</p>
+<ul>
+<li>No idle cost, and scales from zero to thousands.</li>
+<li><strong>Cold start:</strong> if none is waiting, one has to be started. From 100 ms to several seconds.</li>
+<li>Limits: running time (15 minutes for Lambda), memory, no local state.</li>
+<li><strong>Thousands of functions, one database:</strong> each opens a connection, and the database collapses. Put a pooler in between.</li>
+</ul>
+<p>When is it cheaper?</p>
+<figure class="example"><figcaption><b>Function or container?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Function or container?"><span class="k">def</span> function(requests, ms=<span class="n">100</span>, gb=<span class="n">0.5</span>): <span class="k">return</span> requests * <span class="n">0.20</span> / 1e6 + requests * ms / <span class="n">1000</span> * gb * <span class="n">0.0000166667</span>
+container = <span class="n">2</span> * <span class="n">18</span>                                          <span class="m"># two small ones, all month (rounded example price)</span>
+<span class="k">for</span> r <span class="k">in</span> (<span class="n">100_000</span>, <span class="n">10_000_000</span>, <span class="n">30_000_000</span>, <span class="n">100_000_000</span>): print(<span class="s">f&#34;{r:&#62;11,} requests: function ${function(r):&#62;7.2f}, containers ${container}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Function or container?">    100,000 requests: function $   0.10, containers $36
+ 10,000,000 requests: function $  10.33, containers $36
+ 30,000,000 requests: function $  31.00, containers $36
+100,000,000 requests: function $ 103.33, containers $36</pre></figure>
+<p>The prices are examples (as listed for Lambda in one US region) and change. The pattern stays: functions win with little or irregular load, and running containers win with steady load.</p>
+<h2 id="arm-gpus-edge">ARM, GPUs, edge</h2>
+<ul>
+<li><strong>ARM</strong> processors (Graviton, Axion, Cobalt) often give more for the money. Build your images for both.</li>
+<li><strong>GPUs</strong> are scarce and expensive. An unused one costs as much as a busy one.</li>
+<li><strong>Edge functions</strong> (Cloudflare Workers and others) run in hundreds of places with practically no cold start, but with a restricted environment. If your database is in Frankfurt, an edge function in Tokyo doesn’t help much.</li>
+</ul>
+<div class="remember"><p>Start with a container service. Functions for occasional things, machines for control, Kubernetes only with many services.</p></div>
+<quick-check><p>A report runs for ten minutes at night. What’s the cheapest?</p><ul><li>A machine that runs all day</li><li right>A function or a job that exists only for these ten minutes</li><li>A Kubernetes cluster</li></ul><div>You pay for ten minutes, not for 24 hours. If it may be interrupted, spot capacity is cheaper still.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html">AWS Lambda: Quotas</a></li><li><a href="https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run">Google Cloud Run documentation</a></li><li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html">AWS: EC2 Spot best practices</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../what-is-cloud/"><small>Back</small>What the cloud is</a><a class="next-link on" href="../cloud-storage/"><small>Next</small>Storage</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

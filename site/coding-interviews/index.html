@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solving problems under pressure · Learn</title>
+<meta name="description" content="Coding interviews test a narrow skill: solve a small problem in 40 minutes while talking. It can be practised, and the method is useful outside interviews as…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Solving problems under pressure · Promptuary Learn">
+<meta property="og:description" content="Coding interviews test a narrow skill: solve a small problem in 40 minutes while talking. It can be practised, and the method is useful outside interviews as…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/coding-interviews/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/coding-interviews/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Solving problems under pressure","description":"Coding interviews test a narrow skill: solve a small problem in 40 minutes while talking. It can be practised, and the method is useful outside interviews as well.","url":"https://learn.promptuary.in/coding-interviews/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT6M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="coding-interviews">
+<p class="facts" data-still><span>Algorithms</span><span>Intermediate</span><span>6 min</span></p>
+<h1>Solving problems under pressure</h1>
+<p class="lead">Coding interviews test a narrow skill: solve a small problem in 40 minutes while talking. It can be practised, and the method is useful outside interviews as well.</p>
+<h2 id="a-schedule-for-40-minutes">A schedule for 40 minutes</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Minutes</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 to 5</td>
+<td><strong>Understand.</strong> Repeat the problem. Ask about sizes, empty input, duplicates, negative numbers. Make two examples</td>
+</tr>
+<tr>
+<td>5 to 12</td>
+<td><strong>Plan.</strong> Say the simple solution and its cost. Then look for the wasted work</td>
+</tr>
+<tr>
+<td>12 to 30</td>
+<td><strong>Write.</strong> Clear names, small functions</td>
+</tr>
+<tr>
+<td>30 to 38</td>
+<td><strong>Test.</strong> Walk through an example with your finger. Then the edges</td>
+</tr>
+<tr>
+<td>38 to 40</td>
+<td><strong>Sum up.</strong> Time, memory, what you would do with more time</td>
+</tr>
+</tbody>
+</table></div>
+<p>Say what you think. A person who is silent for 15 minutes can’t get help and can’t get credit.</p>
+<h2 id="let-the-size-tell-you">Let the size tell you</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Input size</th>
+<th>Cost that fits in a second</th>
+<th>Think of</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>up to 12</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo form="postfix" stretchy="false">!</mo><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>all orders</td>
+</tr>
+<tr>
+<td>up to 20</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mn>2</mn><mi>n</mi></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>subsets, bit masks</td>
+</tr>
+<tr>
+<td>up to 500</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>dynamic programming on ranges</td>
+</tr>
+<tr>
+<td>up to 5,000</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>pairs, two-sequence tables</td>
+</tr>
+<tr>
+<td>up to a million</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>sort, heap, binary search</td>
+</tr>
+<tr>
+<td>more</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> or <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>one pass, hash table, formula</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="let-the-words-tell-you">Let the words tell you</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You read</th>
+<th>Try</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“sorted”</td>
+<td>binary search, two pointers</td>
+</tr>
+<tr>
+<td>“all combinations”</td>
+<td>backtracking</td>
+</tr>
+<tr>
+<td>“how many ways”, “best value”</td>
+<td>dynamic programming</td>
+</tr>
+<tr>
+<td>“k largest”, “next event”</td>
+<td>heap</td>
+</tr>
+<tr>
+<td>“continuous piece”</td>
+<td>sliding window, prefix sums</td>
+</tr>
+<tr>
+<td>“shortest number of steps”</td>
+<td>BFS</td>
+</tr>
+<tr>
+<td>“depends on”, “before”</td>
+<td>topological sort</td>
+</tr>
+<tr>
+<td>“groups”, “connected”</td>
+<td>union-find, DFS</td>
+</tr>
+<tr>
+<td>“starts with”</td>
+<td>trie</td>
+</tr>
+<tr>
+<td>“nested”, “matching”</td>
+<td>stack</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="an-example-thought-through">An example, thought through</h2>
+<p><em>Group words that are anagrams of each other.</em></p>
+<p>Simple: compare every pair, sort both words each time. For <span class="m"><math><mi>n</mi></math></span> words that is quadratic. <strong>Where is the waste?</strong> The same word is sorted again and again. <strong>What do anagrams share?</strong> The same letters. So make something equal for all of them, and use it as a key.</p>
+<figure class="example"><figcaption><b>Group by what they share</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Group by what they share"><span class="k">def</span> group(words):
+    groups = {}
+    <span class="k">for</span> w <span class="k">in</span> words: groups.setdefault(<span class="s">&#34;&#34;</span>.join(sorted(w)), []).append(w)
+    <span class="k">return</span> list(groups.values())
+
+print(group([<span class="s">&#34;eat&#34;</span>, <span class="s">&#34;tea&#34;</span>, <span class="s">&#34;tan&#34;</span>, <span class="s">&#34;ate&#34;</span>, <span class="s">&#34;nat&#34;</span>, <span class="s">&#34;bat&#34;</span>]))
+print(group([]), group([<span class="s">&#34;&#34;</span>]))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Group by what they share">[['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]
+[] [['']]</pre></figure>
+<p>“Find a key that is equal for things that belong together” is a pattern that solves dozens of problems.</p>
+<h2 id="how-to-practise">How to practise</h2>
+<ul>
+<li>By pattern, not at random: ten problems with sliding windows, then ten with heaps.</li>
+<li>Stop after 30 minutes without progress. Read the solution, understand it, and write it again the next day <em>from memory</em>.</li>
+<li>100 problems understood beat 500 copied.</li>
+<li>Do some aloud, with a friend and a timer.</li>
+</ul>
+<p>Senior interviews also test <a href="../lld-method/">low-level design</a>, <a href="../design-method/">system design</a> and stories about your work.</p>
+<div class="remember"><p>Understand, plan, write, test, and talk the whole time. The size of the input tells you which cost is allowed.</p></div>
+<quick-check><p>The problem says n can be 200,000. Your idea compares every pair. What now?</p><ul><li>Write it, computers are fast</li><li right>Look for the repeated work, because 20 billion pairs are too many</li><li>Ask for a smaller input</li></ul><div>Aim for n log n: sort first, or remember what you have seen in a hash table.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://neetcode.io/practice">NeetCode: Practice by pattern</a></li><li><a href="https://www.techinterviewhandbook.org/">Tech Interview Handbook</a></li><li><a href="https://leetcode.com/">LeetCode</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../hard-problems/"><small>Back</small>What computers can’t do</a><a class="next-link on" href="../what-an-os-does/"><small>Next</small>What an operating system does</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

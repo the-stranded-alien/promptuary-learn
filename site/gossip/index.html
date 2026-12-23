@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gossip · Learn</title>
+<meta name="description" content="A thousand servers should know who belongs to the group. A central list would be a weak point. The answer comes from the village: tell a few people at…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Gossip · Promptuary Learn">
+<meta property="og:description" content="A thousand servers should know who belongs to the group. A central list would be a weak point. The answer comes from the village: tell a few people at…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/gossip/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/gossip/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Gossip","description":"A thousand servers should know who belongs to the group. A central list would be a weak point. The answer comes from the village: tell a few people at random, and soon everybody knows.","url":"https://learn.promptuary.in/gossip/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="gossip">
+<p class="facts" data-still><span>Distributed systems</span><span>Advanced</span><span>7 min</span></p>
+<h1>Gossip</h1>
+<p class="lead">A thousand servers should know who belongs to the group. A central list would be a weak point. The answer comes from the village: tell a few people at random, and soon everybody knows.</p>
+<h2 id="how-quickly">How quickly?</h2>
+<p>Each round, everyone who knows it tells one random other. The number of those in the know roughly doubles.</p>
+<figure class="example"><figcaption><b>From one to all</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: From one to all"><span class="k">import</span> random
+<span class="k">def</span> rounds(n, fanout, loss, rng):
+    know, r = {<span class="n">0</span>}, <span class="n">0</span>
+    <span class="k">while</span> len(know) &#60; n:
+        r += <span class="n">1</span>
+        <span class="k">for</span> _ <span class="k">in</span> range(len(know) * fanout):
+            <span class="k">if</span> rng.random() &#62;= loss: know.add(rng.randrange(n))
+    <span class="k">return</span> r
+rng = random.Random(<span class="n">1</span>)
+<span class="k">for</span> n <span class="k">in</span> (<span class="n">10</span>, <span class="n">100</span>, <span class="n">1_000</span>, <span class="n">5_000</span>):
+    mean = <span class="k">lambda</span> *a: sum(rounds(n, *a, rng) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">5</span>)) / <span class="n">5</span>
+    print(<span class="s">f&#34;{n:&#62;6} nodes: {mean(1, 0):4.1f} rounds, with 3 calls each {mean(3, 0):4.1f}, and 30% lost messages {mean(3, 0.3):4.1f}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: From one to all">    10 nodes:  8.0 rounds, with 3 calls each  3.2, and 30% lost messages  3.6
+   100 nodes: 11.8 rounds, with 3 calls each  5.6, and 30% lost messages  7.0
+  1000 nodes: 18.0 rounds, with 3 calls each  8.6, and 30% lost messages 10.6
+  5000 nodes: 22.8 rounds, with 3 calls each  9.6, and 30% lost messages 12.8</pre></figure>
+<p>Ten times as many nodes need only a few rounds more (<a href="../big-o/">logarithmic</a>). Even if a third of the messages gets lost, it hardly takes longer. Nobody is important, so nobody’s failure matters.</p>
+<step-diagram name="gossip" heading="A rumour spreads"><noscript><p><b>A rumour spreads</b></p><ol><li>One node learns something new.</li><li>It tells one at random.</li><li>In the next round, two do the telling …</li><li>… then four.</li><li>After a few rounds, all know. With 10,000 nodes, it takes hardly longer.</li></ol></noscript></step-diagram>
+<h2 id="push-pull-both">Push, pull, both</h2>
+<ul>
+<li><strong>Push:</strong> “I’ve got news.” Quick at the start.</li>
+<li><strong>Pull:</strong> “Have you any news?” Quick at the end, when nearly everybody knows.</li>
+<li><strong>Push-pull:</strong> both in one conversation. The usual way.</li>
+</ul>
+<p>Exchange only a <em>summary</em> first, such as versions per node, and then what differs.</p>
+<h2 id="who-s-alive-swim">Who’s alive? SWIM</h2>
+<p>If all watched all, <em>n²</em> messages would be needed. <strong>SWIM</strong> does it with a constant load per node:</p>
+<ol>
+<li>Every second, ping <em>one</em> random node.</li>
+<li>No answer? Ask three others to try. (Perhaps only <em>my</em> connection is bad.)</li>
+<li>Still nothing: spread by gossip “X is <strong>suspected</strong>”.</li>
+<li>X can object: “I’m alive”, with a higher number. Otherwise it counts as gone after some time.</li>
+</ol>
+<p>The second step and the suspicion prevent most false alarms. Consul and Nomad use this (<em>memberlist</em>), and Cassandra has a similar method.</p>
+<h2 id="where-it-s-used">Where it’s used</h2>
+<ul>
+<li>Membership and failure detection in large clusters.</li>
+<li>Spreading settings and load figures.</li>
+<li>Comparing copies in the background (<strong>anti-entropy</strong>).</li>
+<li>Bitcoin and Ethereum spread transactions and blocks like this.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>It’s <em>eventual</em>: at the same moment, nodes know different things. Not suited for locks or leaders. For that, <a href="../raft/">consensus</a>.</li>
+<li>A false message spreads just as well. Amazon S3 stood still for hours in 2008 because single corrupted messages travelled round by gossip. So use checksums.</li>
+</ul>
+<div class="remember"><p>Tell a few at random, and after a logarithmic number of rounds everybody knows. Robust, without a centre, but only eventually right.</p></div>
+<quick-check><p>Your cluster grows from 100 to 10,000 nodes. How does the time until everyone knows something change?</p><ul><li>A hundred times as long</li><li right>About twice as long</li><li>No change</li></ul><div>It grows with the logarithm: log(10,000) is twice log(100).</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf">Das and others: SWIM</a></li><li><a href="https://dl.acm.org/doi/10.1145/41840.41841">Demers and others: Epidemic algorithms for replicated database maintenance</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../crdts/"><small>Back</small>CRDTs and working offline</a><a class="next-link on" href="../byzantine/"><small>Next</small>When nodes lie</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

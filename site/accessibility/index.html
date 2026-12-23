@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility · Learn</title>
+<meta name="description" content="About one person in six lives with a disability. Many more hold a baby, sit in the sun or have a broken arm. Accessible pages work for all of them. In many…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Accessibility · Promptuary Learn">
+<meta property="og:description" content="About one person in six lives with a disability. Many more hold a baby, sit in the sun or have a broken arm. Accessible pages work for all of them. In many…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/accessibility/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/accessibility/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Accessibility","description":"About one person in six lives with a disability. Many more hold a baby, sit in the sun or have a broken arm. Accessible pages work for all of them. In many countries this is also the law.","url":"https://learn.promptuary.in/accessibility/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="accessibility">
+<p class="facts" data-still><span>HTML, CSS and the browser</span><span>Intermediate</span><span>8 min</span></p>
+<h1>Accessibility</h1>
+<p class="lead">About one person in six lives with a disability. Many more hold a baby, sit in the sun or have a broken arm. Accessible pages work for all of them. In many countries this is also the law.</p>
+<h2 id="four-principles">Four principles</h2>
+<p>The guidelines <strong>WCAG</strong> say that content must be:</p>
+<ul>
+<li><strong>Perceivable:</strong> text for pictures, captions for videos, enough contrast.</li>
+<li><strong>Operable:</strong> everything works with the keyboard.</li>
+<li><strong>Understandable:</strong> clear words, helpful errors, no surprises.</li>
+<li><strong>Robust:</strong> works with assistive technology.</li>
+</ul>
+<p>Level AA is the usual goal. In the European Union, the Accessibility Act has applied to many shops and services since June 2025.</p>
+<h2 id="contrast-can-be-calculated">Contrast can be calculated</h2>
+<figure class="example"><figcaption><b>Is the text readable?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Is the text readable?"><span class="k">def</span> light(hex_):
+    c = [int(hex_[i:i + <span class="n">2</span>], <span class="n">16</span>) / <span class="n">255</span> <span class="k">for</span> i <span class="k">in</span> (<span class="n">1</span>, <span class="n">3</span>, <span class="n">5</span>)]
+    r, g, b = [x / <span class="n">12.92</span> <span class="k">if</span> x &#60;= <span class="n">0.04045</span> <span class="k">else</span> ((x + <span class="n">0.055</span>) / <span class="n">1.055</span>) ** <span class="n">2.4</span> <span class="k">for</span> x <span class="k">in</span> c]
+    <span class="k">return</span> <span class="n">0.2126</span> * r + <span class="n">0.7152</span> * g + <span class="n">0.0722</span> * b
+
+<span class="k">def</span> contrast(a, b):
+    hi, lo = sorted((light(a), light(b)), reverse=<span class="k">True</span>)
+    <span class="k">return</span> (hi + <span class="n">0.05</span>) / (lo + <span class="n">0.05</span>)
+
+<span class="k">for</span> text, back <span class="k">in</span> [(<span class="s">&#34;#767676&#34;</span>, <span class="s">&#34;#FFFFFF&#34;</span>), (<span class="s">&#34;#999999&#34;</span>, <span class="s">&#34;#FFFFFF&#34;</span>), (<span class="s">&#34;#FEAA02&#34;</span>, <span class="s">&#34;#FFFFFF&#34;</span>), (<span class="s">&#34;#000000&#34;</span>, <span class="s">&#34;#FEAA02&#34;</span>)]:
+    c = contrast(text, back)
+    print(text, <span class="s">&#34;on&#34;</span>, back, <span class="s">f&#34;{c:5.2f}&#34;</span>, <span class="s">&#34;passes&#34;</span> <span class="k">if</span> c &#62;= <span class="n">4.5</span> <span class="k">else</span> <span class="s">&#34;fails&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Is the text readable?">#767676 on #FFFFFF  4.54 passes
+#999999 on #FFFFFF  2.85 fails
+#FEAA02 on #FFFFFF  1.92 fails
+#000000 on #FEAA02 10.96 passes</pre></figure>
+<p>Normal text needs 4.5 to 1. Large text and the borders of controls need 3 to 1. And never say something with colour alone: add a sign or a word.</p>
+<h2 id="the-keyboard-test">The keyboard test</h2>
+<p>Put the mouse away for five minutes.</p>
+<ul>
+<li>Does Tab reach everything, in a sensible order?</li>
+<li>Do you always <strong>see</strong> where you are? Never remove the outline without something better: use <code>:focus-visible</code>.</li>
+<li>Does Escape close dialogs, and does the focus go back to where it was?</li>
+<li>Are you ever trapped?</li>
+</ul>
+<p>This one test finds a large part of all problems.</p>
+<h2 id="aria-only-what-html-can-t-say">ARIA: only what HTML can’t say</h2>
+<p>ARIA attributes tell assistive technology about roles and states.</p>
+<figure class="example"><figcaption><b>HTML</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTML"><span class="d">&#60;button</span> aria-expanded=<span class="s">&#34;false&#34;</span> aria-controls=<span class="s">&#34;menu&#34;</span><span class="d">&#62;</span>Menu<span class="d">&#60;/button</span><span class="d">&#62;</span>
+<span class="d">&#60;button</span> aria-label=<span class="s">&#34;Close&#34;</span><span class="d">&#62;</span><span class="d">&#60;svg</span> aria-hidden=<span class="s">&#34;true&#34;</span><span class="d">&#62;</span>…<span class="d">&#60;/svg</span><span class="d">&#62;</span><span class="d">&#60;/button</span><span class="d">&#62;</span>
+<span class="d">&#60;div</span> role=<span class="s">&#34;status&#34;</span><span class="d">&#62;</span><span class="n">3</span> results found<span class="d">&#60;/div</span><span class="d">&#62;</span>   <span class="m">&#60;!-- announced when it changes --&#62;</span></pre></figure>
+<p><strong>The first rule of ARIA: don’t use it if an HTML element does the job.</strong> ARIA changes what is announced, not what happens. <code>&lt;div role=&quot;button&quot;&gt;</code> still does nothing when Enter is pressed. Pages with much ARIA have, on average, <em>more</em> errors.</p>
+<h2 id="forms">Forms</h2>
+<p>Every field needs a visible <code>&lt;label&gt;</code>. A placeholder isn’t one: it disappears when you type. Errors belong next to the field, connected with <code>aria-describedby</code>, and say how to fix it.</p>
+<h2 id="test-in-layers">Test in layers</h2>
+<ol>
+<li><strong>Automatic:</strong> axe or Lighthouse in the build. They find a third to a half of the problems.</li>
+<li><strong>Keyboard:</strong> by hand.</li>
+<li><strong>Screen reader:</strong> VoiceOver on a Mac, NVDA on Windows. Do one real task.</li>
+<li><strong>People</strong> with disabilities, for what matters most.</li>
+</ol>
+<div class="remember"><p>Real HTML, visible focus, enough contrast, labels. Automatic tests are the beginning and not the proof.</p></div>
+<quick-check><p>A tool reports no accessibility errors. Is the page accessible?</p><ul><li>Yes</li><li right>Not necessarily: tools can’t tell whether the order, the texts and the keyboard make sense</li><li>No, tools are always wrong</li></ul><div>A tool sees that an <code>alt</code> exists, not whether it is true. Always do the keyboard test too.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.w3.org/TR/WCAG22/">W3C: Web Content Accessibility Guidelines 2.2</a></li><li><a href="https://web.dev/learn/accessibility">web.dev: Learn Accessibility</a></li><li><a href="https://www.w3.org/WAI/ARIA/apg/">W3C: ARIA authoring practices</a></li><li><a href="https://www.a11yproject.com/checklist/">The A11Y Project checklist</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../responsive-design/"><small>Back</small>Every screen, every preference</a><a class="next-link on" href="../forms/"><small>Next</small>Forms</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

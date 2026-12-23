@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counting and chance · Learn</title>
+<meta name="description" content="How many combinations? How likely is a collision? Engineers answer such questions all the time: for passwords, ids, retries and failures.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Counting and chance · Promptuary Learn">
+<meta property="og:description" content="How many combinations? How likely is a collision? Engineers answer such questions all the time: for passwords, ids, retries and failures.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/counting-and-chance/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/counting-and-chance/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Counting and chance","description":"How many combinations? How likely is a collision? Engineers answer such questions all the time: for passwords, ids, retries and failures.","url":"https://learn.promptuary.in/counting-and-chance/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="counting-and-chance">
+<p class="facts" data-still><span>Maths for programmers</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Counting and chance</h1>
+<p class="lead">How many combinations? How likely is a collision? Engineers answer such questions all the time: for passwords, ids, retries and failures.</p>
+<h2 id="counting">Counting</h2>
+<ul>
+<li><strong>And</strong> multiplies: 3 shirts and 4 trousers give 12 outfits.</li>
+<li><strong>Or</strong> adds, if nothing is counted twice.</li>
+<li>Orders of <span class="m"><math><mi>n</mi></math></span> things: <span class="m"><math><mrow><mi>n</mi><mo form="postfix" stretchy="false">!</mo><mo>=</mo><mi>n</mi><mo>⋅</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>⋯</mi><mn>1</mn></mrow></math></span>. Ten cities can be visited in 3.6 million orders, twenty in 2.4 quintillion.</li>
+<li>Choosing <span class="m"><math><mi>k</mi></math></span> out of <span class="m"><math><mi>n</mi></math></span> without order: <span class="m"><math><mrow><mrow><mo fence="true">(</mo><mfrac linethickness="0px"><mi>n</mi><mi>k</mi></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>n</mi><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">!</mo></mrow><mrow><mi>k</mi><mo form="postfix" stretchy="false">!</mo><mspace width="0.1667em"></mspace><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo form="postfix" stretchy="false" lspace="0em" rspace="0em">!</mo></mrow></mfrac></mrow></math></span>.</li>
+</ul>
+<figure class="example"><figcaption><b>Sizes worth feeling</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Sizes worth feeling"><span class="k">from</span> math <span class="k">import</span> comb, factorial, log2
+print(factorial(<span class="n">10</span>), <span class="s">f&#34;{factorial(20):.1e}&#34;</span>)
+print(<span class="s">&#34;lottery, 6 of 49:&#34;</span>, comb(<span class="n">49</span>, <span class="n">6</span>))
+<span class="k">for</span> name, n <span class="k">in</span> [(<span class="s">&#34;8 small letters&#34;</span>, <span class="n">26</span>**<span class="n">8</span>), (<span class="s">&#34;4 words of 7776&#34;</span>, <span class="n">7776</span>**<span class="n">4</span>), (<span class="s">&#34;UUID v4&#34;</span>, <span class="n">2</span>**<span class="n">122</span>)]:
+    print(<span class="s">f&#34;{name:16} {n:.1e} possibilities, {log2(n):.0f} bits&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Sizes worth feeling">3628800 2.4e+18
+lottery, 6 of 49: 13983816
+8 small letters  2.1e+11 possibilities, 38 bits
+4 words of 7776  3.7e+15 possibilities, 52 bits
+UUID v4          5.3e+36 possibilities, 122 bits</pre></figure>
+<p>One <strong>bit</strong> doubles the possibilities. “Bits of entropy” is just how many times you would have to halve.</p>
+<h2 id="independent-failures">Independent failures</h2>
+<p>A server works 99% of the time. Your page needs five such services, all of them: <span class="m"><math><mrow><msup><mn>0.99</mn><mn>5</mn></msup><mo>=</mo><mn>0.951</mn></mrow></math></span>. Now 5% of the time something is missing. If instead you have two copies and need only <em>one</em>, it fails when both fail: <span class="m"><math><mrow><msup><mn>0.01</mn><mn>2</mn></msup><mo>=</mo><mn>0.0001</mn></mrow></math></span>.</p>
+<p><strong>In a row, the chances multiply against you. Side by side, they multiply for you.</strong> The word that matters is <em>independent</em>. Two copies on the same power supply fail together.</p>
+<live-chart name="availability" heading="Parts in a row, and copies side by side"><noscript><p>Parts in a row, and copies side by side: this chart needs JavaScript.</p></noscript></live-chart>
+<h2 id="the-birthday-surprise">The birthday surprise</h2>
+<p>In a group of 23 people, the chance that two share a birthday is above 50%. There are few people but 253 <em>pairs</em>. For ids, the rule of thumb is: with <span class="m"><math><mi>N</mi></math></span> possible values, expect the first collision after about <span class="m"><math><msqrt><mi>N</mi></msqrt></math></span> of them.</p>
+<figure class="example"><figcaption><b>How many random ids are safe?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: How many random ids are safe?"><span class="k">from</span> math <span class="k">import</span> exp
+<span class="k">def</span> collision(n, bits): <span class="k">return</span> <span class="n">1</span> - exp(-n * n / <span class="n">2</span> ** (bits + <span class="n">1</span>))
+
+<span class="k">for</span> bits <span class="k">in</span> (<span class="n">32</span>, <span class="n">64</span>, <span class="n">122</span>):
+    print(bits, <span class="s">&#34;bits:&#34;</span>, *(<span class="s">f&#34;{n:.0e} ids {collision(n, bits):.1e}&#34;</span> <span class="k">for</span> n <span class="k">in</span> (<span class="n">10</span>**<span class="n">5</span>, <span class="n">10</span>**<span class="n">9</span>)), sep=<span class="s">&#34;  &#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: How many random ids are safe?">32  bits:  1e+05 ids 6.9e-01  1e+09 ids 1.0e+00
+64  bits:  1e+05 ids 2.7e-10  1e+09 ids 2.7e-02
+122  bits:  1e+05 ids 0.0e+00  1e+09 ids 0.0e+00</pre></figure>
+<p>With 32 bits, a hundred thousand ids are already risky. With the 122 random bits of a UUID, a billion are fine.</p>
+<h2 id="expected-value">Expected value</h2>
+<p>The average in the long run: multiply each outcome by its chance and add up. If a request fails with chance <span class="m"><math><mi>p</mi></math></span> and you retry until it works, you need <span class="m"><math><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mfrac></math></span> tries on average. At <span class="m"><math><mrow><mi>p</mi><mo>=</mo><mn>0.5</mn></mrow></math></span> that is two, at <span class="m"><math><mrow><mi>p</mi><mo>=</mo><mn>0.9</mn></mrow></math></span> ten. So retries double or multiply the load exactly when a service is struggling. <a href="../resilience/">Resilience patterns</a> deals with it.</p>
+<div class="remember"><p>“And” multiplies, “or” adds. Chains of dependencies multiply failures, independent copies multiply safety. Collisions come after about the square root.</p></div>
+<quick-check><p>A request passes through 10 services in a row, each available 99.9% of the time. How available is the whole?</p><ul><li>99.9%</li><li right>About 99%</li><li>99.99%</li></ul><div>0.999 to the power of 10 is about 0.990. That is over seven hours of trouble a month instead of 43 minutes.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://stat110.hsites.harvard.edu/">Harvard Stat 110: Probability</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9562">RFC 9562: Universally unique identifiers</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../proof-and-invariants/"><small>Back</small>Proof and invariants</a><a class="next-link on" href="../modular-and-information/"><small>Next</small>Remainders, logarithms and information</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

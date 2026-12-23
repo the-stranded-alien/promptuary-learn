@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What it costs · Learn</title>
+<meta name="description" content="The cloud bill is a design document. It shows what your architecture really does. Engineers decide on it with every line.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="What it costs · Promptuary Learn">
+<meta property="og:description" content="The cloud bill is a design document. It shows what your architecture really does. Engineers decide on it with every line.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/cloud-cost/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/cloud-cost/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"What it costs","description":"The cloud bill is a design document. It shows what your architecture really does. Engineers decide on it with every line.","url":"https://learn.promptuary.in/cloud-cost/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT5M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="cloud-cost">
+<p class="facts" data-still><span>Cloud</span><span>Intermediate</span><span>5 min</span></p>
+<h1>What it costs</h1>
+<p class="lead">The cloud bill is a design document. It shows what your architecture really does. Engineers decide on it with every line.</p>
+<h2 id="what-you-pay-for">What you pay for</h2>
+<ol>
+<li><strong>Compute:</strong> time × size, whether used or not.</li>
+<li><strong>Storage:</strong> GB × month.</li>
+<li><strong>Traffic:</strong> out to the internet, between regions, <em>between zones</em>.</li>
+<li><strong>Requests</strong> and managed services.</li>
+</ol>
+<h2 id="where-the-money-lies">Where the money lies</h2>
+<p>Most find savings in the same places:</p>
+<ul>
+<li><strong>Things that nobody uses:</strong> forgotten test machines, disks without a computer, old snapshots.</li>
+<li><strong>Too large:</strong> a machine at 5% load. Look at two weeks of measurements and halve it.</li>
+<li><strong>Test runs around the clock.</strong> Switched off at night and at the weekend, you save about two thirds.</li>
+<li><strong>On-demand price for the base load.</strong> Reserve what always runs.</li>
+<li><strong>Logs.</strong> Many companies pay more for logs and metrics than for the application.</li>
+<li><strong>NAT and traffic between zones.</strong></li>
+</ul>
+<figure class="example"><figcaption><b>Nights and weekends</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Nights and weekends">hours_week = <span class="n">168</span>; work = <span class="n">5</span> * <span class="n">12</span>
+print(<span class="s">f&#34;running 5 × 12 hours: {1 - work / hours_week:.0%} saved&#34;</span>)
+on_demand, reserved, spot = <span class="n">1.00</span>, <span class="n">0.60</span>, <span class="n">0.30</span>           <span class="m"># relative prices, rounded</span>
+base, day, batch = <span class="n">10</span>, <span class="n">6</span>, <span class="n">8</span>                            <span class="m"># machines</span>
+before = (base + day + batch) * on_demand
+after = base * reserved + day * on_demand * work / hours_week + batch * spot
+print(<span class="s">f&#34;after the change: {after / before:.0%} of the old bill&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Nights and weekends">running 5 × 12 hours: 64% saved
+after the change: 44% of the old bill</pre></figure>
+<h2 id="unit-cost">Unit cost</h2>
+<p>“The bill rose by 30%” says nothing. “The cost <em>per order</em> fell from 4 to 3 cents” says a lot. Growth may cost something. Costs per customer that rise are a warning.</p>
+<h2 id="finops-in-small">FinOps in small</h2>
+<ol>
+<li><strong>Tags</strong> on everything: team, service, environment. Without them, nobody knows whom to ask.</li>
+<li><strong>Alarm</strong> at unusual daily costs, not at the end of the month.</li>
+<li>Costs visible for those who cause them, next to the performance figures.</li>
+<li>Estimate the cost in every <a href="../writing-docs/">design document</a>.</li>
+<li>A regular hour for clearing up.</li>
+</ol>
+<p>An endless loop between a function and a queue can cost thousands overnight. So set <strong>upper limits</strong> for everything that scales by itself.</p>
+<h2 id="saving-on-the-wrong-side">Saving on the wrong side</h2>
+<p>Two weeks of an engineer’s work to save 40 euros a month isn’t worth it. And don’t save on backups. First the largest items, which are nearly always three or four.</p>
+<div class="remember"><p>Switch off, make smaller, reserve the base load, watch traffic and logs. Measure cost per customer and set upper limits.</p></div>
+<quick-check><p>Which measure usually saves most in a test environment at once?</p><ul><li>A different language</li><li right>Switching it off at night and at the weekend</li><li>Compressing pictures</li></ul><div>A week has 168 hours, of which about 60 are working time. The rest is paid for nothing.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.finops.org/framework/">FinOps Foundation: Framework</a></li><li><a href="https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html">AWS Well-Architected: Cost optimization</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../high-availability/"><small>Back</small>Availability and disasters</a><a class="next-link on" href="../well-architected/"><small>Next</small>Checking a cloud design</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

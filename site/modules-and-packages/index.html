@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modules, packages and projects · Learn</title>
+<meta name="description" content="One file is fine for a hundred lines. After that, a program needs rooms: files with a clear purpose, and a way to use other people’s code safely.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Modules, packages and projects · Promptuary Learn">
+<meta property="og:description" content="One file is fine for a hundred lines. After that, a program needs rooms: files with a clear purpose, and a way to use other people’s code safely.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/modules-and-packages/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/modules-and-packages/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Modules, packages and projects","description":"One file is fine for a hundred lines. After that, a program needs rooms: files with a clear purpose, and a way to use other people’s code safely.","url":"https://learn.promptuary.in/modules-and-packages/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="modules-and-packages">
+<p class="facts" data-still><span>Programming from zero</span><span>Beginner</span><span>7 min</span></p>
+<h1>Modules, packages and projects</h1>
+<p class="lead">One file is fine for a hundred lines. After that, a program needs rooms: files with a clear purpose, and a way to use other people’s code safely.</p>
+<h2 id="a-file-is-a-module">A file is a module</h2>
+<figure class="example"><figcaption><b>A small project</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A small project">shop/
+  pyproject.toml     what the project is and what it needs
+  src/shop/
+    __init__.py
+    prices.py        rules about money
+    orders.py        uses prices
+    cli.py           the command people run
+  tests/
+    test_prices.py</pre></figure>
+<p>In <code>orders.py</code>, <code>from shop.prices import with_tax</code> makes that function available. Group files by <strong>what they are about</strong>, not by what they are: <code>orders</code>, <code>prices</code> and <code>customers</code> tell a story. <code>helpers</code>, <code>utils</code> and <code>misc</code> collect dust.</p>
+<h2 id="the-standard-library">The standard library</h2>
+<p>Before you write or install something, look at what comes with the language. Python has dates, CSV, SQLite, HTTP, compression, statistics and more. Fewer dependencies mean fewer things that can break.</p>
+<h2 id="using-other-people-s-code">Using other people’s code</h2>
+<p>A <strong>package manager</strong> downloads libraries and the libraries they need: <code>pip</code> and <code>uv</code> for Python, <code>npm</code> for JavaScript, <code>cargo</code> for Rust, Maven and Gradle for Java.</p>
+<p>Give every project its own set of packages, so that two projects can use different versions of the same library:</p>
+<figure class="example"><figcaption><b>A project of its own</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A project of its own">uv init shop &#38;&#38; cd shop
+uv add httpx         <span class="m"> # writes it to pyproject.toml, and the exact version to uv.lock</span>
+uv run python -c <span class="s">&#34;import httpx; print(httpx.__version__)&#34;</span></pre></figure>
+<p>There are two files with different jobs. The <strong>manifest</strong> (<code>pyproject.toml</code>, <code>package.json</code>) says what you accept: “version 2 or newer”. The <strong>lockfile</strong> (<code>uv.lock</code>, <code>package-lock.json</code>) records exactly what was installed, down to a fingerprint of each file. Commit both. The lockfile is why it works on your colleague’s machine and on the server too.</p>
+<h2 id="version-numbers">Version numbers</h2>
+<p>Most packages follow <strong>semantic versioning</strong>, <code>MAJOR.MINOR.PATCH</code>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.4.1 → 2.4.2</td>
+<td>A bug fix. Should be safe</td>
+</tr>
+<tr>
+<td>2.4.1 → 2.5.0</td>
+<td>Something new, nothing taken away</td>
+</tr>
+<tr>
+<td>2.4.1 → 3.0.0</td>
+<td>Something you use may have changed</td>
+</tr>
+</tbody>
+</table></div>
+<p>It is a promise made by people, so tests still matter.</p>
+<h2 id="before-adding-a-dependency">Before adding a dependency</h2>
+<p>Every dependency is code you are responsible for and didn’t write. Ask: Is it maintained? How many packages does it pull in? Could I write the ten lines I need? Is the licence fine? Is the name spelled right? Attackers publish packages with names one letter off. See <a href="../supply-chain/">the software supply chain</a>.</p>
+<div class="remember"><p>Split code by topic, isolate each project’s packages, commit the lockfile, and treat each dependency as a decision.</p></div>
+<quick-check><p>Why commit the lockfile?</p><ul><li>It makes the program faster</li><li right>Everybody, and the server, installs exactly the same versions</li><li>The package manager requires it</li></ul><div>The manifest allows a range. Without the lockfile, two people who install on different days can get different code.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://packaging.python.org/en/latest/">Python Packaging User Guide</a></li><li><a href="https://semver.org/">Semantic Versioning 2.0.0</a></li><li><a href="https://docs.astral.sh/uv/guides/projects/">uv documentation: Working on projects</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../recursion/"><small>Back</small>Recursion</a><a class="next-link on" href="../thinking-in-steps/"><small>Next</small>From problem to program</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

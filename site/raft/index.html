@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consensus: Raft · Learn</title>
+<meta name="description" content="Five computers should keep the same list in the same order, even if two of them die at any moment. That’s consensus. With it you can build everything else…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Consensus: Raft · Promptuary Learn">
+<meta property="og:description" content="Five computers should keep the same list in the same order, even if two of them die at any moment. That’s consensus. With it you can build everything else…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/raft/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/raft/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Consensus: Raft","description":"Five computers should keep the same list in the same order, even if two of them die at any moment. That’s consensus. With it you can build everything else: locks, leader election, strictly consistent databases.","url":"https://learn.promptuary.in/raft/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT11M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="raft">
+<p class="facts" data-still><span>Distributed systems</span><span>Advanced</span><span>11 min</span></p>
+<h1>Consensus: Raft</h1>
+<p class="lead">Five computers should keep the same list in the same order, even if two of them die at any moment. That’s <strong>consensus</strong>. With it you can build everything else: locks, leader election, strictly consistent databases.</p>
+<h2 id="the-idea">The idea</h2>
+<p>Choose a leader. It decides on the order and sends it to the others. If it dies, choose a new one, and make sure that nothing already confirmed gets lost.</p>
+<p><strong>Paxos</strong> (1989) solved it first and is notoriously hard to understand. <strong>Raft</strong> (2014) was designed to be understandable. etcd, Consul, CockroachDB and Kafka’s own version KRaft use it.</p>
+<h2 id="1-choosing-a-leader">1. Choosing a leader</h2>
+<step-diagram name="raft-election" heading="A term, a vote, a majority"><noscript><p><b>A term, a vote, a majority</b></p><ol><li>A is the leader. All others hear from it regularly.</li><li>A falls silent.</li><li>Each waits for a <b>random</b> time. B's runs out first: term 2, &quot;vote for me&quot;.</li><li>C hasn't voted in term 2 yet: yes.</li><li>D too. With its own vote, that's 3 of 5.</li><li>A majority: B is the leader of term 2.</li><li>When A comes back, it sees the higher number and steps down at once.</li></ol></noscript></step-diagram>
+<ul>
+<li>Time is divided into <strong>terms</strong>, numbered 1, 2, 3…</li>
+<li>Whoever hears nothing from a leader for a <em>random</em> 150 to 300 ms becomes a <strong>candidate</strong>: term + 1, votes for itself, asks the others.</li>
+<li>Everybody has <strong>one vote per term</strong>. Majority: leader. Hence at most one per term.</li>
+<li>The random time prevents all from standing at once and nobody winning.</li>
+</ul>
+<figure class="example"><figcaption><b>Elections with random waiting times</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Elections with random waiting times"><span class="k">import</span> random
+<span class="k">def</span> election(n, rng, low=<span class="n">150</span>, high=<span class="n">300</span>, message=<span class="n">15</span>):
+    rounds = <span class="n">0</span>
+    <span class="k">while</span> <span class="k">True</span>:
+        rounds += <span class="n">1</span>
+        t = sorted(rng.uniform(low, high) <span class="k">for</span> _ <span class="k">in</span> range(n))
+        <span class="k">if</span> sum(x &#60; t[<span class="n">0</span>] + message <span class="k">for</span> x <span class="k">in</span> t) &#60;= n // <span class="n">2</span>: <span class="k">return</span> rounds      <span class="m"># the rest hears the first in time</span>
+rng = random.Random(<span class="n">1</span>)
+<span class="k">for</span> low, high <span class="k">in</span> ((<span class="n">150</span>, <span class="n">151</span>), (<span class="n">150</span>, <span class="n">300</span>)):
+    r = [election(<span class="n">5</span>, rng, low, high) <span class="k">if</span> high - low &#62; <span class="n">5</span> <span class="k">else</span> <span class="k">None</span> <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">5000</span>)]
+    print(<span class="s">f&#34;{low} to {high} ms:&#34;</span>, <span class="s">&#34;all stand at the same moment, again and again&#34;</span> <span class="k">if</span> <span class="k">None</span> <span class="k">in</span> r <span class="k">else</span> <span class="s">f&#34;{sum(x == 1 for x in r) / len(r):.1%} decided in the first round&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Elections with random waiting times">150 to 151 ms: all stand at the same moment, again and again
+150 to 300 ms: 92.1% decided in the first round</pre></figure>
+<h2 id="2-copying-the-log">2. Copying the log</h2>
+<ol>
+<li>A client sends “x = 5” to the leader.</li>
+<li>The leader appends it to its log and sends it to all.</li>
+<li>When a <strong>majority</strong> has it, it is <strong>committed</strong>. The leader carries it out and answers.</li>
+<li>The others learn it with the next message and carry it out too.</li>
+</ol>
+<step-diagram name="raft-log" heading="Appended, copied, committed"><noscript><p><b>Appended, copied, committed</b></p><ol><li>The leader writes it at the end of its log. Not valid yet.</li><li>It sends it to all.</li><li>Two of three have it: a majority. <b>Now</b> it's committed.</li><li>The client gets its answer.</li><li>The slow one follows later. If the leader dies now, only someone who has this entry can win the election.</li></ol></noscript></step-diagram>
+<p>With each entry, the leader also sends <em>what comes before</em>. If it doesn’t match at the follower, they go back until it does, and the follower overwrites the rest. So the logs become equal.</p>
+<h2 id="3-why-nothing-is-lost">3. Why nothing is lost</h2>
+<p>A vote is given only to a candidate whose log is <strong>at least as up to date</strong> as one’s own. A committed entry is on a majority. An election needs a majority. Both overlap, so every new leader has the entry.</p>
+<figure class="example"><figcaption><b>The new leader has everything that was confirmed</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The new leader has everything that was confirmed"><span class="k">from</span> itertools <span class="k">import</span> combinations
+logs = {<span class="s">&#34;A&#34;</span>: [<span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>], <span class="s">&#34;B&#34;</span>: [<span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>], <span class="s">&#34;C&#34;</span>: [<span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>], <span class="s">&#34;D&#34;</span>: [<span class="n">1</span>, <span class="n">1</span>], <span class="s">&#34;E&#34;</span>: [<span class="n">1</span>]}      <span class="m"># the term of each entry; the third is on 3 of 5</span>
+newer = <span class="k">lambda</span> a, b: (logs[a][-<span class="n">1</span>], len(logs[a])) &#62;= (logs[b][-<span class="n">1</span>], len(logs[b]))
+can_win = {c <span class="k">for</span> c <span class="k">in</span> logs <span class="k">if</span> any(all(newer(c, v) <span class="k">for</span> v <span class="k">in</span> voters) <span class="k">for</span> voters <span class="k">in</span> combinations(logs, <span class="n">3</span>) <span class="k">if</span> c <span class="k">in</span> voters)}
+print(<span class="s">&#34;can become leader:&#34;</span>, sorted(can_win))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The new leader has everything that was confirmed">can become leader: ['A', 'B', 'C']</pre></figure>
+<p>D and E lack the confirmed entry, and can never win.</p>
+<h2 id="what-it-costs">What it costs</h2>
+<ul>
+<li>Every write: a round trip to a majority and an <code>fsync</code>. Within a zone about a millisecond, across continents 100.</li>
+<li>The leader does all the work. So large systems divide data into many <strong>groups</strong>, each with its own Raft (<em>multi-raft</em>).</li>
+<li>More nodes make it <em>slower</em>, not faster. Three or five.</li>
+<li>Even for strict <strong>reading</strong>, the leader must make sure it’s still the leader: ask a majority or hold a <a href="../leases-and-locks/">lease</a>.</li>
+</ul>
+<p>Don’t write it yourself, except to learn. Use etcd, ZooKeeper or a database that has it inside.</p>
+<div class="remember"><p>One leader per term, one vote each, a majority confirms. Majorities overlap, therefore nothing confirmed is ever lost.</p></div>
+<quick-check><p>Five nodes, two fail. Can the system still write?</p><ul><li right>Yes, three are a majority</li><li>No, all must confirm</li><li>Only read</li></ul><div>With a third failure, writing stops. The system prefers standing still to being wrong: it chooses C.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://raft.github.io/">Raft: website with visualisation</a></li><li><a href="https://raft.github.io/raft.pdf">Ongaro and Ousterhout: In search of an understandable consensus algorithm</a></li><li><a href="https://lamport.azurewebsites.net/pubs/paxos-simple.pdf">Lamport: Paxos made simple</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../quorums/"><small>Back</small>Quorums</a><a class="next-link on" href="../leases-and-locks/"><small>Next</small>Locks, leases and leaders</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

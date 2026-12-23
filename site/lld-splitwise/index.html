@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a bill-splitting app · Learn</title>
+<meta name="description" content="Friends travel together. One pays the hotel, one the meal, one the train. In the end: who gives how much to whom, with as few payments as possible?">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design a bill-splitting app · Promptuary Learn">
+<meta property="og:description" content="Friends travel together. One pays the hotel, one the meal, one the train. In the end: who gives how much to whom, with as few payments as possible?">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/lld-splitwise/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/lld-splitwise/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design a bill-splitting app","description":"Friends travel together. One pays the hotel, one the meal, one the train. In the end: who gives how much to whom, with as few payments as possible?","url":"https://learn.promptuary.in/lld-splitwise/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT6M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="lld-splitwise">
+<p class="facts" data-still><span>Low-level design: worked problems</span><span>Intermediate</span><span>6 min</span></p>
+<h1>Design a bill-splitting app</h1>
+<p class="lead">Friends travel together. One pays the hotel, one the meal, one the train. In the end: who gives how much to whom, with as few payments as possible?</p>
+<h2 id="the-questions">The questions</h2>
+<ul>
+<li>How is it split? <em>Equally, by exact amounts, by per cent.</em></li>
+<li>What about 10 euros for three people? <em>Nothing may be lost.</em></li>
+<li>Several currencies? <em>Not now.</em></li>
+</ul>
+<h2 id="the-heart-balances">The heart: balances</h2>
+<p>You needn’t store who owes whom. One number per person is enough: <em>paid minus used</em>. The sum over all is always zero. That’s the invariant.</p>
+<h2 id="the-code">The code</h2>
+<figure class="example"><figcaption><b>Split, add up, settle</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Split, add up, settle"><span class="k">import</span> heapq
+<span class="k">from</span> collections <span class="k">import</span> Counter
+
+<span class="k">def</span> equally(cents, people):
+    base, rest = divmod(cents, len(people))
+    <span class="k">return</span> {p: base + (i &#60; rest) <span class="k">for</span> i, p <span class="k">in</span> enumerate(people)}          <span class="m"># the odd cents go to the first</span>
+<span class="k">def</span> by_percent(cents, percent):
+    assert sum(percent.values()) == <span class="n">100</span>
+    out = {p: cents * x // <span class="n">100</span> <span class="k">for</span> p, x <span class="k">in</span> percent.items()}
+    <span class="k">for</span> p <span class="k">in</span> list(out)[:cents - sum(out.values())]: out[p] += <span class="n">1</span>
+    <span class="k">return</span> out
+
+<span class="k">class</span> Group:
+    <span class="k">def</span> __init__(self): self.balance, self.history = Counter(), []
+    <span class="k">def</span> expense(self, payer, cents, shares, what):
+        <span class="k">if</span> sum(shares.values()) != cents: <span class="k">raise</span> ValueError(<span class="s">&#34;the shares don&#39;t add up&#34;</span>)
+        self.balance[payer] += cents
+        <span class="k">for</span> p, s <span class="k">in</span> shares.items(): self.balance[p] -= s
+        self.history.append((what, payer, cents, shares))
+        assert sum(self.balance.values()) == <span class="n">0</span>
+    <span class="k">def</span> settle(self):
+        <span class="m">&#34;&#34;&#34;largest debtor pays largest creditor&#34;&#34;&#34;</span>
+        owed = [(-b, p) <span class="k">for</span> p, b <span class="k">in</span> self.balance.items() <span class="k">if</span> b &#62; <span class="n">0</span>]
+        owes = [(b, p) <span class="k">for</span> p, b <span class="k">in</span> self.balance.items() <span class="k">if</span> b &#60; <span class="n">0</span>]
+        heapq.heapify(owed); heapq.heapify(owes); out = []
+        <span class="k">while</span> owed <span class="k">and</span> owes:
+            (c, creditor), (d, debtor) = heapq.heappop(owed), heapq.heappop(owes)
+            x = min(-c, -d); out.append(<span class="s">f&#34;{debtor} → {creditor}: {x / 100:.2f}&#34;</span>)
+            <span class="k">if</span> -c &#62; x: heapq.heappush(owed, (c + x, creditor))
+            <span class="k">if</span> -d &#62; x: heapq.heappush(owes, (d + x, debtor))
+        <span class="k">return</span> out
+
+print(equally(<span class="n">1000</span>, [<span class="s">&#34;ada&#34;</span>, <span class="s">&#34;bo&#34;</span>, <span class="s">&#34;cy&#34;</span>]))
+g = Group()
+g.expense(<span class="s">&#34;ada&#34;</span>, <span class="n">30000</span>, equally(<span class="n">30000</span>, [<span class="s">&#34;ada&#34;</span>, <span class="s">&#34;bo&#34;</span>, <span class="s">&#34;cy&#34;</span>, <span class="s">&#34;di&#34;</span>]), <span class="s">&#34;hotel&#34;</span>)
+g.expense(<span class="s">&#34;bo&#34;</span>, <span class="n">8000</span>, equally(<span class="n">8000</span>, [<span class="s">&#34;ada&#34;</span>, <span class="s">&#34;bo&#34;</span>, <span class="s">&#34;cy&#34;</span>, <span class="s">&#34;di&#34;</span>]), <span class="s">&#34;dinner&#34;</span>)
+g.expense(<span class="s">&#34;cy&#34;</span>, <span class="n">5000</span>, by_percent(<span class="n">5000</span>, {<span class="s">&#34;cy&#34;</span>: <span class="n">50</span>, <span class="s">&#34;di&#34;</span>: <span class="n">50</span>}), <span class="s">&#34;train&#34;</span>)
+print(dict(g.balance)); print(*g.settle(), sep=<span class="s">&#34;\n&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Split, add up, settle">{'ada': 334, 'bo': 333, 'cy': 333}
+{'ada': 20500, 'bo': -1500, 'cy': -7000, 'di': -12000}
+di → ada: 120.00
+cy → ada: 70.00
+bo → ada: 15.00</pre></figure>
+<h2 id="why-like-this">Why like this?</h2>
+<ul>
+<li><strong>Whole cents</strong>, and the rest of a division is distributed. 1,000 cents for three gives 334, 333, 333.</li>
+<li>The kind of splitting is a <strong>function</strong>. A new kind doesn’t change the group.</li>
+<li>At most <em>n</em> − 1 payments: each payment brings at least one person to zero.</li>
+<li>Is it always the <em>smallest</em> number? No. The real minimum is <a href="../hard-problems/">NP-hard</a>: you’d have to find groups that cancel out among themselves. For ten friends, the greedy way is excellent. Saying this is worth a lot.</li>
+</ul>
+<h2 id="going-further">Going further</h2>
+<ul>
+<li><strong>History:</strong> never change an expense; add a correction. That’s how bookkeeping has worked for 500 years. You can work the balances out again from the history at any time (<a href="../events-and-cqrs/">event sourcing</a>).</li>
+<li><strong>At the same time:</strong> two add an expense together. In the database: insert the expense and change the balances in one transaction.</li>
+<li><strong>Currencies:</strong> one balance per currency, and convert only when settling.</li>
+</ul>
+<div class="remember"><p>One number per person, a sum that is always zero, whole cents with a distributed rest.</p></div>
+<quick-check><p>Why is one balance per person enough, instead of a table of who owes whom?</p><ul><li right>To settle, only the total difference matters, not which expense it came from</li><li>To save memory</li><li>Because friends don’t argue</li></ul><div>If Bo owes Ada 5 and Cy owes Bo 5, Cy can pay Ada directly. The balances show it at once.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/splitwise.md">Awesome Low Level Design: Splitwise</a></li><li><a href="https://blog.splitwise.com/2012/09/14/debts-made-simple/">Splitwise: Simplify debts</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../lld-elevator/"><small>Back</small>Design a lift</a><a class="next-link on" href="../lld-chess/"><small>Next</small>Design a chess game</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

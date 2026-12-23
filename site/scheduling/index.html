@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who runs next? · Learn</title>
+<meta name="description" content="More work than cores: somebody must wait. A scheduler decides who, many times a second. The same questions appear in job queues, thread pools and Kubernetes.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Who runs next? · Promptuary Learn">
+<meta property="og:description" content="More work than cores: somebody must wait. A scheduler decides who, many times a second. The same questions appear in job queues, thread pools and Kubernetes.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/scheduling/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/scheduling/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Who runs next?","description":"More work than cores: somebody must wait. A scheduler decides who, many times a second. The same questions appear in job queues, thread pools and Kubernetes.","url":"https://learn.promptuary.in/scheduling/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="scheduling">
+<p class="facts" data-still><span>Operating systems</span><span>Intermediate</span><span>8 min</span></p>
+<h1>Who runs next?</h1>
+<p class="lead">More work than cores: somebody must wait. A scheduler decides who, many times a second. The same questions appear in job queues, thread pools and Kubernetes.</p>
+<h2 id="two-goals-that-fight">Two goals that fight</h2>
+<ul>
+<li><strong>Turnaround:</strong> finish work soon. Good for computing jobs.</li>
+<li><strong>Response time:</strong> react quickly. Good for people who type.</li>
+</ul>
+<figure class="example"><figcaption><b>Three policies, the same jobs</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Three policies, the same jobs"><span class="k">def</span> simulate(jobs, slice_=<span class="k">None</span>, shortest=<span class="k">False</span>):
+    left, clock, first, end = dict(jobs), <span class="n">0</span>, {}, {}
+    queue = sorted(left, key=left.get) <span class="k">if</span> shortest <span class="k">else</span> list(left)
+    <span class="k">while</span> queue:
+        j = queue.pop(<span class="n">0</span>); first.setdefault(j, clock)
+        run = left[j] <span class="k">if</span> slice_ <span class="k">is</span> <span class="k">None</span> <span class="k">else</span> min(slice_, left[j])
+        clock += run; left[j] -= run
+        <span class="k">if</span> left[j]: queue.append(j)
+        <span class="k">else</span>: end[j] = clock
+    n = len(jobs)
+    <span class="k">return</span> <span class="s">f&#34;finished after {sum(end.values()) / n:5.1f}, first reaction after {sum(first.values()) / n:4.1f}&#34;</span>
+
+jobs = {<span class="s">&#34;A&#34;</span>: <span class="n">100</span>, <span class="s">&#34;B&#34;</span>: <span class="n">10</span>, <span class="s">&#34;C&#34;</span>: <span class="n">10</span>}
+print(<span class="s">&#34;first come, first served:&#34;</span>, simulate(jobs))
+print(<span class="s">&#34;shortest first:          &#34;</span>, simulate(jobs, shortest=<span class="k">True</span>))
+print(<span class="s">&#34;round robin, 1 each:     &#34;</span>, simulate(jobs, slice_=<span class="n">1</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Three policies, the same jobs">first come, first served: finished after 110.0, first reaction after 70.0
+shortest first:           finished after  50.0, first reaction after 10.0
+round robin, 1 each:      finished after  59.7, first reaction after  1.0</pre></figure>
+<ul>
+<li><strong>First come, first served:</strong> a long job makes everyone behind it wait. You know it from the supermarket.</li>
+<li><strong>Shortest first:</strong> the best average, but you must know the lengths, and long jobs may <strong>starve</strong>.</li>
+<li><strong>Round robin:</strong> everyone gets a short turn. It reacts quickly, and finishes later.</li>
+</ul>
+<h2 id="learning-from-behaviour">Learning from behaviour</h2>
+<p>Real systems don’t know how long a job will take. A <strong>multi-level feedback queue</strong> watches: whoever uses its whole turn is probably computing and moves down in priority. Whoever gives up early, waiting for input, stays on top. From time to time everybody moves back to the top, so nobody starves.</p>
+<p>Linux gives each process a fair share of time. For many years this was the <em>Completely Fair Scheduler</em>. Since version 6.6 it is EEVDF, which also considers how urgently a task needs to run.</p>
+<h2 id="priority-inversion">Priority inversion</h2>
+<p>A low-priority task holds a lock that a high-priority one needs. A medium one keeps the low one from running. So the medium task blocks the high one, though they have nothing to do with each other. In 1997 this kept resetting the Mars Pathfinder on Mars. The fix was to lend the lock holder the priority of whoever waits (<strong>priority inheritance</strong>).</p>
+<h2 id="the-queue-near-full-load">The queue near full load</h2>
+<p>What happens to waiting time as a system gets busier? It doesn’t grow in a straight line. For random arrivals at one server, the average time in the system is</p>
+<div class="maths" tabindex="0" role="region" aria-label="Formula 1"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>T</mi><mo>=</mo><mfrac><mi>S</mi><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow></mfrac></mrow></math></div>
+<p>where <span class="m"><math><mi>S</mi></math></span> is the time for one job and <span class="m"><math><mi>ρ</mi></math></span> the share of time the server is busy.</p>
+<live-chart name="queue" heading="Busy servers make long queues"><noscript><p>Busy servers make long queues: this chart needs JavaScript.</p></noscript></live-chart>
+<p>At 50% load, a job takes twice its service time. At 90% ten times. At 99% a hundred times. This is why nobody plans for servers that are 100% busy, and why a small increase in traffic can suddenly make everything slow.</p>
+<div class="remember"><p>Every policy favours somebody. Waiting time explodes as load nears 100%, so leave room.</p></div>
+<quick-check><p>A server is 80% busy and answers in 50 ms. Traffic grows until it is 90% busy. What answer time do you expect?</p><ul><li>About 56 ms</li><li right>About 100 ms</li><li>500 ms</li></ul><div>The time is S / (1 − load). S is 10 ms here. With 90% load, that gives 100 ms. Ten points more load, twice the time.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf">OSTEP: Scheduling</a></li><li><a href="https://docs.kernel.org/scheduler/sched-eevdf.html">Linux kernel docs: EEVDF scheduler</a></li><li><a href="https://www.cs.cornell.edu/courses/cs614/1999sp/papers/pathfinder.html">Mike Jones: What really happened on Mars?</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../processes/"><small>Back</small>Processes</a><a class="next-link on" href="../virtual-memory/"><small>Next</small>Virtual memory</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a distributed rate limiter · Learn</title>
+<meta name="description" content="The algorithms are in Limits. Here the question is how 200 servers count together without slowing everything down.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design a distributed rate limiter · Promptuary Learn">
+<meta property="og:description" content="The algorithms are in Limits. Here the question is how 200 servers count together without slowing everything down.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/design-rate-limiter/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/design-rate-limiter/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design a distributed rate limiter","description":"The algorithms are in Limits. Here the question is how 200 servers count together without slowing everything down.","url":"https://learn.promptuary.in/design-rate-limiter/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="design-rate-limiter">
+<p class="facts" data-still><span>System design: worked problems</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Design a distributed rate limiter</h1>
+<p class="lead">The algorithms are in <a href="../rate-limiting/">Limits</a>. Here the question is how 200 servers count together without slowing everything down.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>“100 requests per minute and API key”, different per plan.</li>
+<li>1 million requests per second altogether.</li>
+<li>At most 1 to 2 ms of additional time.</li>
+<li>If the limiter fails, the API must go on working.</li>
+<li>Slight inaccuracy is all right. (Ask! It decides the design.)</li>
+</ul>
+<h2 id="where">Where?</h2>
+<p>At the <a href="../service-discovery/">gateway</a>, before a request costs anything.</p>
+<h2 id="design">Design</h2>
+<step-diagram name="rate-limiter" heading="Decide at the gateway, count together"><noscript><p><b>Decide at the gateway, count together</b></p><ol><li>The gateway fetches ten tokens at once, in one atomic step.</li><li>The next ten requests are decided locally, in microseconds.</li><li>Allowed.</li><li>Another gateway counts at the same place. So the limit holds for all together.</li><li>Used up.</li><li><code>429</code>, &quot;try again in 12 seconds&quot;. Until then, the gateway doesn't even ask Redis.</li></ol></noscript></step-diagram>
+<p>Per key two numbers in Redis: tokens and time. Reading, calculating and writing must be <strong>one</strong> step, hence a Lua script:</p>
+<figure class="example"><figcaption><b>Text</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Text">-- KEYS[1] the bucket, ARGV: rate per second, size, cost
+local t   = redis.call(&#39;TIME&#39;);  local now = t[1] + t[2] / 1e6
+local b   = redis.call(&#39;HMGET&#39;, KEYS[1], &#39;n&#39;, &#39;at&#39;)
+local n   = math.min(ARGV[2], (tonumber(b[1]) or ARGV[2]) + (now - (tonumber(b[2]) or now)) * ARGV[1])
+local ok  = n &#62;= tonumber(ARGV[3]);  if ok then n = n - ARGV[3] end
+redis.call(&#39;HSET&#39;, KEYS[1], &#39;n&#39;, n, &#39;at&#39;, now)
+redis.call(&#39;EXPIRE&#39;, KEYS[1], math.ceil(ARGV[2] / ARGV[1]) * 2)
+return { ok and 1 or 0, tostring(n) }</pre></figure>
+<p>It uses the clock of <em>Redis</em>, so the clocks of the gateways don’t matter. <code>EXPIRE</code> clears away keys that nobody uses.</p>
+<h2 id="growing">Growing</h2>
+<p>One Redis manages about 100,000 per second. So divide by key over ten or twenty: all requests of one API key go to the same one, so it’s still exact.</p>
+<h2 id="faster-count-locally">Faster: count locally</h2>
+<p>If each gateway asks for each request, that’s a million network calls per second. Instead, fetch tokens <strong>in advance</strong>:</p>
+<figure class="example"><figcaption><b>Exact or fast</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Exact or fast"><span class="k">import</span> random
+<span class="k">def</span> simulate(batch, limit=<span class="n">1000</span>, gateways=<span class="n">20</span>, requests=<span class="n">5000</span>, seed=<span class="n">1</span>):
+    rng = random.Random(seed); left, local, calls, ok = limit, [<span class="n">0</span>] * gateways, <span class="n">0</span>, <span class="n">0</span>
+    <span class="k">for</span> _ <span class="k">in</span> range(requests):
+        g = rng.randrange(gateways)
+        <span class="k">if</span> local[g] == <span class="n">0</span> <span class="k">and</span> left &#62; <span class="n">0</span>: take = min(batch, left); left -= take; local[g] = take; calls += <span class="n">1</span>
+        <span class="k">elif</span> local[g] == <span class="n">0</span>: calls += <span class="n">1</span>
+        <span class="k">if</span> local[g] &#62; <span class="n">0</span>: local[g] -= <span class="n">1</span>; ok += <span class="n">1</span>
+    <span class="k">return</span> ok, calls
+<span class="k">for</span> b <span class="k">in</span> (<span class="n">1</span>, <span class="n">10</span>, <span class="n">50</span>): ok, calls = simulate(b); print(<span class="s">f&#34;batch of {b:&#62;2}: {ok} allowed (limit 1000), {calls:&#62;5,} calls to Redis for the 5,000 requests&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Exact or fast">batch of  1: 1000 allowed (limit 1000), 5,000 calls to Redis for the 5,000 requests
+batch of 10: 1000 allowed (limit 1000), 4,100 calls to Redis for the 5,000 requests
+batch of 50: 1000 allowed (limit 1000), 4,020 calls to Redis for the 5,000 requests</pre></figure>
+<p>After the limit, the gateway should also remember “this key is blocked until…” and answer by itself. Exactly the clients that send too much then cost the least.</p>
+<h2 id="when-redis-fails">When Redis fails</h2>
+<ul>
+<li><strong>Fail open:</strong> let requests through, with a rough local limit as an emergency brake. Usual for APIs.</li>
+<li><strong>Fail closed:</strong> refuse. For login attempts and expensive actions.</li>
+<li>And a timeout of a few milliseconds: a <em>slow</em> Redis is worse than a dead one.</li>
+</ul>
+<h2 id="answers">Answers</h2>
+<p><code>429</code> with <code>Retry-After</code>. In addition, <code>RateLimit</code> headers with what is left, so that good clients slow down by themselves.</p>
+<div class="remember"><p>One atomic step per key, divided by key, tokens in advance for speed, and decide beforehand what happens on failure.</p></div>
+<quick-check><p>Reading and writing are two separate Redis commands. What happens under load?</p><ul><li>Nothing</li><li right>Two gateways read the same number, and both allow the last request</li><li>Redis refuses</li></ul><div>Check and change must be one step. In a Lua script, nothing else runs in between.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter">Hello Interview: Design a distributed rate limiter</a></li><li><a href="https://redis.io/docs/latest/develop/programmability/eval-intro/">Redis: Scripting with Lua</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../design-url-shortener/"><small>Back</small>Design a link shortener</a><a class="next-link on" href="../design-news-feed/"><small>Next</small>Design a news feed</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

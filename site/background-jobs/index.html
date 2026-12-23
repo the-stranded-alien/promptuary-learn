@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Background jobs · Learn</title>
+<meta name="description" content="Nobody should wait for a mail to be sent, a video to be converted or a report to be built. Say “accepted”, and do it afterwards.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Background jobs · Promptuary Learn">
+<meta property="og:description" content="Nobody should wait for a mail to be sent, a video to be converted or a report to be built. Say “accepted”, and do it afterwards.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/background-jobs/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/background-jobs/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Background jobs","description":"Nobody should wait for a mail to be sent, a video to be converted or a report to be built. Say “accepted”, and do it afterwards.","url":"https://learn.promptuary.in/background-jobs/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT10M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="background-jobs">
+<p class="facts" data-still><span>Backend</span><span>Intermediate</span><span>10 min</span></p>
+<h1>Background jobs</h1>
+<p class="lead">Nobody should wait for a mail to be sent, a video to be converted or a report to be built. Say “accepted”, and do it afterwards.</p>
+<h2 id="the-shape">The shape</h2>
+<step-diagram name="job-queue" heading="Accept, queue, work"><noscript><p><b>Accept, queue, work</b></p><ol><li>The report takes a minute. Nobody wants to wait for that.</li><li>The server writes down a job …</li><li>… and answers at once: &quot;accepted&quot;.</li><li>A worker takes it when it has time.</li><li>If the worker dies, the job isn't confirmed, and another gets it.</li><li>The browser asks now and then, or gets a message.</li></ol></noscript></step-diagram>
+<figure class="example"><figcaption><b>HTTP</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTTP">POST /exports            → 202 Accepted   { &#34;id&#34;: &#34;exp_9&#34;, &#34;status&#34;: &#34;queued&#34; }
+GET  /exports/exp_9      → 200 OK         { &#34;status&#34;: &#34;running&#34;, &#34;progress&#34;: 0.4 }
+GET  /exports/exp_9      → 200 OK         { &#34;status&#34;: &#34;done&#34;, &#34;url&#34;: &#34;…&#34; }</pre></figure>
+<p>A queue between web servers and workers separates them. A flood of orders fills the queue, and workers process it calmly. If a worker dies, the job is still there.</p>
+<h2 id="a-queue-in-your-database">A queue in your database</h2>
+<p>For many systems, you need no extra service. PostgreSQL can do it:</p>
+<figure class="example"><figcaption><b>Take one job that nobody else has</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Take one job that nobody else has"><span class="k">UPDATE</span> jobs <span class="k">SET</span> status = <span class="s">&#39;running&#39;</span>, started_at = now(), attempts = attempts + <span class="n">1</span>
+<span class="k">WHERE</span> id = (
+  <span class="k">SELECT</span> id <span class="k">FROM</span> jobs
+  <span class="k">WHERE</span> status = <span class="s">&#39;queued&#39;</span> <span class="k">AND</span> run_at &#60;= now()
+  <span class="k">ORDER</span> <span class="k">BY</span> run_at <span class="k">LIMIT</span> <span class="n">1</span>
+  <span class="k">FOR</span> <span class="k">UPDATE</span> SKIP LOCKED
+)
+<span class="k">RETURNING</span> *;</pre></figure>
+<p><code>SKIP LOCKED</code> lets many workers take different jobs without waiting for each other. A great advantage: the order and the job “send confirmation” are saved in <strong>one transaction</strong>. Either both exist or neither. Libraries such as River, Oban, Solid Queue and pg-boss work like this.</p>
+<p>For very many jobs or many services: SQS, RabbitMQ, Redis with Sidekiq, BullMQ or Celery.</p>
+<h2 id="at-least-once">At least once</h2>
+<p>A worker finishes the job and dies before it can say so. The queue gives the job to somebody else. So <strong>every job may run twice.</strong> Write it so that this does no harm:</p>
+<figure class="example"><figcaption><b>The same mail only once</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The same mail only once">sent, outbox = set(), []
+<span class="k">def</span> send_confirmation(order_id):
+    key = <span class="s">f&#34;confirmation:{order_id}&#34;</span>
+    <span class="k">if</span> key <span class="k">in</span> sent: <span class="k">return</span> <span class="s">&#34;already sent&#34;</span>
+    outbox.append(order_id); sent.add(key)
+    <span class="k">return</span> <span class="s">&#34;sent&#34;</span>
+print(send_confirmation(<span class="n">42</span>), <span class="s">&#34;|&#34;</span>, send_confirmation(<span class="n">42</span>), <span class="s">&#34;|&#34;</span>, outbox)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The same mail only once">sent | already sent | [42]</pre></figure>
+<p>More on this in <a href="../idempotency/">idempotency</a>.</p>
+<h2 id="failing-well">Failing well</h2>
+<ul>
+<li><strong>Repeat</strong> with growing pauses and some randomness: 10 s, 1 min, 10 min, 1 h.</li>
+<li>After, say, eight attempts, move the job to a <strong>dead letter queue</strong> and tell a person. Otherwise one poisoned job blocks the rest.</li>
+<li>Don’t repeat what can’t succeed, such as a wrong address.</li>
+<li>Give each job a time limit.</li>
+</ul>
+<h2 id="watch-two-numbers">Watch two numbers</h2>
+<p>The <strong>age of the oldest job</strong> says more than the length of the queue. And how many go to the dead letter queue. If the oldest job is getting older, you need more workers, or the work is stuck.</p>
+<h2 id="long-processes">Long processes</h2>
+<p>An order that is paid, packed and sent takes days, with waiting, repeats and undoing. You can build this with queues and status columns, or with a workflow engine such as <a href="https://ai-frameworks.promptuary.in/">Temporal</a>, Step Functions or Restate, which remembers every finished step.</p>
+<div class="remember"><p>Accept quickly, work later, expect every job twice, repeat with pauses, and park what keeps failing.</p></div>
+<quick-check><p>A job charges a card. The worker crashes after the charge but before “done”. What happens next?</p><ul><li>Nothing</li><li right>The job runs again, and without protection the customer pays twice</li><li>The queue notices that the charge worked</li></ul><div>The queue only knows that nobody confirmed. Send an idempotency key with the charge.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.postgresql.org/docs/current/sql-select.html">PostgreSQL docs: SELECT … SKIP LOCKED</a></li><li><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html">Amazon SQS: Visibility timeout and dead-letter queues</a></li><li><a href="https://brandur.org/job-drain">brandur.org: Transactionally staged job drains</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../caching/"><small>Back</small>Caching</a><a class="next-link on" href="../idempotency/"><small>Next</small>Safe to repeat</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

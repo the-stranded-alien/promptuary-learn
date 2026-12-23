@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning, estimating and agile · Learn</title>
+<meta name="description" content="Software projects are often late, not because people are lazy but because the work reveals itself only while you do it. Good planning accepts this.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Planning, estimating and agile · Promptuary Learn">
+<meta property="og:description" content="Software projects are often late, not because people are lazy but because the work reveals itself only while you do it. Good planning accepts this.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/planning/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/planning/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Planning, estimating and agile","description":"Software projects are often late, not because people are lazy but because the work reveals itself only while you do it. Good planning accepts this.","url":"https://learn.promptuary.in/planning/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="planning">
+<p class="facts" data-still><span>Software engineering</span><span>Intermediate</span><span>8 min</span></p>
+<h1>Planning, estimating and agile</h1>
+<p class="lead">Software projects are often late, not because people are lazy but because the work reveals itself only while you do it. Good planning accepts this.</p>
+<h2 id="why-it-s-hard-to-estimate">Why it’s hard to estimate</h2>
+<p>You estimate the known. Time is eaten by the unknown: the API behaves differently from its description, somebody is ill, a question remains open. So the actual time has a long tail to the right.</p>
+<figure class="example"><figcaption><b>Ten tasks of “about three days”</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Ten tasks of &quot;about three days&quot;"><span class="k">import</span> random
+rng = random.Random(<span class="n">4</span>)
+<span class="k">def</span> project(): <span class="k">return</span> sum(rng.triangular(<span class="n">2</span>, <span class="n">9</span>, <span class="n">3</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">10</span>))       <span class="m"># best 2, most likely 3, worst 9</span>
+runs = sorted(project() <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">20_000</span>))
+print(<span class="s">&#34;adding up the likely values: 30 days&#34;</span>)
+<span class="k">for</span> p <span class="k">in</span> (<span class="n">50</span>, <span class="n">85</span>, <span class="n">95</span>): print(<span class="s">f&#34;{p}% of cases are done within {runs[len(runs) * p // 100]:.0f} days&#34;</span>)
+print(<span class="s">f&#34;done in 30 days or fewer: {sum(r &#60;= 30 for r in runs) / len(runs):.1%}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Ten tasks of &quot;about three days&quot;">adding up the likely values: 30 days
+50% of cases are done within 47 days
+85% of cases are done within 52 days
+95% of cases are done within 55 days
+done in 30 days or fewer: 0.0%</pre></figure>
+<p>Add up the <em>most likely</em> values and you’ll nearly never make it. So:</p>
+<ul>
+<li>Give <strong>ranges</strong> and probabilities: “85% by mid-May”.</li>
+<li>Divide until pieces take a day or two. The difficulties become visible while you divide.</li>
+<li>Look at what similar things <strong>really</strong> took.</li>
+<li>An estimate isn’t a promise. Say which one you mean.</li>
+<li>Too uncertain? Agree on a <strong>spike</strong>: two days of trying out, then estimate.</li>
+</ul>
+<p>If the date is fixed, the scope must be variable. If both are fixed, quality gives way, and you pay for it later.</p>
+<h2 id="agile-in-one-paragraph">Agile in one paragraph</h2>
+<p>Deliver in small steps, show them to real people, learn, change the plan. The manifesto of 2001 says this in four sentences. Everything else is a tool.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Scrum</th>
+<th>Kanban</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rhythm</td>
+<td>sprints of one to four weeks</td>
+<td>continuous</td>
+</tr>
+<tr>
+<td>Limit</td>
+<td>what fits in a sprint</td>
+<td>how many things at once (<strong>WIP limit</strong>)</td>
+</tr>
+<tr>
+<td>Fits</td>
+<td>product teams with a plan</td>
+<td>support, operations</td>
+</tr>
+</tbody>
+</table></div>
+<p>Signs that something has gone wrong: status meetings for the boss, points as a measure of performance, sprints without anything that somebody can use.</p>
+<h2 id="less-at-the-same-time">Less at the same time</h2>
+<p><strong>Little’s law:</strong> <em>time to finish = things in progress ÷ things finished per week</em>. With 12 open and 4 finished per week, a new one takes three weeks. With 4 open, one week. Don’t start more. Finish.</p>
+<live-chart name="littles-law" heading="More at once, later finished"><noscript><p>More at once, later finished: this chart needs JavaScript.</p></noscript></live-chart>
+<h2 id="is-it-going-well">Is it going well?</h2>
+<p>The <strong>DORA</strong> measures have held up in research:</p>
+<ul>
+<li>How often do you deploy?</li>
+<li>How long from commit to production?</li>
+<li>How often does a deployment cause a failure?</li>
+<li>How quickly is it repaired?</li>
+</ul>
+<p>Good teams are better at speed <em>and</em> stability. The two help each other, since small changes are less risky. Never compare <em>people</em> with such numbers, or everybody will optimise the number.</p>
+<h2 id="everyday">Everyday</h2>
+<ul>
+<li>A short <strong>retrospective</strong> every two weeks. One improvement that is really carried out beats a list of twenty.</li>
+<li>Bad news early. “We won’t make it” on Monday is information. On Friday it’s a crisis.</li>
+<li><strong>Brooks’s law:</strong> adding people to a late project makes it later. They need to be shown around, and everyone has more people to talk to.</li>
+</ul>
+<div class="remember"><p>Give ranges, cut small, do less at once, show early. A plan is a guess that you improve each week.</p></div>
+<quick-check><p>The date is fixed, and it turns out to be too much work. What is the best lever?</p><ul><li>Work nights</li><li>Skip tests</li><li right>Reduce the scope, and deliver the most important part first</li></ul><div>Nights and missing tests bring mistakes that cost more time than they save.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://agilemanifesto.org/">Manifesto for agile software development</a></li><li><a href="https://dora.dev/guides/dora-metrics/">DORA: Software delivery performance metrics</a></li><li><a href="https://www.oreilly.com/library/view/mythical-man-month-the/0201835959/">Fred Brooks: The Mythical Man-Month</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../requirements/"><small>Back</small>From wish to requirement</a><a class="next-link on" href="../writing-docs/"><small>Next</small>Writing for engineers</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

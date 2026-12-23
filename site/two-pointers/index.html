@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two pointers and sliding windows · Learn</title>
+<meta name="description" content="Many problems on lists and text look as if they need two nested loops. Often one careful pass is enough.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Two pointers and sliding windows · Promptuary Learn">
+<meta property="og:description" content="Many problems on lists and text look as if they need two nested loops. Often one careful pass is enough.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/two-pointers/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/two-pointers/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Two pointers and sliding windows","description":"Many problems on lists and text look as if they need two nested loops. Often one careful pass is enough.","url":"https://learn.promptuary.in/two-pointers/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="two-pointers">
+<p class="facts" data-still><span>Algorithms</span><span>Beginner</span><span>9 min</span></p>
+<h1>Two pointers and sliding windows</h1>
+<p class="lead">Many problems on lists and text look as if they need two nested loops. Often one careful pass is enough.</p>
+<h2 id="two-pointers-from-both-ends">Two pointers from both ends</h2>
+<p>In a sorted list, find two numbers with a given sum. Start at both ends. Too small? Move the left one up. Too large? Move the right one down.</p>
+<figure class="example"><figcaption><b>One pass instead of all pairs</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: One pass instead of all pairs"><span class="k">def</span> pair_with_sum(a, target):
+    i, j = <span class="n">0</span>, len(a) - <span class="n">1</span>
+    <span class="k">while</span> i &#60; j:
+        s = a[i] + a[j]
+        <span class="k">if</span> s == target: <span class="k">return</span> a[i], a[j]
+        <span class="k">if</span> s &#60; target: i += <span class="n">1</span>
+        <span class="k">else</span>: j -= <span class="n">1</span>
+
+print(pair_with_sum([<span class="n">1</span>, <span class="n">3</span>, <span class="n">4</span>, <span class="n">6</span>, <span class="n">8</span>, <span class="n">11</span>], <span class="n">14</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: One pass instead of all pairs">(3, 11)</pre></figure>
+<p>Why may we skip so many pairs? If <code>a[i] + a[j]</code> is too small, then <code>a[i]</code> is too small with <em>every</em> remaining partner, because <code>a[j]</code> is the largest left. Each step rules out one number for good. That is the argument to look for.</p>
+<h2 id="a-reader-and-a-writer">A reader and a writer</h2>
+<p>Two pointers in the same direction can filter a list in place: one reads everything, the other marks where the next good item goes.</p>
+<figure class="example"><figcaption><b>Remove duplicates from a sorted list, in place</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Remove duplicates from a sorted list, in place"><span class="k">def</span> dedupe(a):
+    write = <span class="n">0</span>
+    <span class="k">for</span> x <span class="k">in</span> a:
+        <span class="k">if</span> write == <span class="n">0</span> <span class="k">or</span> a[write - <span class="n">1</span>] != x:
+            a[write] = x; write += <span class="n">1</span>
+    <span class="k">del</span> a[write:]
+    <span class="k">return</span> a
+
+print(dedupe([<span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">3</span>, <span class="n">3</span>, <span class="n">8</span>]))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Remove duplicates from a sorted list, in place">[1, 2, 3, 8]</pre></figure>
+<h2 id="the-sliding-window">The sliding window</h2>
+<p>For questions about a <em>continuous</em> piece: the longest, the shortest, the largest sum. Keep a window. Let the right edge take in one item at a time. When a rule is broken, move the left edge until it holds again.</p>
+<figure class="example"><figcaption><b>The longest piece without a repeated letter</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The longest piece without a repeated letter"><span class="k">def</span> longest_unique(text):
+    last_seen, start, best = {}, <span class="n">0</span>, <span class="s">&#34;&#34;</span>
+    <span class="k">for</span> i, ch <span class="k">in</span> enumerate(text):
+        <span class="k">if</span> last_seen.get(ch, -<span class="n">1</span>) &#62;= start: start = last_seen[ch] + <span class="n">1</span>
+        last_seen[ch] = i
+        <span class="k">if</span> i + <span class="n">1</span> - start &#62; len(best): best = text[start:i + <span class="n">1</span>]
+    <span class="k">return</span> best
+
+print(longest_unique(<span class="s">&#34;abcabcbb&#34;</span>), longest_unique(<span class="s">&#34;pwwkew&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The longest piece without a repeated letter">abc wke</pre></figure>
+<p>Both edges only move forward, so together they take at most <span class="m"><math><mrow><mn>2</mn><mi>n</mi></mrow></math></span> steps: <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, though it may look like a loop in a loop.</p>
+<p>You find the same idea in engineering: a rate limiter counts requests in a sliding window, and TCP keeps a window of data that is on its way.</p>
+<h2 id="which-one">Which one?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>The problem says</th>
+<th>Try</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sorted, a pair or three</td>
+<td>two pointers from both ends</td>
+</tr>
+<tr>
+<td>in place, remove or partition</td>
+<td>reader and writer</td>
+</tr>
+<tr>
+<td>longest or shortest continuous piece</td>
+<td>sliding window</td>
+</tr>
+<tr>
+<td>sum of many ranges</td>
+<td><a href="../range-structures/">prefix sums</a></td>
+</tr>
+<tr>
+<td>next larger item to the right</td>
+<td>a stack</td>
+</tr>
+</tbody>
+</table></div>
+<div class="remember"><p>Ask what you can rule out for good after each step. If each pointer only moves one way, the cost is linear.</p></div>
+<quick-check><p>Why does the sliding window cost <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, even with a loop inside a loop?</p><ul><li>The inner loop always runs once</li><li right>Each item enters the window once and leaves it at most once</li><li>It doesn’t, it is <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></li></ul><div>Count the total movement, not the nesting. The left edge can’t move more than n steps altogether.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/assignments/">MIT 6.006 problem sets</a></li><li><a href="https://neetcode.io/roadmap">NeetCode roadmap: practise by pattern</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../sorting/"><small>Back</small>Sorting</a><a class="next-link on" href="../backtracking/"><small>Next</small>Backtracking</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

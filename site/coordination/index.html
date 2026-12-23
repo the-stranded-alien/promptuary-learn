@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semaphores, conditions and deadlock · Learn</title>
+<meta name="description" content="Locks keep threads apart. Often they must also wait for each other: until there is work, until there is room, until everybody is ready.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Semaphores, conditions and deadlock · Promptuary Learn">
+<meta property="og:description" content="Locks keep threads apart. Often they must also wait for each other: until there is work, until there is room, until everybody is ready.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/coordination/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/coordination/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Semaphores, conditions and deadlock","description":"Locks keep threads apart. Often they must also wait for each other: until there is work, until there is room, until everybody is ready.","url":"https://learn.promptuary.in/coordination/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="coordination">
+<p class="facts" data-still><span>Operating systems</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Semaphores, conditions and deadlock</h1>
+<p class="lead">Locks keep threads apart. Often they must also wait for each other: until there is work, until there is room, until everybody is ready.</p>
+<h2 id="condition-variables-wait-until">Condition variables: wait until</h2>
+<p>A consumer should sleep until something is in the queue, not ask a million times.</p>
+<figure class="example"><figcaption><b>A queue with a limit</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A queue with a limit"><span class="k">import</span> threading
+<span class="k">from</span> collections <span class="k">import</span> deque
+
+<span class="k">class</span> BoundedQueue:
+    <span class="k">def</span> __init__(self, limit):
+        self.items, self.limit, self.changed = deque(), limit, threading.Condition()
+
+    <span class="k">def</span> put(self, x):
+        <span class="k">with</span> self.changed:
+            <span class="k">while</span> len(self.items) == self.limit: self.changed.wait()   <span class="m"># lets go of the lock while asleep</span>
+            self.items.append(x); self.changed.notify_all()
+
+    <span class="k">def</span> get(self):
+        <span class="k">with</span> self.changed:
+            <span class="k">while</span> <span class="k">not</span> self.items: self.changed.wait()
+            x = self.items.popleft(); self.changed.notify_all()
+            <span class="k">return</span> x
+
+q, got = BoundedQueue(<span class="n">3</span>), []
+<span class="k">def</span> produce():
+    <span class="k">for</span> i <span class="k">in</span> range(<span class="n">10</span>): q.put(i)
+    q.put(<span class="k">None</span>)                          <span class="m"># &#34;no more&#34;</span>
+<span class="k">def</span> consume():
+    <span class="k">while</span> (x := q.get()) <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>: got.append(x)
+
+p, c = threading.Thread(target=produce), threading.Thread(target=consume)
+c.start(); p.start(); p.join(); c.join()
+print(got)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A queue with a limit">[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]</pre></figure>
+<p>Always <code>while</code>, never <code>if</code>: when a thread wakes up, another may have taken the item already. This <strong>producer–consumer</strong> pattern is in every server. Languages have it ready: <code>queue.Queue</code>, <code>BlockingQueue</code>, Go channels.</p>
+<h2 id="semaphores-at-most-n">Semaphores: at most n</h2>
+<p>A <strong>semaphore</strong> is a counter. <code>acquire</code> takes one and waits at zero, <code>release</code> gives one back. “At most 10 connections to the database at once” is a semaphore with 10.</p>
+<p>A <strong>read-write lock</strong> lets many readers in together, or a single writer. It pays only if reading is frequent and takes a while.</p>
+<h2 id="deadlock">Deadlock</h2>
+<p>Thread 1 holds A and wants B. Thread 2 holds B and wants A. Both wait forever.</p>
+<step-diagram name="deadlock" heading="Two threads, two locks"><noscript><p><b>Two threads, two locks</b></p><ol><li>A takes lock 1.</li><li>At the same moment, B takes lock 2.</li><li>A now wants lock 2, and waits for B.</li><li>B wants lock 1, and waits for A. Nobody will ever move again.</li><li>The remedy: all take the locks in the <b>same order</b>, for example the smaller number first.</li></ol></noscript></step-diagram>
+<p>It needs four things at once: exclusive use, holding while waiting, no taking away, and a circle. Break one and it can’t happen. The practical way is to break the circle: <strong>always take locks in the same order</strong>.</p>
+<figure class="example"><figcaption><b>Same order, no deadlock</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Same order, no deadlock"><span class="k">import</span> threading
+<span class="k">class</span> Account:
+    <span class="k">def</span> __init__(self, id, money): self.id, self.money, self.lock = id, money, threading.Lock()
+
+<span class="k">def</span> transfer(a, b, amount):
+    first, second = sorted((a, b), key=<span class="k">lambda</span> x: x.id)    <span class="m"># the order doesn&#39;t depend on the direction</span>
+    <span class="k">with</span> first.lock, second.lock:
+        a.money -= amount; b.money += amount
+
+x, y = Account(<span class="n">1</span>, <span class="n">1000</span>), Account(<span class="n">2</span>, <span class="n">1000</span>)
+ts = [threading.Thread(target=transfer, args=((x, y, <span class="n">1</span>) <span class="k">if</span> i % <span class="n">2</span> <span class="k">else</span> (y, x, <span class="n">2</span>))) <span class="k">for</span> i <span class="k">in</span> range(<span class="n">200</span>)]
+<span class="k">for</span> t <span class="k">in</span> ts: t.start()
+<span class="k">for</span> t <span class="k">in</span> ts: t.join()
+print(x.money, y.money, x.money + y.money)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Same order, no deadlock">1100 900 2000</pre></figure>
+<p>Other ways: wait only for a limited time, or detect the circle and stop one of them. Databases do the latter. Your transaction gets the error “deadlock detected”, and you should simply try again.</p>
+<p><strong>Livelock</strong> is the polite sister: both step aside, again and again, and nobody gets through. Random waiting times solve it. <strong>Starvation</strong> means that one never gets its turn.</p>
+<div class="remember"><p>Wait in a <code>while</code> loop on a condition, limit with a semaphore, and take several locks always in the same order.</p></div>
+<quick-check><p>Why must you check the condition again after waking up?</p><ul><li>To save energy</li><li right>Another thread may have changed it before you got the lock back</li><li>The wait function returns the wrong value</li></ul><div>Waking up means “something changed”, not “it is your turn”. The world may be different when you hold the lock again.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf">OSTEP: Common concurrency problems</a></li><li><a href="https://greenteapress.com/wp/semaphores/">The Little Book of Semaphores (free)</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../threads-and-locks/"><small>Back</small>Threads and locks</a><a class="next-link on" href="../file-systems/"><small>Next</small>Files and disks</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

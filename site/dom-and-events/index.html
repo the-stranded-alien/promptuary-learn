@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The DOM and events · Learn</title>
+<meta name="description" content="JavaScript sees the page as a tree of objects. You find some, change them, and listen to what people do. Frameworks do this for you, but underneath it is…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="The DOM and events · Promptuary Learn">
+<meta property="og:description" content="JavaScript sees the page as a tree of objects. You find some, change them, and listen to what people do. Frameworks do this for you, but underneath it is…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/dom-and-events/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/dom-and-events/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The DOM and events","description":"JavaScript sees the page as a tree of objects. You find some, change them, and listen to what people do. Frameworks do this for you, but underneath it is always this.","url":"https://learn.promptuary.in/dom-and-events/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT10M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="dom-and-events">
+<p class="facts" data-still><span>JavaScript and TypeScript</span><span>Beginner</span><span>10 min</span></p>
+<h1>The DOM and events</h1>
+<p class="lead">JavaScript sees the page as a tree of objects. You find some, change them, and listen to what people do. Frameworks do this for you, but underneath it is always this.</p>
+<h2 id="find-and-change">Find and change</h2>
+<figure class="example"><figcaption><b>JavaScript</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: JavaScript"><span class="k">const</span> list = document.querySelector(<span class="s">&#34;#todos&#34;</span>);
+<span class="k">const</span> item = document.createElement(<span class="s">&#34;li&#34;</span>);
+item.textContent = userText;             <span class="m">// text stays text</span>
+item.classList.add(<span class="s">&#34;open&#34;</span>);
+item.dataset.id = <span class="s">&#34;42&#34;</span>;                  <span class="m">// &#60;li data-id=&#34;42&#34;&#62;</span>
+list.append(item);</pre></figure>
+<p><strong>Never</strong> put text from users into <code>innerHTML</code>. If it contains <code>&lt;img src=x onerror=…&gt;</code>, it runs. That is <a href="../xss-and-csrf/">cross-site scripting</a>, the most common hole in web pages. <code>textContent</code> is safe.</p>
+<h2 id="listen">Listen</h2>
+<p>An event travels <strong>down</strong> from the window to the target, then <strong>bubbles up</strong> again.</p>
+<step-diagram name="event-bubbling" heading="A click on its way"><noscript><p><b>A click on its way</b></p><ol><li>Someone clicks on a button in a list.</li><li>The event starts at the window and goes <b>down</b> (capture phase).</li><li>Element by element …</li><li>… to the target.</li><li>Then it <b>bubbles</b> up again.</li><li>The list hears it and asks <code>event.target</code> who it was. One listener serves all rows.</li></ol></noscript></step-diagram>
+<p>So one listener on the list can serve all rows, also those that are added later. This is <strong>event delegation</strong>:</p>
+<figure class="example"><figcaption><b>One listener for a thousand rows</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: One listener for a thousand rows">list.addEventListener(<span class="s">&#34;click&#34;</span>, (event) =&#62; {
+  <span class="k">const</span> row = event.target.closest(<span class="s">&#34;li&#34;</span>);
+  <span class="k">if</span> (!row) <span class="k">return</span>;
+  <span class="k">if</span> (event.target.matches(<span class="s">&#34;.delete&#34;</span>)) row.remove();
+  <span class="k">else</span> row.classList.toggle(<span class="s">&#34;done&#34;</span>);
+});</pre></figure>
+<ul>
+<li><code>event.preventDefault()</code> stops what the <em>browser</em> would do: follow a link, send a form.</li>
+<li><code>event.stopPropagation()</code> stops the journey. Rarely needed, often regretted: others can no longer see the event.</li>
+<li><code>{ passive: true }</code> promises not to prevent scrolling, so it stays smooth.</li>
+<li><code>{ signal }</code> removes many listeners at once with an AbortController.</li>
+</ul>
+<h2 id="watch-without-asking-all-the-time">Watch without asking all the time</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Observer</th>
+<th>Tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IntersectionObserver</code></td>
+<td>something enters the screen: load a picture, load more rows</td>
+</tr>
+<tr>
+<td><code>ResizeObserver</code></td>
+<td>an element changes its size</td>
+</tr>
+<tr>
+<td><code>MutationObserver</code></td>
+<td>the tree changes</td>
+</tr>
+</tbody>
+</table></div>
+<p>They are much cheaper than listening to every scroll event and measuring.</p>
+<h2 id="state-and-page">State and page</h2>
+<p>The classic way to a tangled page: the truth lives in the DOM, and every handler changes a bit here and there. The way out, with or without a framework:</p>
+<figure class="example"><figcaption><b>State first, page from state</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: State first, page from state"><span class="k">let</span> state = { items: [<span class="s">&#34;tea&#34;</span>, <span class="s">&#34;milk&#34;</span>], filter: <span class="s">&#34;&#34;</span> };
+<span class="k">const</span> view = (s) =&#62; s.items.filter((i) =&#62; i.includes(s.filter)).map((i) =&#62; <span class="s">`&#60;li&#62;${i}&#60;/li&#62;`</span>).join(<span class="s">&#34;&#34;</span>);
+<span class="k">const</span> update = (change) =&#62; { state = { ...state, ...change }; console.log(view(state)); };
+
+update({ items: [...state.items, <span class="s">&#34;jam&#34;</span>] });
+update({ filter: <span class="s">&#34;m&#34;</span> });</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: State first, page from state">&lt;li&gt;tea&lt;/li&gt;&lt;li&gt;milk&lt;/li&gt;&lt;li&gt;jam&lt;/li&gt;
+&lt;li&gt;milk&lt;/li&gt;&lt;li&gt;jam&lt;/li&gt;</pre></figure>
+<p>Change the state, then derive the page from it. This is the idea behind React, Vue and Svelte.</p>
+<div class="remember"><p><code>textContent</code> for text, one listener high up for many elements, and the page as a function of state.</p></div>
+<quick-check><p>A table has 5,000 rows with a delete button each. How do you listen?</p><ul><li>5,000 listeners</li><li right>One listener on the table, with <code>event.target.closest</code></li><li>A timer that checks the buttons</li></ul><div>Clicks bubble up to the table. It costs one listener, and new rows work at once.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events">MDN: Introduction to events</a></li><li><a href="https://javascript.info/ui">javascript.info: Browser, document, events and interfaces</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../js-async/"><small>Back</small>Promises, async and the event loop</a><a class="next-link on" href="../js-modules/"><small>Next</small>Modules, npm and bundlers</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

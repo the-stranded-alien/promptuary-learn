@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Making React fast · Learn</title>
+<meta name="description" content="React is fast enough by default. When it isn’t, the reason is nearly always one of four things. Find out which, before you add memo everywhere.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Making React fast · Promptuary Learn">
+<meta property="og:description" content="React is fast enough by default. When it isn’t, the reason is nearly always one of four things. Find out which, before you add memo everywhere.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/react-performance/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/react-performance/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Making React fast","description":"React is fast enough by default. When it isn’t, the reason is nearly always one of four things. Find out which, before you add memo everywhere.","url":"https://learn.promptuary.in/react-performance/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="react-performance">
+<p class="facts" data-still><span>React and frameworks</span><span>Advanced</span><span>7 min</span></p>
+<h1>Making React fast</h1>
+<p class="lead">React is fast enough by default. When it isn’t, the reason is nearly always one of four things. Find out which, before you add <code>memo</code> everywhere.</p>
+<h2 id="what-happens-when-state-changes">What happens when state changes</h2>
+<ol>
+<li><strong>Render:</strong> React calls the component and <em>all its children</em>. That only calculates.</li>
+<li><strong>Compare</strong> with the last result.</li>
+<li><strong>Commit:</strong> change the few DOM nodes that differ.</li>
+</ol>
+<p>“Rendered again” isn’t bad. A thousand small function calls take a millisecond. It gets bad when a component is expensive, or when it happens at each key.</p>
+<h2 id="the-four-usual-causes">The four usual causes</h2>
+<p><strong>1. State too high up.</strong> A search field at the top of the page draws everything at every letter. Move the state down into the field’s own component.</p>
+<p><strong>2. Children drawn along.</strong> Pass them as <code>children</code>. They are made outside, so they stay the same:</p>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React"><span class="k">function</span> Scroller({ children }) {        <span class="m">// changes often</span>
+  <span class="k">const</span> [y, setY] = useState(<span class="n">0</span>);
+  <span class="k">return</span> <span class="d">&#60;div</span> onScroll={(e) =&#62; setY(e.currentTarget.scrollTop)}&#62;{children}<span class="d">&#60;/div</span>&#62;;
+}
+<span class="d">&#60;Scroller</span>&#62;<span class="d">&#60;HugeTable</span> <span class="d">/&#62;</span><span class="d">&#60;/Scroller</span>&#62;       <span class="m">// HugeTable isn&#39;t drawn again</span></pre></figure>
+<p><strong>3. Too many elements.</strong> 10,000 rows are slow in any framework. Draw only what is visible.</p>
+<p><strong>4. Too much JavaScript at the start.</strong> Load routes and heavy parts when needed: <code>const Chart = lazy(() =&gt; import(&quot;./Chart&quot;))</code>.</p>
+<h2 id="memo-usememo-usecallback">memo, useMemo, useCallback</h2>
+<p>They skip work if the inputs are <em>the same reference</em>. <code>&lt;Row style={{ color: &quot;red&quot; }} /&gt;</code> makes a new object each time, so <code>memo</code> never helps. The <strong>React Compiler</strong>, stable since version 1.0 in 2025, puts this in for you. If you use it, write plain code.</p>
+<h2 id="keep-typing-smooth">Keep typing smooth</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 235"><span class="k">const</span> [text, setText] = useState(<span class="s">&#34;&#34;</span>);
+<span class="k">const</span> slow = useDeferredValue(text);          <span class="m">// follows when there is time</span>
+<span class="d">&#60;input</span> value={text} onChange={(e) =&#62; setText(e.target.value)} <span class="d">/&#62;</span>
+<span class="d">&#60;Results</span> query={slow} <span class="d">/&#62;</span></pre></figure>
+<p>React may interrupt the drawing of the results when another key is pressed. <code>useTransition</code> does the same for changes you start.</p>
+<h2 id="context-draws-everybody">Context draws everybody</h2>
+<p>When a context value changes, every component that reads it draws again. So keep separate contexts for things that change rarely (theme) and often. For large shared state, use a store where components subscribe to a part.</p>
+<h2 id="measure">Measure</h2>
+<p>The Profiler in the React developer tools shows what was drawn, how long it took and <em>why</em>. Test the production build with a slowed-down processor. The development version is several times slower and misleads you.</p>
+<div class="remember"><p>Move state down, pass children, draw less, load later. Then measure. Caching by hand is the last step.</p></div>
+<quick-check><p>Typing in a filter field makes a page with a large table slow. What do you try first?</p><ul><li><code>useMemo</code> around every value</li><li right>Keep the text’s state in a small component, and let the table follow with a deferred value</li><li>Change the framework</li></ul><div>The table shouldn’t be drawn for each key. Where state lives matters more than any cache.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://react.dev/learn/react-compiler">React docs: React Compiler</a></li><li><a href="https://overreacted.io/before-you-memo/">Dan Abramov: Before you memo()</a></li><li><a href="https://react.dev/reference/react/useDeferredValue">React docs: useDeferredValue</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../server-rendering/"><small>Back</small>Where is the page made?</a><a class="next-link on" href="../other-frameworks/"><small>Next</small>Vue, Svelte, Angular, Solid</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code review · Learn</title>
+<meta name="description" content="A second pair of eyes finds mistakes. But that is only the smaller half of the benefit. Reviews spread knowledge, and they make the code belong to the team…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Code review · Promptuary Learn">
+<meta property="og:description" content="A second pair of eyes finds mistakes. But that is only the smaller half of the benefit. Reviews spread knowledge, and they make the code belong to the team…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/code-review/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/code-review/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Code review","description":"A second pair of eyes finds mistakes. But that is only the smaller half of the benefit. Reviews spread knowledge, and they make the code belong to the team and not to one person.","url":"https://learn.promptuary.in/code-review/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT6M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="code-review">
+<p class="facts" data-still><span>Software engineering</span><span>Beginner</span><span>6 min</span></p>
+<h1>Code review</h1>
+<p class="lead">A second pair of eyes finds mistakes. But that is only the smaller half of the benefit. Reviews spread knowledge, and they make the code belong to the team and not to one person.</p>
+<h2 id="as-the-author">As the author</h2>
+<ul>
+<li><strong>Small.</strong> 200 lines get a real review, 2,000 get “looks good”. If it’s large, divide it.</li>
+<li><strong>Explain why.</strong> What problem, which solution, what did you try, how did you test it? Pictures for interfaces.</li>
+<li><strong>Read it yourself first.</strong> You’ll find half the comments.</li>
+<li>The machine checks format, types and tests before a person looks.</li>
+</ul>
+<figure class="example"><figcaption><b>A good description</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A good description">Limit password resets to 5 per hour and account
+
+Why: support saw 300 reset mails to one customer yesterday (#812).
+What: token bucket in Redis, by account and by address.
+If Redis is down we let requests through; a missing reset is worse than a flood.
+Tested: unit tests, and by hand against staging. Not included: the limit on logins (#815).</pre></figure>
+<h2 id="as-the-reviewer">As the reviewer</h2>
+<p>In this order:</p>
+<ol>
+<li><strong>Should this exist?</strong> Does it solve the right problem?</li>
+<li><strong>Design:</strong> does it fit? Is there a simpler way?</li>
+<li><strong>Correctness:</strong> borders, errors, concurrency, <a href="../authorization/">permissions</a>.</li>
+<li><strong>Tests:</strong> would they fail if the code were wrong?</li>
+<li><strong>Readability:</strong> do I understand it without asking?</li>
+<li>Style: the machine’s job.</li>
+</ol>
+<p>Answer within a working day, ideally in a few hours. A waiting change costs the author’s concentration and piles up conflicts.</p>
+<p>Google’s standard is worth keeping: approve when the change <em>clearly improves</em> the code, even if it isn’t perfect. There is no perfect code.</p>
+<h2 id="the-tone">The tone</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Not</th>
+<th>But</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Why did you do this?”</td>
+<td>“What happens if the list is empty here?”</td>
+</tr>
+<tr>
+<td>“This is wrong.”</td>
+<td>“If two requests arrive together, both read 5. Shall we use <code>UPDATE … WHERE</code>?”</td>
+</tr>
+<tr>
+<td>“I would do it differently.”</td>
+<td>nothing, unless it’s <em>better</em></td>
+</tr>
+</tbody>
+</table></div>
+<p>Speak about the code, not the person. Mark what is optional: <code>nit:</code>. Praise what is good, too. If three rounds go back and forth, talk for five minutes.</p>
+<p>As an author: your code isn’t you. If a reviewer doesn’t understand something, others won’t either. Then change the <em>code</em>, not only the answer in the comment.</p>
+<h2 id="when-you-don-t-need-it-before">When you don’t need it before</h2>
+<p>Pairs who write together have already reviewed. Some teams merge small, safe changes at once and look at them afterwards. What must hold: every change is seen by someone, and what touches money, permissions or data beforehand.</p>
+<h2 id="reviewing-what-ai-wrote">Reviewing what AI wrote</h2>
+<p>AI writes much and writes convincingly. So the review becomes the bottleneck, and it is more important than before. Whoever submits it answers for it, whoever typed it. See <a href="../ai-coding-tools/">Working with AI</a>.</p>
+<div class="remember"><p>Small changes with a reason, answers within a day, first the design, then details. Improve the code, not the person.</p></div>
+<quick-check><p>You receive a change of 1,800 lines. What helps most?</p><ul><li>Read quickly and approve</li><li right>Ask the author to divide it into steps that can be understood one by one</li><li>Refuse without a reason</li></ul><div>With large changes, reviewers find hardly anything any more. Several small ones go through faster and better.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://google.github.io/eng-practices/review/">Google: Code review developer guide</a></li><li><a href="https://conventionalcomments.org/">Conventional comments</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../refactoring/"><small>Back</small>Refactoring and old code</a><a class="next-link on" href="../requirements/"><small>Next</small>From wish to requirement</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

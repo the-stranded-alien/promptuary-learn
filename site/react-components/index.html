@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Components, props and lists · Learn</title>
+<meta name="description" content="A component is a function that returns a piece of interface. You compose small ones into large ones, as you do with functions.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Components, props and lists · Promptuary Learn">
+<meta property="og:description" content="A component is a function that returns a piece of interface. You compose small ones into large ones, as you do with functions.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/react-components/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/react-components/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Components, props and lists","description":"A component is a function that returns a piece of interface. You compose small ones into large ones, as you do with functions.","url":"https://learn.promptuary.in/react-components/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT11M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="react-components">
+<p class="facts" data-still><span>React and frameworks</span><span>Beginner</span><span>11 min</span></p>
+<h1>Components, props and lists</h1>
+<p class="lead">A component is a function that returns a piece of interface. You compose small ones into large ones, as you do with functions.</p>
+<h2 id="a-component">A component</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React"><span class="k">function</span> Price({ cents }) {
+  <span class="k">return</span> <span class="d">&#60;strong</span>&#62;€{(cents / <span class="n">100</span>).toFixed(<span class="n">2</span>)}<span class="d">&#60;/strong</span>&#62;;
+}
+
+<span class="k">function</span> ProductCard({ product, onAdd }) {
+  <span class="k">return</span> (
+    <span class="d">&#60;article</span> className=<span class="s">&#34;card&#34;</span>&#62;
+      <span class="d">&#60;h2</span>&#62;{product.name}<span class="d">&#60;/h2</span>&#62;
+      <span class="d">&#60;Price</span> cents={product.cents} <span class="d">/&#62;</span>
+      {product.stock === <span class="n">0</span> ? <span class="d">&#60;p</span>&#62;Sold out<span class="d">&#60;/p</span>&#62; : <span class="d">&#60;button</span> onClick={() =&#62; onAdd(product.id)}&#62;Add to basket<span class="d">&#60;/button</span>&#62;}
+    <span class="d">&#60;/article</span>&#62;
+  );
+}</pre></figure>
+<ul>
+<li><strong>JSX</strong> looks like HTML but becomes function calls. Anything in <code>{ }</code> is JavaScript.</li>
+<li><strong>Props</strong> come from the parent and are read-only.</li>
+<li>Data goes <strong>down</strong> through props, news come <strong>up</strong> through functions such as <code>onAdd</code>.</li>
+<li>Text in <code>{ }</code> is escaped, so it can’t become code. The exception has a warning in its name: <code>dangerouslySetInnerHTML</code>.</li>
+</ul>
+<step-diagram name="react-flow" heading="Data goes down, events come up"><noscript><p><b>Data goes down, events come up</b></p><ol><li>The state lives in the common parent. It flows <b>down</b> as props.</li><li>The header gets what it needs.</li><li>Someone clicks &quot;Add&quot;. The child doesn't change anything itself. It <b>reports</b> up.</li><li>The parent sets its state: 3 items.</li><li>React draws again, and the header is right by itself.</li></ol></noscript></step-diagram>
+<h2 id="lists-need-keys">Lists need keys</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 218"><span class="d">&#60;ul</span>&#62;{todos.map((t) =&#62; <span class="d">&#60;Todo</span> key={t.id} todo={t} <span class="d">/&#62;</span>)}<span class="d">&#60;/ul</span>&#62;</pre></figure>
+<p>The <strong>key</strong> tells React which item is which when the list changes. If you use the position and delete the first row, React thinks that every row changed its content. Whatever was typed in a field then appears in the wrong row.</p>
+<figure class="example"><figcaption><b>Why the position is a bad key</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Why the position is a bad key"><span class="k">const</span> rows = [<span class="s">&#34;tea&#34;</span>, <span class="s">&#34;milk&#34;</span>, <span class="s">&#34;jam&#34;</span>], after = rows.slice(<span class="n">1</span>);
+<span class="k">const</span> draft = { <span class="n">0</span>: <span class="s">&#34;note for tea&#34;</span> };                     <span class="m">// state kept under the position</span>
+console.log(<span class="s">&#34;by position:&#34;</span>, after.map((r, i) =&#62; <span class="s">`${r}: ${draft[i] ?? &#34;-&#34;}`</span>));
+<span class="k">const</span> draftById = { tea: <span class="s">&#34;note for tea&#34;</span> };
+console.log(<span class="s">&#34;by id:      &#34;</span>, after.map((r) =&#62; <span class="s">`${r}: ${draftById[r] ?? &#34;-&#34;}`</span>));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Why the position is a bad key">by position: [ 'milk: note for tea', 'jam: -' ]
+by id:       [ 'milk: -', 'jam: -' ]</pre></figure>
+<h2 id="children-leave-holes">Children: leave holes</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 220"><span class="k">function</span> Panel({ title, children }) {
+  <span class="k">return</span> <span class="d">&#60;section</span> className=<span class="s">&#34;panel&#34;</span>&#62;<span class="d">&#60;h2</span>&#62;{title}<span class="d">&#60;/h2</span>&#62;{children}<span class="d">&#60;/section</span>&#62;;
+}
+<span class="d">&#60;Panel</span> title=<span class="s">&#34;Basket&#34;</span>&#62;<span class="d">&#60;BasketList</span> <span class="d">/&#62;</span><span class="d">&#60;Total</span> <span class="d">/&#62;</span><span class="d">&#60;/Panel</span>&#62;</pre></figure>
+<p><code>children</code> beats a component with fifteen options (<code>showHeader</code>, <code>withIcon</code>, <code>isCompact</code>…). Give parts to put together, not switches.</p>
+<h2 id="where-to-cut">Where to cut</h2>
+<p>Make a component when a piece has a clear name, is used again, or has its own state. Not because a file is long. And don’t define a component <em>inside</em> another: it would be a new one at each drawing and lose its state.</p>
+<p>A component must be <strong>pure</strong> while it draws: same props and state, same result. No requests, no changes to outside values. In development, React’s strict mode draws twice to show mistakes.</p>
+<div class="remember"><p>Functions that return interface. Props down, events up, stable keys, composition with <code>children</code>.</p></div>
+<quick-check><p>What makes a good key for a list of orders?</p><ul><li>The position in the list</li><li><code>Math.random()</code></li><li right>The order’s id</li></ul><div>It is stable and unique. A random key makes React throw away and rebuild every row each time.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://react.dev/learn/describing-the-ui">React docs: Describing the UI</a></li><li><a href="https://react.dev/learn/rendering-lists">React docs: Rendering lists</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../why-frameworks/"><small>Back</small>Why frameworks exist</a><a class="next-link on" href="../react-state/"><small>Next</small>State</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numbers in a computer · Learn</title>
+<meta name="description" content="Memory holds only bits: on or off. Everything else, including numbers, text, pictures and programs, is an agreement about what the bits mean.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Numbers in a computer · Promptuary Learn">
+<meta property="og:description" content="Memory holds only bits: on or off. Everything else, including numbers, text, pictures and programs, is an agreement about what the bits mean.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/numbers-in-memory/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/numbers-in-memory/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Numbers in a computer","description":"Memory holds only bits: on or off. Everything else, including numbers, text, pictures and programs, is an agreement about what the bits mean.","url":"https://learn.promptuary.in/numbers-in-memory/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="numbers-in-memory">
+<p class="facts" data-still><span>How computers work</span><span>Beginner</span><span>9 min</span></p>
+<h1>Numbers in a computer</h1>
+<p class="lead">Memory holds only bits: on or off. Everything else, including numbers, text, pictures and programs, is an agreement about what the bits mean.</p>
+<h2 id="binary-and-hexadecimal">Binary and hexadecimal</h2>
+<p>In 13, the digits count tens and ones. In binary, they count powers of two: <code>1101</code> is 8 + 4 + 0 + 1 = 13. Eight bits are a <strong>byte</strong>, 0 to 255. Long rows of bits are hard to read, so people write <strong>hexadecimal</strong>: one digit, 0 to f, for four bits.</p>
+<figure class="example"><figcaption><b>Three ways to write a number</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Three ways to write a number">n = 0b1101
+print(n, bin(<span class="n">200</span>), hex(<span class="n">200</span>), int(<span class="s">&#34;ff&#34;</span>, <span class="n">16</span>))
+print(<span class="s">f&#34;{0x2F:08b}&#34;</span>, <span class="s">&#34;is 2 = 0010 and F = 1111&#34;</span>)
+r, g, b = bytes.fromhex(<span class="s">&#34;FEAA02&#34;</span>)
+print(<span class="s">&#34;the colour #FEAA02 is&#34;</span>, r, g, b)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Three ways to write a number">13 0b11001000 0xc8 255
+00101111 is 2 = 0010 and F = 1111
+the colour #FEAA02 is 254 170 2</pre></figure>
+<h2 id="negative-numbers">Negative numbers</h2>
+<p>Nearly every computer uses <strong>two’s complement</strong>: with 8 bits, 255 stands for −1, 254 for −2. The highest bit tells the sign. The beauty is that the same adding circuit works for both.</p>
+<p>Fixed size means a limit. A 32-bit integer ends at 2,147,483,647. Add one, and it wraps around to a large negative number. This is <strong>integer overflow</strong>.</p>
+<figure class="example"><figcaption><b>What C or Java would do</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: What C or Java would do"><span class="k">def</span> int32(n):
+    n &#38;= 0xFFFFFFFF
+    <span class="k">return</span> n - <span class="n">2</span>**<span class="n">32</span> <span class="k">if</span> n &#62;= <span class="n">2</span>**<span class="n">31</span> <span class="k">else</span> n
+
+print(int32(<span class="n">2_147_483_647</span> + <span class="n">1</span>))
+low, high = <span class="n">1_500_000_000</span>, <span class="n">2_000_000_000</span>
+print(<span class="s">&#34;the middle, done carelessly:&#34;</span>, int32(low + high) // <span class="n">2</span>)
+print(<span class="s">&#34;the middle, done well:&#34;</span>, low + (high - low) // <span class="n">2</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: What C or Java would do">-2147483648
+the middle, done carelessly: -397483648
+the middle, done well: 1750000000</pre></figure>
+<p>That second line was a real bug in the binary search of Java’s library for years. In January 2038, systems that still count seconds since 1970 in 32 bits will overflow. Python’s integers grow as needed, which is slower but safe.</p>
+<h2 id="floating-point">Floating point</h2>
+<p>A <code>float</code> is scientific notation in binary: a sign, 53 significant bits and an exponent, in 64 bits. It covers a huge range with about 16 digits of precision.</p>
+<figure class="example"><figcaption><b>Limits of a float</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Limits of a float"><span class="k">from</span> decimal <span class="k">import</span> Decimal
+print(Decimal(<span class="n">0.1</span>))                       <span class="m"># what is really stored</span>
+print(<span class="n">2.0</span>**<span class="n">53</span> == <span class="n">2.0</span>**<span class="n">53</span> + <span class="n">1</span>)             <span class="m"># the gaps grow with the number</span>
+print((<span class="n">0.1</span> + <span class="n">0.2</span>) + <span class="n">0.3</span> == <span class="n">0.1</span> + (<span class="n">0.2</span> + <span class="n">0.3</span>))
+print(float(<span class="s">&#34;nan&#34;</span>) == float(<span class="s">&#34;nan&#34;</span>), 1e308 * <span class="n">10</span>)
+print(sum([<span class="n">0.1</span>] * <span class="n">10</span>), <span class="s">&#34;but&#34;</span>, __import__(<span class="s">&#34;math&#34;</span>).fsum([<span class="n">0.1</span>] * <span class="n">10</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Limits of a float">0.1000000000000000055511151231257827021181583404541015625
+True
+False
+False inf
+1.0 but 1.0</pre></figure>
+<ul>
+<li>0.1 can’t be stored exactly.</li>
+<li>Above 2⁵³, not every whole number exists. JavaScript numbers are floats, so large ids from a database must travel as text.</li>
+<li>The order of additions changes the result.</li>
+<li><code>NaN</code>, “not a number”, isn’t equal to itself.</li>
+</ul>
+<h2 id="byte-order">Byte order</h2>
+<p>The number 1 in 32 bits can be stored as <code>00 00 00 01</code> (<strong>big-endian</strong>, used in network protocols) or <code>01 00 00 00</code> (<strong>little-endian</strong>, used by nearly every processor today). It matters when you read raw data that another machine wrote.</p>
+<div class="remember"><p>Bits have no meaning of their own. Integers have limits, floats have gaps. Know which one you use.</p></div>
+<quick-check><p>Your API sends the id 9007199254740993 as a JSON number to a browser. What may happen?</p><ul><li right>JavaScript shows a slightly different number</li><li>The browser refuses the JSON</li><li>Nothing, numbers are exact</li></ul><div>It is above 2 to the power of 53. JavaScript rounds to the nearest float, 9007199254740992. Send ids as strings.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html">What every computer scientist should know about floating-point arithmetic</a></li><li><a href="https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/">Joshua Bloch: Nearly all binary searches and mergesorts are broken</a></li><li><a href="https://csapp.cs.cmu.edu/">Computer Systems: A Programmer's Perspective</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../modular-and-information/"><small>Back</small>Remainders, logarithms and information</a><a class="next-link on" href="../gates-to-cpu/"><small>Next</small>From switches to a processor</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

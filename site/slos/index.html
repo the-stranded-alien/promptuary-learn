@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service levels and error budgets · Learn</title>
+<meta name="description" content="100% is the wrong target. Nobody notices the difference between 99.99% and 100% because their phone loses the network more often than that. But the last…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Service levels and error budgets · Promptuary Learn">
+<meta property="og:description" content="100% is the wrong target. Nobody notices the difference between 99.99% and 100% because their phone loses the network more often than that. But the last…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/slos/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/slos/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Service levels and error budgets","description":"100% is the wrong target. Nobody notices the difference between 99.99% and 100% because their phone loses the network more often than that. But the last hundredth would cost you all new features.","url":"https://learn.promptuary.in/slos/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="slos">
+<p class="facts" data-still><span>DevOps and reliability</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Service levels and error budgets</h1>
+<p class="lead">100% is the wrong target. Nobody notices the difference between 99.99% and 100% because their phone loses the network more often than that. But the last hundredth would cost you all new features.</p>
+<h2 id="three-letters">Three letters</h2>
+<ul>
+<li><strong>SLI,</strong> indicator: what we measure. <em>Share of requests that succeed in under 300 ms.</em></li>
+<li><strong>SLO,</strong> objective: what we want. <em>99.9% over 28 days.</em></li>
+<li><strong>SLA,</strong> agreement: a contract with consequences. Always weaker than the SLO.</li>
+</ul>
+<p>Measure as close to the user as possible, and measure what matters: “can order”, not “server is running”.</p>
+<h2 id="the-error-budget">The error budget</h2>
+<p>If 99.9% is good enough, 0.1% may fail. That is a <strong>budget</strong> you can spend: on risk, experiments, speed.</p>
+<figure class="example"><figcaption><b>How much may go wrong?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: How much may go wrong?">requests = <span class="n">30_000_000</span>
+<span class="k">for</span> slo <span class="k">in</span> (<span class="n">0.99</span>, <span class="n">0.999</span>, <span class="n">0.9999</span>):
+    print(<span class="s">f&#34;{slo:.2%}: {requests * (1 - slo):&#62;9,.0f} failed requests, or {28 * 24 * 60 * (1 - slo):&#62;6.1f} minutes in 28 days&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: How much may go wrong?">99.00%:   300,000 failed requests, or  403.2 minutes in 28 days
+99.90%:    30,000 failed requests, or   40.3 minutes in 28 days
+99.99%:     3,000 failed requests, or    4.0 minutes in 28 days</pre></figure>
+<step-diagram name="error-budget" heading="Full budget, empty budget"><noscript><p><b>Full budget, empty budget</b></p><ol><li>The target is 99.9%. So 0.1% may go wrong: 40 minutes in 28 days.</li><li>As long as there's something left, deliver quickly and try things.</li><li>A failed deployment costs a large part of it.</li><li>Used up? Then stability comes first until it recovers. Nobody has to argue.</li></ol></noscript></step-diagram>
+<ul>
+<li>Budget left: deliver quickly, try things.</li>
+<li>Budget used up: stability first, risky changes wait.</li>
+</ul>
+<p>It ends the eternal argument between “faster!” and “more stable!”, because both sides look at the same number.</p>
+<h2 id="alert-by-burn-rate">Alert by burn rate</h2>
+<p>“Error rate over 1%” either wakes you for nothing or too late. Better: <em>how quickly is the budget burning?</em></p>
+<figure class="example"><figcaption><b>Burn rate</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Burn rate">slo, window = <span class="n">0.999</span>, <span class="n">28</span> * <span class="n">24</span>
+<span class="k">def</span> burn(error_rate): <span class="k">return</span> error_rate / (<span class="n">1</span> - slo)
+<span class="k">for</span> e <span class="k">in</span> (<span class="n">0.0005</span>, <span class="n">0.002</span>, <span class="n">0.0144</span>, <span class="n">0.10</span>):
+    b = burn(e); print(<span class="s">f&#34;errors {e:6.2%}: burn rate {b:5.1f}, budget gone in {window / b:6.1f} hours&#34;</span>, <span class="s">&#34;→ wake someone&#34;</span> <span class="k">if</span> b &#62;= <span class="n">14</span> <span class="k">else</span> <span class="s">&#34;→ ticket&#34;</span> <span class="k">if</span> b &#62; <span class="n">1</span> <span class="k">else</span> <span class="s">&#34;&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Burn rate">errors  0.05%: burn rate   0.5, budget gone in 1344.0 hours 
+errors  0.20%: burn rate   2.0, budget gone in  336.0 hours → ticket
+errors  1.44%: burn rate  14.4, budget gone in   46.7 hours → wake someone
+errors 10.00%: burn rate 100.0, budget gone in    6.7 hours → wake someone</pre></figure>
+<p>A rate of 1 uses exactly the whole budget by the end of the period. Google recommends waking somebody from about 14.4: then 2% of a monthly budget is gone within one hour.</p>
+<h2 id="toil">Toil</h2>
+<p><strong>Toil</strong> is work by hand that repeats, could be automated and leaves nothing behind: restarting servers, creating accounts. Google’s SRE teams limit it to half their time. The rest goes into making it disappear.</p>
+<h2 id="starting">Starting</h2>
+<ol>
+<li>Choose <strong>one</strong> important journey, such as the order.</li>
+<li>Measure four weeks: how good are we today?</li>
+<li>Set the target slightly below, not at a wish.</li>
+<li>Agree <em>beforehand</em> what happens when the budget is used up. Without this agreement, it’s only a number on a dashboard.</li>
+</ol>
+<div class="remember"><p>Measure what users feel, set a target below 100%, and use the rest as a budget for speed and risk.</p></div>
+<quick-check><p>The error budget for this month is used up. What does that mean?</p><ul><li>Someone will be fired</li><li right>Reliability now goes before new features until the budget recovers</li><li>The target must be lowered</li></ul><div>It is an agreement and not a punishment. If the target is wrong again and again, talk about it, but not in the middle of a bad month.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://sre.google/sre-book/service-level-objectives/">Google SRE book: Service level objectives</a></li><li><a href="https://sre.google/workbook/alerting-on-slos/">Google SRE workbook: Alerting on SLOs</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../observability/"><small>Back</small>Logs, metrics and traces</a><a class="next-link on" href="../incidents/"><small>Next</small>When it breaks</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

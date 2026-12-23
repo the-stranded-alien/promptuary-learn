@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infrastructure as code · Learn</title>
+<meta name="description" content="Whoever clicks a system together in a console can’t build it a second time, can’t review it and can’t undo it. So you write down what should exist, and a…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Infrastructure as code · Promptuary Learn">
+<meta property="og:description" content="Whoever clicks a system together in a console can’t build it a second time, can’t review it and can’t undo it. So you write down what should exist, and a…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/infrastructure-as-code/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/infrastructure-as-code/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Infrastructure as code","description":"Whoever clicks a system together in a console can’t build it a second time, can’t review it and can’t undo it. So you write down what should exist, and a tool creates it.","url":"https://learn.promptuary.in/infrastructure-as-code/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="infrastructure-as-code">
+<p class="facts" data-still><span>DevOps and reliability</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Infrastructure as code</h1>
+<p class="lead">Whoever clicks a system together in a console can’t build it a second time, can’t review it and can’t undo it. So you write down what should exist, and a tool creates it.</p>
+<h2 id="declare">Declare</h2>
+<figure class="example"><figcaption><b>OpenTofu or Terraform</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: OpenTofu or Terraform"><span class="k">resource</span> <span class="s">&#34;aws_s3_bucket&#34;</span> <span class="s">&#34;uploads&#34;</span> {
+  bucket = <span class="s">&#34;shop-uploads-${var.environment}&#34;</span>
+  tags   = { team = <span class="s">&#34;shop&#34;</span>, environment = var.environment }
+}
+<span class="k">resource</span> <span class="s">&#34;aws_s3_bucket_versioning&#34;</span> <span class="s">&#34;uploads&#34;</span> {
+  bucket = aws_s3_bucket.uploads.id
+  versioning_configuration { status = <span class="s">&#34;Enabled&#34;</span> }
+}</pre></figure>
+<p>You don’t say <em>how</em>. The tool compares three things: your code, its memory (<strong>state</strong>), and reality.</p>
+<step-diagram name="terraform" heading="Plan, then apply"><noscript><p><b>Plan, then apply</b></p><ol><li>You write down what should exist.</li><li>The state knows what was created last time.</li><li>And the cloud is asked for reality.</li><li>The plan: <code>+ 1 to create, 0 to change, 0 to destroy</code>. <b>Read it.</b></li><li>Only then is it carried out …</li><li>… and noted.</li></ol></noscript></step-diagram>
+<figure class="example"><figcaption><b>What “plan” does</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: What &quot;plan&quot; does"><span class="k">def</span> plan(want, have):
+    out = [(<span class="s">&#34;+ create&#34;</span>, k) <span class="k">for</span> k <span class="k">in</span> want <span class="k">if</span> k <span class="k">not</span> <span class="k">in</span> have] + [(<span class="s">&#34;- destroy&#34;</span>, k) <span class="k">for</span> k <span class="k">in</span> have <span class="k">if</span> k <span class="k">not</span> <span class="k">in</span> want]
+    <span class="k">return</span> out + [(<span class="s">&#34;~ change&#34;</span>, k) <span class="k">for</span> k <span class="k">in</span> want <span class="k">if</span> k <span class="k">in</span> have <span class="k">and</span> want[k] != have[k]]
+have = {<span class="s">&#34;bucket&#34;</span>: {<span class="s">&#34;versioning&#34;</span>: <span class="k">False</span>}, <span class="s">&#34;queue&#34;</span>: {<span class="s">&#34;wait&#34;</span>: <span class="n">30</span>}, <span class="s">&#34;old-server&#34;</span>: {}}
+want = {<span class="s">&#34;bucket&#34;</span>: {<span class="s">&#34;versioning&#34;</span>: <span class="k">True</span>}, <span class="s">&#34;queue&#34;</span>: {<span class="s">&#34;wait&#34;</span>: <span class="n">30</span>}, <span class="s">&#34;cache&#34;</span>: {<span class="s">&#34;size&#34;</span>: <span class="s">&#34;small&#34;</span>}}
+<span class="k">for</span> action, name <span class="k">in</span> plan(want, have): print(action, name)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: What &quot;plan&quot; does">+ create cache
+- destroy old-server
+~ change bucket</pre></figure>
+<p><strong>Read the plan.</strong> Especially lines with <code>destroy</code> and <code>must be replaced</code>. A harmless-looking change of a name can mean “delete the database and create a new one”.</p>
+<h2 id="state">State</h2>
+<p>The state file links names in code to real things. It belongs in shared storage with a <strong>lock</strong>, so that two people don’t change at once. It contains secrets, so protect it. Never edit it by hand.</p>
+<h2 id="drift">Drift</h2>
+<p>Someone “just quickly” changed something in the console. Now code and reality differ, and the next <code>apply</code> turns it back. So: write access in the console only for emergencies, and a nightly <code>plan</code> that reports differences.</p>
+<h2 id="structure">Structure</h2>
+<ul>
+<li><strong>Modules</strong> for what repeats: “a service with database, queue and alarms”.</li>
+<li><strong>Separate states</strong> for network, data and applications. Then a mistake with one application can’t touch the network.</li>
+<li>The same code for test and production, with other values.</li>
+<li><code>prevent_destroy</code> for databases.</li>
+<li>Changes through pull requests, with the plan as a comment.</li>
+</ul>
+<h2 id="tools">Tools</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Language</th>
+<td></td>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Terraform, OpenTofu</strong></td>
+<td>HCL</td>
+<td>all providers; OpenTofu is the open fork</td>
+</tr>
+<tr>
+<td><strong>Pulumi, AWS CDK</strong></td>
+<td>TypeScript, Python…</td>
+<td>loops and tests as usual</td>
+</tr>
+<tr>
+<td><strong>CloudFormation, Bicep</strong></td>
+<td>YAML, own</td>
+<td>one provider</td>
+</tr>
+<tr>
+<td><strong>Ansible</strong></td>
+<td>YAML</td>
+<td>sets up what’s <em>inside</em> machines</td>
+</tr>
+<tr>
+<td><strong>Crossplane</strong></td>
+<td>Kubernetes resources</td>
+<td>controller instead of <code>apply</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Check automatically for open buckets and rights that are too wide: Checkov or Trivy.</p>
+<div class="remember"><p>Write down what should exist, read the plan before you apply it, protect the state, and don’t change anything by hand.</p></div>
+<quick-check><p>The plan says “database must be replaced” because you renamed it. What do you do?</p><ul><li>Apply it, it’ll be fine</li><li right>Stop: “replace” means delete and create anew, so find a way without it</li><li>Edit the state file by hand</li></ul><div>Data would be lost. For a mere renaming in code, there’s a <code>moved</code> block that tells the tool it is the same thing.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://opentofu.org/docs/">OpenTofu documentation</a></li><li><a href="https://developer.hashicorp.com/terraform/cloud-docs/recommended-practices">Terraform: Recommended practices</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../ci-cd/"><small>Back</small>CI/CD pipelines</a><a class="next-link on" href="../deployment-strategies/"><small>Next</small>Deploying without fear</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

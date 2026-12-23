@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Many customers, one system · Learn</title>
+<meta name="description" content="SaaS means: a thousand companies use the same software. How strictly do you separate them? This decision affects price, safety and every table.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Many customers, one system · Promptuary Learn">
+<meta property="og:description" content="SaaS means: a thousand companies use the same software. How strictly do you separate them? This decision affects price, safety and every table.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/multi-tenancy/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/multi-tenancy/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Many customers, one system","description":"SaaS means: a thousand companies use the same software. How strictly do you separate them? This decision affects price, safety and every table.","url":"https://learn.promptuary.in/multi-tenancy/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="multi-tenancy">
+<p class="facts" data-still><span>Software architecture</span><span>Intermediate</span><span>7 min</span></p>
+<h1>Many customers, one system</h1>
+<p class="lead">SaaS means: a thousand companies use the same software. How strictly do you separate them? This decision affects price, safety and every table.</p>
+<h2 id="three-models">Three models</h2>
+<step-diagram name="tenancy" heading="Shared, divided, separate"><noscript><p><b>Shared, divided, separate</b></p><ol><li>Small customers share everything. That's cheap.</li><li>Only the <code>tenant_id</code> separates them. Every query must have it.</li><li>One forgotten filter, and A sees B's data. So the <b>database</b> also checks (row-level security).</li><li>A bank asks for its own database, and pays for it.</li></ol></noscript></step-diagram>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Separation</th>
+<th>Cost per customer</th>
+<th>Effort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Everything shared,</strong> <code>tenant_id</code> in every table</td>
+<td>through code</td>
+<td>tiny</td>
+<td>low</td>
+</tr>
+<tr>
+<td><strong>Own schema or database</strong></td>
+<td>through the database</td>
+<td>medium</td>
+<td>migrations × N</td>
+</tr>
+<tr>
+<td><strong>Own installation</strong></td>
+<td>complete</td>
+<td>high</td>
+<td>high</td>
+</tr>
+</tbody>
+</table></div>
+<p>Usual: small customers share, and large ones or those with special requirements get their own. Build it so that a customer can <strong>move</strong> from one to the other.</p>
+<h2 id="never-mix">Never mix</h2>
+<p>The worst mistake of a SaaS company: customer A sees customer B’s data. So don’t rely on everybody thinking of <code>WHERE tenant_id = …</code>:</p>
+<ol>
+<li>The tenant comes from the <strong>session</strong>, never from the request.</li>
+<li>A layer adds the filter automatically.</li>
+<li><strong>Row-level security</strong> in the database as a second line of defence.</li>
+<li>Foreign keys that include <code>tenant_id</code>, so that no row can refer to another customer.</li>
+<li>Caches, search indexes, files, queues, logs: the tenant is part of the key everywhere.</li>
+<li>An automatic test: create two customers, call <em>every</em> endpoint as A with ids from B, expect 404.</li>
+</ol>
+<figure class="example"><figcaption><b>A repository that can’t forget</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A repository that can't forget"><span class="k">import</span> sqlite3
+db = sqlite3.connect(<span class="s">&#34;:memory:&#34;</span>)
+db.executescript(<span class="s">&#34;CREATE TABLE doc(id INTEGER PRIMARY KEY, tenant TEXT, title TEXT); INSERT INTO doc VALUES(1,&#39;acme&#39;,&#39;plan&#39;),(2,&#39;globex&#39;,&#39;secret&#39;);&#34;</span>)
+<span class="k">class</span> Docs:
+    <span class="k">def</span> __init__(self, tenant): self.tenant = tenant                      <span class="m"># from the session, once</span>
+    <span class="k">def</span> get(self, id_): <span class="k">return</span> db.execute(<span class="s">&#34;SELECT title FROM doc WHERE tenant = ? AND id = ?&#34;</span>, (self.tenant, id_)).fetchone()
+print(Docs(<span class="s">&#34;acme&#34;</span>).get(<span class="n">1</span>), Docs(<span class="s">&#34;acme&#34;</span>).get(<span class="n">2</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A repository that can't forget">('plan',) None</pre></figure>
+<h2 id="noisy-neighbours">Noisy neighbours</h2>
+<p>One customer imports ten million rows, and it gets slow for everybody. Against it:</p>
+<ul>
+<li><a href="../rate-limiting/">Limits</a> per customer: requests, jobs, storage.</li>
+<li><strong>Fair queues:</strong> not one queue for all, but take from each customer in turn.</li>
+<li>Heavy work into its own pool.</li>
+<li>Measure per customer, or you won’t find the cause.</li>
+</ul>
+<p><strong>Shuffle sharding:</strong> give each customer a random <em>pair</em> out of eight servers. If a customer brings down their two, only those customers with exactly the same pair lose everything. There are 28 pairs. With 100 servers and five each, there are 75 million.</p>
+<h2 id="what-customers-ask-for">What customers ask for</h2>
+<p>Single sign-on (SAML, OIDC), automatic user management (SCIM), roles, an audit log, data in a certain country, exporting everything, deleting everything. Plan for the first four early.</p>
+<div class="remember"><p>Share to keep it cheap, separate where it’s required. The tenant comes from the session, gets into every key, and is tested with foreign ids.</p></div>
+<quick-check><p>Where may the tenant’s id come from when handling a request?</p><ul><li>From the address, such as <code>?tenant=acme</code></li><li right>From the logged-in session</li><li>From the body</li></ul><div>Everything in the request can be changed by the user. Only the session has been checked by you.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.aws.amazon.com/whitepapers/latest/saas-tenant-isolation-strategies/saas-tenant-isolation-strategies.html">AWS: SaaS tenant isolation strategies</a></li><li><a href="https://aws.amazon.com/builders-library/workload-isolation-using-shuffle-sharding/">AWS Builders' Library: Workload isolation using shuffle sharding</a></li><li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">PostgreSQL docs: Row security policies</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../resilience/"><small>Back</small>Resilience</a><a class="next-link on" href="../evolving-systems/"><small>Next</small>Rebuilding a system while it runs</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

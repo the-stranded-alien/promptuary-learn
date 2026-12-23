@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webhooks and file uploads · Learn</title>
+<meta name="description" content="Two everyday tasks that look simple and hide traps: being told by others that something has happened, and taking large files.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Webhooks and file uploads · Promptuary Learn">
+<meta property="og:description" content="Two everyday tasks that look simple and hide traps: being told by others that something has happened, and taking large files.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/webhooks-and-files/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/webhooks-and-files/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Webhooks and file uploads","description":"Two everyday tasks that look simple and hide traps: being told by others that something has happened, and taking large files.","url":"https://learn.promptuary.in/webhooks-and-files/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="webhooks-and-files">
+<p class="facts" data-still><span>Backend</span><span>Intermediate</span><span>7 min</span></p>
+<h1>Webhooks and file uploads</h1>
+<p class="lead">Two everyday tasks that look simple and hide traps: being told by others that something has happened, and taking large files.</p>
+<h2 id="webhooks-we-ll-call-you">Webhooks: “we’ll call you”</h2>
+<p>Instead of asking the payment provider each minute “paid yet?”, you give it an address, and it sends a request when something happens.</p>
+<p><strong>When you receive them:</strong></p>
+<ol>
+<li><strong>Check the signature.</strong> Anyone can call your address.</li>
+<li><strong>Answer quickly</strong> with 200, and do the work in a <a href="../background-jobs/">job</a>. Senders give up after a few seconds.</li>
+<li><strong>Expect repeats</strong> and store the event id.</li>
+<li><strong>Expect the wrong order.</strong> “Refunded” may arrive before “paid”. Take the message as a hint, and ask the API for the current state.</li>
+</ol>
+<figure class="example"><figcaption><b>Check a signature</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Check a signature"><span class="k">import</span> hashlib, hmac
+SECRET = <span class="s">b&#34;whsec_demo&#34;</span>
+<span class="k">def</span> sign(body, at): <span class="k">return</span> hmac.new(SECRET, <span class="s">f&#34;{at}.&#34;</span>.encode() + body, hashlib.sha256).hexdigest()
+
+<span class="k">def</span> accept(body, at, signature, now):
+    <span class="k">if</span> abs(now - at) &#62; <span class="n">300</span>: <span class="k">return</span> <span class="s">&#34;refused: too old, maybe recorded and replayed&#34;</span>
+    <span class="k">if</span> <span class="k">not</span> hmac.compare_digest(sign(body, at), signature): <span class="k">return</span> <span class="s">&#34;refused: wrong signature&#34;</span>
+    <span class="k">return</span> <span class="s">&#34;accepted&#34;</span>
+
+body = <span class="s">b&#39;{&#34;type&#34;:&#34;paid&#34;,&#34;order&#34;:42}&#39;</span>
+sig = sign(body, <span class="n">1000</span>)
+print(accept(body, <span class="n">1000</span>, sig, now=<span class="n">1010</span>))
+print(accept(<span class="s">b&#39;{&#34;type&#34;:&#34;paid&#34;,&#34;order&#34;:43}&#39;</span>, <span class="n">1000</span>, sig, now=<span class="n">1010</span>))
+print(accept(body, <span class="n">1000</span>, sig, now=<span class="n">9000</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Check a signature">accepted
+refused: wrong signature
+refused: too old, maybe recorded and replayed</pre></figure>
+<p>Calculate over the <strong>raw bytes</strong>, not over JSON that you have read and written again. <code>compare_digest</code> always takes the same time, so nobody can learn the signature letter by letter.</p>
+<p><strong>When you send them:</strong> repeat for hours with growing pauses, show your customers a log, and take care with addresses. If a customer enters <code>http://169.254.169.254/</code>, your server may read its own cloud’s secrets. This is <strong>SSRF</strong>; see <a href="../common-attacks/">common attacks</a>.</p>
+<h2 id="uploads">Uploads</h2>
+<p>A video of 2 GB shouldn’t flow through your application server. Let the browser send it <strong>directly to object storage</strong> such as S3:</p>
+<step-diagram name="presigned-upload" heading="Around the server"><noscript><p><b>Around the server</b></p><ol><li>The browser asks before it sends anything.</li><li>The server checks permission and size, and signs an address that's valid for ten minutes.</li><li>The file goes <b>straight</b> to the storage. Your server doesn't touch it.</li><li>The storage announces that it's complete.</li><li>A worker checks what it really is.</li></ol></noscript></step-diagram>
+<ol>
+<li>The browser asks: “I’d like to upload <code>cat.mp4</code>, 2 GB, video/mp4.”</li>
+<li>Your server checks permission, size and type, and returns a <strong>presigned URL</strong>, valid for ten minutes and for exactly this object.</li>
+<li>The browser sends the file there, in parts, so that a break doesn’t mean starting over.</li>
+<li>The storage tells you that it’s complete. A worker checks and converts it.</li>
+</ol>
+<h2 id="never-trust-a-file">Never trust a file</h2>
+<ul>
+<li>The name may be <code>../../etc/passwd</code>. Invent your own.</li>
+<li>The type is a claim. Look at the content.</li>
+<li>Small archives can unpack to terabytes.</li>
+<li>An SVG or HTML file can contain scripts. Serve uploads from <strong>another domain</strong>.</li>
+<li>Scan for malware if others download them.</li>
+<li>Re-create pictures: that removes hidden data and the place where they were taken.</li>
+</ul>
+<p>Files belong in object storage, and the database keeps only the key, size, type and owner.</p>
+<div class="remember"><p>Check webhooks by signature, answer at once, expect repeats. Send files straight to storage, and trust nothing about them.</p></div>
+<quick-check><p>A webhook “payment succeeded” arrives twice. What should happen?</p><ul><li>The order is shipped twice</li><li right>The second one is recognised by its event id and answered with 200</li><li>You answer with an error</li></ul><div>An error would make the sender repeat it again. Store the id, do the work once, and say yes.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.standardwebhooks.com/">Standard Webhooks</a></li><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html">Amazon S3: Uploading objects with presigned URLs</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html">OWASP: File upload cheat sheet</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../graphql-and-grpc/"><small>Back</small>GraphQL and gRPC</a><a class="next-link on" href="../threat-modeling/"><small>Next</small>Thinking like an attacker</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

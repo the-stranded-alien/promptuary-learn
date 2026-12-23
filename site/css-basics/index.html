@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS: how styles are chosen · Learn</title>
+<meta name="description" content="CSS is a list of rules: for these elements, use these styles. Most frustration comes from not knowing which rule wins and why. The answer is exact.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="CSS: how styles are chosen · Promptuary Learn">
+<meta property="og:description" content="CSS is a list of rules: for these elements, use these styles. Most frustration comes from not knowing which rule wins and why. The answer is exact.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/css-basics/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/css-basics/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CSS: how styles are chosen","description":"CSS is a list of rules: for these elements, use these styles. Most frustration comes from not knowing which rule wins and why. The answer is exact.","url":"https://learn.promptuary.in/css-basics/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT12M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="css-basics">
+<p class="facts" data-still><span>HTML, CSS and the browser</span><span>Beginner</span><span>12 min</span></p>
+<h1>CSS: how styles are chosen</h1>
+<p class="lead">CSS is a list of rules: <em>for these elements, use these styles</em>. Most frustration comes from not knowing which rule wins and why. The answer is exact.</p>
+<h2 id="rules">Rules</h2>
+<figure class="example"><figcaption><b>CSS</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: CSS">.card { padding: 16px; border-radius: 12px; }      <span class="m">/* a class */</span>
+.card &#62; h2 { margin: <span class="n">0</span>; }                          <span class="m">/* an h2 directly inside */</span>
+a:hover, a:focus-visible { text-decoration: underline; }
+input:invalid { border-color: crimson; }
+li:nth-child(odd) { background: #f6f6f6; }</pre></figure>
+<h2 id="who-wins">Who wins?</h2>
+<p>When several rules set the same property, the browser compares in this order:</p>
+<ol>
+<li><strong>Origin and importance.</strong> Your styles beat the browser’s own. <code>!important</code> turns the order around. Avoid it.</li>
+<li><strong>Layers.</strong> With <code>@layer reset, base, components, utilities;</code>, later layers win, whatever their selectors.</li>
+<li><strong>Specificity.</strong> Count ids, then classes, then elements.</li>
+<li><strong>Order.</strong> The last one wins.</li>
+</ol>
+<figure class="example"><figcaption><b>Compare specificity</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Compare specificity"><span class="k">import</span> re
+<span class="k">def</span> specificity(s):
+    ids = len(re.findall(<span class="s">r&#34;#[\w-]+&#34;</span>, s))
+    classes = len(re.findall(<span class="s">r&#34;\.[\w-]+|\[[^\]]+\]|(?&#60;!:):(?!:)[\w-]+&#34;</span>, s))
+    elements = len(re.findall(<span class="s">r&#34;(?:^|[\s&#62;+~])[a-z][\w]*|::[\w-]+&#34;</span>, s))
+    <span class="k">return</span> ids, classes, elements
+
+rules = [<span class="s">&#34;p&#34;</span>, <span class="s">&#34;.card p&#34;</span>, <span class="s">&#34;main .card p&#34;</span>, <span class="s">&#34;#shop p&#34;</span>, <span class="s">&#34;.card.sale p&#34;</span>]
+<span class="k">for</span> r <span class="k">in</span> sorted(rules, key=specificity): print(specificity(r), r)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Compare specificity">(0, 0, 1) p
+(0, 1, 1) .card p
+(0, 1, 2) main .card p
+(0, 2, 1) .card.sale p
+(1, 0, 1) #shop p</pre></figure>
+<p>One id beats any number of classes. So style with single classes and leave ids alone. Then the order in the file decides, and you can overrule things easily.</p>
+<h2 id="inheritance">Inheritance</h2>
+<p>Text properties, such as colour, font and line height, pass to the children. Boxes, such as padding and border, don’t. So set the font once on <code>body</code>.</p>
+<h2 id="the-box">The box</h2>
+<step-diagram name="box-model" heading="Content, padding, border, margin"><noscript><p><b>Content, padding, border, margin</b></p><ol><li>In the middle is the <b>content</b>: 200 px wide.</li><li>Around it the <b>padding</b>, 16 px on each side. The background shows here.</li><li>Then the <b>border</b>, 2 px on each side.</li><li>Outside, the <b>margin</b>. It's transparent and keeps others away.</li><li><code>width: 200px</code> normally means only the content. The box is then 236 px wide.</li><li>With <code>box-sizing: border-box</code>, 200 px include padding and border. That's what people expect.</li></ol></noscript></step-diagram>
+<p>By default, <code>width</code> means only the content. Padding and border come on top, and a box with <code>width: 100%</code> sticks out. Every project starts with:</p>
+<figure class="example"><figcaption><b>CSS</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: CSS, 174">*, *::before, *::after { box-sizing: border-box; }</pre></figure>
+<p>Vertical <strong>margins collapse</strong>: between two paragraphs with 20 and 30 pixels are 30, not 50. Inside flex and grid, use <code>gap</code>, and the question goes away.</p>
+<h2 id="units">Units</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Unit</th>
+<th>Relative to</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>px</code></td>
+<td></td>
+<td>borders, small details</td>
+</tr>
+<tr>
+<td><code>rem</code></td>
+<td>font size of the page</td>
+<td>text, spacing; follows the reader’s settings</td>
+</tr>
+<tr>
+<td><code>em</code></td>
+<td>font size here</td>
+<td>padding that grows with the text</td>
+</tr>
+<tr>
+<td><code>%</code></td>
+<td>the parent</td>
+<td>widths</td>
+</tr>
+<tr>
+<td><code>vw</code>, <code>dvh</code></td>
+<td>the window</td>
+<td>full-screen areas</td>
+</tr>
+<tr>
+<td><code>ch</code></td>
+<td>the width of a “0”</td>
+<td>line length: <code>max-width: 65ch</code></td>
+</tr>
+<tr>
+<td><code>fr</code></td>
+<td>free space in a grid</td>
+<td>columns</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="variables">Variables</h2>
+<figure class="example"><figcaption><b>Themes with custom properties</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Themes with custom properties">:root { <span class="d">--surface</span>: white; <span class="d">--text</span>: #1a1a1a; <span class="d">--accent</span>: #0a7a68; }
+:root.dark { <span class="d">--surface</span>: #15131f; <span class="d">--text</span>: #f1f0f6; <span class="d">--accent</span>: #4fd6bf; }
+body { background: <span class="k">var</span>(<span class="d">--surface</span>); color: <span class="k">var</span>(<span class="d">--text</span>); }</pre></figure>
+<p>They live in the page, are inherited, and can change while it runs. The whole theme of this course is made this way.</p>
+<div class="remember"><p>Origin, layer, specificity, order. Use single classes, <code>border-box</code>, and custom properties for everything that repeats.</p></div>
+<quick-check><p><code>.menu a { color: red }</code> comes first, <code>a { color: blue }</code> last. Which colour has a link in the menu?</p><ul><li right>Red</li><li>Blue, because it is the last rule</li><li>Black</li></ul><div><code>.menu a</code> has a class, so it is more specific. Order only counts between equals.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Handling_conflicts">MDN: Handling conflicts, the cascade and specificity</a></li><li><a href="https://web.dev/learn/css">web.dev: Learn CSS</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Box_model">MDN: The box model</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../html/"><small>Back</small>HTML: structure and meaning</a><a class="next-link on" href="../layout/"><small>Next</small>Layout: flex, grid and position</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

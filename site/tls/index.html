@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLS: the lock in the address bar · Learn</title>
+<meta name="description" content="Your packets cross networks owned by strangers. TLS makes sure that nobody can read them, change them, or pretend to be your bank.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="TLS: the lock in the address bar · Promptuary Learn">
+<meta property="og:description" content="Your packets cross networks owned by strangers. TLS makes sure that nobody can read them, change them, or pretend to be your bank.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/tls/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/tls/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"TLS: the lock in the address bar","description":"Your packets cross networks owned by strangers. TLS makes sure that nobody can read them, change them, or pretend to be your bank.","url":"https://learn.promptuary.in/tls/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="tls">
+<p class="facts" data-still><span>Networking</span><span>Intermediate</span><span>7 min</span></p>
+<h1>TLS: the lock in the address bar</h1>
+<p class="lead">Your packets cross networks owned by strangers. TLS makes sure that nobody can read them, change them, or pretend to be your bank.</p>
+<h2 id="three-promises">Three promises</h2>
+<ol>
+<li><strong>Secrecy:</strong> others see only noise.</li>
+<li><strong>Integrity:</strong> any change is noticed.</li>
+<li><strong>Identity:</strong> the other side really is <code>bank.example</code>.</li>
+</ol>
+<p>The third is the one people forget. A secret talk with an impostor is worthless.</p>
+<h2 id="two-kinds-of-cryptography">Two kinds of cryptography</h2>
+<ul>
+<li><strong>Symmetric:</strong> one key for both sides. Very fast (AES, ChaCha20). But how do two strangers agree on a key?</li>
+<li><strong>Asymmetric:</strong> a public key and a private one. Slow, but anybody may know the public part. It is used to agree on a key and to sign.</li>
+</ul>
+<p>TLS uses the slow kind for a moment at the start, and the fast kind for all the data.</p>
+<h2 id="the-handshake-tls-1-3">The handshake (TLS 1.3)</h2>
+<step-diagram name="tls-handshake" heading="One round trip to a secret"><noscript><p><b>One round trip to a secret</b></p><ol><li>The browser sends the methods it knows, and one half of a key exchange.</li><li>The server sends its half. Whoever listens sees both, and still can't work out the key.</li><li>Encrypted already: the certificate, and a signature that proves &quot;I'm really example.com&quot;.</li><li>Both work out the <b>same</b> key from the halves.</li><li>After a single round trip, the first request is on its way.</li></ol></noscript></step-diagram>
+<p>Both sides make a throwaway key pair for this one connection and exchange the public halves, as in the <a href="../modular-and-information/">Diffie–Hellman example</a>. Because the keys are thrown away afterwards, someone who steals the server’s private key next year still can’t read what was recorded today. This is <strong>forward secrecy</strong>.</p>
+<h2 id="certificates">Certificates</h2>
+<p>A certificate says: <em>this public key belongs to shop.example.com</em>, signed by a <strong>certificate authority</strong> (CA). Your system trusts about 150 of them. The browser checks:</p>
+<ul>
+<li>Is the chain of signatures complete, up to one I trust?</li>
+<li>Does the name match?</li>
+<li>Is it still valid?</li>
+</ul>
+<p><strong>Let’s Encrypt</strong> gives certificates for free, automatically, after checking that you control the domain. Lifetimes are getting shorter: today at most 200 days, and by 2029 only 47. Renewing by hand is no longer realistic. An expired certificate is one of the most embarrassing and most common outages.</p>
+<figure class="example"><figcaption><b>Look at a certificate</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Look at a certificate">openssl s_client -connect example.com:<span class="n">443</span> -servername example.com &#60;/dev/null | openssl x509 -noout -subject -issuer -dates</pre></figure>
+<h2 id="what-it-doesn-t-do">What it doesn’t do</h2>
+<ul>
+<li>It says nothing about honesty. A fraud site can have a valid certificate.</li>
+<li>Others still see <em>which</em> server you talk to, from the address and usually the name.</li>
+<li>It ends where it is decrypted, often at the load balancer. Behind it, traffic may be open.</li>
+</ul>
+<p><strong>Mutual TLS</strong> (mTLS) also asks the <em>client</em> for a certificate. Services inside a company identify each other like this. See <a href="../service-discovery/">service mesh</a>.</p>
+<div class="remember"><p>Agree on a key in public, check the identity with a certificate, then encrypt quickly. Automate renewal.</p></div>
+<quick-check><p>A page shows the lock and a valid certificate. What do you know for sure?</p><ul><li>The company behind it is trustworthy</li><li right>You are talking to the real owner of that domain name, and nobody can listen in</li><li>The page has no viruses</li></ul><div><code>paypa1.example</code> can have a perfect certificate too. The name is what you must check.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://tls13.xargs.org/">The illustrated TLS 1.3 connection</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446: TLS 1.3</a></li><li><a href="https://letsencrypt.org/how-it-works/">Let's Encrypt: How it works</a></li><li><a href="https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/">CA/Browser Forum: Ballot SC-081v3, shorter certificate lifetimes</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../http/"><small>Back</small>HTTP</a><a class="next-link on" href="../realtime-protocols/"><small>Next</small>WebSockets, SSE and friends</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

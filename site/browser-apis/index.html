@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What browsers can do · Learn</title>
+<meta name="description" content="Files, databases, background threads, notifications, work without a connection: a browser is an operating system in miniature. Much that needed an app ten…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="What browsers can do · Promptuary Learn">
+<meta property="og:description" content="Files, databases, background threads, notifications, work without a connection: a browser is an operating system in miniature. Much that needed an app ten…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/browser-apis/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/browser-apis/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"What browsers can do","description":"Files, databases, background threads, notifications, work without a connection: a browser is an operating system in miniature. Much that needed an app ten years ago is a few lines now.","url":"https://learn.promptuary.in/browser-apis/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="browser-apis">
+<p class="facts" data-still><span>JavaScript and TypeScript</span><span>Intermediate</span><span>9 min</span></p>
+<h1>What browsers can do</h1>
+<p class="lead">Files, databases, background threads, notifications, work without a connection: a browser is an operating system in miniature. Much that needed an app ten years ago is a few lines now.</p>
+<h2 id="storage">Storage</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Size</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cookies</td>
+<td>4 KB</td>
+<td>sessions; sent with every request</td>
+</tr>
+<tr>
+<td><code>localStorage</code></td>
+<td>about 5 MB</td>
+<td>small settings; blocks the page while it reads</td>
+</tr>
+<tr>
+<td><code>sessionStorage</code></td>
+<td>about 5 MB</td>
+<td>one tab</td>
+</tr>
+<tr>
+<td><strong>IndexedDB</strong></td>
+<td>much</td>
+<td>real data, large, asynchronous</td>
+</tr>
+<tr>
+<td>Cache API</td>
+<td>much</td>
+<td>answers for offline use</td>
+</tr>
+<tr>
+<td>OPFS</td>
+<td>much</td>
+<td>files, very fast; SQLite in the browser uses it</td>
+</tr>
+</tbody>
+</table></div>
+<p>Browsers may delete stored data when the disk is full. <code>navigator.storage.persist()</code> asks for protection. Never store a login token in <code>localStorage</code> lightly: every script on the page can read it.</p>
+<h2 id="web-workers-a-second-thread">Web workers: a second thread</h2>
+<figure class="example"><figcaption><b>JavaScript</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: JavaScript"><span class="k">const</span> worker = <span class="k">new</span> Worker(<span class="s">&#34;resize.js&#34;</span>, { <span class="k">type</span>: <span class="s">&#34;module&#34;</span> });
+worker.postMessage(bigBuffer, [bigBuffer]);      <span class="m">// hand it over instead of copying</span>
+worker.onmessage = (e) =&#62; show(e.data);</pre></figure>
+<p>A worker has no access to the page. It gets messages and sends some back. Use it for pictures, search, parsing and encryption.</p>
+<h2 id="service-workers-work-without-a-network">Service workers: work without a network</h2>
+<p>A <strong>service worker</strong> sits between the page and the network and can answer requests by itself.</p>
+<step-diagram name="service-worker" heading="Three strategies for a request"><noscript><p><b>Three strategies for a request</b></p><ol><li>Every request passes through the service worker.</li><li><b>Cache first:</b> the logo never changes, so take the copy.</li><li><b>Network first:</b> news should be fresh …</li><li>… and if there's no network, the last copy will do.</li><li><b>Stale while revalidate:</b> show the copy immediately …</li><li>… and fetch a new one in the background.</li></ol></noscript></step-diagram>
+<ul>
+<li><strong>Cache first:</strong> files with a fingerprint.</li>
+<li><strong>Network first:</strong> pages that should be fresh, with the copy as a safety net.</li>
+<li><strong>Stale while revalidate:</strong> show the copy at once, and fetch a new one for next time.</li>
+</ul>
+<p>With a manifest and icons, a site becomes a <strong>progressive web app</strong> that can be installed. This course works that way. Be careful with updates: a wrong service worker can hold people on an old version. Always keep a way to replace it.</p>
+<h2 id="more-that-is-worth-knowing">More that is worth knowing</h2>
+<ul>
+<li><strong>Web Share, Clipboard, Notifications, Geolocation:</strong> ask for permission only when people have just pressed something that explains why.</li>
+<li><strong>Web Crypto:</strong> hashing and encryption. Don’t write your own.</li>
+<li><strong>BroadcastChannel:</strong> tabs of the same site talk to each other.</li>
+<li><strong>View Transitions:</strong> smooth change between two pages.</li>
+<li><strong>WebAssembly, WebGPU:</strong> near-native speed, and the graphics card for 3D and AI models.</li>
+<li><strong>Intl:</strong> dates, numbers, plurals and sorting in every language, without a library.</li>
+</ul>
+<figure class="example"><figcaption><b>The browser knows the world</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The browser knows the world">console.log(<span class="k">new</span> Intl.NumberFormat(<span class="s">&#34;de-DE&#34;</span>, { style: <span class="s">&#34;currency&#34;</span>, currency: <span class="s">&#34;EUR&#34;</span> }).format(<span class="n">1234.5</span>));
+console.log(<span class="k">new</span> Intl.DateTimeFormat(<span class="s">&#34;en-GB&#34;</span>, { dateStyle: <span class="s">&#34;long&#34;</span> }).format(<span class="k">new</span> Date(<span class="s">&#34;2026-12-23&#34;</span>)));
+console.log(<span class="k">new</span> Intl.RelativeTimeFormat(<span class="s">&#34;en&#34;</span>, { numeric: <span class="s">&#34;auto&#34;</span> }).format(-<span class="n">1</span>, <span class="s">&#34;day&#34;</span>));
+console.log([<span class="s">&#34;ä&#34;</span>, <span class="s">&#34;z&#34;</span>, <span class="s">&#34;a&#34;</span>].sort(<span class="k">new</span> Intl.Collator(<span class="s">&#34;de&#34;</span>).compare).join(<span class="s">&#34; &#34;</span>));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The browser knows the world">1.234,50 €
+23 December 2026
+yesterday
+a ä z</pre></figure>
+<p>Ask for a <em>capability</em>, not for a browser: <code>if (&quot;share&quot; in navigator)</code>.</p>
+<div class="remember"><p>IndexedDB for data, workers for heavy work, service workers for offline. Check for the feature, and ask for permission at the right moment.</p></div>
+<quick-check><p>Filtering 200,000 rows freezes the page for a second. What do you do?</p><ul><li>Put it in an <code>async</code> function</li><li right>Move it to a web worker</li><li>Use <code>setTimeout</code></li></ul><div><code>async</code> doesn’t create a thread, and the calculation would still block the page. A worker runs beside it.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Web/API">MDN: Web APIs</a></li><li><a href="https://web.dev/learn/pwa">web.dev: Learn PWA</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers">MDN: Using service workers</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../typescript-advanced/"><small>Back</small>TypeScript: calculating with types</a><a class="next-link on" href="../why-frameworks/"><small>Next</small>Why frameworks exist</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

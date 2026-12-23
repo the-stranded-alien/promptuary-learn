@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security in the browser · Learn</title>
+<meta name="description" content="The browser runs code from strangers, next to your bank account. A few rules keep them apart. Your job is not to break them, and to add a second line of…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Security in the browser · Promptuary Learn">
+<meta property="og:description" content="The browser runs code from strangers, next to your bank account. A few rules keep them apart. Your job is not to break them, and to add a second line of…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/xss-and-csrf/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/xss-and-csrf/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Security in the browser","description":"The browser runs code from strangers, next to your bank account. A few rules keep them apart. Your job is not to break them, and to add a second line of defence.","url":"https://learn.promptuary.in/xss-and-csrf/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="xss-and-csrf">
+<p class="facts" data-still><span>Frontend engineering</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Security in the browser</h1>
+<p class="lead">The browser runs code from strangers, next to your bank account. A few rules keep them apart. Your job is not to break them, and to add a second line of defence.</p>
+<h2 id="the-same-origin-policy">The same-origin policy</h2>
+<p>An <strong>origin</strong> is scheme, host and port: <code>https://shop.example:443</code>. A script from one origin can’t read answers or pages of another. Without this rule, any page could read your mail.</p>
+<p><strong>CORS</strong> lets a server make exceptions: <code>Access-Control-Allow-Origin: https://shop.example</code>. It is <em>permission</em>, not protection. If you see a CORS error, the server must allow it. For requests that change something, the browser asks first with an <code>OPTIONS</code> request (<strong>preflight</strong>). <code>curl</code> knows nothing of CORS, so CORS doesn’t protect an API.</p>
+<h2 id="xss-foreign-code-in-your-page">XSS: foreign code in your page</h2>
+<p><strong>Cross-site scripting:</strong> text from a user is treated as code.</p>
+<step-diagram name="xss" heading="A comment that steals"><noscript><p><b>A comment that steals</b></p><ol><li>The attacker writes a comment that contains code.</li><li>The server stores it like any other text.</li><li>Ada opens the page. If the comment is inserted as HTML, the code runs, <b>as Ada</b>.</li><li>It can send away whatever Ada can see.</li><li>If it's escaped, Ada just sees strange characters. Nothing runs.</li></ol></noscript></step-diagram>
+<figure class="example"><figcaption><b>The same text, two ways</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The same text, two ways"><span class="k">const</span> comment = <span class="s">`Nice! &#60;img src=x onerror=&#34;steal(document.cookie)&#34;&#62;`</span>;
+<span class="k">const</span> escape = (s) =&#62; s.replace(/[&#38;&#60;&#62;&#34;&#39;]/g, (c) =&#62; <span class="s">`&#38;#${c.charCodeAt(0)};`</span>);
+console.log(<span class="s">&#34;as HTML it runs:  &#34;</span>, <span class="s">`&#60;p&#62;${comment}&#60;/p&#62;`</span>);
+console.log(<span class="s">&#34;escaped, it&#39;s text:&#34;</span>, <span class="s">`&#60;p&#62;${escape(comment)}&#60;/p&#62;`</span>);</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The same text, two ways">as HTML it runs:   &lt;p&gt;Nice! &lt;img src=x onerror=&quot;steal(document.cookie)&quot;&gt;&lt;/p&gt;
+escaped, it's text: &lt;p&gt;Nice! &amp;#60;img src=x onerror=&amp;#34;steal(document.cookie)&amp;#34;&amp;#62;&lt;/p&gt;</pre></figure>
+<p>Whoever runs code in your page <em>is</em> the user: reads everything, clicks everything.</p>
+<ul>
+<li>Let the framework put in text. React, Vue and Svelte escape it.</li>
+<li>If you must show HTML from users, clean it with <strong>DOMPurify</strong>.</li>
+<li>Check addresses: <code>href=&quot;javascript:…&quot;</code> is code too.</li>
+</ul>
+<h2 id="csp-the-second-line">CSP: the second line</h2>
+<p>A <strong>Content Security Policy</strong> tells the browser which scripts may run:</p>
+<figure class="example"><figcaption><b>HTTP</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTTP">Content-Security-Policy: script-src &#39;nonce-r4nd0m&#39; &#39;strict-dynamic&#39;; object-src &#39;none&#39;; base-uri &#39;none&#39;</pre></figure>
+<p>Only scripts with this random word run. An injected one doesn’t have it. Start with <code>Content-Security-Policy-Report-Only</code> and read the reports before you enforce it.</p>
+<h2 id="csrf-your-browser-their-will">CSRF: your browser, their will</h2>
+<p><strong>Cross-site request forgery:</strong> you are logged in at the bank. A bad page sends a form to it, and your browser adds the cookie by itself.</p>
+<ul>
+<li><code>SameSite=Lax</code> cookies aren’t sent with such requests. Chrome treats cookies like this by default, but set it yourself.</li>
+<li>For important actions, also check the <code>Origin</code> or <code>Sec-Fetch-Site</code> header, or use a secret token in the form.</li>
+<li>Never change anything with GET.</li>
+</ul>
+<h2 id="more-holes-to-close">More holes to close</h2>
+<ul>
+<li><strong>Clickjacking:</strong> your page, invisible, in a frame above a game. <code>frame-ancestors 'none'</code> forbids it.</li>
+<li><strong>Third-party scripts</strong> have all the rights of your own. Load as few as possible, and fix their content with <code>integrity</code>.</li>
+<li><strong>Tokens:</strong> a session cookie with <code>HttpOnly</code> can’t be read by scripts. A token in <code>localStorage</code> can.</li>
+<li><strong>Secrets:</strong> everything in the bundle is public. An API key for the browser is no secret.</li>
+</ul>
+<div class="remember"><p>Never turn foreign text into HTML. Add a CSP, use <code>HttpOnly</code> and <code>SameSite</code> cookies, and trust third parties sparingly.</p></div>
+<quick-check><p>Your frontend gets a CORS error from an API. Where is the fix?</p><ul><li>In the frontend, with <code>mode: &quot;no-cors&quot;</code></li><li right>On the API’s server, which must allow your origin</li><li>In the user’s browser</li></ul><div>The server decides who may read its answers. <code>no-cors</code> only hides the answer from you.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">OWASP: Cross-site scripting prevention cheat sheet</a></li><li><a href="https://web.dev/articles/strict-csp">web.dev: Mitigate XSS with a strict CSP</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS">MDN: Cross-origin resource sharing</a></li><li><a href="https://portswigger.net/web-security">PortSwigger Web Security Academy (free labs)</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../frontend-testing/"><small>Back</small>Testing interfaces</a><a class="next-link on" href="../design-systems/"><small>Next</small>Design systems</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

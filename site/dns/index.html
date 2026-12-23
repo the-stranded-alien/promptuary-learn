@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNS: names to addresses · Learn</title>
+<meta name="description" content="People remember names, machines need addresses. DNS is the phone book of the internet: spread over the world, cached everywhere, and involved in a surprising…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="DNS: names to addresses · Promptuary Learn">
+<meta property="og:description" content="People remember names, machines need addresses. DNS is the phone book of the internet: spread over the world, cached everywhere, and involved in a surprising…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/dns/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/dns/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"DNS: names to addresses","description":"People remember names, machines need addresses. DNS is the phone book of the internet: spread over the world, cached everywhere, and involved in a surprising number of outages.","url":"https://learn.promptuary.in/dns/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="dns">
+<p class="facts" data-still><span>Networking</span><span>Beginner</span><span>7 min</span></p>
+<h1>DNS: names to addresses</h1>
+<p class="lead">People remember names, machines need addresses. DNS is the phone book of the internet: spread over the world, cached everywhere, and involved in a surprising number of outages.</p>
+<h2 id="the-journey-of-a-question">The journey of a question</h2>
+<step-diagram name="dns-lookup" heading="Who knows www.example.com?"><noscript><p><b>Who knows www.example.com?</b></p><ol><li>Your computer asks a resolver and lets it do the work.</li><li>It asks a root server, which answers: &quot;ask those for .com&quot;.</li><li>They answer: &quot;ask the servers of example.com&quot;.</li><li>These know the answer.</li><li>The resolver remembers it for as long as the <b>TTL</b> says.</li><li>Done. The next person who asks gets the answer at once.</li></ol></noscript></step-diagram>
+<ol>
+<li>The browser and the system look in their own caches.</li>
+<li>They ask a <strong>resolver</strong>: your provider’s, or a public one such as <code>1.1.1.1</code> or <code>8.8.8.8</code>.</li>
+<li>The resolver asks a <strong>root server</strong>, which knows who is responsible for <code>.com</code>.</li>
+<li>That server knows who is responsible for <code>example.com</code>.</li>
+<li>The <strong>authoritative server</strong> there gives the answer.</li>
+<li>Everybody on the way back keeps it for a while.</li>
+</ol>
+<h2 id="records">Records</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Says</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A, AAAA</td>
+<td>the IPv4 or IPv6 address</td>
+<td><code>93.184.215.14</code></td>
+</tr>
+<tr>
+<td>CNAME</td>
+<td>this name is another name</td>
+<td><code>shop</code> → <code>shops.provider.com</code></td>
+</tr>
+<tr>
+<td>MX</td>
+<td>who takes mail for this domain</td>
+<td></td>
+</tr>
+<tr>
+<td>TXT</td>
+<td>free text: proof of ownership, mail rules</td>
+<td>SPF, DKIM</td>
+</tr>
+<tr>
+<td>NS</td>
+<td>which servers are responsible</td>
+<td></td>
+</tr>
+<tr>
+<td>CAA</td>
+<td>who may issue certificates</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>Ask yourself</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Ask yourself">dig +short example.com
+dig example.com MX
+dig +trace example.com      <span class="m"> # the whole journey, from the root</span></pre></figure>
+<h2 id="time-to-live">Time to live</h2>
+<p>Each answer has a <strong>TTL</strong>, the number of seconds it may be kept. That is why a change isn’t seen everywhere at once. To move a service, lower the TTL to 60 a day <em>before</em>, change the address, and keep the old server running for a while. Some programs ignore the TTL and keep the address until they are restarted.</p>
+<h2 id="more-than-a-phone-book">More than a phone book</h2>
+<ul>
+<li><strong>Sharing load:</strong> several addresses for one name.</li>
+<li><strong>Nearness:</strong> different answers in different parts of the world. <a href="../cdn-and-proxies/">CDNs</a> use this.</li>
+<li><strong>Failover:</strong> give out only addresses of healthy servers. It is only as quick as the TTL.</li>
+<li><strong>Inside a cluster:</strong> Kubernetes finds services by DNS names.</li>
+</ul>
+<p>Classic DNS is neither encrypted nor signed. <strong>DNS over HTTPS</strong> hides your questions from the network. <strong>DNSSEC</strong> signs answers, so that nobody can forge them.</p>
+<h2 id="it-s-always-dns">“It’s always DNS”</h2>
+<p>If a site is gone for some and works for others, think of DNS caches. If a service “can’t connect”, first see whether the name can be resolved. If DNS is slow, everything is.</p>
+<div class="remember"><p>A chain of servers, each responsible for one part, and caches everywhere. TTL decides how quickly changes arrive.</p></div>
+<quick-check><p>You changed the address of your site an hour ago. Some visitors still land on the old server. Why?</p><ul><li>They have to clear their cookies</li><li right>Resolvers and devices still keep the old answer until its TTL ends</li><li>The change was not saved</li></ul><div>Wait for the TTL and keep the old server alive that long. Next time, lower the TTL the day before.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.cloudflare.com/learning/dns/what-is-dns/">Cloudflare Learning: What is DNS?</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1034">RFC 1034: Domain names, concepts and facilities</a></li><li><a href="https://messwithdns.net/">Julia Evans: Mess with DNS, a playground</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../udp-and-quic/"><small>Back</small>UDP and QUIC</a><a class="next-link on" href="../http/"><small>Next</small>HTTP</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

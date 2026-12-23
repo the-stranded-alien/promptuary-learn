@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The terminal · Learn</title>
+<meta name="description" content="The terminal is a text window where you type a command and read the answer. It looks old. It is still the fastest way to do many things, and the only way on…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="The terminal · Promptuary Learn">
+<meta property="og:description" content="The terminal is a text window where you type a command and read the answer. It looks old. It is still the fastest way to do many things, and the only way on…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/terminal/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/terminal/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The terminal","description":"The terminal is a text window where you type a command and read the answer. It looks old. It is still the fastest way to do many things, and the only way on most servers.","url":"https://learn.promptuary.in/terminal/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT11M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="terminal">
+<p class="facts" data-still><span>The developer’s tools</span><span>Beginner</span><span>11 min</span></p>
+<h1>The terminal</h1>
+<p class="lead">The terminal is a text window where you type a command and read the answer. It looks old. It is still the fastest way to do many things, and the only way on most servers.</p>
+<h2 id="moving-around">Moving around</h2>
+<p>Files live in folders, and folders in folders. You are always <em>in</em> one of them.</p>
+<figure class="example"><figcaption><b>The first ten commands</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The first ten commands">pwd                    <span class="m"> # where am I?</span>
+ls -la                 <span class="m"> # what is here? -a shows hidden files too</span>
+cd projects/shop       <span class="m"> # go there. cd .. goes up, cd ~ goes home</span>
+mkdir -p src/lib       <span class="m"> # make folders</span>
+cp a.txt b.txt         <span class="m"> # copy</span>
+mv b.txt src/          <span class="m"> # move, or rename</span>
+rm old.txt             <span class="m"> # delete. There is no bin to restore it from</span>
+cat notes.txt          <span class="m"> # show a file</span>
+less big.log           <span class="m"> # look through a long file. q leaves</span>
+man ls                 <span class="m"> # the manual. Or: ls --help</span></pre></figure>
+<p>A <strong>path</strong> that starts with <code>/</code> is absolute: it means the same everywhere. <code>src/lib</code> is relative to where you are. <code>.</code> is here, <code>..</code> is one up, <code>~</code> is your home.</p>
+<h2 id="the-parts-of-a-command">The parts of a command</h2>
+<p><code>grep -i --count error app.log</code> has a program (<code>grep</code>), options (<code>-i</code>, <code>--count</code>) and arguments (<code>error</code>, <code>app.log</code>). The shell splits at spaces, so a name with a space needs quotes: <code>cat &quot;my file.txt&quot;</code>.</p>
+<h2 id="pipes-the-big-idea">Pipes: the big idea</h2>
+<p>Each program reads text and writes text. The sign <code>|</code> connects the output of one to the input of the next. Small tools become a big one.</p>
+<figure class="example"><figcaption><b>The ten most frequent addresses in a log</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The ten most frequent addresses in a log">cut -d<span class="s">&#39; &#39;</span> -f1 access.log | sort | uniq -c | sort -rn | head -<span class="n">10</span></pre></figure>
+<p>Take the first column, sort it, count equal neighbours, sort by count, show ten. Nobody had to write a “top addresses” program.</p>
+<step-diagram name="pipes" heading="Small programs, connected"><noscript><p><b>Small programs, connected</b></p><ol><li>A log file. Question: which missing pages are asked for most?</li><li><code>grep</code> lets only lines with 404 through.</li><li>The <b>pipe</b> <code>|</code> hands the output of one to the next as its input.</li><li><code>uniq</code> counts neighbours that are equal. That's why <code>sort</code> came first.</li><li>All run at the same time, each doing one small job. That's the idea of the shell.</li></ol></noscript></step-diagram>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Sign</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a | b</code></td>
+<td>the output of a goes into b</td>
+</tr>
+<tr>
+<td><code>a &gt; f</code></td>
+<td>write the output to file f, replacing it</td>
+</tr>
+<tr>
+<td><code>a &gt;&gt; f</code></td>
+<td>add to the end of f</td>
+</tr>
+<tr>
+<td><code>a 2&gt; f</code></td>
+<td>write only the errors to f</td>
+</tr>
+<tr>
+<td><code>a &amp;&amp; b</code></td>
+<td>run b only if a worked</td>
+</tr>
+<tr>
+<td><code>a &amp;</code></td>
+<td>run a in the background</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="finding-things">Finding things</h2>
+<figure class="example"><figcaption><b>Terminal</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Terminal">grep -rn <span class="s">&#34;TODO&#34;</span> src/           <span class="m"> # in the text of files. rg does the same, faster</span>
+find . -name <span class="s">&#34;*.log&#34;</span> -size +10M<span class="m"> # by name and size</span>
+which python3                  <span class="m"> # where does this command live?</span>
+history | grep docker          <span class="m"> # what did I type last week? Ctrl+R searches as you type</span></pre></figure>
+<h2 id="exit-codes-and-variables">Exit codes and variables</h2>
+<p>Every program ends with a number: 0 means it worked, anything else means it didn’t. <code>echo $?</code> shows the last one. Build systems, <code>&amp;&amp;</code> and schedulers rely on it.</p>
+<p><strong>Environment variables</strong> are settings that programs inherit: <code>export API_URL=https://…</code>. <code>PATH</code> is the list of folders where the shell looks for commands. When a command is “not found” though you installed it, <code>PATH</code> is the usual reason.</p>
+<h2 id="careful">Careful</h2>
+<ul>
+<li><code>rm -rf</code> deletes a folder and everything in it, without asking. Read the line again before you press Enter.</li>
+<li>Don’t paste commands from a website that you don’t understand, above all when they start with <code>sudo</code>, which runs them with full power.</li>
+</ul>
+<div class="remember"><p>Commands are small programs that read and write text. The pipe connects them. Exit code 0 means success.</p></div>
+<quick-check><p>What does <code>cat app.log | grep ERROR | wc -l</code> tell you?</p><ul><li right>How many lines of the log contain ERROR</li><li>The first line with an ERROR</li><li>The size of the log</li></ul><div><code>grep</code> keeps the matching lines and <code>wc -l</code> counts lines.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://missing.csail.mit.edu/2020/course-shell/">MIT Missing Semester: The shell</a></li><li><a href="https://github.com/jlevy/the-art-of-command-line">The Art of Command Line</a></li><li><a href="https://explainshell.com/">explainshell: paste a command, see its parts</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../thinking-in-steps/"><small>Back</small>From problem to program</a><a class="next-link on" href="../shell-scripts/"><small>Next</small>Shell scripts</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

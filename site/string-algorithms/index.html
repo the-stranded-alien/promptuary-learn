@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Searching in text · Learn</title>
+<meta name="description" content="Finding a word in a text looks easy. Doing it over gigabytes, or for thousands of words at once, needs better ideas.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Searching in text · Promptuary Learn">
+<meta property="og:description" content="Finding a word in a text looks easy. Doing it over gigabytes, or for thousands of words at once, needs better ideas.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/string-algorithms/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/string-algorithms/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Searching in text","description":"Finding a word in a text looks easy. Doing it over gigabytes, or for thousands of words at once, needs better ideas.","url":"https://learn.promptuary.in/string-algorithms/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="string-algorithms">
+<p class="facts" data-still><span>Algorithms</span><span>Advanced</span><span>8 min</span></p>
+<h1>Searching in text</h1>
+<p class="lead">Finding a word in a text looks easy. Doing it over gigabytes, or for thousands of words at once, needs better ideas.</p>
+<h2 id="the-simple-way-and-its-weakness">The simple way and its weakness</h2>
+<p>Try every position. Usually quick, because most positions fail at the first letter. But searching <code>aaaab</code> in a long row of <code>a</code> compares nearly everything: <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>⋅</mo><mi>m</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</p>
+<h2 id="rolling-hash-rabin-karp">Rolling hash: Rabin–Karp</h2>
+<p>Compare fingerprints instead of texts. When the window moves by one letter, the fingerprint can be <em>updated</em> rather than calculated again.</p>
+<figure class="example"><figcaption><b>Rabin–Karp</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Rabin–Karp"><span class="k">def</span> find_all(text, word, base=<span class="n">257</span>, mod=<span class="n">2</span>**<span class="n">61</span> - <span class="n">1</span>):
+    m, target, h = len(word), <span class="n">0</span>, <span class="n">0</span>
+    top = pow(base, m - <span class="n">1</span>, mod)
+    <span class="k">for</span> a, b <span class="k">in</span> zip(word, text): target, h = (target * base + ord(a)) % mod, (h * base + ord(b)) % mod
+    found = []
+    <span class="k">for</span> i <span class="k">in</span> range(len(text) - m + <span class="n">1</span>):
+        <span class="k">if</span> h == target <span class="k">and</span> text[i:i + m] == word: found.append(i)   <span class="m"># check, in case of a collision</span>
+        <span class="k">if</span> i + m &#60; len(text):
+            h = ((h - ord(text[i]) * top) * base + ord(text[i + m])) % mod
+    <span class="k">return</span> found
+
+print(find_all(<span class="s">&#34;abracadabra&#34;</span>, <span class="s">&#34;abra&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Rabin–Karp">[0, 7]</pre></figure>
+<p>Rolling hashes do more than find words. <code>rsync</code> and backup tools use them to cut files into pieces at places decided by the <em>content</em>. If you insert one byte at the start, only the first piece changes, not all of them.</p>
+<h2 id="never-go-back-kmp">Never go back: KMP</h2>
+<p>Knuth, Morris and Pratt noticed: after a partial match, you already know the letters you have just read. A small table says how far the word matches <em>itself</em>, so the text pointer never moves back. The cost is always <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</p>
+<figure class="example"><figcaption><b>KMP</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: KMP"><span class="k">def</span> kmp(text, word):
+    fall, k = [<span class="n">0</span>] * len(word), <span class="n">0</span>
+    <span class="k">for</span> i <span class="k">in</span> range(<span class="n">1</span>, len(word)):
+        <span class="k">while</span> k <span class="k">and</span> word[i] != word[k]: k = fall[k - <span class="n">1</span>]
+        k += word[i] == word[k]; fall[i] = k
+    k, found = <span class="n">0</span>, []
+    <span class="k">for</span> i, ch <span class="k">in</span> enumerate(text):
+        <span class="k">while</span> k <span class="k">and</span> ch != word[k]: k = fall[k - <span class="n">1</span>]
+        k += ch == word[k]
+        <span class="k">if</span> k == len(word): found.append(i - k + <span class="n">1</span>); k = fall[k - <span class="n">1</span>]
+    <span class="k">return</span> fall, found
+
+print(kmp(<span class="s">&#34;ababcababab&#34;</span>, <span class="s">&#34;abab&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: KMP">([0, 0, 1, 2], [0, 5, 7])</pre></figure>
+<p>In practice, <code>grep</code> is even faster: <strong>Boyer–Moore</strong> compares from the <em>end</em> of the word and often jumps by its whole length.</p>
+<h2 id="many-words-at-once">Many words at once</h2>
+<p><strong>Aho–Corasick</strong> is a <a href="../tries-and-union-find/">trie</a> of all words with fallback links as in KMP. One pass finds them all. Virus scanners and content filters work like this.</p>
+<h2 id="search-the-same-text-many-times">Search the same text many times</h2>
+<p>Prepare the <em>text</em>: a <strong>suffix array</strong> lists all endings of the text in sorted order, so any piece is found by binary search. For documents, an <strong>inverted index</strong> maps each word to the documents that contain it. That is how <a href="../search-engines/">search engines</a> work.</p>
+<h2 id="regular-expressions-can-explode">Regular expressions can explode</h2>
+<p>Many engines try possibilities by backtracking. Some patterns need exponential time on unlucky input: <code>(a+)+$</code> on a long row of <code>a</code> followed by <code>b</code>. Attackers use this to freeze servers. It is called <strong>ReDoS</strong>. Engines such as RE2 (used by Go) and Rust’s <code>regex</code> guarantee linear time. Don’t run patterns from users on the others.</p>
+<div class="remember"><p>Compare fingerprints, never re-read letters, or prepare the text. And treat regular expressions on foreign input with care.</p></div>
+<quick-check><p>Why do backup tools cut files by a rolling hash and not every 4 MB?</p><ul><li>It makes the pieces smaller</li><li right>Inserting something early in the file moves only one boundary, so the other pieces stay the same</li><li>Hashes compress the data</li></ul><div>With fixed sizes, one new byte moves every later boundary and every piece looks new.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://swtch.com/~rsc/regexp/regexp1.html">Russ Cox: Regular expression matching can be simple and fast</a></li><li><a href="https://owasp.org/www-community/attacks/Regular_expression_Denial_of_Service_-_ReDoS">OWASP: Regular expression denial of service</a></li><li><a href="https://cp-algorithms.com/string/prefix-function.html">CP-Algorithms: Prefix function, KMP</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../graph-algorithms/"><small>Back</small>Graph algorithms</a><a class="next-link on" href="../bit-tricks/"><small>Next</small>Working with bits</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

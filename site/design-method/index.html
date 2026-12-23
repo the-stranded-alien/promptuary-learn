@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to approach a system design · Learn</title>
+<meta name="description" content="“Design Twitter.” There is no right answer, only well-founded ones. This method keeps you from drawing boxes before you know what they are for. It works in…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="How to approach a system design · Promptuary Learn">
+<meta property="og:description" content="“Design Twitter.” There is no right answer, only well-founded ones. This method keeps you from drawing boxes before you know what they are for. It works in…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/design-method/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/design-method/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"How to approach a system design","description":"“Design Twitter.” There is no right answer, only well-founded ones. This method keeps you from drawing boxes before you know what they are for. It works in interviews and at work.","url":"https://learn.promptuary.in/design-method/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="design-method">
+<p class="facts" data-still><span>System design: the building blocks</span><span>Intermediate</span><span>7 min</span></p>
+<h1>How to approach a system design</h1>
+<p class="lead">“Design Twitter.” There is no right answer, only well-founded ones. This method keeps you from drawing boxes before you know what they are for. It works in interviews and at work.</p>
+<h2 id="the-path">The path</h2>
+<step-diagram name="design-steps" heading="From question to design"><noscript><p><b>From question to design</b></p><ol><li>Three functions, the rest is out of scope. How fast, how strict, how many?</li><li>A minute of arithmetic: does it fit on one machine?</li><li>The calls show whether you've understood the task.</li><li>From the questions follows the database.</li><li>The smallest thing that does everything. Go through it with your finger.</li><li>What breaks first? Solve this one, then the next.</li><li>And what happens when each of these boxes disappears?</li></ol></noscript></step-diagram>
+<p><strong>1. Requirements (5 min).</strong> <em>What</em> should it do? Three core functions, the rest out of scope. <em>How</em> should it be? How many users, how fresh, how strict, how available? Read more or write more?</p>
+<p><strong>2. Arithmetic (3 min),</strong> only as much as decides something. Does it fit on one machine? Is it a storage problem or a traffic problem? See <a href="../estimation/">Estimating</a>.</p>
+<p><strong>3. Interface (3 min).</strong> Four or five calls. They show whether you’ve understood the task.</p>
+<p><strong>4. Data (5 min).</strong> Which things, what relations, <em>which questions are asked of them</em>? From this follows the database, not the other way round.</p>
+<p><strong>5. The simple design (10 min).</strong> The smallest thing that fulfils the functions. Go through every function with a finger on the drawing.</p>
+<p><strong>6. Where does it break? (15 min).</strong> At ten times, at a hundred times the load: <em>what’s the first bottleneck?</em> Solve that one, then look for the next. Go deep in two or three places.</p>
+<p><strong>7. What if…? (5 min).</strong> A part fails, a region fails, a message comes twice, someone abuses it.</p>
+<h2 id="always-start-small">Always start small</h2>
+<figure class="example"><figcaption><b>Text</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Text">Client → Load balancer → Application → PostgreSQL
+                              ↓
+                       Object storage</pre></figure>
+<p>This carries more than most people think. Add a box only for a <em>reason you can say aloud</em>: “reads are 100 times the writes and may be a minute old, so a cache”.</p>
+<h2 id="what-good-looks-like">What good looks like</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Weak</th>
+<th>Strong</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“We take Kafka.”</td>
+<td>“The ten receivers shouldn’t slow down the order, and two need the history. So a log.”</td>
+</tr>
+<tr>
+<td>A list of technologies</td>
+<td>Requirements, then trade, then choice</td>
+</tr>
+<tr>
+<td>Everything strictly consistent</td>
+<td>“Stock strict at checkout, may be stale on the list”</td>
+</tr>
+<tr>
+<td>Silence while thinking</td>
+<td>thinks aloud, asks, checks</td>
+</tr>
+<tr>
+<td>Never says “I don’t know”</td>
+<td>“I’d measure that. My guess is…”</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="in-an-interview">In an interview</h2>
+<p>It’s a conversation. The interviewer gives hints; take them up. Manage the time yourself. If you’re stuck, go back to the requirements. And at higher levels, you’re expected to <em>steer</em>: which hard part is worth a look, and why.</p>
+<h2 id="at-work">At work</h2>
+<p>The same method, but with real numbers, a <a href="../writing-docs/">design document</a>, and the question of what already exists. And add: who runs it, what does it cost, how do we get from today to there?</p>
+<div class="remember"><p>Requirements, numbers, interface, data, simple design, bottlenecks, failures. Every box needs a reason.</p></div>
+<quick-check><p>What comes before choosing the database?</p><ul><li>Choosing the programming language</li><li right>Knowing which questions will be asked of the data, how much, and how strict they must be</li><li>Drawing the load balancer</li></ul><div>The access pattern decides. Whoever starts with the product adapts the problem to the tool.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction">Hello Interview: System design in a hurry</a></li><li><a href="https://github.com/donnemartin/system-design-primer">The System Design Primer</a></li><li><a href="https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/">Designing Data-Intensive Applications, 2nd edition</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../evolving-systems/"><small>Back</small>Rebuilding a system while it runs</a><a class="next-link on" href="../estimation/"><small>Next</small>Estimating</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

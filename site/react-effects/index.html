@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Effects, refs and your own hooks · Learn</title>
+<meta name="description" content="A component draws. Sometimes it must also touch the world outside React: a map, a timer, a connection. That is what effects are for, and only that.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Effects, refs and your own hooks · Promptuary Learn">
+<meta property="og:description" content="A component draws. Sometimes it must also touch the world outside React: a map, a timer, a connection. That is what effects are for, and only that.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/react-effects/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/react-effects/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Effects, refs and your own hooks","description":"A component draws. Sometimes it must also touch the world outside React: a map, a timer, a connection. That is what effects are for, and only that.","url":"https://learn.promptuary.in/react-effects/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT12M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="react-effects">
+<p class="facts" data-still><span>React and frameworks</span><span>Intermediate</span><span>12 min</span></p>
+<h1>Effects, refs and your own hooks</h1>
+<p class="lead">A component draws. Sometimes it must also touch the world outside React: a map, a timer, a connection. That is what effects are for, and only that.</p>
+<h2 id="useeffect-keeps-something-in-step">useEffect keeps something in step</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React"><span class="k">function</span> ChatRoom({ roomId }) {
+  useEffect(() =&#62; {
+    <span class="k">const</span> connection = connect(roomId);
+    <span class="k">return</span> () =&#62; connection.close();      <span class="m">// clean up</span>
+  }, [roomId]);                           <span class="m">// when this changes: clean up, then run again</span>
+  <span class="k">return</span> <span class="d">&#60;h1</span>&#62;Room {roomId}<span class="d">&#60;/h1</span>&#62;;
+}</pre></figure>
+<p>Read it as: <em>stay connected to this room</em>. Not as “do this once at the start”.</p>
+<step-diagram name="effect-life" heading="Draw, connect, clean up"><noscript><p><b>Draw, connect, clean up</b></p><ol><li>The component is drawn for the room &quot;tea&quot;.</li><li>Then the effect runs: connect to &quot;tea&quot;.</li><li>The user chooses &quot;milk&quot;. It's drawn again.</li><li>Before the new effect, the <b>old</b> one cleans up: close &quot;tea&quot;.</li><li>Now connect to &quot;milk&quot;. Without cleaning up, both would be open.</li></ol></noscript></step-diagram>
+<p><strong>The list at the end isn’t a choice.</strong> Everything from the component that the effect uses belongs in it. If you leave something out, the effect goes on with an old photo. The linter warns you. Believe it.</p>
+<p><strong>Cleaning up is part of it.</strong> In development, React runs every effect twice on purpose. If that breaks something, the clean-up is missing.</p>
+<h2 id="you-may-not-need-an-effect">You may not need an effect</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You want to</th>
+<th>Instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>work out something from props</td>
+<td>do it while drawing</td>
+</tr>
+<tr>
+<td>react to a click</td>
+<td>do it in the click handler</td>
+</tr>
+<tr>
+<td>reset state when an id changes</td>
+<td>give the component <code>key={id}</code></td>
+</tr>
+<tr>
+<td>load data</td>
+<td>a data library, or the server</td>
+</tr>
+<tr>
+<td>tell the parent</td>
+<td>call its function in the handler</td>
+</tr>
+</tbody>
+</table></div>
+<p>A chain of effects that set state, which starts other effects, is the most common way to an application nobody understands.</p>
+<h2 id="refs-a-drawer-without-drawing">Refs: a drawer without drawing</h2>
+<p><code>useRef</code> keeps a value that doesn’t cause a new drawing when it changes. For DOM elements, timers, or the last value.</p>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 227"><span class="k">const</span> input = useRef(<span class="k">null</span>);
+<span class="d">&#60;input</span> ref={input} <span class="d">/&#62;</span>
+<span class="d">&#60;button</span> onClick={() =&#62; input.current.focus()}&#62;Search<span class="d">&#60;/button</span>&#62;</pre></figure>
+<h2 id="your-own-hooks">Your own hooks</h2>
+<p>A function whose name starts with <code>use</code>, and that uses other hooks. It shares <em>logic</em>, not state: each caller gets its own.</p>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 228"><span class="k">function</span> useOnline() {
+  <span class="k">return</span> useSyncExternalStore(
+    (tell) =&#62; { addEventListener(<span class="s">&#34;online&#34;</span>, tell); addEventListener(<span class="s">&#34;offline&#34;</span>, tell);
+                <span class="k">return</span> () =&#62; { removeEventListener(<span class="s">&#34;online&#34;</span>, tell); removeEventListener(<span class="s">&#34;offline&#34;</span>, tell); }; },
+    () =&#62; navigator.onLine,
+  );
+}</pre></figure>
+<h2 id="the-rules-of-hooks">The rules of hooks</h2>
+<p>Call them only at the top level, never in an <code>if</code> or a loop. The reason is simple: React knows hooks only by their <strong>order</strong>.</p>
+<figure class="example"><figcaption><b>Hooks are a list with a counter</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Hooks are a list with a counter"><span class="k">const</span> slots = []; <span class="k">let</span> at = <span class="n">0</span>;
+<span class="k">const</span> useState = (first) =&#62; { <span class="k">const</span> i = at++; slots[i] ??= first; <span class="k">return</span> [slots[i], (v) =&#62; (slots[i] = v)]; };
+<span class="k">const</span> draw = (Component) =&#62; { at = <span class="n">0</span>; <span class="k">return</span> Component(); };
+
+<span class="k">function</span> Form({ withName }) {
+  <span class="k">if</span> (withName) useState(<span class="s">&#34;Ada&#34;</span>);            <span class="m">// forbidden: shifts everything behind it</span>
+  <span class="k">const</span> [age] = useState(<span class="n">36</span>);
+  <span class="k">return</span> <span class="s">`age is ${age}`</span>;
+}
+console.log(draw(() =&#62; Form({ withName: <span class="k">true</span> })));
+console.log(draw(() =&#62; Form({ withName: <span class="k">false</span> })));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Hooks are a list with a counter">age is 36
+age is Ada</pre></figure>
+<div class="remember"><p>Effects keep React in step with the outside world, and they clean up after themselves. For everything else there is a simpler way.</p></div>
+<quick-check><p>You want to show the full name, made of first and last name. What is right?</p><ul><li>An effect that sets <code>fullName</code> when one of them changes</li><li right><code>const fullName = first + &quot; &quot; + last</code> while drawing</li><li>A ref</li></ul><div>The effect would draw once with an old name and then again. Working it out is shorter and never wrong.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://react.dev/learn/you-might-not-need-an-effect">React docs: You might not need an effect</a></li><li><a href="https://react.dev/learn/reusing-logic-with-custom-hooks">React docs: Reusing logic with custom hooks</a></li><li><a href="https://overreacted.io/a-complete-guide-to-useeffect/">Dan Abramov: A complete guide to useEffect</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../react-state/"><small>Back</small>State</a><a class="next-link on" href="../data-fetching/"><small>Next</small>Data from the server</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

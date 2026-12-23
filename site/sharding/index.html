@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharding · Learn</title>
+<meta name="description" content="Replicas help with reading. But every copy still takes every write and holds all data. If that is too much for one machine, you must divide the data. It is a…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Sharding · Promptuary Learn">
+<meta property="og:description" content="Replicas help with reading. But every copy still takes every write and holds all data. If that is too much for one machine, you must divide the data. It is a…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/sharding/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/sharding/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Sharding","description":"Replicas help with reading. But every copy still takes every write and holds all data. If that is too much for one machine, you must divide the data. It is a large step, so first look at everything before it.","url":"https://learn.promptuary.in/sharding/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="sharding">
+<p class="facts" data-still><span>Inside databases, and NoSQL</span><span>Advanced</span><span>7 min</span></p>
+<h1>Sharding</h1>
+<p class="lead">Replicas help with reading. But every copy still takes every write and holds all data. If that is too much for one machine, you must divide the data. It is a large step, so first look at everything before it.</p>
+<h2 id="before-that">Before that</h2>
+<ol>
+<li>Indexes and better queries.</li>
+<li>A larger machine. A single server with 100 cores and terabytes of memory carries surprisingly far.</li>
+<li>Read replicas and a cache.</li>
+<li>Move out old data. <strong>Partitioning</strong> divides a table by month within <em>one</em> server. Old months can then be dropped in a moment.</li>
+<li>Move some areas into their own database.</li>
+</ol>
+<p>Many well-known companies ran on one main PostgreSQL or MySQL server for years.</p>
+<h2 id="dividing">Dividing</h2>
+<step-diagram name="sharding" heading="Which shard has customer 7?"><noscript><p><b>Which shard has customer 7?</b></p><ol><li>The key &quot;customer&quot; decides which machine is responsible.</li><li>Everything of customer 7 lies together. One machine answers.</li><li>Another customer's data lies elsewhere. Load and data are divided.</li><li>But &quot;all orders of today&quot; must ask <b>every</b> shard and combine.</li></ol></noscript></step-diagram>
+<div class="table"><table>
+<thead>
+<tr>
+<th>By</th>
+<th>Good</th>
+<th>Bad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Range</strong> (A–F, G–M…)</td>
+<td>range queries</td>
+<td>hot spots: all new entries land on the last shard</td>
+</tr>
+<tr>
+<td><strong>Hash</strong> of the key</td>
+<td>even</td>
+<td>no ranges</td>
+</tr>
+<tr>
+<td><strong>Directory</strong> (a table that says where)</td>
+<td>flexible, move single large customers</td>
+<td>one more thing that must always work</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>hash(key) % n</code> has a trap. With one more shard, nearly every key moves:</p>
+<figure class="example"><figcaption><b>How many keys move from 4 to 5 shards?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: How many keys move from 4 to 5 shards?"><span class="k">import</span> hashlib
+h = <span class="k">lambda</span> k: int(hashlib.md5(str(k).encode()).hexdigest(), <span class="n">16</span>)
+keys = range(<span class="n">100_000</span>)
+print(<span class="s">f&#34;modulo:            {sum(h(k) % 4 != h(k) % 5 for k in keys) / 1000:.0f}% move&#34;</span>)
+
+slots = <span class="n">1000</span>                                        <span class="m"># many small buckets, fixed forever</span>
+owner = {s: s % <span class="n">4</span> <span class="k">for</span> s <span class="k">in</span> range(slots)}
+new = {s: (<span class="n">4</span> <span class="k">if</span> s % <span class="n">5</span> == <span class="n">0</span> <span class="k">else</span> owner[s]) <span class="k">for</span> s <span class="k">in</span> range(slots)}   <span class="m"># give a fifth to the new one</span>
+print(<span class="s">f&#34;with fixed slots:  {sum(owner[h(k) % slots] != new[h(k) % slots] for k in keys) / 1000:.0f}% move&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: How many keys move from 4 to 5 shards?">modulo:            80% move
+with fixed slots:  20% move</pre></figure>
+<p>So: divide into many more <strong>slots</strong> than machines and assign slots to machines. Redis Cluster has 16,384 of them. The other method is <a href="../consistent-hashing/">consistent hashing</a>.</p>
+<h2 id="the-shard-key-decides-everything">The shard key decides everything</h2>
+<p>Most queries should need <strong>one</strong> shard. For a SaaS product, that is usually the customer (<code>tenant_id</code>): all their data lies together, with joins and transactions as before.</p>
+<p>Bad keys: the date (everything new goes to one), the country (very uneven), a status.</p>
+<p><strong>The celebrity problem:</strong> one customer is as large as a thousand others. Give them a shard of their own, or divide their key further (<code>user_7#0</code> to <code>user_7#9</code>).</p>
+<h2 id="what-you-lose">What you lose</h2>
+<ul>
+<li>Joins and transactions across shards. <a href="../outbox-and-sagas/">Sagas</a> replace them partly.</li>
+<li><code>UNIQUE</code> over everything.</li>
+<li>Growing numbers as ids. Use <a href="../unique-ids/">UUIDv7 or Snowflake</a>.</li>
+<li>Reports over all data: ask everyone and combine (<strong>scatter-gather</strong>). The slowest shard decides the time.</li>
+<li>Simple operation: twenty databases to update, back up and watch.</li>
+</ul>
+<h2 id="ready-made">Ready-made</h2>
+<p><strong>Citus</strong> for PostgreSQL, <strong>Vitess</strong> for MySQL (it comes from YouTube). Or databases that divide by themselves: <strong>CockroachDB, YugabyteDB, Spanner, TiDB</strong>. They speak SQL and give transactions over many machines, and pay with a few milliseconds at each write.</p>
+<div class="remember"><p>Shard late, and choose the key so that nearly every query stays on one shard. Use many slots, so that growing moves little.</p></div>
+<quick-check><p>You shard a chat application by the date of the message. What happens?</p><ul><li>All shards are used evenly</li><li right>Every new message goes to the same shard, which is overloaded while the others rest</li><li>Messages get lost</li></ul><div>Writes always happen “now”. Divide by chat, then each conversation lies together and the load spreads.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.notion.com/blog/sharding-postgres-at-notion">Notion: Lessons learned from sharding Postgres</a></li><li><a href="https://vitess.io/docs/reference/features/sharding/">Vitess documentation: Sharding</a></li><li><a href="https://www.figma.com/blog/how-figmas-databases-team-lived-to-tell-the-scale/">Figma: How Figma's databases team lived to tell the scale</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../replication/"><small>Back</small>Replication</a><a class="next-link on" href="../choosing-a-database/"><small>Next</small>Choosing a database</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

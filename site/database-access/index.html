@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talking to the database · Learn</title>
+<meta name="description" content="Between your code and the database lie a connection, a translation and many chances for a slow page.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Talking to the database · Promptuary Learn">
+<meta property="og:description" content="Between your code and the database lie a connection, a translation and many chances for a slow page.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/database-access/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/database-access/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Talking to the database","description":"Between your code and the database lie a connection, a translation and many chances for a slow page.","url":"https://learn.promptuary.in/database-access/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="database-access">
+<p class="facts" data-still><span>Backend</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Talking to the database</h1>
+<p class="lead">Between your code and the database lie a connection, a translation and many chances for a slow page.</p>
+<h2 id="connection-pools">Connection pools</h2>
+<p>Opening a connection costs several round trips, and in PostgreSQL a whole process. So the application keeps some open and lends them out.</p>
+<p>How large? Smaller than you think. A database with 8 cores can only do so much at once. A common starting point is <em>cores × 2 + disks</em>. If you have 20 servers with 50 connections each, that is a thousand processes for PostgreSQL. Put a pooler such as <strong>PgBouncer</strong> in between.</p>
+<p><strong>Never keep a connection while you wait for something else</strong>, such as a payment provider. Otherwise a slow partner empties your pool, and pages that have nothing to do with it stop as well.</p>
+<h2 id="three-levels-of-help">Three levels of help</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>You write</th>
+<th>Good</th>
+<th>Watch out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Driver</strong></td>
+<td>SQL</td>
+<td>full control</td>
+<td>work by hand</td>
+</tr>
+<tr>
+<td><strong>Query builder</strong></td>
+<td>functions that make SQL</td>
+<td>composable, typed</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>ORM</strong></td>
+<td>objects</td>
+<td>quick for the ordinary</td>
+<td>hides what it does</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use an ORM for reading and writing single things, and SQL for reports. Look at the SQL it produces. And learn SQL in any case.</p>
+<h2 id="n-1">N + 1</h2>
+<p>The classic. Load 100 orders (1 query), then for each its customer (100 queries).</p>
+<figure class="example"><figcaption><b>Count the queries</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Count the queries"><span class="k">import</span> sqlite3
+db = sqlite3.connect(<span class="s">&#34;:memory:&#34;</span>)
+db.executescript(<span class="m">&#34;&#34;&#34;CREATE TABLE customer(id INTEGER PRIMARY KEY, name TEXT); CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INT);&#34;&#34;&#34;</span>)
+db.executemany(<span class="s">&#34;INSERT INTO customer VALUES(?,?)&#34;</span>, [(i, <span class="s">f&#34;c{i}&#34;</span>) <span class="k">for</span> i <span class="k">in</span> range(<span class="n">100</span>)])
+db.executemany(<span class="s">&#34;INSERT INTO orders VALUES(?,?)&#34;</span>, [(i, i % <span class="n">100</span>) <span class="k">for</span> i <span class="k">in</span> range(<span class="n">100</span>)])
+sent = []; db.set_trace_callback(sent.append)
+
+<span class="k">for</span> _, cid <span class="k">in</span> db.execute(<span class="s">&#34;SELECT id, customer_id FROM orders&#34;</span>).fetchall():
+    db.execute(<span class="s">&#34;SELECT name FROM customer WHERE id = ?&#34;</span>, (cid,)).fetchone()
+print(<span class="s">&#34;one by one:&#34;</span>, len(sent)); sent.clear()
+
+db.execute(<span class="s">&#34;SELECT o.id, c.name FROM orders o JOIN customer c ON c.id = o.customer_id&#34;</span>).fetchall()
+print(<span class="s">&#34;with a join:&#34;</span>, len(sent))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Count the queries">one by one: 101
+with a join: 1</pre></figure>
+<p>At 1 ms each, 101 queries are a tenth of a second, and nobody sees it in the code: <code>order.customer.name</code> in a template is enough. Tell the ORM to load them together (<code>selectinload</code>, <code>include</code>, <code>JOIN FETCH</code>), and count the queries in your tests.</p>
+<h2 id="sql-injection">SQL injection</h2>
+<figure class="example"><figcaption><b>Never glue text into SQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Never glue text into SQL"><span class="k">import</span> sqlite3
+db = sqlite3.connect(<span class="s">&#34;:memory:&#34;</span>)
+db.executescript(<span class="s">&#34;CREATE TABLE users(name TEXT, secret TEXT); INSERT INTO users VALUES(&#39;ada&#39;,&#39;A1&#39;),(&#39;bo&#39;,&#39;B2&#39;);&#34;</span>)
+name = <span class="s">&#34;x&#39; OR &#39;1&#39;=&#39;1&#34;</span>
+print(<span class="s">&#34;glued:     &#34;</span>, db.execute(<span class="s">f&#34;SELECT * FROM users WHERE name = &#39;{name}&#39;&#34;</span>).fetchall())
+print(<span class="s">&#34;parameter: &#34;</span>, db.execute(<span class="s">&#34;SELECT * FROM users WHERE name = ?&#34;</span>, (name,)).fetchall())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Never glue text into SQL">glued:      [('ada', 'A1'), ('bo', 'B2')]
+parameter:  []</pre></figure>
+<p>With a <strong>parameter</strong>, the value travels separately and can never become part of the command. Always. Names of tables and columns can’t be parameters: choose them from a fixed list.</p>
+<h2 id="changing-the-schema">Changing the schema</h2>
+<p><strong>Migrations</strong> are numbered scripts in the repository, run once each and in order. While you deploy, old and new code run side by side, so a change needs several steps:</p>
+<ol>
+<li><strong>Expand:</strong> add the new column, empty.</li>
+<li>New code writes both, still reads the old.</li>
+<li>Fill in old rows, in small portions.</li>
+<li>New code reads the new column.</li>
+<li><strong>Contract:</strong> remove the old, some days later.</li>
+</ol>
+<step-diagram name="expand-contract" heading="Renaming a column without a break"><noscript><p><b>Renaming a column without a break</b></p><ol><li>The column <code>name</code> should be called <code>full_name</code>. Renaming directly would break the running code.</li><li><b>Step 1:</b> add the new column, empty. Nobody notices.</li><li><b>Step 2:</b> new code writes both and still reads the old.</li><li><b>Step 3:</b> copy the old rows in small portions.</li><li><b>Step 4:</b> now read the new one.</li><li><b>Step 5:</b> days later, when no old code is running any more, delete the old column.</li></ol></noscript></step-diagram>
+<p>Dangerous in one step: renaming a column, <code>NOT NULL</code> on a large table, an index without <code>CONCURRENTLY</code>. More in <a href="../database-operations/">databases in production</a>.</p>
+<div class="remember"><p>Small pools, parameters always, count your queries, and change the schema in steps that old code survives.</p></div>
+<quick-check><p>A page became slow after you showed the author’s name next to each of 200 comments. What is the first suspicion?</p><ul><li right>One query for each author</li><li>Too little memory</li><li>The names are too long</li></ul><div>The template asks for <code>comment.author.name</code> 200 times. Load all authors together.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://wiki.postgresql.org/wiki/Number_Of_Database_Connections">PostgreSQL wiki: Number of database connections</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">OWASP: SQL injection prevention cheat sheet</a></li><li><a href="https://martinfowler.com/bliki/ParallelChange.html">Martin Fowler: Parallel change</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../authorization/"><small>Back</small>What are you allowed to do?</a><a class="next-link on" href="../caching/"><small>Next</small>Caching</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

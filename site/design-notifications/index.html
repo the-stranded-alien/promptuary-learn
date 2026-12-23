@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a notification system · Learn</title>
+<meta name="description" content="“Your parcel is on its way”, by push, mail or SMS. A service that everybody in the company uses, and that must neither forget anybody nor annoy them.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design a notification system · Promptuary Learn">
+<meta property="og:description" content="“Your parcel is on its way”, by push, mail or SMS. A service that everybody in the company uses, and that must neither forget anybody nor annoy them.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/design-notifications/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/design-notifications/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design a notification system","description":"“Your parcel is on its way”, by push, mail or SMS. A service that everybody in the company uses, and that must neither forget anybody nor annoy them.","url":"https://learn.promptuary.in/design-notifications/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="design-notifications">
+<p class="facts" data-still><span>System design: worked problems</span><span>Intermediate</span><span>7 min</span></p>
+<h1>Design a notification system</h1>
+<p class="lead">“Your parcel is on its way”, by push, mail or SMS. A service that everybody in the company uses, and that must neither forget anybody nor annoy them.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Channels: push, mail, SMS, in the app.</li>
+<li>10 million per day, with campaigns of a million within minutes.</li>
+<li>Important ones (codes for login) in seconds, whatever else is going on.</li>
+<li>Users choose what they want. Nothing twice.</li>
+</ul>
+<h2 id="design">Design</h2>
+<step-diagram name="notifications" heading="One entrance, many exits"><noscript><p><b>One entrance, many exits</b></p><ol><li>A service only says <b>what</b> happened, with a key against repeats.</li><li>Here it's decided: does Ada want this? By which channel? Is it night there?</li><li>A campaign fills its own queue with a million entries …</li><li>… and the code doesn't have to queue behind it.</li><li>It goes out in a second.</li><li>The campaign follows at a speed that mail providers accept.</li></ol></noscript></step-diagram>
+<ol>
+<li><strong>API:</strong> <code>POST /notifications {user, type, data, key}</code>. Services name a <em>type</em>, not a channel.</li>
+<li><strong>Decide:</strong> preferences, quiet hours, limits, language, template.</li>
+<li>A <strong>queue per channel and priority</strong>.</li>
+<li><strong>Workers</strong> per channel send through providers (APNs, FCM, a mail and an SMS service).</li>
+<li><strong>Status</strong> comes back through webhooks: delivered, opened, address doesn’t exist.</li>
+</ol>
+<h2 id="why-separate-queues">Why separate queues?</h2>
+<figure class="example"><figcaption><b>A login code behind a campaign</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A login code behind a campaign"><span class="k">def</span> wait(ahead, per_second): <span class="k">return</span> ahead / per_second
+print(<span class="s">f&#34;one queue:       the code waits {wait(1_000_000, 2000) / 60:.0f} minutes behind the campaign&#34;</span>)
+print(<span class="s">f&#34;its own queue:   {wait(20, 200):.1f} seconds&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A login code behind a campaign">one queue:       the code waits 8 minutes behind the campaign
+its own queue:   0.1 seconds</pre></figure>
+<p>And if the SMS provider is down, mail goes on.</p>
+<h2 id="not-twice">Not twice</h2>
+<ul>
+<li>The caller sends a key: <code>order-42-shipped</code>. Unique in the table of notifications.</li>
+<li>The worker notes “sending” <em>before</em> and “sent” <em>after</em>. If it crashes in between, nobody knows. For a parcel, send again: rather twice than not at all. For a campaign: rather not. Decide per type.</li>
+<li>Providers often accept a key of their own.</li>
+</ul>
+<h2 id="not-too-much">Not too much</h2>
+<ul>
+<li><strong>Bundle:</strong> “Ada and 5 others like your picture” instead of six messages. Wait a minute and collect.</li>
+<li>An upper limit per person and day, except for important ones.</li>
+<li>Quiet hours in <em>their</em> time zone.</li>
+<li>Unsubscribing with one click. For bulk mail, Gmail and Yahoo require it.</li>
+<li>If somebody has read it in the app, the mail is no longer needed. So wait a little, then check again.</li>
+</ul>
+<h2 id="campaigns">Campaigns</h2>
+<p>A million receivers in portions of 1,000 as jobs, with an adjustable speed. Mail providers slow down new senders, so warm up new addresses. And a <strong>stop button</strong> that takes effect at once, including for everything already in the queue: the worker asks right before sending whether the campaign still runs.</p>
+<h2 id="clean-up">Clean up</h2>
+<p>If APNs says “this device doesn’t exist any more”, delete the token. Anyone who keeps mailing dead addresses ends up in spam.</p>
+<div class="remember"><p>Services report types, one place decides, each channel and priority has its own queue, and keys prevent repeats.</p></div>
+<quick-check><p>Why ask for the user’s preferences only just before sending, rather than at the entrance?</p><ul><li>It’s faster</li><li right>Something may have changed while the message waited, for example an unsubscribe</li><li>The queue needs it</li></ul><div>Checking at both places is best: at the entrance, to save work, and right before sending, to be correct.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://bytebytego.com/">System Design Interview, vol. 1, Alex Xu: notification system</a></li><li><a href="https://support.google.com/a/answer/81126">Google: Email sender guidelines</a></li><li><a href="https://firebase.google.com/docs/cloud-messaging/fcm-architecture">Firebase Cloud Messaging: Architectural overview</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../design-chat/"><small>Back</small>Design a chat</a><a class="next-link on" href="../design-video/"><small>Next</small>Design a video platform</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

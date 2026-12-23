@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a job scheduler · Learn</title>
+<meta name="description" content="“Run this in ten seconds, that every minute, and that after those two.” Every larger program needs it, and it combines a heap, threads and time.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design a job scheduler · Promptuary Learn">
+<meta property="og:description" content="“Run this in ten seconds, that every minute, and that after those two.” Every larger program needs it, and it combines a heap, threads and time.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/lld-task-scheduler/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/lld-task-scheduler/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design a job scheduler","description":"“Run this in ten seconds, that every minute, and that after those two.” Every larger program needs it, and it combines a heap, threads and time.","url":"https://learn.promptuary.in/lld-task-scheduler/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT10M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="lld-task-scheduler">
+<p class="facts" data-still><span>Low-level design: worked problems</span><span>Advanced</span><span>10 min</span></p>
+<h1>Design a job scheduler</h1>
+<p class="lead">“Run this in ten seconds, that every minute, and that after those two.” Every larger program needs it, and it combines a heap, threads and time.</p>
+<h2 id="the-questions">The questions</h2>
+<ul>
+<li>Once, repeated, with dependencies? <em>Once and repeated. Dependencies as an extension.</em></li>
+<li>What if a job fails? <em>Try again with pauses.</em></li>
+<li>What if a job takes longer than its interval? <em>Don’t start it twice at the same time.</em></li>
+</ul>
+<h2 id="the-idea">The idea</h2>
+<p>Don’t check all jobs every second. A <strong>heap</strong> keeps the next one on top. A thread sleeps until exactly then, or until an earlier one comes in.</p>
+<step-diagram name="scheduler" heading="Sleep until the next one"><noscript><p><b>Sleep until the next one</b></p><ol><li>The thread looks only at the top of the heap, and sleeps until exactly then.</li><li>A new job comes in, and it's <b>earlier</b>.</li><li>So the thread is woken and calculates its sleep anew.</li><li>At 12:02, it hands the job to a worker and looks at the top again.</li><li>Repeated jobs go back in with their next time.</li></ol></noscript></step-diagram>
+<h2 id="the-code">The code</h2>
+<p>To be able to test it, the core has no thread and no clock. Someone tells it what time it is.</p>
+<figure class="example"><figcaption><b>The core, testable</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The core, testable"><span class="k">import</span> heapq, itertools
+
+<span class="k">class</span> Scheduler:
+    <span class="k">def</span> __init__(self): self.heap, self.ids, self.cancelled = [], itertools.count(), set()
+
+    <span class="k">def</span> add(self, fn, at, every=<span class="k">None</span>, retries=<span class="n">3</span>):
+        id_ = next(self.ids)
+        heapq.heappush(self.heap, (at, id_, fn, every, retries, <span class="n">0</span>))
+        <span class="k">return</span> id_
+    <span class="k">def</span> cancel(self, id_): self.cancelled.add(id_)                       <span class="m"># removed when its turn comes</span>
+    <span class="k">def</span> next_time(self): <span class="k">return</span> self.heap[<span class="n">0</span>][<span class="n">0</span>] <span class="k">if</span> self.heap <span class="k">else</span> <span class="k">None</span>
+
+    <span class="k">def</span> run_due(self, now):
+        <span class="k">while</span> self.heap <span class="k">and</span> self.heap[<span class="n">0</span>][<span class="n">0</span>] &#60;= now:
+            at, id_, fn, every, retries, tried = heapq.heappop(self.heap)
+            <span class="k">if</span> id_ <span class="k">in</span> self.cancelled: self.cancelled.discard(id_); <span class="k">continue</span>
+            <span class="k">try</span>: fn()
+            <span class="k">except</span> Exception <span class="k">as</span> e:
+                <span class="k">if</span> tried &#60; retries:
+                    heapq.heappush(self.heap, (now + <span class="n">2</span> ** tried, id_, fn, every, retries, tried + <span class="n">1</span>)); <span class="k">continue</span>
+                print(<span class="s">f&#34;  {now:&#62;3}s gave up: {e}&#34;</span>)
+            <span class="k">if</span> every:
+                missed = max(<span class="n">0</span>, (now - at) // every)
+                heapq.heappush(self.heap, (at + (missed + <span class="n">1</span>) * every, id_, fn, every, retries, <span class="n">0</span>))    <span class="m"># on the beat, don&#39;t catch up</span>
+
+s, log, now = Scheduler(), [], <span class="n">0</span>
+note = <span class="k">lambda</span> text: <span class="k">lambda</span>: log.append(<span class="s">f&#34;{now}s {text}&#34;</span>)
+s.add(note(<span class="s">&#34;once&#34;</span>), at=<span class="n">5</span>); tick = s.add(note(<span class="s">&#34;tick&#34;</span>), at=<span class="n">0</span>, every=<span class="n">10</span>)
+attempts = iter([<span class="n">1</span>, <span class="n">1</span>, <span class="n">0</span>])
+<span class="k">def</span> shaky():
+    <span class="k">if</span> next(attempts): <span class="k">raise</span> RuntimeError(<span class="s">&#34;no network&#34;</span>)
+    log.append(<span class="s">f&#34;{now}s shaky worked&#34;</span>)
+s.add(shaky, at=<span class="n">3</span>)
+<span class="k">while</span> (t := s.next_time()) <span class="k">is</span> <span class="k">not</span> <span class="k">None</span> <span class="k">and</span> t &#60;= <span class="n">30</span>: now = t; s.run_due(now)
+s.cancel(tick); now = <span class="n">40</span>; s.run_due(now)
+print(log)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The core, testable">['0s tick', '5s once', '6s shaky worked', '10s tick', '20s tick', '30s tick']</pre></figure>
+<p>The shaky job failed at 3 s, tried again after 1 s, then after 2 s, and succeeded at 6 s.</p>
+<h2 id="around-it-threads">Around it: threads</h2>
+<figure class="example"><figcaption><b>Wake up at the right moment</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Wake up at the right moment"><span class="k">import</span> heapq, threading, time
+<span class="k">class</span> Timer:
+    <span class="k">def</span> __init__(self): self.heap, self.cv, self.n = [], threading.Condition(), <span class="n">0</span>; threading.Thread(target=self._loop, daemon=<span class="k">True</span>).start()
+    <span class="k">def</span> after(self, seconds, fn):
+        <span class="k">with</span> self.cv: self.n += <span class="n">1</span>; heapq.heappush(self.heap, (time.monotonic() + seconds, self.n, fn)); self.cv.notify()
+    <span class="k">def</span> _loop(self):
+        <span class="k">while</span> <span class="k">True</span>:
+            <span class="k">with</span> self.cv:
+                <span class="k">while</span> <span class="k">not</span> self.heap <span class="k">or</span> self.heap[<span class="n">0</span>][<span class="n">0</span>] &#62; time.monotonic():
+                    self.cv.wait(self.heap[<span class="n">0</span>][<span class="n">0</span>] - time.monotonic() <span class="k">if</span> self.heap <span class="k">else</span> <span class="k">None</span>)
+                _, _, fn = heapq.heappop(self.heap)
+            fn()                                                   <span class="m"># outside the lock; in real life: to a pool</span>
+out, done = [], threading.Event()
+t = Timer(); t.after(<span class="n">0.06</span>, <span class="k">lambda</span>: (out.append(<span class="s">&#34;late&#34;</span>), done.set())); t.after(<span class="n">0.02</span>, <span class="k">lambda</span>: out.append(<span class="s">&#34;early&#34;</span>))
+done.wait(<span class="n">2</span>); print(out)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Wake up at the right moment">['early', 'late']</pre></figure>
+<p><code>notify</code> wakes the thread if a new, earlier job comes in. <code>time.monotonic()</code> never jumps back. The normal clock can.</p>
+<h2 id="dependencies">Dependencies</h2>
+<p>“After A and B” is a <a href="../graph-algorithms/">topological order</a>: count the open predecessors, and start what reaches zero. That’s how build tools and Airflow work.</p>
+<h2 id="on-several-servers">On several servers</h2>
+<p>Now each job should run on <em>one</em> of them. A table with <code>run_at</code> and <code>FOR UPDATE SKIP LOCKED</code>, as in <a href="../background-jobs/">background jobs</a>, goes a long way. The large version is in <a href="../design-job-scheduler/">Design a job scheduler</a>.</p>
+<div class="remember"><p>A heap with the next one on top, sleep until then, time from outside, and don’t catch up on missed beats without thinking.</p></div>
+<quick-check><p>The computer slept for an hour. A job “every minute” is due. What should usually happen?</p><ul><li>Run it 60 times</li><li right>Run it once, then continue on the beat</li><li>Never again</li></ul><div>Catching up 60 times seldom helps and often hurts. But ask: for a billing job, the answer can be different.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.python.org/3/library/sched.html">Python docs: sched, event scheduler</a></li><li><a href="https://leetcode.com/problems/task-scheduler/">LeetCode 621: Task scheduler</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../lld-file-system/"><small>Back</small>Design an in-memory file system</a><a class="next-link on" href="../what-is-cloud/"><small>Next</small>What the cloud is</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

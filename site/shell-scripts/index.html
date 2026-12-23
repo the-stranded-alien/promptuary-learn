@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shell scripts · Learn</title>
+<meta name="description" content="A shell script is a file of commands. It is the right tool for gluing programs together, and the wrong one for anything with real logic.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Shell scripts · Promptuary Learn">
+<meta property="og:description" content="A shell script is a file of commands. It is the right tool for gluing programs together, and the wrong one for anything with real logic.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/shell-scripts/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/shell-scripts/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Shell scripts","description":"A shell script is a file of commands. It is the right tool for gluing programs together, and the wrong one for anything with real logic.","url":"https://learn.promptuary.in/shell-scripts/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="shell-scripts">
+<p class="facts" data-still><span>The developer’s tools</span><span>Beginner</span><span>8 min</span></p>
+<h1>Shell scripts</h1>
+<p class="lead">A shell script is a file of commands. It is the right tool for gluing programs together, and the wrong one for anything with real logic.</p>
+<h2 id="a-careful-script">A careful script</h2>
+<figure class="example"><figcaption><b>backup.sh</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: backup.sh"><span class="m">#!/usr/bin/env bash</span>
+<span class="k">set</span> -euo pipefail                      <span class="m"> # stop at the first problem</span>
+
+source_dir=<span class="s">&#34;${1:?usage: backup.sh FOLDER}&#34;</span>
+target=<span class="s">&#34;backup-$(date +%Y-%m-%d).tar.gz&#34;</span>
+
+<span class="k">if</span> [[ ! -d <span class="s">&#34;$source_dir&#34;</span> ]]; <span class="k">then</span>
+  echo <span class="s">&#34;No such folder: $source_dir&#34;</span> &#62;&#38;<span class="n">2</span>
+  <span class="k">exit</span> <span class="n">1</span>
+<span class="k">fi</span>
+
+tar -czf <span class="s">&#34;$target&#34;</span> <span class="s">&#34;$source_dir&#34;</span>
+echo <span class="s">&#34;Wrote $target ($(du -h &#34;</span>$target<span class="s">&#34; | cut -f1))&#34;</span>
+
+<span class="k">for</span> old <span class="k">in</span> $(ls -t backup-*.tar.gz | tail -n +<span class="n">8</span>); <span class="k">do</span>
+  rm -- <span class="s">&#34;$old&#34;</span>                         <span class="m"> # keep the newest seven</span>
+<span class="k">done</span></pre></figure>
+<p>Make it executable with <code>chmod +x backup.sh</code> and run <code>./backup.sh photos</code>.</p>
+<p>The line <code>set -euo pipefail</code> matters most. Without it, a script carries on after an error:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Stops when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-e</code></td>
+<td>a command fails</td>
+</tr>
+<tr>
+<td><code>-u</code></td>
+<td>a variable isn’t set, so <code>rm -rf &quot;$FOLDER/&quot;</code> can’t become <code>rm -rf /</code></td>
+</tr>
+<tr>
+<td><code>-o pipefail</code></td>
+<td>any part of a pipe fails, not only the last</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="quote-your-variables">Quote your variables</h2>
+<p><code>rm $file</code> with a file called <code>my notes.txt</code> tries to delete <code>my</code> and <code>notes.txt</code>. <code>rm &quot;$file&quot;</code> does what you mean. When in doubt, quote. The tool <a href="https://www.shellcheck.net/">ShellCheck</a> finds these mistakes for you.</p>
+<h2 id="common-shapes">Common shapes</h2>
+<figure class="example"><figcaption><b>Terminal</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Terminal">name=<span class="s">&#34;${NAME:-guest}&#34;</span>                  <span class="m"> # a default when NAME isn&#39;t set</span>
+today=$(date +%F)                      <span class="m"> # the output of a command as a value</span>
+<span class="k">while</span> read -r line; <span class="k">do</span> echo <span class="s">&#34;&#62; $line&#34;</span>; <span class="k">done</span> &#60; input.txt
+trap <span class="s">&#39;rm -f &#34;$tmp&#34;&#39;</span> EXIT               <span class="m"> # clean up, whatever happens</span></pre></figure>
+<h2 id="running-things-on-a-schedule">Running things on a schedule</h2>
+<p><code>cron</code> starts commands at fixed times. Five fields: minute, hour, day of month, month, day of week.</p>
+<figure class="example"><figcaption><b>crontab -e</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: crontab -e">0 3 * * *   /home/ada/backup.sh /srv/data &#62;&#62; /var/log/backup.log 2&#62;&#38;1</pre></figure>
+<p>That is every day at three in the morning. Cron jobs run with almost no environment, so use full paths and write the output somewhere. A job that fails silently is worse than no job.</p>
+<h2 id="when-to-stop">When to stop</h2>
+<p>Move to Python or another language when you need lists of things with several fields, arithmetic beyond counting, JSON, tests, or more than about a hundred lines.</p>
+<div class="remember"><p>Start scripts with <code>set -euo pipefail</code>, quote every variable, and change language when the logic grows.</p></div>
+<quick-check><p>A script runs <code>cd /tmp/build</code> and then <code>rm -rf *</code>. The folder doesn’t exist. What happens without <code>set -e</code>?</p><ul><li>Nothing, the script stops</li><li right>It deletes everything in the folder you were in</li><li>It creates the folder</li></ul><div><code>cd</code> fails, the script goes on, and <code>rm -rf *</code> runs where you started. <code>set -e</code> or <code>cd /tmp/build &amp;&amp; rm -rf *</code> prevents it.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.gnu.org/software/bash/manual/bash.html">Bash reference manual</a></li><li><a href="https://google.github.io/styleguide/shellguide.html">Google Shell Style Guide</a></li><li><a href="https://missing.csail.mit.edu/2020/shell-tools/">MIT Missing Semester: Shell tools and scripting</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../terminal/"><small>Back</small>The terminal</a><a class="next-link on" href="../git-basics/"><small>Next</small>Git: saving your work</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

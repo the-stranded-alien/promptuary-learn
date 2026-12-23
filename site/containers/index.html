@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Containers · Learn</title>
+<meta name="description" content="“It works on my machine” was the most expensive sentence in software. A container packs your program with everything it needs. Then it runs the same…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Containers · Promptuary Learn">
+<meta property="og:description" content="“It works on my machine” was the most expensive sentence in software. A container packs your program with everything it needs. Then it runs the same…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/containers/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/containers/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Containers","description":"“It works on my machine” was the most expensive sentence in software. A container packs your program with everything it needs. Then it runs the same everywhere.","url":"https://learn.promptuary.in/containers/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT10M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="containers">
+<p class="facts" data-still><span>DevOps and reliability</span><span>Beginner</span><span>10 min</span></p>
+<h1>Containers</h1>
+<p class="lead">“It works on my machine” was the most expensive sentence in software. A container packs your program with everything it needs. Then it runs the same everywhere.</p>
+<h2 id="image-and-container">Image and container</h2>
+<ul>
+<li><strong>Image:</strong> a finished, unchangeable package: files plus “start this”.</li>
+<li><strong>Container:</strong> a running copy of it. You can start ten.</li>
+<li><strong>Registry:</strong> where images lie (Docker Hub, GHCR, ECR).</li>
+</ul>
+<p>How isolation works, with namespaces and cgroups, is in <a href="../containers-inside/">Inside containers</a>.</p>
+<h2 id="a-good-dockerfile">A good Dockerfile</h2>
+<figure class="example"><figcaption><b>Two stages: build, then only what’s needed</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two stages: build, then only what's needed"><span class="k">FROM</span> node:<span class="n">24</span>-slim <span class="k">AS</span> build
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> package.json package-lock.json ./
+<span class="k">RUN</span> npm ci
+<span class="k">COPY</span> . .
+<span class="k">RUN</span> npm run build &#38;&#38; npm prune --omit=dev
+
+<span class="k">FROM</span> node:<span class="n">24</span>-slim
+<span class="k">WORKDIR</span> /app
+<span class="k">ENV</span> NODE_ENV=production
+<span class="k">COPY</span> --from=build /app/node_modules ./node_modules
+<span class="k">COPY</span> --from=build /app/dist ./dist
+<span class="k">USER</span> node
+<span class="k">EXPOSE</span> <span class="n">8080</span>
+<span class="k">CMD</span> [<span class="s">&#34;node&#34;</span>, <span class="s">&#34;dist/server.js&#34;</span>]</pre></figure>
+<step-diagram name="image-layers" heading="Layers, and which are built again"><noscript><p><b>Layers, and which are built again</b></p><ol><li>Each line of the Dockerfile is a layer that can be reused.</li><li>You change one line of code.</li><li>The first three layers are unchanged and come from the cache.</li><li>Only the last is built again: 2 seconds.</li><li>If <code>COPY . .</code> came <b>before</b> <code>npm ci</code>, each change would cost 60 seconds.</li></ol></noscript></step-diagram>
+<ul>
+<li><strong>Order:</strong> what changes rarely goes at the top. Each line is a layer. If only your code changes, <code>npm ci</code> is taken from the cache.</li>
+<li><strong>Several stages:</strong> compilers and tests stay out of the final image.</li>
+<li><strong>Not as root:</strong> <code>USER node</code>.</li>
+<li><strong><code>CMD</code> as a list,</strong> so that the program is process 1 and receives the stop signal. With the text form, a shell sits in between and swallows it.</li>
+<li><code>.dockerignore</code> with <code>node_modules</code>, <code>.git</code>, <code>.env</code>.</li>
+<li><strong>Never secrets</strong> in the image. Even if a later layer deletes them, they are in the earlier one.</li>
+<li>Fix the version, best by digest (<code>@sha256:…</code>). <code>latest</code> is something else tomorrow.</li>
+</ul>
+<h2 id="several-together">Several together</h2>
+<figure class="example"><figcaption><b>compose.yaml for development</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: compose.yaml for development"><span class="d">services</span>:
+<span class="d">  web</span>:
+<span class="d">    build</span>: .
+<span class="d">    ports</span>: [<span class="s">&#34;8080:8080&#34;</span>]
+<span class="d">    environment</span>: { DATABASE_URL: postgres://app:dev@db/app }
+<span class="d">    depends_on</span>: { db: { condition: service_healthy } }
+<span class="d">  db</span>:
+<span class="d">    image</span>: postgres:<span class="n">18</span>
+<span class="d">    environment</span>: { POSTGRES_USER: app, POSTGRES_PASSWORD: dev }
+<span class="d">    volumes</span>: [data:/var/lib/postgresql]
+<span class="d">    healthcheck</span>: { test: [<span class="s">&#34;CMD&#34;</span>, <span class="s">&#34;pg_isready&#34;</span>, <span class="s">&#34;-U&#34;</span>, <span class="s">&#34;app&#34;</span>], interval: 2s }
+<span class="d">volumes</span>: { data: {} }</pre></figure>
+<p><code>docker compose up</code>, and a new colleague has everything in two minutes. Containers find each other by name (<code>db</code>).</p>
+<h2 id="behaving-well">Behaving well</h2>
+<ul>
+<li><strong>Data</strong> doesn’t belong in the container. When it’s deleted, they’re gone. Volumes or a real database.</li>
+<li><strong>Logs</strong> to standard output, not to files.</li>
+<li><strong>Settings</strong> through environment variables: the same image for test and production.</li>
+<li><strong>Stopping:</strong> at SIGTERM, accept nothing new, finish what’s running, then exit. After some seconds, SIGKILL follows.</li>
+</ul>
+<figure class="example"><figcaption><b>Stop politely</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Stop politely"><span class="k">import</span> os, signal, threading, time
+stopping = threading.Event()
+signal.signal(signal.SIGTERM, <span class="k">lambda</span> *_: stopping.set())
+threading.Timer(<span class="n">0.03</span>, <span class="k">lambda</span>: os.kill(os.getpid(), signal.SIGTERM)).start()      <span class="m"># what the platform does</span>
+done = <span class="n">0</span>
+<span class="k">while</span> <span class="k">not</span> stopping.is_set(): time.sleep(<span class="n">0.01</span>); done += <span class="n">1</span>                          <span class="m"># one request after another</span>
+print(<span class="s">&#34;signal received, last request finished, connections closed&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Stop politely">signal received, last request finished, connections closed</pre></figure>
+<h2 id="small-images">Small images</h2>
+<p>Smaller images start faster and have fewer holes. <code>slim</code> variants or <em>distroless</em> contain almost nothing but your program. Scan them with Trivy or Grype, and build them again regularly, because the base gets security updates too.</p>
+<div class="remember"><p>An image is a package, a container a running copy. Rarely changed layers first, no root, no secrets, and react to SIGTERM.</p></div>
+<quick-check><p>Why is <code>package.json</code> copied before the rest of the code?</p><ul><li>npm needs it</li><li right>So that installing is taken from the cache as long as the dependencies don’t change</li><li>It is smaller</li></ul><div>When a layer changes, everything after it is built again. Your code changes daily, the dependencies seldom.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.docker.com/build/building/best-practices/">Docker docs: Building best practices</a></li><li><a href="https://docs.docker.com/reference/compose-file/">Compose file reference</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../linux-servers/"><small>Back</small>Running a Linux server</a><a class="next-link on" href="../kubernetes/"><small>Next</small>Kubernetes</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

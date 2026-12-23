@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isolation and MVCC · Learn</title>
+<meta name="description" content="“Transactions behave as if they ran one after another.” That is the ideal. In truth, databases allow exceptions by default, for speed. You must know which.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Isolation and MVCC · Promptuary Learn">
+<meta property="og:description" content="“Transactions behave as if they ran one after another.” That is the ideal. In truth, databases allow exceptions by default, for speed. You must know which.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/isolation-levels/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/isolation-levels/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Isolation and MVCC","description":"“Transactions behave as if they ran one after another.” That is the ideal. In truth, databases allow exceptions by default, for speed. You must know which.","url":"https://learn.promptuary.in/isolation-levels/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="isolation-levels">
+<p class="facts" data-still><span>Databases and SQL</span><span>Advanced</span><span>9 min</span></p>
+<h1>Isolation and MVCC</h1>
+<p class="lead">“Transactions behave as if they ran one after another.” That is the ideal. In truth, databases allow exceptions by default, for speed. You must know which.</p>
+<h2 id="what-can-go-wrong">What can go wrong</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Anomaly</th>
+<th>Story</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dirty read</strong></td>
+<td>you see what another hasn’t confirmed yet, and may take back</td>
+</tr>
+<tr>
+<td><strong>Non-repeatable read</strong></td>
+<td>you read a row twice and get two values</td>
+</tr>
+<tr>
+<td><strong>Phantom</strong></td>
+<td>you count twice, and new rows have appeared</td>
+</tr>
+<tr>
+<td><strong>Lost update</strong></td>
+<td>two read, calculate, write: one change is gone</td>
+</tr>
+<tr>
+<td><strong>Write skew</strong></td>
+<td>two check the same rule, change <em>different</em> rows, and break it together</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-levels">The levels</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Allows</th>
+<td></td>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read committed</td>
+<td>all but dirty reads</td>
+<td>default in PostgreSQL, Oracle, SQL Server</td>
+</tr>
+<tr>
+<td>Repeatable read</td>
+<td>write skew, in PostgreSQL</td>
+<td>a fixed picture from the start</td>
+</tr>
+<tr>
+<td>Serializable</td>
+<td>nothing</td>
+<td>as if one after another</td>
+</tr>
+</tbody>
+</table></div>
+<p>The names don’t mean the same everywhere. MySQL’s default is “repeatable read” and behaves differently from PostgreSQL’s. Read your database’s manual.</p>
+<h2 id="write-skew">Write skew</h2>
+<p>At least one doctor must be on call. Ada and Bo both are, and both want to leave at the same moment:</p>
+<figure class="example"><figcaption><b>Both checks were right</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Both checks were right">on_call = {<span class="s">&#34;ada&#34;</span>, <span class="s">&#34;bo&#34;</span>}
+
+<span class="k">def</span> wants_to_leave(name, picture):              <span class="m"># each works with a picture from the start</span>
+    <span class="k">return</span> len(picture) &#62;= <span class="n">2</span>
+
+picture_a, picture_b = set(on_call), set(on_call)      <span class="m"># two transactions, same moment</span>
+<span class="k">if</span> wants_to_leave(<span class="s">&#34;ada&#34;</span>, picture_a): on_call.discard(<span class="s">&#34;ada&#34;</span>)
+<span class="k">if</span> wants_to_leave(<span class="s">&#34;bo&#34;</span>, picture_b): on_call.discard(<span class="s">&#34;bo&#34;</span>)
+print(<span class="s">&#34;on call:&#34;</span>, on_call <span class="k">or</span> <span class="s">&#34;nobody&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Both checks were right">on call: nobody</pre></figure>
+<p>Each changed a different row, so no lock helped. Only <strong>serializable</strong> notices. PostgreSQL then stops one with the error 40001, and <strong>your program must run the whole transaction again</strong>. Alternatively, lock what the decision depends on: <code>SELECT … FOR UPDATE</code> on all doctors, or on one row that stands for the shift.</p>
+<h2 id="how-it-works-mvcc">How it works: MVCC</h2>
+<p><strong>Multi-version concurrency control:</strong> a change doesn’t overwrite. It writes a <em>new version</em> of the row. Each transaction sees the versions that belong to its point in time.</p>
+<step-diagram name="mvcc" heading="Two versions of a row"><noscript><p><b>Two versions of a row</b></p><ol><li>A long report begins at time 5 and reads the price.</li><li>At time 7, someone changes it. The old row isn't overwritten: a <b>new version</b> appears.</li><li>The change is committed. New readers see 12.</li><li>The report still sees 10 when it looks again. Its picture stays consistent, and nobody waited.</li><li>When nobody needs the old version any more, <code>VACUUM</code> clears it away.</li></ol></noscript></step-diagram>
+<figure class="example"><figcaption><b>Versions in miniature</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Versions in miniature">versions = [(<span class="s">&#34;price 10&#34;</span>, <span class="n">1</span>, <span class="n">5</span>), (<span class="s">&#34;price 12&#34;</span>, <span class="n">5</span>, <span class="k">None</span>)]        <span class="m"># content, from, to (transaction number)</span>
+<span class="k">def</span> visible(at): <span class="k">return</span> next(v <span class="k">for</span> v, start, end <span class="k">in</span> versions <span class="k">if</span> start &#60;= at <span class="k">and</span> (end <span class="k">is</span> <span class="k">None</span> <span class="k">or</span> at &#60; end))
+print(<span class="s">&#34;transaction 3 sees&#34;</span>, visible(<span class="n">3</span>), <span class="s">&#34;| transaction 7 sees&#34;</span>, visible(<span class="n">7</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Versions in miniature">transaction 3 sees price 10 | transaction 7 sees price 12</pre></figure>
+<p><strong>Readers never block writers, and writers never block readers.</strong> A backup of an hour sees one consistent moment while the shop goes on selling.</p>
+<p>The price: old versions must be cleared away. PostgreSQL calls this <strong>VACUUM</strong>. A transaction that stays open for hours prevents it, and tables swell. That is why forgotten open transactions are dangerous.</p>
+<h2 id="what-to-choose">What to choose</h2>
+<ul>
+<li><strong>Read committed</strong> plus <code>UPDATE … WHERE</code> conditions, <code>FOR UPDATE</code> and constraints: right for most.</li>
+<li><strong>Serializable</strong> when rules span several rows and a mistake is expensive. Plan for repeats.</li>
+<li>A <code>UNIQUE</code> or <code>EXCLUDE</code> constraint beats all levels, if the rule can be expressed that way. For example, “no two bookings of the same room overlap” works directly in PostgreSQL.</li>
+</ul>
+<div class="remember"><p>The default allows anomalies. Know write skew, let constraints hold what they can, and repeat after serialization errors.</p></div>
+<quick-check><p>Why don’t long reports block the shop in PostgreSQL?</p><ul><li>Reports have low priority</li><li right>They read old row versions while new ones are being written</li><li>They read from a copy</li></ul><div>That is MVCC. The report sees the state at its start, and nobody waits.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL docs: Transaction isolation</a></li><li><a href="https://github.com/ept/hermitage">Hermitage: Testing transaction isolation levels</a></li><li><a href="https://www.microsoft.com/en-us/research/publication/a-critique-of-ansi-sql-isolation-levels/">Berenson and others: A critique of ANSI SQL isolation levels</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../transactions/"><small>Back</small>Transactions</a><a class="next-link on" href="../pages-and-buffers/"><small>Next</small>Pages, rows and the buffer pool</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

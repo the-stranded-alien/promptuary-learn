@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prefix sums, Fenwick and segment trees · Learn</title>
+<meta name="description" content="“What is the sum from position 40 to 9,000?” Asked once, walk through. Asked a million times, prepare first.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Prefix sums, Fenwick and segment trees · Promptuary Learn">
+<meta property="og:description" content="“What is the sum from position 40 to 9,000?” Asked once, walk through. Asked a million times, prepare first.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/range-structures/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/range-structures/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Prefix sums, Fenwick and segment trees","description":"“What is the sum from position 40 to 9,000?” Asked once, walk through. Asked a million times, prepare first.","url":"https://learn.promptuary.in/range-structures/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT10M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="range-structures">
+<p class="facts" data-still><span>Data structures</span><span>Advanced</span><span>10 min</span></p>
+<h1>Prefix sums, Fenwick and segment trees</h1>
+<p class="lead">“What is the sum from position 40 to 9,000?” Asked once, walk through. Asked a million times, prepare first.</p>
+<h2 id="prefix-sums-data-that-doesn-t-change">Prefix sums: data that doesn’t change</h2>
+<p>Store the running total. The sum of any range is one subtraction.</p>
+<figure class="example"><figcaption><b>Prepare once, answer instantly</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Prepare once, answer instantly"><span class="k">from</span> itertools <span class="k">import</span> accumulate
+sales = [<span class="n">3</span>, <span class="n">1</span>, <span class="n">4</span>, <span class="n">1</span>, <span class="n">5</span>, <span class="n">9</span>, <span class="n">2</span>, <span class="n">6</span>]
+prefix = [<span class="n">0</span>, *accumulate(sales)]
+<span class="k">def</span> total(a, b): <span class="k">return</span> prefix[b] - prefix[a]     <span class="m"># positions a up to b, without b</span>
+print(prefix, total(<span class="n">2</span>, <span class="n">6</span>), sum(sales[<span class="n">2</span>:<span class="n">6</span>]))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Prepare once, answer instantly">[0, 3, 4, 8, 9, 14, 23, 25, 31] 19 19</pre></figure>
+<p>In two dimensions it adds up any rectangle of a picture in four lookups. The same thought, turned around, adds 5 to a whole range by marking only its two ends (a <strong>difference array</strong>).</p>
+<p>But change one value, and every total behind it is wrong: <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> for one update.</p>
+<h2 id="fenwick-tree-updates-and-sums">Fenwick tree: updates and sums</h2>
+<p>A <strong>Fenwick tree</strong> (binary indexed tree) stores partial sums of blocks whose sizes are powers of two. Both updating and asking take <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>. The code is famously short.</p>
+<figure class="example"><figcaption><b>Ten lines</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Ten lines"><span class="k">class</span> Fenwick:
+    <span class="k">def</span> __init__(self, n): self.t = [<span class="n">0</span>] * (n + <span class="n">1</span>)
+    <span class="k">def</span> add(self, i, x):
+        i += <span class="n">1</span>
+        <span class="k">while</span> i &#60; len(self.t): self.t[i] += x; i += i &#38; -i     <span class="m"># next block that covers i</span>
+    <span class="k">def</span> before(self, i):
+        s = <span class="n">0</span>
+        <span class="k">while</span> i: s += self.t[i]; i -= i &#38; -i                   <span class="m"># drop the lowest bit</span>
+        <span class="k">return</span> s
+
+f = Fenwick(<span class="n">8</span>)
+<span class="k">for</span> i, x <span class="k">in</span> enumerate([<span class="n">3</span>, <span class="n">1</span>, <span class="n">4</span>, <span class="n">1</span>, <span class="n">5</span>, <span class="n">9</span>, <span class="n">2</span>, <span class="n">6</span>]): f.add(i, x)
+print(f.before(<span class="n">6</span>) - f.before(<span class="n">2</span>)); f.add(<span class="n">3</span>, <span class="n">10</span>); print(f.before(<span class="n">6</span>) - f.before(<span class="n">2</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Ten lines">19
+29</pre></figure>
+<p><code>i &amp; -i</code> is the lowest bit of i that is set.</p>
+<h2 id="segment-tree-any-question-that-combines">Segment tree: any question that combines</h2>
+<p>Each leaf is one item, each inner node the answer for its part. A range splits into at most <span class="m"><math><mrow><mn>2</mn><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi></mrow></math></span> nodes. It works for sums, smallest, largest, greatest common divisor: anything where the answer for two halves gives the answer for the whole.</p>
+<figure class="example"><figcaption><b>The smallest in a range, with changes</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The smallest in a range, with changes"><span class="k">class</span> MinTree:
+    <span class="k">def</span> __init__(self, a):
+        self.n = len(a); self.t = [<span class="n">0</span>] * self.n + a
+        <span class="k">for</span> i <span class="k">in</span> range(self.n - <span class="n">1</span>, <span class="n">0</span>, -<span class="n">1</span>): self.t[i] = min(self.t[<span class="n">2</span>*i], self.t[<span class="n">2</span>*i+<span class="n">1</span>])
+    <span class="k">def</span> set(self, i, x):
+        i += self.n; self.t[i] = x
+        <span class="k">while</span> i &#62; <span class="n">1</span>: i //= <span class="n">2</span>; self.t[i] = min(self.t[<span class="n">2</span>*i], self.t[<span class="n">2</span>*i+<span class="n">1</span>])
+    <span class="k">def</span> query(self, a, b):                     <span class="m"># a up to b, without b</span>
+        best = float(<span class="s">&#34;inf&#34;</span>); a += self.n; b += self.n
+        <span class="k">while</span> a &#60; b:
+            <span class="k">if</span> a &#38; <span class="n">1</span>: best = min(best, self.t[a]); a += <span class="n">1</span>
+            <span class="k">if</span> b &#38; <span class="n">1</span>: b -= <span class="n">1</span>; best = min(best, self.t[b])
+            a //= <span class="n">2</span>; b //= <span class="n">2</span>
+        <span class="k">return</span> best
+
+t = MinTree([<span class="n">5</span>, <span class="n">2</span>, <span class="n">8</span>, <span class="n">6</span>, <span class="n">3</span>, <span class="n">7</span>])
+print(t.query(<span class="n">2</span>, <span class="n">6</span>), t.query(<span class="n">0</span>, <span class="n">3</span>)); t.set(<span class="n">4</span>, <span class="n">9</span>); print(t.query(<span class="n">2</span>, <span class="n">6</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The smallest in a range, with changes">3 2
+6</pre></figure>
+<p>With <strong>lazy propagation</strong>, it can also change a whole range at once.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Ask a range</th>
+<th>Change one</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prefix sums</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>data is fixed</td>
+</tr>
+<tr>
+<td>Fenwick</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>sums</td>
+</tr>
+<tr>
+<td>Segment tree</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>any combining question</td>
+</tr>
+<tr>
+<td>Sparse table</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>can’t</td>
+<td>smallest or largest of fixed data</td>
+</tr>
+</tbody>
+</table></div>
+<p>You meet the idea in databases, too: a time-series store keeps totals per minute, hour and day, and combines the few that cover your range.</p>
+<div class="remember"><p>Precompute answers for blocks and combine them. Prefix sums for fixed data, trees when it changes.</p></div>
+<quick-check><p>A dashboard shows sales for any range of dates. Past days never change. What is simplest?</p><ul><li>A segment tree</li><li right>Prefix sums by day</li><li>Adding up all orders each time</li></ul><div>With fixed data, one subtraction is enough. Only today’s number needs care.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://cp-algorithms.com/data_structures/fenwick.html">CP-Algorithms: Fenwick tree</a></li><li><a href="https://cp-algorithms.com/data_structures/segment_tree.html">CP-Algorithms: Segment tree</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../probabilistic-structures/"><small>Back</small>Bloom filters, HyperLogLog and sketches</a><a class="next-link on" href="../binary-search/"><small>Next</small>Binary search</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

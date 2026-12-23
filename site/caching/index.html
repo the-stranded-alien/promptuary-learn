@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caching · Learn</title>
+<meta name="description" content="A cache keeps an answer you have already worked out. It is the cheapest way to become fast, and one of the easiest ways to be wrong.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Caching · Promptuary Learn">
+<meta property="og:description" content="A cache keeps an answer you have already worked out. It is the cheapest way to become fast, and one of the easiest ways to be wrong.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/caching/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/caching/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Caching","description":"A cache keeps an answer you have already worked out. It is the cheapest way to become fast, and one of the easiest ways to be wrong.","url":"https://learn.promptuary.in/caching/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT11M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="caching">
+<p class="facts" data-still><span>Backend</span><span>Intermediate</span><span>11 min</span></p>
+<h1>Caching</h1>
+<p class="lead">A cache keeps an answer you have already worked out. It is the cheapest way to become fast, and one of the easiest ways to be wrong.</p>
+<h2 id="cache-aside">Cache-aside</h2>
+<p>The usual pattern: look in the cache; if it isn’t there, ask the database and put it in.</p>
+<step-diagram name="cache-aside" heading="Hit and miss"><noscript><p><b>Hit and miss</b></p><ol><li>First look in the cache.</li><li><b>Miss.</b></li><li>Then the database.</li><li>Put the answer in the cache, with an expiry time.</li><li>The next hundred requests are <b>hits</b>. The database rests.</li><li>When something changes: write to the database, then <b>delete</b> the entry.</li></ol></noscript></step-diagram>
+<figure class="example"><figcaption><b>With a time limit</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: With a time limit"><span class="k">import</span> time
+<span class="k">class</span> Cache:
+    <span class="k">def</span> __init__(self, clock=time.time): self.data, self.clock, self.hits, self.misses = {}, clock, <span class="n">0</span>, <span class="n">0</span>
+    <span class="k">def</span> get(self, key, load, ttl):
+        value, until = self.data.get(key, (<span class="k">None</span>, <span class="n">0</span>))
+        <span class="k">if</span> until &#62; self.clock(): self.hits += <span class="n">1</span>; <span class="k">return</span> value
+        self.misses += <span class="n">1</span>
+        value = load(); self.data[key] = (value, self.clock() + ttl)
+        <span class="k">return</span> value
+
+now = <span class="n">0</span>
+cache = Cache(clock=<span class="k">lambda</span>: now)
+<span class="k">for</span> now <span class="k">in</span> range(<span class="n">0</span>, <span class="n">100</span>, <span class="n">3</span>): cache.get(<span class="s">&#34;product:7&#34;</span>, <span class="k">lambda</span>: <span class="s">&#34;from the database&#34;</span>, ttl=<span class="n">30</span>)
+print(<span class="s">f&#34;{cache.hits} hits, {cache.misses} misses: {cache.hits / (cache.hits + cache.misses):.0%} fewer queries&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: With a time limit">30 hits, 4 misses: 88% fewer queries</pre></figure>
+<h2 id="what-it-brings">What it brings</h2>
+<p>With hit rate <span class="m"><math><mi>h</mi></math></span>: <em>average time = h × cache + (1 − h) × (cache + database)</em>.</p>
+<live-chart name="cache" heading="Hit rate, speed and load"><noscript><p>Hit rate, speed and load: this chart needs JavaScript.</p></noscript></live-chart>
+<p>Look at the load: going from 90% to 99% hits doesn’t make pages much faster, but the database gets <strong>ten times</strong> fewer requests. The reverse is the danger. If the cache is emptied, the database suddenly gets everything.</p>
+<h2 id="when-is-it-out-of-date">When is it out of date?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Way</th>
+<th>Freshness</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Time limit</strong> (TTL)</td>
+<td>up to TTL old</td>
+<td>simple, always add one</td>
+</tr>
+<tr>
+<td><strong>Delete on change</strong></td>
+<td>fresh</td>
+<td>one place forgets it</td>
+</tr>
+<tr>
+<td><strong>Write through</strong></td>
+<td>fresh</td>
+<td>slower writes</td>
+</tr>
+<tr>
+<td><strong>Key with a version</strong></td>
+<td>exact</td>
+<td>old ones must expire</td>
+</tr>
+</tbody>
+</table></div>
+<p>After a change, <strong>delete</strong> the entry, don’t update it. Two updates at the same time can arrive in the wrong order. Delete <em>after</em> the database has committed. Even then a small gap remains, so set a TTL as well.</p>
+<h2 id="three-accidents">Three accidents</h2>
+<p><strong>Stampede.</strong> A popular entry expires, and a thousand requests go to the database together. Help: let one load while the others wait, refresh a little <em>before</em> it expires, and add a random amount to each TTL.</p>
+<figure class="example"><figcaption><b>Let only one load</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Let only one load"><span class="k">import</span> threading
+lock, loads, box = threading.Lock(), <span class="n">0</span>, {}
+<span class="k">def</span> get():
+    <span class="k">global</span> loads
+    <span class="k">if</span> <span class="s">&#34;x&#34;</span> <span class="k">not</span> <span class="k">in</span> box:
+        <span class="k">with</span> lock:
+            <span class="k">if</span> <span class="s">&#34;x&#34;</span> <span class="k">not</span> <span class="k">in</span> box: loads += <span class="n">1</span>; box[<span class="s">&#34;x&#34;</span>] = <span class="s">&#34;value&#34;</span>
+    <span class="k">return</span> box[<span class="s">&#34;x&#34;</span>]
+ts = [threading.Thread(target=get) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">50</span>)]
+[t.start() <span class="k">for</span> t <span class="k">in</span> ts]; [t.join() <span class="k">for</span> t <span class="k">in</span> ts]
+print(loads, <span class="s">&#34;load for 50 requests&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Let only one load">1 load for 50 requests</pre></figure>
+<p><strong>Penetration.</strong> Someone asks for things that don’t exist, so nothing is ever cached. Cache “not there” for a short time as well.</p>
+<p><strong>Avalanche.</strong> Thousands of entries expire in the same second. Spread the TTLs.</p>
+<h2 id="where">Where?</h2>
+<p>Browser → CDN → memory of the server → Redis or Valkey → the database’s own memory. The closer to the user, the faster, and the harder to delete.</p>
+<h2 id="when-memory-is-full">When memory is full</h2>
+<p><strong>LRU</strong> throws out what hasn’t been used for the longest time. <strong>LFU</strong> throws out what is used rarely. You build an <a href="../lld-lru-cache/">LRU cache</a> later.</p>
+<h2 id="before-you-cache">Before you cache</h2>
+<p>Could an <a href="../indexes/">index</a> make the query fast? Then you don’t need a cache. And ask: <em>what happens if someone sees this value 60 seconds late?</em> For a product description nothing, for a bank balance a lot.</p>
+<div class="remember"><p>Read through the cache, always with a time limit, delete on change, and plan for the moment when it is empty.</p></div>
+<quick-check><p>The hit rate falls from 99% to 98%. What does the database notice?</p><ul><li>1% more load</li><li right>Twice the load</li><li>Nothing</li></ul><div>Before, 1 in 100 requests reached it, now 2 in 100. Small changes in the hit rate are large changes in load.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://aws.amazon.com/builders-library/caching-challenges-and-strategies/">AWS Builders' Library: Caching challenges and strategies</a></li><li><a href="https://redis.io/docs/latest/develop/reference/client-side-caching/">Redis docs: Client-side caching and patterns</a></li><li><a href="https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala">Scaling Memcache at Facebook</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../database-access/"><small>Back</small>Talking to the database</a><a class="next-link on" href="../background-jobs/"><small>Next</small>Background jobs</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

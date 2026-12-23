@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a job scheduler for a company · Learn</title>
+<meta name="description" content="“Every night at two”, “in 15 minutes”, “after this one”: ten million jobs a day on a thousand machines. None may be forgotten, and none should run twice.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design a job scheduler for a company · Promptuary Learn">
+<meta property="og:description" content="“Every night at two”, “in 15 minutes”, “after this one”: ten million jobs a day on a thousand machines. None may be forgotten, and none should run twice.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/design-job-scheduler/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/design-job-scheduler/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design a job scheduler for a company","description":"“Every night at two”, “in 15 minutes”, “after this one”: ten million jobs a day on a thousand machines. None may be forgotten, and none should run twice.","url":"https://learn.promptuary.in/design-job-scheduler/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT10M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="design-job-scheduler">
+<p class="facts" data-still><span>System design: worked problems</span><span>Advanced</span><span>10 min</span></p>
+<h1>Design a job scheduler for a company</h1>
+<p class="lead">“Every night at two”, “in 15 minutes”, “after this one”: ten million jobs a day on a thousand machines. None may be forgotten, and none should run twice.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Once, repeated (cron), with dependencies.</li>
+<li>10 million a day, at midnight 100,000 in the same minute.</li>
+<li>Start at most a few seconds late.</li>
+<li>Survive the failure of any machine.</li>
+<li>“At least once” and no more than one at the same time.</li>
+</ul>
+<h2 id="design">Design</h2>
+<step-diagram name="job-scheduler" heading="Plan, distribute, carry out"><noscript><p><b>Plan, distribute, carry out</b></p><ol><li>The planner looks for everything that's due.</li><li>It creates a run.</li><li>A second planner tries the same. The unique key refuses it. No harm done.</li><li>A worker takes the run, with a lease that it keeps extending.</li><li>It dies.</li><li>The time runs out, and another takes over.</li></ol></noscript></step-diagram>
+<p>Three separate roles:</p>
+<ol>
+<li><strong>Planner:</strong> what is due? Creates <em>runs</em>.</li>
+<li><strong>Queue:</strong> what’s waiting to be done?</li>
+<li><strong>Workers:</strong> do it.</li>
+</ol>
+<figure class="example"><figcaption><b>The two tables</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The two tables"><span class="k">CREATE</span> <span class="k">TABLE</span> job (id <span class="k">bigint</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>, owner <span class="k">text</span>, cron <span class="k">text</span>, payload <span class="k">jsonb</span>, next_run <span class="k">timestamptz</span>, enabled bool);
+<span class="k">CREATE</span> <span class="k">INDEX</span> <span class="k">ON</span> job (next_run) <span class="k">WHERE</span> enabled;
+<span class="k">CREATE</span> <span class="k">TABLE</span> run (job_id <span class="k">bigint</span>, scheduled_for <span class="k">timestamptz</span>, state <span class="k">text</span>, attempt <span class="k">int</span>, worker <span class="k">text</span>, lease_until <span class="k">timestamptz</span>,
+                  <span class="k">PRIMARY</span> <span class="k">KEY</span> (job_id, scheduled_for));</pre></figure>
+<p><strong>The primary key does the main work:</strong> for each job and point in time, there can be only one run. Two planners that wake up at the same time can’t do any damage.</p>
+<h2 id="the-planner">The planner</h2>
+<figure class="example"><figcaption><b>Two planners, one run</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two planners, one run"><span class="k">import</span> sqlite3
+db = sqlite3.connect(<span class="s">&#34;:memory:&#34;</span>, isolation_level=<span class="k">None</span>)
+db.executescript(<span class="s">&#34;CREATE TABLE job(id INTEGER PRIMARY KEY, every INT, next_run INT); CREATE TABLE run(job_id INT, at INT, state TEXT DEFAULT &#39;waiting&#39;, worker TEXT, lease INT, PRIMARY KEY(job_id, at)); INSERT INTO job VALUES(1,60,100),(2,3600,100);&#34;</span>)
+<span class="k">def</span> plan(now):
+    made = <span class="n">0</span>
+    <span class="k">for</span> id_, every, at <span class="k">in</span> db.execute(<span class="s">&#34;SELECT * FROM job WHERE next_run &#60;= ?&#34;</span>, (now,)).fetchall():
+        db.execute(<span class="s">&#34;BEGIN IMMEDIATE&#34;</span>)
+        made += db.execute(<span class="s">&#34;INSERT INTO run(job_id, at) VALUES(?,?) ON CONFLICT DO NOTHING&#34;</span>, (id_, at)).rowcount
+        db.execute(<span class="s">&#34;UPDATE job SET next_run = ? WHERE id = ? AND next_run = ?&#34;</span>, (at + every * ((now - at) // every + <span class="n">1</span>), id_, at))
+        db.execute(<span class="s">&#34;COMMIT&#34;</span>)
+    <span class="k">return</span> made
+<span class="k">def</span> claim(worker, now):
+    r = db.execute(<span class="m">&#34;&#34;&#34;UPDATE run SET state=&#39;running&#39;, worker=?, lease=? WHERE rowid = (SELECT rowid FROM run WHERE state=&#39;waiting&#39;
+        OR (state=&#39;running&#39; AND lease &#60; ?) ORDER BY at LIMIT 1) RETURNING job_id, at&#34;&#34;&#34;</span>, (worker, now + <span class="n">30</span>, now)).fetchone()
+    <span class="k">return</span> r
+print(<span class="s">&#34;planner A made&#34;</span>, plan(<span class="n">100</span>), <span class="s">&#34;| planner B made&#34;</span>, plan(<span class="n">100</span>))
+print(<span class="s">&#34;w1 takes&#34;</span>, claim(<span class="s">&#34;w1&#34;</span>, <span class="n">101</span>), <span class="s">&#34;| w2 takes&#34;</span>, claim(<span class="s">&#34;w2&#34;</span>, <span class="n">101</span>), <span class="s">&#34;| w3 finds&#34;</span>, claim(<span class="s">&#34;w3&#34;</span>, <span class="n">101</span>))
+print(<span class="s">&#34;w1 dies; 40 s later w3 takes over&#34;</span>, claim(<span class="s">&#34;w3&#34;</span>, <span class="n">141</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two planners, one run">planner A made 2 | planner B made 0
+w1 takes (1, 100) | w2 takes (2, 100) | w3 finds None
+w1 dies; 40 s later w3 takes over (1, 100)</pre></figure>
+<h2 id="the-worker">The worker</h2>
+<p>It holds a <strong>lease</strong> and extends it while it works. If it dies, the lease runs out and another takes over. If it was only slow, <em>two</em> run for a moment. So a <a href="../leases-and-locks/">fencing number</a> for writes, or idempotent jobs.</p>
+<h2 id="midnight">Midnight</h2>
+<p>Everybody writes <code>0 0 * * *</code>. Remedies:</p>
+<ul>
+<li>Spread out: a fixed, random offset per job within some minutes, if the owner allows it.</li>
+<li>Start machines <em>before</em> midnight.</li>
+<li>Limits per team, so that one with 50,000 jobs doesn’t block the others (<a href="../multi-tenancy/">fair queues</a>).</li>
+<li>Priorities.</li>
+</ul>
+<h2 id="time-is-difficult">Time is difficult</h2>
+<ul>
+<li>“Every day at 2:30”: on one day in spring there’s no 2:30, and in autumn there are two. Store the time zone and decide what applies. Or use UTC.</li>
+<li>The system was down for three hours. Catch up on everything, only the last, or nothing? Let the owner decide per job.</li>
+</ul>
+<h2 id="growing">Growing</h2>
+<p>One PostgreSQL manages 10 million runs a day (120 per second) without trouble. Partition <code>run</code> by day, so that old ones can be dropped. Beyond that: divide jobs by hash over several databases, each with its own planner.</p>
+<h2 id="dependencies">Dependencies</h2>
+<p>A workflow is a <a href="../graph-algorithms/">directed graph without circles</a>. When a run ends, look: which successors now have no open predecessors? Airflow, Dagster and Temporal have this ready-made.</p>
+<h2 id="for-the-users">For the users</h2>
+<p>What people really want: <em>why didn’t my job run?</em> So a history, logs, a button “run again”, and an alarm if it failed <strong>or didn’t start at all</strong>.</p>
+<div class="remember"><p>Planning, waiting and doing are separate. A unique key per job and time prevents repeats, leases catch dead workers.</p></div>
+<quick-check><p>Two planners start at the same moment. What prevents double runs?</p><ul><li>A pause between them</li><li right>The primary key of job and planned time</li><li>The queue notices it</li></ul><div>The second insert finds the row already there and does nothing. No election of a leader is needed for it.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://sre.google/sre-book/distributed-periodic-scheduling/">Google SRE book: Distributed periodic scheduling with cron</a></li><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/job-scheduler">Hello Interview: Design a job scheduler</a></li><li><a href="https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html">Apache Airflow: Architecture overview</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../design-metrics/"><small>Back</small>Design a monitoring system</a><a class="next-link on" href="../design-collaborative-editor/"><small>Next</small>Design a collaborative editor</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph algorithms · Learn</title>
+<meta name="description" content="Five questions about graphs come up again and again: is there a way, what is the cheapest way, in what order, how to connect everything cheaply, and what…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Graph algorithms · Promptuary Learn">
+<meta property="og:description" content="Five questions about graphs come up again and again: is there a way, what is the cheapest way, in what order, how to connect everything cheaply, and what…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/graph-algorithms/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/graph-algorithms/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Graph algorithms","description":"Five questions about graphs come up again and again: is there a way, what is the cheapest way, in what order, how to connect everything cheaply, and what belongs together.","url":"https://learn.promptuary.in/graph-algorithms/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="graph-algorithms">
+<p class="facts" data-still><span>Algorithms</span><span>Intermediate</span><span>8 min</span></p>
+<h1>Graph algorithms</h1>
+<p class="lead">Five questions about graphs come up again and again: is there a way, what is the cheapest way, in what order, how to connect everything cheaply, and what belongs together.</p>
+<h2 id="the-cheapest-way-dijkstra">The cheapest way: Dijkstra</h2>
+<p>BFS counts steps. When edges have costs, always continue from the <em>closest</em> place not finished yet. A heap finds it.</p>
+<figure class="example"><figcaption><b>Dijkstra</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Dijkstra"><span class="k">import</span> heapq
+
+<span class="k">def</span> dijkstra(graph, start):
+    cost, heap = {}, [(<span class="n">0</span>, start)]
+    <span class="k">while</span> heap:
+        c, node = heapq.heappop(heap)
+        <span class="k">if</span> node <span class="k">in</span> cost: <span class="k">continue</span>            <span class="m"># already reached more cheaply</span>
+        cost[node] = c
+        <span class="k">for</span> other, w <span class="k">in</span> graph[node]:
+            <span class="k">if</span> other <span class="k">not</span> <span class="k">in</span> cost: heapq.heappush(heap, (c + w, other))
+    <span class="k">return</span> cost
+
+roads = {<span class="s">&#34;A&#34;</span>: [(<span class="s">&#34;B&#34;</span>, <span class="n">4</span>), (<span class="s">&#34;C&#34;</span>, <span class="n">1</span>)], <span class="s">&#34;B&#34;</span>: [(<span class="s">&#34;D&#34;</span>, <span class="n">1</span>)], <span class="s">&#34;C&#34;</span>: [(<span class="s">&#34;B&#34;</span>, <span class="n">2</span>), (<span class="s">&#34;D&#34;</span>, <span class="n">6</span>)], <span class="s">&#34;D&#34;</span>: []}
+print(dijkstra(roads, <span class="s">&#34;A&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Dijkstra">{'A': 0, 'C': 1, 'B': 3, 'D': 4}</pre></figure>
+<p>When a node leaves the heap, its cost is final, because every other way would start with something at least as expensive. With <strong>negative</strong> costs this is no longer true. Then use <strong>Bellman–Ford</strong>, which also finds negative loops.</p>
+<p><strong>A*</strong> adds a guess of the distance that remains, such as the straight line. If the guess is never too high, the result is still the best and far fewer places are visited. Games and maps use it. Real map services also precompute shortcuts, or a route across a continent would take seconds.</p>
+<h2 id="in-what-order-topological-sort">In what order: topological sort</h2>
+<p>Tasks that need others first form a directed graph without loops. Do whatever needs nothing, cross it out, repeat.</p>
+<figure class="example"><figcaption><b>Build order, and finding a loop</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Build order, and finding a loop"><span class="k">from</span> collections <span class="k">import</span> deque
+
+<span class="k">def</span> order(needs):
+    left = {t: len(n) <span class="k">for</span> t, n <span class="k">in</span> needs.items()}
+    unlocks = {t: [x <span class="k">for</span> x <span class="k">in</span> needs <span class="k">if</span> t <span class="k">in</span> needs[x]] <span class="k">for</span> t <span class="k">in</span> needs}
+    ready, done = deque(t <span class="k">for</span> t <span class="k">in</span> needs <span class="k">if</span> <span class="k">not</span> left[t]), []
+    <span class="k">while</span> ready:
+        t = ready.popleft(); done.append(t)
+        <span class="k">for</span> x <span class="k">in</span> unlocks[t]:
+            left[x] -= <span class="n">1</span>
+            <span class="k">if</span> <span class="k">not</span> left[x]: ready.append(x)
+    <span class="k">return</span> done <span class="k">if</span> len(done) == len(needs) <span class="k">else</span> <span class="s">f&#34;loop among {sorted(t for t in left if left[t])}&#34;</span>
+
+print(order({<span class="s">&#34;deploy&#34;</span>: [<span class="s">&#34;test&#34;</span>, <span class="s">&#34;build&#34;</span>], <span class="s">&#34;test&#34;</span>: [<span class="s">&#34;build&#34;</span>], <span class="s">&#34;build&#34;</span>: [<span class="s">&#34;fetch&#34;</span>], <span class="s">&#34;fetch&#34;</span>: []}))
+print(order({<span class="s">&#34;a&#34;</span>: [<span class="s">&#34;b&#34;</span>], <span class="s">&#34;b&#34;</span>: [<span class="s">&#34;a&#34;</span>], <span class="s">&#34;c&#34;</span>: []}))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Build order, and finding a loop">['fetch', 'build', 'test', 'deploy']
+loop among ['a', 'b']</pre></figure>
+<p>Package managers, spreadsheets, build tools and data pipelines all do this. Python has it ready in <code>graphlib</code>.</p>
+<h2 id="connect-everything-cheaply-spanning-trees">Connect everything cheaply: spanning trees</h2>
+<p>Connect all houses to the network with the least cable. <strong>Kruskal:</strong> sort the edges by cost, and take each one that joins two separate groups. <a href="../tries-and-union-find/">Union-find</a> tells you whether they are separate. <strong>Prim</strong> grows one tree from a start, much like Dijkstra.</p>
+<h2 id="what-belongs-together">What belongs together</h2>
+<ul>
+<li><strong>Connected components:</strong> start a search from every node not seen yet. The number of starts is the number of parts.</li>
+<li><strong>Strongly connected components</strong> (Tarjan, Kosaraju): groups in a directed graph where everyone can reach everyone. They reveal circular dependencies between modules.</li>
+<li><strong>PageRank:</strong> a node is important if important nodes point to it.</li>
+</ul>
+<h2 id="flow">Flow</h2>
+<p>How much can go through a network whose pipes have limits? The <strong>max-flow min-cut</strong> theorem says: exactly as much as the narrowest cut through it. Matching people to jobs is a flow problem in disguise.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Algorithm</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fewest steps</td>
+<td>BFS</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>+</mo><mi>e</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+<tr>
+<td>Cheapest, no negative costs</td>
+<td>Dijkstra</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>+</mo><mi>e</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+<tr>
+<td>Cheapest, with negative costs</td>
+<td>Bellman–Ford</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>⋅</mo><mi>e</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+<tr>
+<td>Cheapest between all pairs</td>
+<td>Floyd–Warshall</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+<tr>
+<td>Order of tasks</td>
+<td>Topological sort</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>+</mo><mi>e</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+<tr>
+<td>Cheapest network</td>
+<td>Kruskal, Prim</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>e</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<div class="remember"><p>First name the question: reach, cheapest, order, connect or group. Then the algorithm is a standard one.</p></div>
+<quick-check><p>Why does Dijkstra fail with negative costs?</p><ul><li>It gets into an endless loop</li><li right>It treats a node as finished, though a later negative edge could make it cheaper</li><li>Heaps can’t hold negative numbers</li></ul><div>Its promise is “nothing cheaper can come later”. A negative edge breaks that promise.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">MIT 6.006 Lecture 13: Dijkstra's algorithm</a></li><li><a href="https://www.redblobgames.com/pathfinding/a-star/introduction.html">Red Blob Games: Introduction to A*</a></li><li><a href="https://cp-algorithms.com/graph/breadth-first-search.html">CP-Algorithms: Graphs</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../dynamic-programming/"><small>Back</small>Dynamic programming</a><a class="next-link on" href="../string-algorithms/"><small>Next</small>Searching in text</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

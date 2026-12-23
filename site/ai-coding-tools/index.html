@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with AI · Learn</title>
+<meta name="description" content="AI writes code in seconds that you’d need an hour for. It also makes convincing mistakes. Whoever knows the fundamentals gets much out of it. That is one…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Working with AI · Promptuary Learn">
+<meta property="og:description" content="AI writes code in seconds that you’d need an hour for. It also makes convincing mistakes. Whoever knows the fundamentals gets much out of it. That is one…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/ai-coding-tools/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/ai-coding-tools/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Working with AI","description":"AI writes code in seconds that you’d need an hour for. It also makes convincing mistakes. Whoever knows the fundamentals gets much out of it. That is one reason to learn them.","url":"https://learn.promptuary.in/ai-coding-tools/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT6M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="ai-coding-tools">
+<p class="facts" data-still><span>Software engineering</span><span>Intermediate</span><span>6 min</span></p>
+<h1>Working with AI</h1>
+<p class="lead">AI writes code in seconds that you’d need an hour for. It also makes convincing mistakes. Whoever knows the fundamentals gets much out of it. That is one reason to learn them.</p>
+<h2 id="what-it-s-good-at-and-what-not">What it’s good at, and what not</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Good</th>
+<th>Careful</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Explaining foreign code</td>
+<td>security, permissions, money</td>
+</tr>
+<tr>
+<td>First drafts, routine work, tests</td>
+<td>architecture for years to come</td>
+</tr>
+<tr>
+<td>Changing the same pattern in 80 places</td>
+<td>knowledge that isn’t written anywhere</td>
+</tr>
+<tr>
+<td>Finding a bug from an error message</td>
+<td>very new or rare libraries</td>
+</tr>
+<tr>
+<td>Another language that you half know</td>
+<td>“is this right?” without a way to check it</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-agents-work">How agents work</h2>
+<p>A <strong>coding agent</strong> reads files, runs commands, sees the result and continues, in a loop. It’s as good as the <em>feedback</em> it gets. If tests, types and a linter say within seconds what is wrong, it corrects itself. If not, it guesses.</p>
+<p>So what helps people helps agents as well: quick tests, clear names, small modules, a README that is true.</p>
+<step-diagram name="agent-loop" heading="Plan, change, check"><noscript><p><b>Plan, change, check</b></p><ol><li>You give a goal, the limits, and a way to check.</li><li>The agent looks around before changing anything.</li><li>Then it makes a small change.</li><li>And runs the tests.</li><li>The error message tells it exactly what is still wrong.</li><li>It corrects itself. Without tests, it would have said &quot;done&quot; now.</li><li>You read every line. The responsibility stays with you.</li></ol></noscript></step-diagram>
+<h2 id="a-way-of-working">A way of working</h2>
+<ol>
+<li><strong>Understand first.</strong> Let it explain the code and make a plan. Read the plan. Correct it now, not after 900 lines.</li>
+<li><strong>Say what you know:</strong> the goal, the limits, an example of the style, how to check it.</li>
+<li><strong>Small steps</strong> with a commit after each. Then going back is easy.</li>
+<li><strong>Let it prove it.</strong> “Write a failing test first” and “show me the output” are worth more than “make sure it works”.</li>
+<li><strong>Read everything</strong> before you submit it. You answer for it.</li>
+<li>If it’s going in circles, start again with a better description. Don’t argue.</li>
+</ol>
+<p>Rules that always hold go into a file in the repository, such as <code>AGENTS.md</code> or <code>CLAUDE.md</code>: how to build and test, conventions, what must never be touched.</p>
+<h2 id="typical-mistakes">Typical mistakes</h2>
+<ul>
+<li><strong>Invented</strong> functions, options and packages. Attackers register such names (<a href="../supply-chain/">supply chain</a>).</li>
+<li>Tests that check only what the code does, not what it should do. Or a test that was weakened until it’s green.</li>
+<li>Too much: extra layers, unnecessary error handling, changes nobody asked for.</li>
+<li>Old habits: outdated versions of a library.</li>
+<li>Holes in permissions, because the example on the internet had none.</li>
+</ul>
+<h2 id="safety">Safety</h2>
+<p>An agent that can run commands has <em>your</em> rights. Give it only what it needs, a container or a sandbox for risky things, no production keys. Texts from the internet may contain instructions to it. Check company rules about which code may go to which service.</p>
+<h2 id="staying-good">Staying good</h2>
+<p>If you let it solve everything, you learn nothing. For learning, turn it round: <em>you</em> write, <em>it</em> asks and criticises. Explain a solution in your own words before you accept it. If you couldn’t have checked it, you’re not finished.</p>
+<div class="remember"><p>Give it a goal, limits and a way to check. Go in small steps, read everything, and keep the judgement for yourself.</p></div>
+<quick-check><p>What improves an agent’s results most?</p><ul><li>A longer, politer request</li><li right>Tests and types that it can run itself</li><li>A larger font</li></ul><div>With quick feedback, it notices its own mistakes and corrects them. Without it, you have to find them all.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://code.claude.com/docs/en/best-practices">Anthropic: Claude Code best practices</a></li><li><a href="https://simonwillison.net/2025/Mar/11/using-llms-for-code/">Simon Willison: Using LLMs to help me write code</a></li><li><a href="https://agents.md/">AGENTS.md</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../writing-docs/"><small>Back</small>Writing for engineers</a><a class="next-link on" href="../career/"><small>Next</small>Growing as an engineer</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

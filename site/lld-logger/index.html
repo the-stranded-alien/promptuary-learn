@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a logging library · Learn</title>
+<meta name="description" content="Everybody uses one, few have thought about how it’s made. A good exercise in small interfaces that fit together.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design a logging library · Promptuary Learn">
+<meta property="og:description" content="Everybody uses one, few have thought about how it’s made. A good exercise in small interfaces that fit together.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/lld-logger/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/lld-logger/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design a logging library","description":"Everybody uses one, few have thought about how it’s made. A good exercise in small interfaces that fit together.","url":"https://learn.promptuary.in/lld-logger/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="lld-logger">
+<p class="facts" data-still><span>Low-level design: worked problems</span><span>Intermediate</span><span>8 min</span></p>
+<h1>Design a logging library</h1>
+<p class="lead">Everybody uses one, few have thought about how it’s made. A good exercise in small interfaces that fit together.</p>
+<h2 id="the-questions">The questions</h2>
+<ul>
+<li>Levels? <em>debug, info, warning, error.</em></li>
+<li>Where to? <em>Console, file, network, several at once, each with its own level.</em></li>
+<li>May it slow the program down? <em>No. And it may never bring it down.</em></li>
+</ul>
+<h2 id="the-design">The design</h2>
+<step-diagram name="logger" heading="A message on its way"><noscript><p><b>A message on its way</b></p><ol><li>Your code only puts a record in the queue and goes on.</li><li>Is it full? Then drop and <b>count</b>. A logger must never hold up the program.</li><li>A separate thread takes it out and formats it.</li><li>The console takes everything.</li><li>The file only takes errors, as JSON. Each target has its own rule.</li></ol></noscript></step-diagram>
+<ul>
+<li><code>Logger</code>: what the program sees. Creates a record.</li>
+<li><code>Filter</code>: let it through?</li>
+<li><code>Formatter</code>: record to text.</li>
+<li><code>Sink</code>: text to somewhere.</li>
+</ul>
+<p>Each has <strong>one</strong> method. That’s why they can be combined freely.</p>
+<h2 id="the-code">The code</h2>
+<figure class="example"><figcaption><b>Levels, formats, targets, in the background</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Levels, formats, targets, in the background"><span class="k">import</span> json, queue, threading
+LEVELS = {<span class="s">&#34;debug&#34;</span>: <span class="n">10</span>, <span class="s">&#34;info&#34;</span>: <span class="n">20</span>, <span class="s">&#34;warning&#34;</span>: <span class="n">30</span>, <span class="s">&#34;error&#34;</span>: <span class="n">40</span>}
+
+as_text = <span class="k">lambda</span> r: <span class="s">f&#34;{r[&#39;level&#39;].upper():7} {r[&#39;msg&#39;]} &#34;</span> + <span class="s">&#34; &#34;</span>.join(<span class="s">f&#34;{k}={v}&#34;</span> <span class="k">for</span> k, v <span class="k">in</span> r.items() <span class="k">if</span> k <span class="k">not</span> <span class="k">in</span> (<span class="s">&#34;level&#34;</span>, <span class="s">&#34;msg&#34;</span>))
+as_json = json.dumps
+
+<span class="k">class</span> Sink:
+    <span class="k">def</span> __init__(self, write, fmt, level=<span class="s">&#34;debug&#34;</span>): self.write, self.fmt, self.level = write, fmt, LEVELS[level]
+    <span class="k">def</span> handle(self, r):
+        <span class="k">if</span> LEVELS[r[<span class="s">&#34;level&#34;</span>]] &#62;= self.level: self.write(self.fmt(r))
+
+<span class="k">class</span> Logger:
+    SECRET = {<span class="s">&#34;password&#34;</span>, <span class="s">&#34;token&#34;</span>, <span class="s">&#34;card&#34;</span>}
+    <span class="k">def</span> __init__(self, sinks, size=<span class="n">1000</span>, context=<span class="k">None</span>, _shared=<span class="k">None</span>):
+        self.context = context <span class="k">or</span> {}
+        <span class="k">if</span> _shared: self.q, self.stats = _shared; <span class="k">return</span>
+        self.q, self.stats = queue.Queue(size), {<span class="s">&#34;dropped&#34;</span>: <span class="n">0</span>}
+        <span class="k">def</span> work():
+            <span class="k">while</span> (r := self.q.get()) <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+                <span class="k">for</span> s <span class="k">in</span> sinks:
+                    <span class="k">try</span>: s.handle(r)
+                    <span class="k">except</span> Exception: self.stats[<span class="s">&#34;dropped&#34;</span>] += <span class="n">1</span>       <span class="m"># a broken target never stops the program</span>
+                self.q.task_done()
+        threading.Thread(target=work, daemon=<span class="k">True</span>).start()
+    <span class="k">def</span> bind(self, **more): <span class="k">return</span> Logger(<span class="k">None</span>, context={**self.context, **more}, _shared=(self.q, self.stats))
+    <span class="k">def</span> log(self, level, msg, **fields):
+        r = {<span class="s">&#34;level&#34;</span>: level, <span class="s">&#34;msg&#34;</span>: msg, **self.context, **fields}
+        <span class="k">for</span> k <span class="k">in</span> self.SECRET &#38; r.keys(): r[k] = <span class="s">&#34;***&#34;</span>
+        <span class="k">try</span>: self.q.put_nowait(r)                                      <span class="m"># never wait</span>
+        <span class="k">except</span> queue.Full: self.stats[<span class="s">&#34;dropped&#34;</span>] += <span class="n">1</span>
+    <span class="k">def</span> info(self, msg, **f): self.log(<span class="s">&#34;info&#34;</span>, msg, **f)
+    <span class="k">def</span> error(self, msg, **f): self.log(<span class="s">&#34;error&#34;</span>, msg, **f)
+
+console, file = [], []
+log = Logger([Sink(console.append, as_text), Sink(file.append, as_json, level=<span class="s">&#34;error&#34;</span>)])
+request = log.bind(request_id=<span class="s">&#34;r7&#34;</span>)
+request.info(<span class="s">&#34;login&#34;</span>, user=<span class="s">&#34;ada&#34;</span>, password=<span class="s">&#34;tea123&#34;</span>)
+request.error(<span class="s">&#34;payment failed&#34;</span>, order=<span class="n">42</span>)
+log.q.join()
+print(*console, sep=<span class="s">&#34;\n&#34;</span>); print(<span class="s">&#34;file:&#34;</span>, *file)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Levels, formats, targets, in the background">INFO    login request_id=r7 user=ada password=***
+ERROR   payment failed request_id=r7 order=42
+file: {&quot;level&quot;: &quot;error&quot;, &quot;msg&quot;: &quot;payment failed&quot;, &quot;request_id&quot;: &quot;r7&quot;, &quot;order&quot;: 42}</pre></figure>
+<h2 id="why-like-this">Why like this?</h2>
+<ul>
+<li><strong><code>bind</code></strong> creates a logger that writes the request id every time by itself. Nobody can forget it.</li>
+<li><strong>Background thread:</strong> the program only puts something in the queue. What happens when it’s full? <em>Drop and count.</em> The alternative, <em>wait</em>, would make a slow disk stop the shop. For audit logs, you’d choose waiting.</li>
+<li><strong>Secrets</strong> are removed in one central place.</li>
+<li>Fields rather than sentences, so machines can <a href="../observability/">search</a>.</li>
+</ul>
+<h2 id="going-further">Going further</h2>
+<ul>
+<li>Before the program ends: empty the queue, or the last lines are missing. Those are the ones you’d need after a crash. Many send errors directly.</li>
+<li>Files: start a new one by size or day, delete old ones.</li>
+<li>Very many messages: write only a <strong>sample</strong> of <code>info</code>, but all errors.</li>
+<li><code>log.debug(&quot;state&quot;, x=expensive())</code> calculates even if debug is off. Allow a function: <code>lambda: expensive()</code>.</li>
+</ul>
+<div class="remember"><p>Small parts with one method, a queue that never blocks, secrets removed centrally, context bound to the logger.</p></div>
+<quick-check><p>The queue is full. What should an ordinary logger do?</p><ul><li>Wait until there’s room</li><li right>Drop the message and count how many were dropped</li><li>End the program</li></ul><div>Logs serve the program, not the other way round. The counter shows that something is missing.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.python.org/3/howto/logging-cookbook.html">Python docs: Logging cookbook</a></li><li><a href="https://www.structlog.org/en/stable/why.html">structlog: Why</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../lld-booking/"><small>Back</small>Design seat booking</a><a class="next-link on" href="../lld-file-system/"><small>Next</small>Design an in-memory file system</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

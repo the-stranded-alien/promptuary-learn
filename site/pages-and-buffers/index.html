@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pages, rows and the buffer pool · Learn</title>
+<meta name="description" content="A database seems to work with rows. Really it works with pages: blocks of 4 to 16 KB. Knowing this explains why some queries are quick and others aren’t.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Pages, rows and the buffer pool · Promptuary Learn">
+<meta property="og:description" content="A database seems to work with rows. Really it works with pages: blocks of 4 to 16 KB. Knowing this explains why some queries are quick and others aren’t.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/pages-and-buffers/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/pages-and-buffers/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pages, rows and the buffer pool","description":"A database seems to work with rows. Really it works with pages: blocks of 4 to 16 KB. Knowing this explains why some queries are quick and others aren’t.","url":"https://learn.promptuary.in/pages-and-buffers/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="pages-and-buffers">
+<p class="facts" data-still><span>Inside databases, and NoSQL</span><span>Advanced</span><span>7 min</span></p>
+<h1>Pages, rows and the buffer pool</h1>
+<p class="lead">A database seems to work with rows. Really it works with <strong>pages</strong>: blocks of 4 to 16 KB. Knowing this explains why some queries are quick and others aren’t.</p>
+<h2 id="why-pages">Why pages?</h2>
+<p>Disks read blocks, not bytes. Reading one byte costs as much as reading 4 KB. So a database packs many rows into a page and always reads the whole page.</p>
+<step-diagram name="buffer-pool" heading="From the query to the disk"><noscript><p><b>From the query to the disk</b></p><ol><li>The index says in which page the row lies.</li><li>Is this page in memory?</li><li>No: read the <b>whole</b> page from disk, with all its rows.</li><li>The row is picked out. The page stays in memory.</li><li>The next question about a neighbouring row costs nothing.</li></ol></noscript></step-diagram>
+<p>A page has a header, a list of pointers growing from the front, and rows growing from the back. In between is free space. A row is found by <em>page number and position</em>. So it can move inside its page without anyone outside noticing.</p>
+<figure class="example"><figcaption><b>How many rows fit, how many pages are read?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: How many rows fit, how many pages are read?">PAGE = <span class="n">8192</span>
+<span class="k">def</span> pages(rows, row_bytes): <span class="k">return</span> -(-rows // (PAGE // row_bytes))
+rows = <span class="n">10_000_000</span>
+print(<span class="s">&#34;narrow rows, 100 B: &#34;</span>, <span class="s">f&#34;{pages(rows, 100):&#62;9,} pages&#34;</span>)
+print(<span class="s">&#34;wide rows, 2,000 B: &#34;</span>, <span class="s">f&#34;{pages(rows, 2000):&#62;9,} pages&#34;</span>)
+print(<span class="s">&#34;B-tree levels with 300 keys per page:&#34;</span>, next(h <span class="k">for</span> h <span class="k">in</span> range(<span class="n">1</span>, <span class="n">9</span>) <span class="k">if</span> <span class="n">300</span> ** h &#62;= rows))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: How many rows fit, how many pages are read?">narrow rows, 100 B:    123,457 pages
+wide rows, 2,000 B:  2,500,000 pages
+B-tree levels with 300 keys per page: 3</pre></figure>
+<p>Finding one row through an index reads three or four pages. Reading the whole narrow table is 120,000 pages, the wide one 2.5 million.</p>
+<h2 id="the-buffer-pool">The buffer pool</h2>
+<p>The <strong>buffer pool</strong> keeps used pages in memory. If your <em>often used</em> data fits in it, nearly every read is quick. If not, the database suddenly becomes slow, although nothing changed but the amount of data. This is a cliff, not a slope.</p>
+<p>Which page has to go? Plain LRU is a bad idea here: one report that reads the whole table would throw out everything useful. Databases use variants that recognise large scans.</p>
+<p>Changed pages are <strong>dirty</strong>. They are written to disk later, in the background. What protects them until then is the <a href="../wal-and-recovery/">log</a>.</p>
+<h2 id="heap-and-clustered">Heap and clustered</h2>
+<ul>
+<li><strong>PostgreSQL:</strong> rows lie in a <strong>heap</strong>, in no order. Every index points into it.</li>
+<li><strong>MySQL (InnoDB), SQL Server:</strong> rows lie <em>in</em> the primary key’s B-tree (<strong>clustered</strong>). Reading a range of keys is very quick. All other indexes store the primary key, so a long key makes every index larger.</li>
+</ul>
+<p>That is why random keys (UUIDv4) hurt MySQL most: each insert lands on another page.</p>
+<h2 id="large-values">Large values</h2>
+<p>A text of 1 MB doesn’t fit in a page. It goes elsewhere (in PostgreSQL: <strong>TOAST</strong>), and the row holds a pointer. If you don’t ask for the column, it isn’t read. Another reason against <code>SELECT *</code>.</p>
+<h2 id="rows-or-columns">Rows or columns</h2>
+<p>Everything so far stores whole <strong>rows</strong> together: good for “show order 42”. For “average price of all orders”, a <a href="../olap-and-columns/">column store</a> is right: it reads one column and leaves the others alone.</p>
+<div class="remember"><p>Databases read pages. What matters is how many, and whether they are in memory. Narrow rows and a hot set that fits in memory make a database quick.</p></div>
+<quick-check><p>A database gets ten times slower within a week, and only the data has grown by 10%. What could it be?</p><ul><li>The network</li><li right>The often-used pages no longer fit in memory, so many reads go to disk</li><li>The SQL got older</li></ul><div>Memory is about a thousand times faster than an SSD. If only a few per cent of the reads miss, the average collapses.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://15445.courses.cs.cmu.edu/">CMU 15-445: Database storage and buffer pools</a></li><li><a href="https://www.postgresql.org/docs/current/storage-page-layout.html">PostgreSQL docs: Database page layout</a></li><li><a href="https://www.databass.dev/">Database Internals, Alex Petrov</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../isolation-levels/"><small>Back</small>Isolation and MVCC</a><a class="next-link on" href="../btree-and-lsm/"><small>Next</small>B-trees and LSM trees</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

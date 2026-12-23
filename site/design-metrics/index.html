@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a monitoring system · Learn</title>
+<meta name="description" content="Ten thousand servers, each with a thousand measurements, every ten seconds. And it has to work precisely when everything else is failing.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design a monitoring system · Promptuary Learn">
+<meta property="og:description" content="Ten thousand servers, each with a thousand measurements, every ten seconds. And it has to work precisely when everything else is failing.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/design-metrics/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/design-metrics/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design a monitoring system","description":"Ten thousand servers, each with a thousand measurements, every ten seconds. And it has to work precisely when everything else is failing.","url":"https://learn.promptuary.in/design-metrics/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT10M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="design-metrics">
+<p class="facts" data-still><span>System design: worked problems</span><span>Advanced</span><span>10 min</span></p>
+<h1>Design a monitoring system</h1>
+<p class="lead">Ten thousand servers, each with a thousand measurements, every ten seconds. And it has to work precisely when everything else is failing.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>1 million values per second in.</li>
+<li>Draw charts of the last hour in under a second, up to a year back.</li>
+<li>Alarms within a minute.</li>
+<li>Losing a few values is all right. Being down isn’t.</li>
+</ul>
+<figure class="example"><figcaption><b>A million per second, but tiny</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A million per second, but tiny">rate = 1e6
+<span class="k">for</span> bytes_per <span class="k">in</span> (<span class="n">16</span>, <span class="n">1.4</span>): print(<span class="s">f&#34;{bytes_per:&#62;4} bytes per value: {rate * 86_400 * bytes_per / 1e9:&#62;5,.0f} GB per day&#34;</span>)
+rows = {<span class="s">&#34;raw, 15 days&#34;</span>: <span class="n">15</span> * <span class="n">86_400</span> / <span class="n">10</span>, <span class="s">&#34;5 minutes, 90 days&#34;</span>: <span class="n">90</span> * <span class="n">288</span>, <span class="s">&#34;1 hour, 2 years&#34;</span>: <span class="n">730</span> * <span class="n">24</span>}
+<span class="k">for</span> k, n <span class="k">in</span> rows.items(): print(<span class="s">f&#34;{k:20} {n:&#62;8,.0f} points per series&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A million per second, but tiny">  16 bytes per value: 1,382 GB per day
+ 1.4 bytes per value:   121 GB per day
+raw, 15 days          129,600 points per series
+5 minutes, 90 days     25,920 points per series
+1 hour, 2 years        17,520 points per series</pre></figure>
+<h2 id="design">Design</h2>
+<step-diagram name="metrics" heading="From the server to the alarm"><noscript><p><b>From the server to the alarm</b></p><ol><li>The collector asks each server. If one doesn't answer, that's a message in itself.</li><li>The newest values stay in memory. Nearly all questions concern them.</li><li>Neighbouring values are alike, so they shrink enormously.</li><li>Rules ask all the time.</li><li>Only when it lasts is somebody woken. One message, not a thousand.</li></ol></noscript></step-diagram>
+<ol>
+<li><strong>Collect:</strong> <em>pull</em> (Prometheus fetches from every server; so it notices at once if one is missing) or <em>push</em> (servers send; good for short-lived jobs).</li>
+<li><strong>Buffer</strong> (Kafka), if it gets large.</li>
+<li><strong>Store</strong> for time series.</li>
+<li><strong>Queries</strong> for charts.</li>
+<li><strong>Alarms:</strong> a query every 30 seconds.</li>
+</ol>
+<h2 id="storing">Storing</h2>
+<p>A <strong>series</strong> is a name plus labels: <code>http_requests{service=&quot;shop&quot;, status=&quot;500&quot;}</code>. Neighbouring values are alike. Facebook’s <strong>Gorilla</strong> showed that 16 bytes shrink to 1.37:</p>
+<figure class="example"><figcaption><b>Compress like Gorilla</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Compress like Gorilla"><span class="k">import</span> struct
+times = [<span class="n">1000</span> + <span class="n">10</span> * i + (i % <span class="n">7</span> == <span class="n">0</span>) <span class="k">for</span> i <span class="k">in</span> range(<span class="n">120</span>)]; values = [<span class="n">21.0</span>] * <span class="n">60</span> + [<span class="n">21.5</span>] * <span class="n">60</span>
+bits = <span class="n">64</span> + <span class="n">64</span>
+delta = times[<span class="n">1</span>] - times[<span class="n">0</span>]
+<span class="k">for</span> a, b <span class="k">in</span> zip(times[<span class="n">1</span>:], times[<span class="n">2</span>:]): d2 = (b - a) - delta; delta = b - a; bits += <span class="n">1</span> <span class="k">if</span> d2 == <span class="n">0</span> <span class="k">else</span> <span class="n">9</span>          <span class="m"># change of the change</span>
+raw = [struct.unpack(<span class="s">&#34;&#62;Q&#34;</span>, struct.pack(<span class="s">&#34;&#62;d&#34;</span>, v))[<span class="n">0</span>] <span class="k">for</span> v <span class="k">in</span> values]
+<span class="k">for</span> a, b <span class="k">in</span> zip(raw, raw[<span class="n">1</span>:]):
+    x = a ^ b; bits += <span class="n">1</span> <span class="k">if</span> x == <span class="n">0</span> <span class="k">else</span> <span class="n">14</span> + x.bit_length() - (x &#38; -x).bit_length() + <span class="n">1</span>                             <span class="m"># only the bits that differ</span>
+print(<span class="s">f&#34;{120 * 16} bytes → {bits / 8:.0f} bytes, {bits / 8 / 120:.1f} per value&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Compress like Gorilla">1920 bytes → 97 bytes, 0.8 per value</pre></figure>
+<p>The newest two hours stay in memory (plus a log against a crash), since nearly all questions concern them. Then blocks go to disk and, older still, to object storage.</p>
+<p><strong>Thin out:</strong> an average over 5 minutes also needs minimum, maximum and number, or peaks disappear and later calculations go wrong.</p>
+<h2 id="the-enemy-cardinality">The enemy: cardinality</h2>
+<p>Each combination of labels is a series. <code>user_id</code> as a label: a million series, and the system is dead. So <strong>limits per team</strong>, and a warning <em>before</em> it’s full.</p>
+<h2 id="finding">Finding</h2>
+<p>An <a href="../search-engines/">inverted index</a> as in a search engine: <code>service=&quot;shop&quot;</code> → list of series, <code>status=&quot;500&quot;</code> → list; intersect.</p>
+<p>Dashboards that 50 people have open calculate the same thing 50 times. So cache, and <strong>calculate frequent queries in advance</strong> (<em>recording rules</em>).</p>
+<h2 id="alarms">Alarms</h2>
+<ul>
+<li>Rule: <em>error rate over 2% for 5 minutes</em>. The “for” prevents alarms at every blip.</li>
+<li><strong>Group:</strong> if a data centre fails, <em>one</em> message, not 4,000.</li>
+<li><strong>Silence</strong> during maintenance.</li>
+<li>Whoever watches must be watched: a constant “I’m alive” to an <em>external</em> service that wakes someone when it stops (<strong>dead man’s switch</strong>).</li>
+</ul>
+<p>And it must not depend on what it monitors. If your monitoring runs in the same cluster with the same login, you’re blind in an emergency. Facebook experienced something of that kind in October 2021: the outage took their own tools with it.</p>
+<div class="remember"><p>Compress neighbours, newest in memory, thin out the old, limit cardinality, and run it independently of what it watches.</p></div>
+<quick-check><p>Why does an average over five minutes have to be stored together with minimum, maximum and count?</p><ul><li>For decoration</li><li right>Otherwise peaks disappear, and averages of averages come out wrong</li><li>To save space</li></ul><div>With sum and count, larger periods can be calculated correctly, and with the maximum, the peak stays visible.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.vldb.org/pvldb/vol8/p1816-teller.pdf">Gorilla: A fast, scalable, in-memory time series database</a></li><li><a href="https://prometheus.io/docs/prometheus/latest/storage/">Prometheus: Storage</a></li><li><a href="https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/">Meta: More details about the October 4 outage</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../design-key-value-store/"><small>Back</small>Design a distributed key-value store</a><a class="next-link on" href="../design-job-scheduler/"><small>Next</small>Design a job scheduler for a company</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

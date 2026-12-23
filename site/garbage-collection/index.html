@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garbage collection · Learn</title>
+<meta name="description" content="You create objects and never say when you are done. Somebody else cleans up. How do they know, and what does it cost you?">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Garbage collection · Promptuary Learn">
+<meta property="og:description" content="You create objects and never say when you are done. Somebody else cleans up. How do they know, and what does it cost you?">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/garbage-collection/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/garbage-collection/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Garbage collection","description":"You create objects and never say when you are done. Somebody else cleans up. How do they know, and what does it cost you?","url":"https://learn.promptuary.in/garbage-collection/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="garbage-collection">
+<p class="facts" data-still><span>Languages and compilers</span><span>Advanced</span><span>8 min</span></p>
+<h1>Garbage collection</h1>
+<p class="lead">You create objects and never say when you are done. Somebody else cleans up. How do they know, and what does it cost you?</p>
+<h2 id="way-1-count-references">Way 1: count references</h2>
+<p>Each object counts how many point to it. At zero, it goes at once. Python, Swift and C++’s <code>shared_ptr</code> do this. It is simple and immediate. Its weakness is circles:</p>
+<figure class="example"><figcaption><b>A circle keeps itself alive</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A circle keeps itself alive"><span class="k">import</span> gc, weakref
+gc.disable()
+<span class="k">class</span> Node: <span class="k">pass</span>
+
+a = Node(); alive = weakref.ref(a)
+<span class="k">del</span> a; print(<span class="s">&#34;one object, last name gone:&#34;</span>, alive() <span class="k">is</span> <span class="k">None</span>)
+
+a, b = Node(), Node(); a.other, b.other = b, a
+alive = weakref.ref(a); <span class="k">del</span> a, b
+print(<span class="s">&#34;a circle, both names gone:      &#34;</span>, alive() <span class="k">is</span> <span class="k">None</span>)
+gc.collect(); print(<span class="s">&#34;after the cycle collector:      &#34;</span>, alive() <span class="k">is</span> <span class="k">None</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A circle keeps itself alive">one object, last name gone: True
+a circle, both names gone:       False
+after the cycle collector:       True</pre></figure>
+<p>So Python has a second collector for circles.</p>
+<h2 id="way-2-follow-the-links">Way 2: follow the links</h2>
+<p>Begin at the <strong>roots</strong>: global values and the stack. Mark everything you can reach. The rest is garbage. This is <strong>mark and sweep</strong>, and circles are no problem.</p>
+<step-diagram name="mark-sweep" heading="Who can still be reached?"><noscript><p><b>Who can still be reached?</b></p><ol><li>Which objects are still needed? Start where the program can begin: the <b>roots</b>.</li><li>The order is reachable. Mark it.</li><li>What it points to is reachable as well.</li><li>The old list and its entry point to each other. But nobody leads to them.</li><li><b>Sweep:</b> everything without a mark is freed. Counting references alone would never have found this pair.</li></ol></noscript></step-diagram>
+<h2 id="most-objects-die-young">Most objects die young</h2>
+<p>Nearly all objects live for a very short time: a string for one request, a temporary list. So collectors divide memory into <strong>generations</strong>. The young area is small and cleaned often and quickly, by copying the few survivors out. Who survives several rounds moves to the old area, which is rarely cleaned.</p>
+<p>Allocating in the young area is very cheap: move a pointer. That is why creating many short-lived objects is fine in Java, and long-lived caches are more costly.</p>
+<h2 id="pauses">Pauses</h2>
+<p>Early collectors stopped the program for the whole time, seconds for large heaps. Modern ones work beside it. Java’s <strong>G1</strong> aims for pauses that you set. <strong>ZGC</strong> and Go’s collector stay below a millisecond, and pay with some processor time.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Costs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Short pauses</td>
+<td>processor time</td>
+</tr>
+<tr>
+<td>Little processor time</td>
+<td>longer pauses</td>
+</tr>
+<tr>
+<td>Little memory</td>
+<td>more frequent collections</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can have two of three. A collector is comfortable with two to three times the memory that is really in use.</p>
+<h2 id="in-practice">In practice</h2>
+<ol>
+<li><strong>First look, then turn knobs.</strong> Turn on the collector’s log. If it takes less than 5% of the time, look elsewhere.</li>
+<li><strong>Memory that grows after each full collection</strong> is a leak: something reachable that nobody needs. Take two heap snapshots and compare them.</li>
+<li><strong>Usual suspects:</strong> caches without a limit, listeners never removed, static maps, values attached to threads in a pool.</li>
+<li><strong>Create less</strong> in hot loops, before you tune.</li>
+<li>In a container, tell the runtime about the memory limit, and leave room beside the heap for threads and native memory.</li>
+</ol>
+<p><strong>Weak references</strong> point to something without keeping it alive. They are good for “extra information about an object” and for some caches.</p>
+<p>Rust shows that it can be done without a collector: the compiler works out where each value ends. Discord moved a service from Go to Rust because the collector had to walk through a huge cache every two minutes and made a peak in the response time each time.</p>
+<div class="remember"><p>Reachable means alive. Most objects die young, so collect the young often. You trade pauses, processor time and memory.</p></div>
+<quick-check><p>After each collection, a little more memory stays in use than before. What is it?</p><ul><li>Normal behaviour</li><li right>A leak: objects that are still reachable but no longer needed</li><li>A collector that is too slow</li></ul><div>Look at what stays <em>after</em> a full collection. If this line rises over days, take heap snapshots and compare.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.oracle.com/en/java/javase/21/gctuning/introduction-garbage-collection-tuning.html">Oracle: HotSpot garbage collection tuning guide</a></li><li><a href="https://go.dev/doc/gc-guide">Go documentation: A guide to the Go garbage collector</a></li><li><a href="https://discord.com/blog/why-discord-is-switching-from-go-to-rust">Discord: Why Discord is switching from Go to Rust</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../type-systems/"><small>Back</small>What types prove</a><a class="next-link on" href="../paradigms/"><small>Next</small>Styles of programming</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

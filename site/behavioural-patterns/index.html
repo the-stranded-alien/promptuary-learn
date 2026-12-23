@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patterns for behaviour · Learn</title>
+<meta name="description" content="Who decides what, and who tells whom? These patterns distribute behaviour so that new rules don’t mean longer if chains.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Patterns for behaviour · Promptuary Learn">
+<meta property="og:description" content="Who decides what, and who tells whom? These patterns distribute behaviour so that new rules don’t mean longer if chains.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/behavioural-patterns/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/behavioural-patterns/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Patterns for behaviour","description":"Who decides what, and who tells whom? These patterns distribute behaviour so that new rules don’t mean longer if chains.","url":"https://learn.promptuary.in/behavioural-patterns/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT11M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="behavioural-patterns">
+<p class="facts" data-still><span>Object design and patterns</span><span>Intermediate</span><span>11 min</span></p>
+<h1>Patterns for behaviour</h1>
+<p class="lead">Who decides what, and who tells whom? These patterns distribute behaviour so that new rules don’t mean longer <code>if</code> chains.</p>
+<h2 id="strategy">Strategy</h2>
+<p>Interchangeable algorithms.</p>
+<figure class="example"><figcaption><b>Discounts as strategies</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Discounts as strategies"><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+<span class="d">@dataclass</span>
+<span class="k">class</span> Cart: cents: int; items: int
+none = <span class="k">lambda</span> c: <span class="n">0</span>
+percent = <span class="k">lambda</span> p: <span class="k">lambda</span> c: c.cents * p // <span class="n">100</span>
+three_for_two = <span class="k">lambda</span> c: (c.items // <span class="n">3</span>) * (c.cents // max(c.items, <span class="n">1</span>))
+best_of = <span class="k">lambda</span> *ds: <span class="k">lambda</span> c: max(d(c) <span class="k">for</span> d <span class="k">in</span> ds)
+
+<span class="k">for</span> name, d <span class="k">in</span> {<span class="s">&#34;none&#34;</span>: none, <span class="s">&#34;10%&#34;</span>: percent(<span class="n">10</span>), <span class="s">&#34;3 for 2&#34;</span>: three_for_two, <span class="s">&#34;best&#34;</span>: best_of(percent(<span class="n">10</span>), three_for_two)}.items():
+    print(<span class="s">f&#34;{name:8} −{d(Cart(6000, 6))}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Discounts as strategies">none     −0
+10%      −600
+3 for 2  −2000
+best     −2000</pre></figure>
+<p>In many languages, a strategy is just a function.</p>
+<h2 id="observer">Observer</h2>
+<p>Whoever is interested registers. When something happens, everybody is told.</p>
+<step-diagram name="observer" heading="One event, many listeners"><noscript><p><b>One event, many listeners</b></p><ol><li>An order is paid. The order only says so. It doesn't know who's interested.</li><li>Mail has registered and is told.</li><li>So has the stock.</li><li>Statistics come later as a third. <b>Nothing</b> had to be changed in the order.</li></ol></noscript></step-diagram>
+<figure class="example"><figcaption><b>Loose ends</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Loose ends"><span class="k">from</span> collections <span class="k">import</span> defaultdict
+<span class="k">class</span> Events:
+    <span class="k">def</span> __init__(self): self.listeners = defaultdict(list)
+    <span class="k">def</span> on(self, name, fn): self.listeners[name].append(fn); <span class="k">return</span> <span class="k">lambda</span>: self.listeners[name].remove(fn)
+    <span class="k">def</span> emit(self, name, data):
+        <span class="k">for</span> fn <span class="k">in</span> list(self.listeners[name]):
+            <span class="k">try</span>: fn(data)
+            <span class="k">except</span> Exception <span class="k">as</span> e: print(<span class="s">&#34;  one listener failed:&#34;</span>, e)
+bus = Events()
+bus.on(<span class="s">&#34;order.paid&#34;</span>, <span class="k">lambda</span> o: print(<span class="s">&#34;send mail for&#34;</span>, o))
+bus.on(<span class="s">&#34;order.paid&#34;</span>, <span class="k">lambda</span> o: <span class="n">1</span> / <span class="n">0</span>)
+stop = bus.on(<span class="s">&#34;order.paid&#34;</span>, <span class="k">lambda</span> o: print(<span class="s">&#34;update stock for&#34;</span>, o))
+bus.emit(<span class="s">&#34;order.paid&#34;</span>, <span class="n">42</span>); stop(); bus.emit(<span class="s">&#34;order.paid&#34;</span>, <span class="n">43</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Loose ends">send mail for 42
+  one listener failed: division by zero
+update stock for 42
+send mail for 43
+  one listener failed: division by zero</pre></figure>
+<p><code>Orders</code> doesn’t know mail or stock. The price: you no longer see in the code what follows. And forgotten subscriptions are a typical memory leak.</p>
+<h2 id="state">State</h2>
+<p>Behaviour depends on the state. Instead of <code>if state == …</code> in every method, each state is an object, or you use a table as in <a href="../uml/">Drawing designs</a>. You use it in the <a href="../lld-vending-machine/">vending machine</a>.</p>
+<h2 id="command">Command</h2>
+<p>An action becomes an object: it can be queued, logged, repeated and <strong>undone</strong>.</p>
+<figure class="example"><figcaption><b>Undo and redo</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Undo and redo"><span class="k">class</span> Insert:
+    <span class="k">def</span> __init__(self, at, text): self.at, self.text = at, text
+    <span class="k">def</span> do(self, s): <span class="k">return</span> s[:self.at] + self.text + s[self.at:]
+    <span class="k">def</span> undo(self, s): <span class="k">return</span> s[:self.at] + s[self.at + len(self.text):]
+<span class="k">class</span> Editor:
+    <span class="k">def</span> __init__(self): self.text, self.done, self.undone = <span class="s">&#34;&#34;</span>, [], []
+    <span class="k">def</span> run(self, c): self.text = c.do(self.text); self.done.append(c); self.undone.clear()
+    <span class="k">def</span> undo(self):
+        <span class="k">if</span> self.done: c = self.done.pop(); self.text = c.undo(self.text); self.undone.append(c)
+    <span class="k">def</span> redo(self):
+        <span class="k">if</span> self.undone: c = self.undone.pop(); self.text = c.do(self.text); self.done.append(c)
+e = Editor(); e.run(Insert(<span class="n">0</span>, <span class="s">&#34;tea&#34;</span>)); e.run(Insert(<span class="n">0</span>, <span class="s">&#34;green &#34;</span>))
+print(e.text); e.undo(); print(e.text); e.redo(); print(e.text)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Undo and redo">green tea
+tea
+green tea</pre></figure>
+<h2 id="chain-of-responsibility">Chain of responsibility</h2>
+<p>A request passes through several stations. Each handles it or passes it on: middleware, approval up to 100 euros by the team lead, above that by management.</p>
+<h2 id="template-method">Template method</h2>
+<p>The framework fixes the sequence and leaves gaps. “Read, process, write”, where you fill in only <em>process</em>. With functions as parameters, this often works without inheritance.</p>
+<h2 id="iterator-mediator-visitor-memento">Iterator, mediator, visitor, memento</h2>
+<ul>
+<li><strong>Iterator:</strong> go through something without knowing its structure. Built into most languages.</li>
+<li><strong>Mediator:</strong> ten parts don’t talk to each other but to one in the middle. Like a control tower.</li>
+<li><strong>Visitor:</strong> new operations over a fixed set of types, typical for <a href="../build-a-language/">compilers</a>. Where a language has pattern matching, you rarely need it.</li>
+<li><strong>Memento:</strong> save a state to come back to it later.</li>
+</ul>
+<h2 id="don-t-look-for-nails">Don’t look for nails</h2>
+<p>Patterns are answers. First have the problem. Two <code>if</code>s are easier than a strategy with an interface and three classes. Introduce the pattern when the third case comes.</p>
+<div class="remember"><p>Strategy exchanges rules, observer tells listeners, state changes behaviour, command makes actions undoable. A function is often enough.</p></div>
+<quick-check><p>An editor needs undo. Which pattern fits?</p><ul><li>Strategy</li><li right>Command</li><li>Facade</li></ul><div>Each change is an object that can do itself and undo itself. A list of them is the history.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://refactoring.guru/design-patterns/behavioral-patterns">Refactoring.Guru: Behavioral patterns</a></li><li><a href="https://gameprogrammingpatterns.com/">Game Programming Patterns, Robert Nystrom (free)</a></li><li><a href="https://norvig.com/design-patterns/">Peter Norvig: Design patterns in dynamic languages</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../structural-patterns/"><small>Back</small>Patterns for composing</a><a class="next-link on" href="../lld-method/"><small>Next</small>A method for low-level design</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

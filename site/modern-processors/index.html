@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipelines, prediction and many cores · Learn</title>
+<meta name="description" content="A modern core works on hundreds of instructions at once, in a different order than you wrote, and partly on guesses. It hides this well, until it doesn’t.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Pipelines, prediction and many cores · Promptuary Learn">
+<meta property="og:description" content="A modern core works on hundreds of instructions at once, in a different order than you wrote, and partly on guesses. It hides this well, until it doesn’t.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/modern-processors/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/modern-processors/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pipelines, prediction and many cores","description":"A modern core works on hundreds of instructions at once, in a different order than you wrote, and partly on guesses. It hides this well, until it doesn’t.","url":"https://learn.promptuary.in/modern-processors/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT6M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="modern-processors">
+<p class="facts" data-still><span>How computers work</span><span>Advanced</span><span>6 min</span></p>
+<h1>Pipelines, prediction and many cores</h1>
+<p class="lead">A modern core works on hundreds of instructions at once, in a different order than you wrote, and partly on guesses. It hides this well, until it doesn’t.</p>
+<h2 id="pipelining">Pipelining</h2>
+<p>A laundry doesn’t wait for one load to be washed, dried and folded before it starts the next. A processor does the same with instructions. Each takes many steps, but several finish in every tick.</p>
+<p><strong>Superscalar</strong> cores have several units side by side. <strong>Out-of-order</strong> execution lets an instruction whose data is ready overtake one that is waiting for memory. The results are put back in the right order at the end.</p>
+<h2 id="branch-prediction">Branch prediction</h2>
+<p>At an <code>if</code>, the processor doesn’t know yet which way to go. It guesses, from what happened before, and goes on. When it is right, which is nearly always, the branch costs almost nothing. When it is wrong, it throws away 10 to 20 cycles of work.</p>
+<figure class="example"><figcaption><b>A simple predictor</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A simple predictor"><span class="k">import</span> random
+random.seed(<span class="n">1</span>)
+
+<span class="k">def</span> right_guesses(outcomes):
+    state = <span class="n">2</span>                               <span class="m"># 0,1: guess no. 2,3: guess yes</span>
+    right = <span class="n">0</span>
+    <span class="k">for</span> taken <span class="k">in</span> outcomes:
+        right += (state &#62;= <span class="n">2</span>) == taken
+        state = min(<span class="n">3</span>, state + <span class="n">1</span>) <span class="k">if</span> taken <span class="k">else</span> max(<span class="n">0</span>, state - <span class="n">1</span>)
+    <span class="k">return</span> right / len(outcomes)
+
+numbers = [random.randrange(<span class="n">256</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">10_000</span>)]
+print(<span class="s">f&#34;random order: {right_guesses([n &#62;= 128 for n in numbers]):.0%} right&#34;</span>)
+print(<span class="s">f&#34;sorted:       {right_guesses([n &#62;= 128 for n in sorted(numbers)]):.0%} right&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A simple predictor">random order: 50% right
+sorted:       100% right</pre></figure>
+<p>This explains a famous puzzle: the same loop with an <code>if</code> can run several times faster over sorted data.</p>
+<h2 id="when-guesses-leak">When guesses leak</h2>
+<p>In 2018, <strong>Spectre</strong> and <strong>Meltdown</strong> showed that work done on a wrong guess leaves traces in the cache. A program could measure these and read secrets it had no right to see. Fixes in hardware and software cost some speed. A clean abstraction had a hole that nobody had thought about for twenty years.</p>
+<h2 id="simd">SIMD</h2>
+<p>One instruction, many values: add eight or sixteen numbers at once. Compilers use it for simple loops over arrays. It drives video, compression, JSON parsing and numerical libraries. This is why <code>numpy</code> is so much faster than a Python loop.</p>
+<h2 id="many-cores">Many cores</h2>
+<p>Since around 2005, single cores have become faster only slowly, because heat is the limit. So we got more of them. Every core has its own caches, and the hardware keeps them in agreement with a <strong>coherence protocol</strong>: before a core writes to a line, the others must drop their copies.</p>
+<p>That has a price. If two threads write to two <em>different</em> variables in the <em>same</em> line, the line travels back and forth all the time. This is <strong>false sharing</strong>, and it can make a parallel program slower than a serial one.</p>
+<h2 id="gpus">GPUs</h2>
+<p>A processor has a few clever cores. A graphics card has thousands of simple ones that do the same step on different data. They are unbeatable for pictures and neural networks, and useless for code full of decisions. Moving the data to the card and back often costs more than the calculation, so batches should be large.</p>
+<div class="remember"><p>Cores run instructions in parallel, out of order, and on guesses. Predictable code over tidy data lets them. Sharing written data between cores costs time.</p></div>
+<quick-check><p>Two threads increase two separate counters that sit next to each other in memory. The program is slow. Why?</p><ul><li>Counters can’t be increased in parallel</li><li right>They share a cache line, which jumps between the cores</li><li>The threads wait for a lock</li></ul><div>The hardware tracks whole lines, not variables. Putting the counters 64 or 128 bytes apart solves it.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.agner.org/optimize/">Agner Fog: Optimization manuals</a></li><li><a href="https://meltdownattack.com/">Meltdown and Spectre</a></li><li><a href="https://en.algorithmica.org/hpc/">Algorithmica: Algorithms for modern hardware</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../memory-hierarchy/"><small>Back</small>Memory and caches</a><a class="next-link on" href="../stack-and-heap/"><small>Next</small>Stack, heap and pointers</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

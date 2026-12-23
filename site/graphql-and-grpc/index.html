@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GraphQL and gRPC · Learn</title>
+<meta name="description" content="REST isn’t the only way. GraphQL lets the client say exactly what it wants. gRPC makes calls between services small, fast and typed.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="GraphQL and gRPC · Promptuary Learn">
+<meta property="og:description" content="REST isn’t the only way. GraphQL lets the client say exactly what it wants. gRPC makes calls between services small, fast and typed.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/graphql-and-grpc/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/graphql-and-grpc/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"GraphQL and gRPC","description":"REST isn’t the only way. GraphQL lets the client say exactly what it wants. gRPC makes calls between services small, fast and typed.","url":"https://learn.promptuary.in/graphql-and-grpc/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="graphql-and-grpc">
+<p class="facts" data-still><span>Backend</span><span>Advanced</span><span>9 min</span></p>
+<h1>GraphQL and gRPC</h1>
+<p class="lead">REST isn’t the only way. GraphQL lets the client say exactly what it wants. gRPC makes calls between services small, fast and typed.</p>
+<h2 id="graphql-ask-for-what-you-need">GraphQL: ask for what you need</h2>
+<figure class="example"><figcaption><b>GraphQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: GraphQL"><span class="k">query</span> {
+  user(id: <span class="s">&#34;7&#34;</span>) {
+    name
+    orders(first: <span class="n">3</span>) { id totalCents items { product { name } } }
+  }
+}</pre></figure>
+<p>One request, one answer in exactly this shape. A <strong>schema</strong> describes what exists, and both sides can generate types from it. That is attractive with many different clients: phone, web, partners.</p>
+<p>Behind each field stands a <strong>resolver</strong>. And there the price appears:</p>
+<ul>
+<li><strong>N + 1</strong> is built in: for 3 orders, <code>product</code> is asked for each item. A <strong>DataLoader</strong> collects all ids of one round and asks once.</li>
+</ul>
+<figure class="example"><figcaption><b>A DataLoader in a few lines</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A DataLoader in a few lines"><span class="k">import</span> asyncio
+<span class="k">class</span> Loader:
+    <span class="k">def</span> __init__(self, fetch): self.fetch, self.waiting = fetch, {}
+    <span class="k">async</span> <span class="k">def</span> load(self, key):
+        <span class="k">if</span> key <span class="k">not</span> <span class="k">in</span> self.waiting:
+            self.waiting[key] = asyncio.get_running_loop().create_future()
+            <span class="k">if</span> len(self.waiting) == <span class="n">1</span>: asyncio.get_running_loop().call_soon(self.flush)
+        <span class="k">return</span> <span class="k">await</span> self.waiting[key]
+    <span class="k">def</span> flush(self):
+        batch, self.waiting = self.waiting, {}
+        <span class="k">for</span> key, value <span class="k">in</span> self.fetch(list(batch)).items(): batch[key].set_result(value)
+
+queries = []
+<span class="k">def</span> fetch(ids): queries.append(ids); <span class="k">return</span> {i: <span class="s">f&#34;product {i}&#34;</span> <span class="k">for</span> i <span class="k">in</span> ids}
+<span class="k">async</span> <span class="k">def</span> main():
+    loader = Loader(fetch)
+    print(<span class="k">await</span> asyncio.gather(*(loader.load(i) <span class="k">for</span> i <span class="k">in</span> (<span class="n">1</span>, <span class="n">2</span>, <span class="n">1</span>, <span class="n">3</span>))))
+    print(<span class="s">&#34;queries sent:&#34;</span>, queries)
+asyncio.run(main())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A DataLoader in a few lines">['product 1', 'product 2', 'product 1', 'product 3']
+queries sent: [[1, 2, 3]]</pre></figure>
+<ul>
+<li><strong>Expensive queries:</strong> clients can nest deeply. Limit depth and cost, or allow only stored queries.</li>
+<li><strong>Caching</strong> by address doesn’t work, since everything is a POST to <code>/graphql</code>.</li>
+<li>Every field needs its own permission check.</li>
+</ul>
+<h2 id="grpc-calls-between-services">gRPC: calls between services</h2>
+<figure class="example"><figcaption><b>shop.proto</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: shop.proto"><span class="k">syntax</span> = <span class="s">&#34;proto3&#34;</span>;
+<span class="k">service</span> Stock {
+  <span class="k">rpc</span> Reserve (ReserveRequest) <span class="k">returns</span> (ReserveReply);
+  <span class="k">rpc</span> Watch (WatchRequest) <span class="k">returns</span> (<span class="k">stream</span> StockChange);
+}
+<span class="k">message</span> ReserveRequest { <span class="k">string</span> product_id = <span class="n">1</span>; <span class="k">int32</span> quantity = <span class="n">2</span>; }
+<span class="k">message</span> ReserveReply { <span class="k">bool</span> ok = <span class="n">1</span>; <span class="k">int32</span> left = <span class="n">2</span>; }</pre></figure>
+<p>From this file, client and server code is generated in a dozen languages. Data travels as <strong>Protocol Buffers</strong>, compact binary, over HTTP/2. Streams in both directions are included, and so are <strong>deadlines</strong> that are passed on from service to service.</p>
+<p>The numbers <code>= 1</code>, <code>= 2</code> identify the fields, not the names. So: never change a number, never use one again, only add fields. Then old and new versions understand each other.</p>
+<p>Browsers can’t speak it directly; they need gRPC-Web or Connect. And you can’t just read it with <code>curl</code>.</p>
+<h2 id="choosing">Choosing</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>REST</th>
+<th>GraphQL</th>
+<th>gRPC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strong at</td>
+<td>public APIs, caching, simplicity</td>
+<td>many clients with different needs</td>
+<td>between your own services</td>
+</tr>
+<tr>
+<td>Contract</td>
+<td>OpenAPI, if you write it</td>
+<td>schema, required</td>
+<td>proto, required</td>
+</tr>
+<tr>
+<td>Streaming</td>
+<td>SSE</td>
+<td>subscriptions</td>
+<td>built in</td>
+</tr>
+<tr>
+<td>Easy to try out</td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<p>Many companies combine them: gRPC inside, REST or GraphQL outside. If one TypeScript team owns both ends, <strong>tRPC</strong> gives typed calls without any schema file.</p>
+<div class="remember"><p>REST by default, GraphQL when many clients need different views, gRPC between services. Each moves the difficulty to another place.</p></div>
+<quick-check><p>Why must you never reuse a field number in a proto file?</p><ul><li>Numbers are used up</li><li right>Old programs would read the new content as the old field</li><li>The compiler gets slower</li></ul><div>On the wire there are only numbers. Mark removed ones as <code>reserved</code>.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://graphql.org/learn/">GraphQL: Learn</a></li><li><a href="https://grpc.io/docs/">gRPC documentation</a></li><li><a href="https://protobuf.dev/best-practices/dos-donts/">Protocol Buffers: Best practices</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../rate-limiting/"><small>Back</small>Limits</a><a class="next-link on" href="../webhooks-and-files/"><small>Next</small>Webhooks and file uploads</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

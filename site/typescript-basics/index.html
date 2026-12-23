@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TypeScript · Learn</title>
+<meta name="description" content="TypeScript is JavaScript with types that are checked before running and then removed. In a large codebase it is the difference between changing with…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="TypeScript · Promptuary Learn">
+<meta property="og:description" content="TypeScript is JavaScript with types that are checked before running and then removed. In a large codebase it is the difference between changing with…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/typescript-basics/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/typescript-basics/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"TypeScript","description":"TypeScript is JavaScript with types that are checked before running and then removed. In a large codebase it is the difference between changing with confidence and hoping.","url":"https://learn.promptuary.in/typescript-basics/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT10M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="typescript-basics">
+<p class="facts" data-still><span>JavaScript and TypeScript</span><span>Intermediate</span><span>10 min</span></p>
+<h1>TypeScript</h1>
+<p class="lead">TypeScript is JavaScript with types that are checked before running and then removed. In a large codebase it is the difference between changing with confidence and hoping.</p>
+<h2 id="describe-the-shape">Describe the shape</h2>
+<figure class="example"><figcaption><b>Types for data and functions</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Types for data and functions"><span class="k">interface</span> Product { id: number; name: string; cents: number; tags?: string[] }
+
+<span class="k">function</span> total(items: Product[], discount = <span class="n">0</span>): number {
+  <span class="k">return</span> items.reduce((sum, p) =&#62; sum + p.cents, <span class="n">0</span>) * (<span class="n">1</span> - discount);
+}
+<span class="k">const</span> tea: Product = { id: <span class="n">1</span>, name: <span class="s">&#34;Tea&#34;</span>, cents: <span class="n">450</span> };
+console.log(total([tea, { ...tea, id: <span class="n">2</span> }], <span class="n">0.1</span>));
+<span class="m">// total([{ id: 3 }])  → error: name and cents are missing</span></pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Types for data and functions">810</pre></figure>
+<p>You write types where data enters and at functions that others use. The rest is <strong>inferred</strong>: <code>const n = 5</code> needs no <code>: number</code>.</p>
+<p>Types are compared by <strong>shape</strong>, not by name. Anything that has the fields of a <code>Product</code> is one.</p>
+<h2 id="unions-and-narrowing">Unions and narrowing</h2>
+<figure class="example"><figcaption><b>The compiler follows your checks</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The compiler follows your checks"><span class="k">type</span> Id = string | number;
+<span class="k">type</span> Result = { ok: <span class="k">true</span>; value: number } | { ok: <span class="k">false</span>; error: string };
+
+<span class="k">const</span> show = (id: Id) =&#62; (<span class="k">typeof</span> id === <span class="s">&#34;string&#34;</span> ? id.toUpperCase() : id.toFixed(<span class="n">0</span>));
+<span class="k">const</span> parse = (s: string): Result =&#62; (Number.isNaN(+s) ? { ok: <span class="k">false</span>, error: <span class="s">`${s} isn&#39;t a number`</span> } : { ok: <span class="k">true</span>, value: +s });
+
+<span class="k">for</span> (<span class="k">const</span> text <span class="k">of</span> [<span class="s">&#34;42&#34;</span>, <span class="s">&#34;tea&#34;</span>]) {
+  <span class="k">const</span> r = parse(text);
+  console.log(r.ok ? r.value + <span class="n">1</span> : r.error);    <span class="m">// r.value exists only on this side</span>
+}
+console.log(show(<span class="s">&#34;ab&#34;</span>), show(<span class="n">7</span>));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The compiler follows your checks">43
+tea isn't a number
+AB 7</pre></figure>
+<h2 id="any-unknown-never">any, unknown, never</h2>
+<ul>
+<li><code>any</code> switches the checks off, and it spreads. Avoid it.</li>
+<li><code>unknown</code> also takes everything, but you must check before you use it. Right for data from outside.</li>
+<li><code>never</code> means that something can’t happen. It is useful to make sure that a <code>switch</code> covers everything.</li>
+</ul>
+<h2 id="types-stop-at-the-border">Types stop at the border</h2>
+<figure class="example"><figcaption><b>TypeScript</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: TypeScript"><span class="k">const</span> user = (<span class="k">await</span> response.json()) <span class="k">as</span> User;    <span class="m">// a claim, not a check</span></pre></figure>
+<p>TypeScript believes you. If the server sends something else, the error appears far away. Check data from outside with a schema, and get the type from it:</p>
+<figure class="example"><figcaption><b>With the library Zod</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: With the library Zod"><span class="k">const</span> User = z.object({ id: z.number(), email: z.email() });
+<span class="k">type</span> User = z.infer&#60;<span class="k">typeof</span> User&#62;;
+<span class="k">const</span> user = User.parse(<span class="k">await</span> response.json());  <span class="m">// throws here, with a clear message</span></pre></figure>
+<h2 id="settings-that-matter">Settings that matter</h2>
+<p>Turn on <code>&quot;strict&quot;: true</code> from the first day. It includes <code>strictNullChecks</code>, without which every value may secretly be <code>null</code>. Add <code>noUncheckedIndexedAccess</code>: <code>list[5]</code> may not exist.</p>
+<p>Bringing TypeScript into an old project: allow JavaScript files beside it, rename one file after another from the bottom up, and turn on the strict options one at a time.</p>
+<div class="remember"><p>Write types at the borders, let the rest be inferred, use unions for alternatives, and check outside data when it arrives.</p></div>
+<quick-check><p>What does <code>as User</code> do while the program runs?</p><ul><li>It checks the fields</li><li>It converts the object</li><li right>Nothing at all</li></ul><div>Types are removed before running. It only tells the compiler to believe you.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.typescriptlang.org/docs/handbook/intro.html">TypeScript Handbook</a></li><li><a href="https://www.totaltypescript.com/tutorials">Total TypeScript: free tutorials</a></li><li><a href="https://zod.dev/">Zod documentation</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../js-modules/"><small>Back</small>Modules, npm and bundlers</a><a class="next-link on" href="../typescript-advanced/"><small>Next</small>TypeScript: calculating with types</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From address to page, the whole story · Learn</title>
+<meta name="description" content="“What happens when you type an address and press Enter?” is a famous interview question because the answer touches everything. Here is a complete…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="From address to page, the whole story · Promptuary Learn">
+<meta property="og:description" content="“What happens when you type an address and press Enter?” is a famous interview question because the answer touches everything. Here is a complete…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/url-to-page/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/url-to-page/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"From address to page, the whole story","description":"“What happens when you type an address and press Enter?” is a famous interview question because the answer touches everything. Here is a complete, medium-sized one.","url":"https://learn.promptuary.in/url-to-page/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="url-to-page">
+<p class="facts" data-still><span>Networking</span><span>Intermediate</span><span>7 min</span></p>
+<h1>From address to page, the whole story</h1>
+<p class="lead">“What happens when you type an address and press Enter?” is a famous interview question because the answer touches everything. Here is a complete, medium-sized one.</p>
+<step-diagram name="url-to-page" heading="The journey of a page"><noscript><p><b>The journey of a page</b></p><ol><li>First: which address does this name have?</li><li>Connect to this address and agree on a key.</li><li>Only now comes the actual question.</li><li>If the edge doesn't have it, it asks the server.</li><li>The HTML arrives. The browser reads it while it's still coming.</li><li>It finds more files and requests them together.</li><li>It works out boxes and draws them. All of this usually takes less than a second.</li></ol></noscript></step-diagram>
+<h2 id="the-steps">The steps</h2>
+<ol>
+<li><strong>The browser reads the text.</strong> Is it an address or a search? It adds <code>https://</code>. If the site has asked for it earlier (<strong>HSTS</strong>), it never even tries plain HTTP.</li>
+<li><strong>Caches.</strong> Maybe a service worker or the browser’s cache has the page already.</li>
+<li><strong>DNS</strong> turns the name into an address, mostly from a cache.</li>
+<li><strong>The connection.</strong> TCP and TLS 1.3 take two round trips, QUIC one. The packets go from your device to the router, through your provider, across several networks, to the nearest CDN location.</li>
+<li><strong>The request.</strong> <code>GET /</code> with headers and cookies.</li>
+<li><strong>At the edge.</strong> The CDN looks for a copy. If it has none, it asks the origin.</li>
+<li><strong>At the origin.</strong> A load balancer picks a server. The application checks who you are, asks a cache, asks the database, and builds HTML or JSON.</li>
+<li><strong>The answer</strong> comes back, compressed, in packets. TCP starts slowly, so the first 14 KB matter most.</li>
+<li><strong>The browser builds the page.</strong> It reads HTML into a tree, finds stylesheets and scripts, fetches them, computes styles, works out positions, paints. <a href="../how-browsers-work/">How browsers work</a> has the details.</li>
+<li><strong>JavaScript runs</strong>, and often fetches more.</li>
+</ol>
+<h2 id="where-the-time-goes">Where the time goes</h2>
+<p>An example for a visitor 50 ms away, without any cache:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DNS</td>
+<td>20 ms</td>
+</tr>
+<tr>
+<td>TCP</td>
+<td>50 ms</td>
+</tr>
+<tr>
+<td>TLS</td>
+<td>50 ms</td>
+</tr>
+<tr>
+<td>Request, work on the server (80 ms), first byte</td>
+<td>130 ms</td>
+</tr>
+<tr>
+<td>HTML, CSS and fonts</td>
+<td>100 to 200 ms</td>
+</tr>
+<tr>
+<td><strong>Something to see</strong></td>
+<td><strong>about 400 ms</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Only 80 ms of it are “the server”. Someone who makes that code twice as fast wins 40 ms. A CDN at 10 ms distance wins more than 150.</p>
+<h2 id="debug-along-the-path">Debug along the path</h2>
+<p>If a page doesn’t load, go along the same way and find the first step that fails:</p>
+<figure class="example"><figcaption><b>Terminal</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Terminal">dig +short shop.example.com                   <span class="m"> # is there an address?</span>
+nc -zv shop.example.com <span class="n">443</span>                   <span class="m"> # can I connect?</span>
+curl -vI https://shop.example.com             <span class="m"> # TLS, status, headers</span>
+curl -so /dev/null -w <span class="s">&#34;dns %{time_namelookup}  tcp %{time_connect}  tls %{time_appconnect}  first byte %{time_starttransfer}  all %{time_total}\n&#34;</span> https://shop.example.com</pre></figure>
+<p>“Connection refused” means that the machine is there but nobody listens on that port. A <strong>timeout</strong> means that nobody answers: a firewall, a wrong route, or a dead machine. A <strong>502</strong> means that the proxy works and the app behind it doesn’t.</p>
+<div class="remember"><p>Name, connection, encryption, request, work, answer, drawing. When something fails, find the first step that doesn’t work.</p></div>
+<quick-check><p><code>curl</code> says “connection timed out”, not “connection refused”. What does that suggest?</p><ul><li>The app has a bug</li><li right>Something on the way drops the packets, such as a firewall rule</li><li>The password is wrong</li></ul><div>“Refused” is an answer from the machine. Silence means that the packets didn’t arrive, or the reply didn’t come back.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_browsers_load_websites">MDN: How browsers load websites</a></li><li><a href="https://github.com/alex/what-happens-when">What happens when…: a long, collaborative answer</a></li><li><a href="https://hpbn.co/">High Performance Browser Networking (free)</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../cdn-and-proxies/"><small>Back</small>Proxies, load balancers and CDNs</a><a class="next-link on" href="../concurrency-models/"><small>Next</small>Four ways to do many things</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

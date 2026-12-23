@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a news feed · Learn</title>
+<meta name="description" content="You follow 300 people. When you open the app, you see their newest posts, in less than half a second. When is the work done: when writing or when reading?">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design a news feed · Promptuary Learn">
+<meta property="og:description" content="You follow 300 people. When you open the app, you see their newest posts, in less than half a second. When is the work done: when writing or when reading?">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/design-news-feed/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/design-news-feed/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design a news feed","description":"You follow 300 people. When you open the app, you see their newest posts, in less than half a second. When is the work done: when writing or when reading?","url":"https://learn.promptuary.in/design-news-feed/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT10M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="design-news-feed">
+<p class="facts" data-still><span>System design: worked problems</span><span>Intermediate</span><span>10 min</span></p>
+<h1>Design a news feed</h1>
+<p class="lead">You follow 300 people. When you open the app, you see their newest posts, in less than half a second. When is the work done: when writing or when reading?</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Post, follow, see the feed (newest first).</li>
+<li>200 million daily users, each opens the feed ten times and posts once every two days.</li>
+<li>A post may appear after a few seconds.</li>
+</ul>
+<figure class="example"><figcaption><b>Reads against writes</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Reads against writes">day, users = <span class="n">86_400</span>, 200e6
+posts, feeds = users / <span class="n">2</span> / day, users * <span class="n">10</span> / day
+print(<span class="s">f&#34;{posts:,.0f} posts/s, {feeds:,.0f} feeds/s&#34;</span>)
+print(<span class="s">f&#34;fan-out on write: {posts * 200:,.0f} inserts/s with 200 followers on average&#34;</span>)
+print(<span class="s">f&#34;fan-out on read:  {feeds * 300:,.0f} lookups/s with 300 followed&#34;</span>)
+print(<span class="s">&#34;one post by someone with 100 million followers = 100 million inserts&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Reads against writes">1,157 posts/s, 23,148 feeds/s
+fan-out on write: 231,481 inserts/s with 200 followers on average
+fan-out on read:  6,944,444 lookups/s with 300 followed
+one post by someone with 100 million followers = 100 million inserts</pre></figure>
+<h2 id="two-ways">Two ways</h2>
+<step-diagram name="feed-fanout" heading="When is the work done?"><noscript><p><b>When is the work done?</b></p><ol><li>Ada posts something.</li><li>Its id is put into the list of each follower: 200 small writes.</li><li>The star posts too. It's only stored, <b>not</b> distributed to 100 million lists.</li><li>Bo opens the app: his list is ready.</li><li>The few stars that Bo follows are merged in. Both ways, each where it's cheap.</li></ol></noscript></step-diagram>
+<p><strong>On reading (pull):</strong> collect the newest posts of the 300, merge, sort. Writing costs nothing. Every reading is work.</p>
+<p><strong>On writing (push):</strong> put the post’s id into the ready-made list of each follower. Reading is one lookup. But a celebrity’s post means 100 million writes.</p>
+<p><strong>Both (hybrid):</strong> push for normal people, and for celebrities the reader fetches the posts and merges them in. That’s how Twitter described it, and it’s the expected answer.</p>
+<figure class="example"><figcaption><b>The hybrid feed</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The hybrid feed"><span class="k">import</span> heapq
+<span class="k">from</span> collections <span class="k">import</span> defaultdict
+<span class="k">from</span> itertools <span class="k">import</span> islice
+followers, following = defaultdict(set), defaultdict(set)
+posts, inbox, CELEBRITY = defaultdict(list), defaultdict(list), <span class="n">3</span>
+<span class="k">def</span> follow(a, b): followers[b].add(a); following[a].add(b)
+<span class="k">def</span> post(who, t, text):
+    posts[who].append((t, who, text))
+    <span class="k">if</span> len(followers[who]) &#60; CELEBRITY:
+        <span class="k">for</span> f <span class="k">in</span> followers[who]: inbox[f] = sorted(inbox[f] + [(t, who, text)], reverse=<span class="k">True</span>)[:<span class="n">800</span>]
+<span class="k">def</span> feed(me, n=<span class="n">4</span>):
+    stars = [reversed(posts[s]) <span class="k">for</span> s <span class="k">in</span> following[me] <span class="k">if</span> len(followers[s]) &#62;= CELEBRITY]
+    <span class="k">return</span> list(islice(heapq.merge(inbox[me], *stars, key=<span class="k">lambda</span> p: -p[<span class="n">0</span>]), n))
+<span class="k">for</span> a, b <span class="k">in</span> [(<span class="s">&#34;bo&#34;</span>, <span class="s">&#34;ada&#34;</span>), (<span class="s">&#34;cy&#34;</span>, <span class="s">&#34;ada&#34;</span>), (<span class="s">&#34;bo&#34;</span>, <span class="s">&#34;star&#34;</span>), (<span class="s">&#34;cy&#34;</span>, <span class="s">&#34;star&#34;</span>), (<span class="s">&#34;di&#34;</span>, <span class="s">&#34;star&#34;</span>)]: follow(a, b)
+post(<span class="s">&#34;ada&#34;</span>, <span class="n">1</span>, <span class="s">&#34;tea time&#34;</span>); post(<span class="s">&#34;star&#34;</span>, <span class="n">2</span>, <span class="s">&#34;hello all&#34;</span>); post(<span class="s">&#34;ada&#34;</span>, <span class="n">3</span>, <span class="s">&#34;more tea&#34;</span>)
+print(feed(<span class="s">&#34;bo&#34;</span>), <span class="s">&#34;\n&#34;</span>, feed(<span class="s">&#34;di&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The hybrid feed">[(3, 'ada', 'more tea'), (2, 'star', 'hello all'), (1, 'ada', 'tea time')] 
+ [(2, 'star', 'hello all')]</pre></figure>
+<h2 id="design">Design</h2>
+<ol>
+<li><code>POST /posts</code> stores the post (database, sharded by author) and creates an event.</li>
+<li><strong>Fan-out workers</strong> read the event and write the id into the feed lists in Redis: at most 800 entries per person, and only for those active in the last weeks.</li>
+<li><code>GET /feed</code> reads 20 ids, merges in celebrities, and fetches the posts themselves from a cache (<strong>hydration</strong>).</li>
+<li>Pictures come from the CDN.</li>
+</ol>
+<p>Only <strong>ids</strong> are in the lists. If a post is edited or deleted, nothing has to be changed in a million lists. At reading time, it’s simply missing.</p>
+<p>Someone who comes back after months has no list. Build it by pulling, once.</p>
+<h2 id="sorting-by-relevance">Sorting by relevance</h2>
+<p>Not newest first but “most interesting first”:</p>
+<ol>
+<li><strong>Candidates:</strong> some 1,000 posts from various sources.</li>
+<li><strong>Rate</strong> with a model: how likely are a like, a comment, a long look?</li>
+<li><strong>Rules:</strong> not three in a row from the same person, nothing already seen.</li>
+</ol>
+<h2 id="going-deeper">Going deeper</h2>
+<ul>
+<li><strong>Scrolling:</strong> with a <a href="../pagination/">cursor</a>, not with page numbers. While you read, new posts are added at the top.</li>
+<li><strong>Order:</strong> time-sorted ids are enough.</li>
+<li><strong>Following and unfollowing:</strong> adding old posts afterwards isn’t needed; filter out the unfollowed when reading.</li>
+<li><strong>Failure:</strong> the feed lists are only a cache. They can be rebuilt.</li>
+</ul>
+<div class="remember"><p>Push for the many, pull for the famous, only ids in the lists, and posts from a cache.</p></div>
+<quick-check><p>Why isn’t a celebrity’s post pushed into every list?</p><ul><li>They pay for it</li><li right>A hundred million writes for one post take too long, though most never look</li><li>Lists are limited to 800</li></ul><div>Fetching it when reading costs one additional lookup, which is nearly always answered by a cache.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed">Hello Interview: Design a news feed</a></li><li><a href="https://www.infoq.com/presentations/Twitter-Timeline-Scalability/">Raffi Krikorian: Timelines at scale</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../design-rate-limiter/"><small>Back</small>Design a distributed rate limiter</a><a class="next-link on" href="../design-chat/"><small>Next</small>Design a chat</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Processes · Learn</title>
+<meta name="description" content="A process is a running program: its code, its memory, its open files, and the place it has reached. The same program can run many times, as many processes.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Processes · Promptuary Learn">
+<meta property="og:description" content="A process is a running program: its code, its memory, its open files, and the place it has reached. The same program can run many times, as many processes.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/processes/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/processes/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Processes","description":"A process is a running program: its code, its memory, its open files, and the place it has reached. The same program can run many times, as many processes.","url":"https://learn.promptuary.in/processes/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="processes">
+<p class="facts" data-still><span>Operating systems</span><span>Beginner</span><span>7 min</span></p>
+<h1>Processes</h1>
+<p class="lead">A process is a running program: its code, its memory, its open files, and the place it has reached. The same program can run many times, as many processes.</p>
+<h2 id="born-from-a-parent">Born from a parent</h2>
+<p>On Unix, a process is created by copying another one. <code>fork</code> makes the copy, <code>exec</code> replaces its program with a new one. Your shell does this for each command.</p>
+<figure class="example"><figcaption><b>One process becomes two (Mac and Linux)</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: One process becomes two (Mac and Linux)"><span class="k">import</span> os
+print(<span class="s">&#34;start&#34;</span>, flush=<span class="k">True</span>)
+pid = os.fork()
+<span class="k">if</span> pid == <span class="n">0</span>:
+    print(<span class="s">&#34;child: I am new&#34;</span>, flush=<span class="k">True</span>)
+    os._exit(<span class="n">7</span>)
+_, status = os.waitpid(pid, <span class="n">0</span>)
+print(<span class="s">&#34;parent: my child ended with&#34;</span>, os.waitstatus_to_exitcode(status))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: One process becomes two (Mac and Linux)">start
+child: I am new
+parent: my child ended with 7</pre></figure>
+<p><code>fork</code> returns twice: 0 in the child, the child’s id in the parent. Copying sounds expensive, but the memory is shared until one of them writes to it (<strong>copy on write</strong>).</p>
+<p>A child that has ended stays in the table as a <strong>zombie</strong> until its parent asks for the result.</p>
+<h2 id="states">States</h2>
+<p>A process is <strong>running</strong>, <strong>ready</strong> (it could run but has no core), or <strong>blocked</strong> (it waits for a disk, the network, a lock). Most processes are blocked nearly all the time. That is why hundreds fit on a few cores.</p>
+<h2 id="switching">Switching</h2>
+<p>To change from one process to another, the kernel saves the registers and loads those of the next. This <strong>context switch</strong> takes a few microseconds. The hidden cost is larger: the caches are full of the other program’s data.</p>
+<h2 id="talking-to-each-other">Talking to each other</h2>
+<p>Processes don’t share memory, so they need help:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Way</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pipe</strong></td>
+<td>a stream from one to the next</td>
+</tr>
+<tr>
+<td><strong>Socket</strong></td>
+<td>also between machines</td>
+</tr>
+<tr>
+<td><strong>Shared memory</strong></td>
+<td>large data, very fast, needs care</td>
+</tr>
+<tr>
+<td><strong>Signal</strong></td>
+<td>“stop”, “reload”</td>
+</tr>
+<tr>
+<td><strong>File</strong></td>
+<td>simple, slow</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="signals">Signals</h2>
+<p><code>Ctrl+C</code> sends SIGINT. <code>kill 1234</code> sends SIGTERM: <em>please stop</em>. A well-written server then takes no new requests, finishes the current ones, and leaves. SIGKILL (<code>kill -9</code>) can’t be caught. Nothing is cleaned up. During a deployment, containers get SIGTERM and some seconds later SIGKILL, so handle the first.</p>
+<figure class="example"><figcaption><b>A polite ending</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A polite ending"><span class="k">import</span> os, signal
+running = <span class="k">True</span>
+<span class="k">def</span> stop(number, frame):
+    <span class="k">global</span> running; running = <span class="k">False</span>
+signal.signal(signal.SIGTERM, stop)
+rounds = <span class="n">0</span>
+<span class="k">while</span> running:
+    rounds += <span class="n">1</span>
+    <span class="k">if</span> rounds == <span class="n">3</span>: os.kill(os.getpid(), signal.SIGTERM)   <span class="m"># someone asks us to stop</span>
+print(<span class="s">&#34;finished the current work after&#34;</span>, rounds, <span class="s">&#34;rounds, then left&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A polite ending">finished the current work after 3 rounds, then left</pre></figure>
+<div class="remember"><p>A process is a program with its own memory and open files. They talk through pipes, sockets and signals, and are blocked most of the time.</p></div>
+<quick-check><p>Your server drops requests at every deployment. What is likely missing?</p><ul><li>More memory</li><li right>Handling SIGTERM: stop accepting, finish what is running, then exit</li><li>A second database</li></ul><div>Without a handler, the process ends at once, in the middle of its work.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf">OSTEP: Processes and the process API</a></li><li><a href="https://man7.org/linux/man-pages/man7/signal.7.html">Linux man pages: signal(7)</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../what-an-os-does/"><small>Back</small>What an operating system does</a><a class="next-link on" href="../scheduling/"><small>Next</small>Who runs next?</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Values, types and names · Learn</title>
+<meta name="description" content="Everything a program works with is a value. Every value has a type, and the type decides what you can do with it.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Values, types and names · Promptuary Learn">
+<meta property="og:description" content="Everything a program works with is a value. Every value has a type, and the type decides what you can do with it.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/values-and-names/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/values-and-names/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Values, types and names","description":"Everything a program works with is a value. Every value has a type, and the type decides what you can do with it.","url":"https://learn.promptuary.in/values-and-names/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT12M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="values-and-names">
+<p class="facts" data-still><span>Programming from zero</span><span>Beginner</span><span>12 min</span></p>
+<h1>Values, types and names</h1>
+<p class="lead">Everything a program works with is a value. Every value has a type, and the type decides what you can do with it.</p>
+<h2 id="the-basic-types">The basic types</h2>
+<figure class="example"><figcaption><b>Ask a value what it is</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Ask a value what it is"><span class="k">for</span> value <span class="k">in</span> (<span class="n">42</span>, <span class="n">3.14</span>, <span class="s">&#34;hello&#34;</span>, <span class="k">True</span>, <span class="k">None</span>):
+    print(repr(value), <span class="s">&#34;is&#34;</span>, type(value).__name__)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Ask a value what it is">42 is int
+3.14 is float
+'hello' is str
+True is bool
+None is NoneType</pre></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Holds</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code></td>
+<td>whole numbers, of any size in Python</td>
+<td>counting, ids, money in cents</td>
+</tr>
+<tr>
+<td><code>float</code></td>
+<td>numbers with a point, about 15 to 17 digits</td>
+<td>measuring</td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td>text</td>
+<td>names, messages</td>
+</tr>
+<tr>
+<td><code>bool</code></td>
+<td><code>True</code> or <code>False</code></td>
+<td>decisions</td>
+</tr>
+<tr>
+<td><code>None</code></td>
+<td>“nothing here”</td>
+<td>a missing value</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same sign can mean different things for different types:</p>
+<figure class="example"><figcaption><b>Types decide the meaning</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Types decide the meaning">print(<span class="n">2</span> + <span class="n">3</span>, <span class="s">&#34;2&#34;</span> + <span class="s">&#34;3&#34;</span>, <span class="s">&#34;ha&#34;</span> * <span class="n">3</span>)
+print(int(<span class="s">&#34;2&#34;</span>) + <span class="n">3</span>, str(<span class="n">2</span>) + <span class="s">&#34;3&#34;</span>)
+print(<span class="n">7</span> / <span class="n">2</span>, <span class="n">7</span> // <span class="n">2</span>, <span class="n">7</span> % <span class="n">2</span>, <span class="n">2</span> ** <span class="n">10</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Types decide the meaning">5 23 hahaha
+5 23
+3.5 3 1 1024</pre></figure>
+<p><code>/</code> divides, <code>//</code> divides and drops the rest, <code>%</code> gives the rest, <code>**</code> is a power. The rest, called <strong>modulo</strong>, is more useful than it looks: <code>n % 2 == 0</code> asks whether <code>n</code> is even, and <code>hour % 24</code> wraps a clock.</p>
+<h2 id="a-name-is-a-label-not-a-box">A name is a label, not a box</h2>
+<p>A <strong>variable</strong> is a name that points to a value. Two names can point to the same value. That matters as soon as the value can change:</p>
+<figure class="example"><figcaption><b>Two names, one list</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two names, one list">a = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>]
+b = a          <span class="m"># a second name for the same list</span>
+c = a.copy()   <span class="m"># a new list</span>
+b.append(<span class="n">4</span>)
+print(a, b, c)
+print(a <span class="k">is</span> b, a <span class="k">is</span> c)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two names, one list">[1, 2, 3, 4] [1, 2, 3, 4] [1, 2, 3]
+True False</pre></figure>
+<p>Numbers and strings can’t change, so sharing them is harmless. Lists and dictionaries can. “I changed it here and it changed over there” is one of the most common surprises for beginners, and for experienced people too.</p>
+<h2 id="good-names">Good names</h2>
+<p>Names are for people. <code>d</code> could be anything; <code>days_until_due</code> needs no comment. Use nouns for values, verbs for functions (<code>send_invoice</code>), and a question for true or false (<code>is_paid</code>).</p>
+<h2 id="computers-and-decimals">Computers and decimals</h2>
+<figure class="example"><figcaption><b>Not a bug</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Not a bug">print(<span class="n">0.1</span> + <span class="n">0.2</span>)
+print(<span class="n">0.1</span> + <span class="n">0.2</span> == <span class="n">0.3</span>)
+print(round(<span class="n">0.1</span> + <span class="n">0.2</span>, <span class="n">2</span>) == <span class="n">0.3</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Not a bug">0.30000000000000004
+False
+True</pre></figure>
+<p>A <code>float</code> is stored in binary, and 0.1 has no exact binary form, just as 1/3 has no exact decimal form. So never compare floats with <code>==</code>, and never store money in them. <a href="../numbers-in-memory/">Numbers in a computer</a> shows why.</p>
+<div class="remember"><p>A value has a type, and the type gives meaning to the operations. A variable is a name for a value, and two names can share one value.</p></div>
+<quick-check><p>After <code>x = [1]</code>, <code>y = x</code>, <code>y.append(2)</code>, what is <code>x</code>?</p><ul><li><code>[1]</code></li><li right><code>[1, 2]</code></li><li>An error</li></ul><div>Both names point to the same list. <code>y = x</code> copies the label, not the list.</div></quick-check>
+<quick-check><p>Which is the best way to store the price 19.99 in a shop?</p><ul><li><code>19.99</code> as a float</li><li right><code>1999</code>, a whole number of cents</li><li><code>&quot;19.99&quot;</code> as text</li></ul><div>Whole numbers are exact. Decimal types work too. Floats collect tiny errors that show up in sums.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.python.org/3/library/stdtypes.html">Python docs: Built-in types</a></li><li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python docs: Floating-point arithmetic, issues and limitations</a></li><li><a href="https://nedbatchelder.com/text/names.html">Ned Batchelder: Facts and myths about Python names and values</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../how-programs-run/"><small>Back</small>What a program is</a><a class="next-link on" href="../decisions-and-loops/"><small>Next</small>Decisions and loops</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

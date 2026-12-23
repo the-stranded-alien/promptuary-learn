@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebuilding a system while it runs · Learn</title>
+<meta name="description" content="Nobody starts from nothing. The real art is to change a system that a thousand customers are using at this moment.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Rebuilding a system while it runs · Promptuary Learn">
+<meta property="og:description" content="Nobody starts from nothing. The real art is to change a system that a thousand customers are using at this moment.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/evolving-systems/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/evolving-systems/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Rebuilding a system while it runs","description":"Nobody starts from nothing. The real art is to change a system that a thousand customers are using at this moment.","url":"https://learn.promptuary.in/evolving-systems/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="evolving-systems">
+<p class="facts" data-still><span>Software architecture</span><span>Advanced</span><span>8 min</span></p>
+<h1>Rebuilding a system while it runs</h1>
+<p class="lead">Nobody starts from nothing. The real art is to change a system that a thousand customers are using at this moment.</p>
+<h2 id="why-rewriting-fails">Why rewriting fails</h2>
+<p>Netscape began again from zero in 1998 and had no new major version for about three years. The old one contains hundreds of small corrections whose reason nobody remembers. During the rewrite, it runs on, and the new one never catches up.</p>
+<h2 id="the-strangler-fig-step-by-step">The strangler fig, step by step</h2>
+<step-diagram name="migration-steps" heading="Extract a service from a monolith"><noscript><p><b>Extract a service from a monolith</b></p><ol><li>A switch in front of everything.</li><li>The old one still gives the answer …</li><li>… and the new one also gets the question. Its answer is only <b>compared</b>.</li><li>If they agree for weeks, real traffic moves over step by step.</li><li>Finally, the search in the monolith is deleted. Only then is it finished.</li></ol></noscript></step-diagram>
+<ol>
+<li><strong>Put a layer in front</strong> that decides who answers. At first, always the old.</li>
+<li><strong>Choose a first piece:</strong> useful, but not vital, with few connections. Not the login and not the core.</li>
+<li><strong>Separate it inside</strong> first: a module with a door, <em>in</em> the monolith.</li>
+<li>Build the new one. Let both run and <strong>compare</strong>.</li>
+<li>Redirect: 1%, 10%, 100%. With a switch to go back.</li>
+<li><strong>Remove the old.</strong> This step is often forgotten, and then you have two systems forever.</li>
+</ol>
+<h2 id="compare-without-risk">Compare without risk</h2>
+<figure class="example"><figcaption><b>Shadow traffic</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Shadow traffic"><span class="k">import</span> random
+rng = random.Random(<span class="n">2</span>)
+<span class="k">def</span> old(cart): <span class="k">return</span> round(sum(cart) * <span class="n">0.9</span>) <span class="k">if</span> len(cart) &#62;= <span class="n">3</span> <span class="k">else</span> sum(cart)
+<span class="k">def</span> new(cart): <span class="k">return</span> round(sum(cart) * <span class="n">0.9</span>) <span class="k">if</span> len(cart) &#62; <span class="n">3</span> <span class="k">else</span> sum(cart)       <span class="m"># a small mistake</span>
+different = []
+<span class="k">def</span> price(cart):
+    a = old(cart)
+    <span class="k">try</span>:
+        b = new(cart)
+        <span class="k">if</span> a != b: different.append((len(cart), a, b))
+    <span class="k">except</span> Exception <span class="k">as</span> e: different.append(e)
+    <span class="k">return</span> a                                                     <span class="m"># the customer always gets the old answer</span>
+<span class="k">for</span> _ <span class="k">in</span> range(<span class="n">1000</span>): price([rng.randrange(<span class="n">100</span>, <span class="n">900</span>) <span class="k">for</span> _ <span class="k">in</span> range(rng.randrange(<span class="n">1</span>, <span class="n">6</span>))])
+print(len(different), <span class="s">&#34;of 1,000 differ, all with&#34;</span>, {d[<span class="n">0</span>] <span class="k">for</span> d <span class="k">in</span> different}, <span class="s">&#34;items&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Shadow traffic">176 of 1,000 differ, all with {3} items</pre></figure>
+<p>It works for reading. With writing, be careful that things don’t happen twice.</p>
+<h2 id="moving-data">Moving data</h2>
+<p>The hardest part. In phases, each reversible:</p>
+<ol>
+<li>The old one writes and reads.</li>
+<li><strong>Both</strong> are written; the old one is read. Copy old data over.</li>
+<li>Compare continuously until the number of differences is zero.</li>
+<li>Read the new one, still write both. The way back is open.</li>
+<li>Only the new.</li>
+</ol>
+<p>Dual writing has the <a href="../outbox-and-sagas/">known problem</a>. Better: <em>one</em> writes, and changes flow across through the log (CDC).</p>
+<h2 id="a-deadline-for-the-end">A deadline for the end</h2>
+<p>A migration that is 80% finished costs <em>more</em> than none: two systems, two sets of knowledge. So plan the last step from the beginning. Will Larson calls it the only scalable fix for technical debt, and its phases: <em>reduce risk, enable, finish</em>. The last 20% often have to be done by the migrating team itself, instead of asking others again and again.</p>
+<h2 id="laws-of-old-systems">Laws of old systems</h2>
+<ul>
+<li><strong>Hyrum’s law:</strong> with enough users, <em>every</em> observable behaviour is relied upon by somebody, no matter what you’ve promised.</li>
+<li><strong>Gall’s law:</strong> a complex system that works has invariably evolved from a simple one that worked.</li>
+<li><strong>Second-system effect:</strong> the second version is overloaded with everything left out of the first.</li>
+</ul>
+<h2 id="saying-it-to-the-business">Saying it to the business</h2>
+<p>Not “we need to clean up”, but: “every change in the order process takes three weeks today. In four months, it will be three days. In between, you’ll get these two features.”</p>
+<div class="remember"><p>Piece by piece, compare, with a way back, and really finish. Data moves in phases. The old system knows more than you think.</p></div>
+<quick-check><p>What’s the most frequently forgotten step of a migration?</p><ul><li>Building the new</li><li right>Switching off and deleting the old</li><li>The drawing</li></ul><div>As long as both run, you pay for both, and nobody knows for sure which one is right.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/">Joel Spolsky: Things you should never do, part I</a></li><li><a href="https://lethain.com/migrations/">Will Larson: Migrations, the sole scalable fix to tech debt</a></li><li><a href="https://github.com/github/scientist">GitHub: Scientist, for carefully refactoring critical paths</a></li><li><a href="https://www.hyrumslaw.com/">Hyrum's law</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../multi-tenancy/"><small>Back</small>Many customers, one system</a><a class="next-link on" href="../design-method/"><small>Next</small>How to approach a system design</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

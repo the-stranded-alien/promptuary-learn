@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remainders, logarithms and information · Learn</title>
+<meta name="description" content="Three small tools from maths that appear in nearly every system: clocks, halving, and the size of a message.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Remainders, logarithms and information · Promptuary Learn">
+<meta property="og:description" content="Three small tools from maths that appear in nearly every system: clocks, halving, and the size of a message.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/modular-and-information/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/modular-and-information/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Remainders, logarithms and information","description":"Three small tools from maths that appear in nearly every system: clocks, halving, and the size of a message.","url":"https://learn.promptuary.in/modular-and-information/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="modular-and-information">
+<p class="facts" data-still><span>Maths for programmers</span><span>Intermediate</span><span>7 min</span></p>
+<h1>Remainders, logarithms and information</h1>
+<p class="lead">Three small tools from maths that appear in nearly every system: clocks, halving, and the size of a message.</p>
+<h2 id="clock-arithmetic">Clock arithmetic</h2>
+<p><code>a mod n</code> is the rest after dividing by <span class="m"><math><mi>n</mi></math></span>. It is a clock with <span class="m"><math><mi>n</mi></math></span> hours. You can add and multiply along the way and take the rest at any time, with the same result.</p>
+<ul>
+<li><code>hash(key) % servers</code> spreads keys over servers.</li>
+<li>A ring buffer writes at <code>position % size</code>.</li>
+<li>Check digits on credit cards and books find typing mistakes.</li>
+<li>Cryptography lives here: RSA and Diffie–Hellman are powers on a very large clock.</li>
+</ul>
+<figure class="example"><figcaption><b>Two people agree on a secret in public</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two people agree on a secret in public">p, g = <span class="n">2_147_483_647</span>, <span class="n">16807</span>          <span class="m"># known to everybody</span>
+alice, bob = <span class="n">987_654_321</span>, <span class="n">123_456_789</span>  <span class="m"># each keeps one secret</span>
+A, B = pow(g, alice, p), pow(g, bob, p)  <span class="m"># sent in the open</span>
+print(pow(B, alice, p) == pow(A, bob, p))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two people agree on a secret in public">True</pre></figure>
+<p>That is the Diffie–Hellman key exchange. Going forward is quick. Finding <code>alice</code> from <code>A</code> is believed to be infeasible when the numbers are hundreds of digits long. Every secure web page starts with a relative of this.</p>
+<p>A warning about languages: <code>-7 % 3</code> is 2 in Python and <code>-1</code> in C, Java and JavaScript. An index worked out with a negative number can fall out of the array.</p>
+<h2 id="logarithms">Logarithms</h2>
+<p><span class="m"><math><mrow><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>n</mi></mrow></math></span> is how many times you can halve <span class="m"><math><mi>n</mi></math></span> until you reach 1.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>n</th>
+<th>log₂ n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1,000</td>
+<td>about 10</td>
+</tr>
+<tr>
+<td>1,000,000</td>
+<td>about 20</td>
+</tr>
+<tr>
+<td>1,000,000,000</td>
+<td>about 30</td>
+</tr>
+</tbody>
+</table></div>
+<p>Whenever an algorithm throws away half at each step, its cost is a logarithm. Thirty steps to find one among a billion. This is why indexes in databases feel instant.</p>
+<h2 id="information">Information</h2>
+<p>A message that you expected tells you little. A surprise tells you much. Shannon measured it: something with probability <span class="m"><math><mi>p</mi></math></span> carries <span class="m"><math><mrow><mo form="prefix" stretchy="false">−</mo><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>p</mi></mrow></math></span> bits. The average over all messages is the <strong>entropy</strong>:</p>
+<div class="maths" tabindex="0" role="region" aria-label="Formula 1"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>H</mi><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mrow><munder><mo movablelimits="false">∑</mo><mi>i</mi></munder></mrow><msub><mi>p</mi><mi>i</mi></msub><mspace width="0.1667em"></mspace><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><msub><mi>p</mi><mi>i</mi></msub></mrow></math></div>
+<p>No lossless compression can get below it on average.</p>
+<figure class="example"><figcaption><b>Why some files shrink and others don’t</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Why some files shrink and others don't"><span class="k">import</span> os, zlib
+<span class="k">from</span> collections <span class="k">import</span> Counter
+<span class="k">from</span> math <span class="k">import</span> log2
+
+<span class="k">def</span> entropy(data):
+    <span class="k">return</span> -sum(c / len(data) * log2(c / len(data)) <span class="k">for</span> c <span class="k">in</span> Counter(data).values())
+
+<span class="k">for</span> name, data <span class="k">in</span> [(<span class="s">&#34;one letter&#34;</span>, <span class="s">b&#34;a&#34;</span> * <span class="n">10000</span>), (<span class="s">&#34;text&#34;</span>, <span class="s">b&#34;the quick brown fox jumps over the lazy dog. &#34;</span> * <span class="n">222</span>), (<span class="s">&#34;random&#34;</span>, os.urandom(<span class="n">10000</span>))]:
+    size = len(zlib.compress(data))
+    print(<span class="s">f&#34;{name:10} {round(entropy(data), 1)} bits per byte, compressed to {&#39;less than 2%&#39; if size &#60; 200 else &#39;about 100%&#39;}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Why some files shrink and others don't">one letter -0.0 bits per byte, compressed to less than 2%
+text       4.4 bits per byte, compressed to less than 2%
+random     8.0 bits per byte, compressed to about 100%</pre></figure>
+<p>Random or already compressed or encrypted data doesn’t shrink. So compress <em>before</em> you encrypt, and don’t zip JPEG files.</p>
+<div class="remember"><p>Modulo wraps around, logarithms count halvings, entropy says how small a message can get.</p></div>
+<quick-check><p>A sorted phone book has 1 million names. How many looks does it take, halving each time?</p><ul><li>1,000</li><li right>About 20</li><li>500,000</li></ul><div>2 to the power of 20 is a little more than a million.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.khanacademy.org/computing/computer-science/cryptography/modarithmetic/a/what-is-modular-arithmetic">Khan Academy: Modular arithmetic</a></li><li><a href="https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf">Shannon: A mathematical theory of communication</a></li><li><a href="https://www.inference.org.uk/itprnn/book.html">MacKay: Information Theory, Inference, and Learning Algorithms (free)</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../counting-and-chance/"><small>Back</small>Counting and chance</a><a class="next-link on" href="../numbers-in-memory/"><small>Next</small>Numbers in a computer</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

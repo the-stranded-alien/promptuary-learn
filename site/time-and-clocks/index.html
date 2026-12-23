@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time and order · Learn</title>
+<meta name="description" content="“Which happened first?” On one computer, a silly question. On two, there may be no answer.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Time and order · Promptuary Learn">
+<meta property="og:description" content="“Which happened first?” On one computer, a silly question. On two, there may be no answer.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/time-and-clocks/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/time-and-clocks/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Time and order","description":"“Which happened first?” On one computer, a silly question. On two, there may be no answer.","url":"https://learn.promptuary.in/time-and-clocks/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="time-and-clocks">
+<p class="facts" data-still><span>Distributed systems</span><span>Advanced</span><span>9 min</span></p>
+<h1>Time and order</h1>
+<p class="lead">“Which happened first?” On one computer, a silly question. On two, there may be no answer.</p>
+<h2 id="clocks-lie">Clocks lie</h2>
+<p>Every computer has its own clock, and they drift apart, by seconds per day without correction. <strong>NTP</strong> brings them to within a few milliseconds of each other, and sometimes sets them <em>back</em>.</p>
+<figure class="example"><figcaption><b>Last write wins, and the later one loses</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Last write wins, and the later one loses">writes = [(<span class="s">&#34;ada&#39;s laptop (clock 80 ms fast)&#34;</span>, <span class="n">1000</span> + <span class="n">80</span>, <span class="s">&#34;price 10&#34;</span>), (<span class="s">&#34;bo&#39;s laptop, really 50 ms later&#34;</span>, <span class="n">1050</span>, <span class="s">&#34;price 12&#34;</span>)]
+print(<span class="s">&#34;kept:&#34;</span>, max(writes, key=<span class="k">lambda</span> w: w[<span class="n">1</span>])[<span class="n">2</span>], <span class="s">&#34;| truly last: price 12&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Last write wins, and the later one loses">kept: price 10 | truly last: price 12</pre></figure>
+<p><em>Last write wins</em> by clock time silently loses data. For <strong>durations</strong>, always use the monotonic clock. The other can jump.</p>
+<h2 id="happened-before">Happened before</h2>
+<p>Lamport’s insight (1978): for most purposes, you don’t need the time, only the <strong>order of cause and effect</strong>. A happened before B (A → B) if</p>
+<ul>
+<li>both are on the same computer and A came first, or</li>
+<li>A is the sending and B the receiving of the same message, or</li>
+<li>there’s a chain of such steps.</li>
+</ul>
+<p>If neither A → B nor B → A holds, they are <strong>concurrent</strong>: neither can have known of the other.</p>
+<step-diagram name="happened-before" heading="Three computers, no common clock"><noscript><p><b>Three computers, no common clock</b></p><ol><li>Something happens on computer 1.</li><li>Computer 2 receives the message. So A came <b>before</b> B: sending comes before receiving.</li><li>And B before C. So A came before C as well.</li><li>X happens on computer 3, with no message to or from A.</li><li>Neither knew of the other. They are <b>concurrent</b>, and no clock can say which came first in any useful way.</li></ol></noscript></step-diagram>
+<h2 id="lamport-clocks">Lamport clocks</h2>
+<p>A counter. Add one at each event. When a message arrives: <em>max(own, received) + 1</em>.</p>
+<p>If A → B, then the number of A is smaller. But the reverse doesn’t hold: from a smaller number, you can’t tell whether it was the cause.</p>
+<h2 id="vector-clocks">Vector clocks</h2>
+<p>One counter <em>per computer</em>. With it, you recognise concurrency for certain.</p>
+<figure class="example"><figcaption><b>Cause or conflict?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Cause or conflict?"><span class="k">def</span> merge(a, b): <span class="k">return</span> {k: max(a.get(k, <span class="n">0</span>), b.get(k, <span class="n">0</span>)) <span class="k">for</span> k <span class="k">in</span> a.keys() | b.keys()}
+<span class="k">def</span> tick(v, who): <span class="k">return</span> {**v, who: v.get(who, <span class="n">0</span>) + <span class="n">1</span>}
+<span class="k">def</span> compare(a, b):
+    le = all(a.get(k, <span class="n">0</span>) &#60;= b.get(k, <span class="n">0</span>) <span class="k">for</span> k <span class="k">in</span> a.keys() | b.keys())
+    ge = all(a.get(k, <span class="n">0</span>) &#62;= b.get(k, <span class="n">0</span>) <span class="k">for</span> k <span class="k">in</span> a.keys() | b.keys())
+    <span class="k">return</span> <span class="s">&#34;same&#34;</span> <span class="k">if</span> le <span class="k">and</span> ge <span class="k">else</span> <span class="s">&#34;a before b&#34;</span> <span class="k">if</span> le <span class="k">else</span> <span class="s">&#34;b before a&#34;</span> <span class="k">if</span> ge <span class="k">else</span> <span class="s">&#34;concurrent: a conflict&#34;</span>
+v1 = tick({}, <span class="s">&#34;phone&#34;</span>)
+v2 = tick(v1, <span class="s">&#34;laptop&#34;</span>)                       <span class="m"># the laptop has seen v1</span>
+v3 = tick(v1, <span class="s">&#34;phone&#34;</span>)                        <span class="m"># the phone goes on without the laptop</span>
+print(compare(v1, v2)); print(compare(v2, v3))
+print(<span class="s">&#34;after merging:&#34;</span>, dict(sorted(tick(merge(v2, v3), <span class="s">&#34;laptop&#34;</span>).items())))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Cause or conflict?">a before b
+concurrent: a conflict
+after merging: {'laptop': 2, 'phone': 2}</pre></figure>
+<p>Dynamo and other systems use this to notice that two versions must be merged.</p>
+<h2 id="hybrid-clocks-and-truetime">Hybrid clocks and TrueTime</h2>
+<ul>
+<li><strong>Hybrid logical clocks</strong> combine clock time with a counter: near real time, and still respecting cause. CockroachDB and MongoDB use them.</li>
+<li><strong>TrueTime</strong> at Google gives an <em>interval</em> instead of a time: “between 12:00:00.001 and .005”. With atomic clocks and GPS, it’s a few milliseconds wide. Spanner <strong>waits</strong> until the interval is over before it confirms. Then everyone agrees on the order.</li>
+</ul>
+<h2 id="in-everyday-life">In everyday life</h2>
+<ul>
+<li>Let <em>one</em> place assign the order: a database, a partition of a log. That’s the simplest solution of all.</li>
+<li>Store time with the server’s clock, not the client’s.</li>
+<li>Don’t sort by time if cause matters. “Reply to message 7” is better than “came later”.</li>
+</ul>
+<div class="remember"><p>Clocks differ, so don’t rely on them for order. Cause can be followed with counters. If neither knew of the other, it’s a conflict, not an order.</p></div>
+<quick-check><p>Two events have Lamport times 5 and 9. Did the first cause the second?</p><ul><li>Yes</li><li right>You can’t tell; they might be concurrent</li><li>No</li></ul><div>Cause gives smaller numbers, but smaller numbers don’t prove a cause. For that, you need vector clocks.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://lamport.azurewebsites.net/pubs/time-clocks.pdf">Lamport: Time, clocks, and the ordering of events</a></li><li><a href="https://research.google/pubs/spanner-googles-globally-distributed-database-2/">Spanner: Google's globally-distributed database</a></li><li><a href="https://cse.buffalo.edu/tech-reports/2014-04.pdf">Kulkarni and others: Logical physical clocks</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../why-distributed/"><small>Back</small>Why it’s so hard</a><a class="next-link on" href="../failures-and-detection/"><small>Next</small>Failures and how to notice them</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

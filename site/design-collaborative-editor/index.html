@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a collaborative editor · Learn</title>
+<meta name="description" content="Five people type in the same paragraph, and everyone sees the others’ cursors. No lock, no “please reload”, and in the end the same text everywhere.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design a collaborative editor · Promptuary Learn">
+<meta property="og:description" content="Five people type in the same paragraph, and everyone sees the others’ cursors. No lock, no “please reload”, and in the end the same text everywhere.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/design-collaborative-editor/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/design-collaborative-editor/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design a collaborative editor","description":"Five people type in the same paragraph, and everyone sees the others’ cursors. No lock, no “please reload”, and in the end the same text everywhere.","url":"https://learn.promptuary.in/design-collaborative-editor/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="design-collaborative-editor">
+<p class="facts" data-still><span>System design: worked problems</span><span>Advanced</span><span>8 min</span></p>
+<h1>Design a collaborative editor</h1>
+<p class="lead">Five people type in the same paragraph, and everyone sees the others’ cursors. No lock, no “please reload”, and in the end the same text everywhere.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Own input at once (0 ms), that of others in under 200 ms.</li>
+<li>Up to 100 at the same time in one document.</li>
+<li>Offline typing, history, undo.</li>
+<li>All end up with the same.</li>
+</ul>
+<h2 id="why-it-isn-t-simple">Why it isn’t simple</h2>
+<p>The text is “cat”. Ada inserts “s” at position 3. At the same moment, Bo deletes position 0. If each simply carries out the other’s change, position 3 no longer fits.</p>
+<figure class="example"><figcaption><b>Transform the other’s change</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Transform the other's change"><span class="k">def</span> apply(s, op):
+    kind, at, ch = op
+    <span class="k">return</span> s[:at] + ch + s[at:] <span class="k">if</span> kind == <span class="s">&#34;ins&#34;</span> <span class="k">else</span> s[:at] + s[at + <span class="n">1</span>:]
+<span class="k">def</span> transform(op, other):                                   <span class="m"># op, as it should be after &#34;other&#34;</span>
+    kind, at, ch = op; k2, a2, _ = other
+    <span class="k">if</span> k2 == <span class="s">&#34;ins&#34;</span> <span class="k">and</span> a2 &#60;= at: <span class="k">return</span> kind, at + <span class="n">1</span>, ch
+    <span class="k">if</span> k2 == <span class="s">&#34;del&#34;</span> <span class="k">and</span> a2 &#60; at: <span class="k">return</span> kind, at - <span class="n">1</span>, ch
+    <span class="k">return</span> op
+ada, bo, text = (<span class="s">&#34;ins&#34;</span>, <span class="n">3</span>, <span class="s">&#34;s&#34;</span>), (<span class="s">&#34;del&#34;</span>, <span class="n">0</span>, <span class="s">&#34;&#34;</span>), <span class="s">&#34;cat&#34;</span>
+naive_a, naive_b = apply(apply(text, ada), bo), apply(apply(text, bo), ada)
+print(<span class="s">&#34;Ada sees:&#34;</span>, apply(apply(text, ada), transform(bo, ada)), <span class="s">&#34;| Bo sees:&#34;</span>, apply(apply(text, bo), transform(ada, bo)))
+naive = (<span class="s">&#34;ins&#34;</span>, <span class="n">1</span>, <span class="s">&#34;X&#34;</span>); print(<span class="s">&#34;without transforming, X lands differently:&#34;</span>, apply(apply(text, naive), bo), <span class="s">&#34;vs&#34;</span>, apply(apply(text, bo), naive))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Transform the other's change">Ada sees: ats | Bo sees: ats
+without transforming, X lands differently: Xat vs aXt</pre></figure>
+<p>(A complete version also needs rules for the same position and for deleting the same letter twice.)</p>
+<h2 id="two-schools">Two schools</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th><strong>OT,</strong> operational transformation</th>
+<th><strong>CRDT</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Idea</td>
+<td>adapt positions</td>
+<td>each letter has a fixed id</td>
+</tr>
+<tr>
+<td>Server</td>
+<td>sets the order</td>
+<td>only passes on</td>
+</tr>
+<tr>
+<td>Offline for long</td>
+<td>laborious</td>
+<td>natural</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>small</td>
+<td>more</td>
+</tr>
+<tr>
+<td>Used by</td>
+<td>Google Docs</td>
+<td>Yjs, Automerge, many newer ones</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a new project: a finished CRDT library such as <strong>Yjs</strong>. Don’t write it yourself.</p>
+<p>Figma chose a simpler third way: for each property of each object, <em>the last one wins</em>, decided by the server. For drawings, that’s enough, as two people rarely change the same colour at the same moment.</p>
+<h2 id="design">Design</h2>
+<step-diagram name="collab-editor" heading="One place per document"><noscript><p><b>One place per document</b></p><ol><li>Ada types. She sees her letter at once, without waiting for anybody.</li><li>The change goes to the <b>one</b> place responsible for this document.</li><li>It gives it a number and writes it down.</li><li>Bo gets it. As it refers to a letter and not to a position, it still fits.</li><li>Now and then, the whole text is saved, so that opening is quick.</li><li>If the process dies, another loads snapshot and log, and all go on.</li></ol></noscript></step-diagram>
+<ul>
+<li><strong>All connections of one document go to the same process</strong> (by <a href="../consistent-hashing/">consistent hashing</a>). It has the document in memory, orders changes and distributes them. No coordination between servers.</li>
+<li>Changes go into a <strong>log</strong>, and a <strong>snapshot</strong> is saved now and then. Opening: snapshot plus the rest.</li>
+<li>If the process dies, another loads snapshot and log. Clients send what hasn’t been confirmed again, recognisable by its id.</li>
+</ul>
+<h2 id="in-the-client">In the client</h2>
+<ol>
+<li>Carry out your own change at once and send it.</li>
+<li>Until the confirmation comes: it’s <em>pending</em>.</li>
+<li>Foreign changes are applied beneath the pending ones.</li>
+</ol>
+<p><strong>Undo</strong> takes back <em>my</em> last change, even though others have continued to write. So create an opposite change and don’t restore an old state.</p>
+<h2 id="cursors-and-presence">Cursors and presence</h2>
+<p>Volatile. Never store, send at most 20 times a second, and forget after 30 seconds without a sign of life. Bind the cursor to a <em>letter’s id</em>, not to a position, or it wanders when somebody types in front of it.</p>
+<h2 id="going-deeper">Going deeper</h2>
+<ul>
+<li><strong>Permissions</strong> can change while someone is typing. The server checks each change.</li>
+<li><strong>100 people</strong> type: bundle changes every 50 ms. 10,000 <em>watch</em>: a delayed stream for reading only.</li>
+<li><strong>History:</strong> snapshots with names. Not every single letter.</li>
+<li><strong>Structure</strong> instead of plain text: headings, tables, comments. Libraries such as ProseMirror ensure that the result stays valid.</li>
+</ul>
+<div class="remember"><p>Own input at once, one place per document gives order, changes in a log with snapshots, cursors only in memory.</p></div>
+<quick-check><p>Why should all connections of a document lead to the same process?</p><ul><li>To save memory</li><li right>Then one place can set the order, without servers having to agree with each other</li><li>WebSockets require it</li></ul><div>A document is a natural unit: nobody needs an order across documents.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.figma.com/blog/how-figmas-multiplayer-technology-works/">Figma: How Figma's multiplayer technology works</a></li><li><a href="https://docs.yjs.dev/">Yjs documentation</a></li><li><a href="https://josephg.com/blog/crdts-go-brrr/">Joseph Gentle: CRDTs go brrr</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../design-job-scheduler/"><small>Back</small>Design a job scheduler for a company</a><a class="next-link on" href="../design-llm-serving/"><small>Next</small>Design an AI chat service</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

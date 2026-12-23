@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a chess game · Learn</title>
+<meta name="description" content="Six kinds of pieces, special moves, check. The test is where you put the rules, so that they don’t end in one enormous if.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design a chess game · Promptuary Learn">
+<meta property="og:description" content="Six kinds of pieces, special moves, check. The test is where you put the rules, so that they don’t end in one enormous if.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/lld-chess/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/lld-chess/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design a chess game","description":"Six kinds of pieces, special moves, check. The test is where you put the rules, so that they don’t end in one enormous if.","url":"https://learn.promptuary.in/lld-chess/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="lld-chess">
+<p class="facts" data-still><span>Low-level design: worked problems</span><span>Advanced</span><span>9 min</span></p>
+<h1>Design a chess game</h1>
+<p class="lead">Six kinds of pieces, special moves, check. The test is where you put the rules, so that they don’t end in one enormous <code>if</code>.</p>
+<h2 id="the-questions">The questions</h2>
+<ul>
+<li>Two people at one computer, or online? <em>First only the rules.</em></li>
+<li>All rules? <em>Moves, capture, check, checkmate. Castling and en passant as an extension.</em></li>
+</ul>
+<h2 id="who-knows-what">Who knows what?</h2>
+<ul>
+<li>A <strong>piece</strong> knows how it moves, but not whether its king is then in check.</li>
+<li>The <strong>board</strong> knows who is where.</li>
+<li>The <strong>game</strong> knows whose turn it is, history and end.</li>
+</ul>
+<step-diagram name="chess" heading="Three layers of rules"><noscript><p><b>Three layers of rules</b></p><ol><li>A player wants to make a move.</li><li>The piece knows its directions, nothing more.</li><li>It doesn't think about check.</li><li>The board <b>tries it out</b>: make the move, is my own king attacked? Take it back.</li><li>Only the game knows whose turn it is, and what came before: important for castling.</li></ol></noscript></step-diagram>
+<h2 id="the-code">The code</h2>
+<p>Many pieces differ only in directions and reach. So data instead of classes:</p>
+<figure class="example"><figcaption><b>Moves, check and checkmate</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Moves, check and checkmate">STRAIGHT, DIAGONAL = [(<span class="n">0</span>, <span class="n">1</span>), (<span class="n">0</span>, -<span class="n">1</span>), (<span class="n">1</span>, <span class="n">0</span>), (-<span class="n">1</span>, <span class="n">0</span>)], [(<span class="n">1</span>, <span class="n">1</span>), (<span class="n">1</span>, -<span class="n">1</span>), (-<span class="n">1</span>, <span class="n">1</span>), (-<span class="n">1</span>, -<span class="n">1</span>)]
+KNIGHT = [(a, b) <span class="k">for</span> a <span class="k">in</span> (-<span class="n">2</span>, -<span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>) <span class="k">for</span> b <span class="k">in</span> (-<span class="n">2</span>, -<span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>) <span class="k">if</span> abs(a) != abs(b)]
+MOVES = {<span class="s">&#34;r&#34;</span>: (STRAIGHT, <span class="n">8</span>), <span class="s">&#34;b&#34;</span>: (DIAGONAL, <span class="n">8</span>), <span class="s">&#34;q&#34;</span>: (STRAIGHT + DIAGONAL, <span class="n">8</span>), <span class="s">&#34;k&#34;</span>: (STRAIGHT + DIAGONAL, <span class="n">1</span>), <span class="s">&#34;n&#34;</span>: (KNIGHT, <span class="n">1</span>)}
+white = str.isupper
+
+<span class="k">class</span> Board:
+    <span class="k">def</span> __init__(self, fen):
+        self.at = {}
+        <span class="k">for</span> r, row <span class="k">in</span> enumerate(fen.split(<span class="s">&#34;/&#34;</span>)):
+            c = <span class="n">0</span>
+            <span class="k">for</span> ch <span class="k">in</span> row:
+                <span class="k">if</span> ch.isdigit(): c += int(ch)
+                <span class="k">else</span>: self.at[c, <span class="n">7</span> - r] = ch; c += <span class="n">1</span>
+
+    <span class="k">def</span> reach(self, sq):
+        <span class="m">&#34;&#34;&#34;where could this piece go, without regard to check?&#34;&#34;&#34;</span>
+        p, (x, y) = self.at[sq], sq
+        <span class="k">if</span> p.lower() == <span class="s">&#34;p&#34;</span>:
+            d = <span class="n">1</span> <span class="k">if</span> white(p) <span class="k">else</span> -<span class="n">1</span>
+            <span class="k">if</span> (x, y + d) <span class="k">not</span> <span class="k">in</span> self.at <span class="k">and</span> <span class="n">0</span> &#60;= y + d &#60; <span class="n">8</span>:
+                <span class="k">yield</span> x, y + d
+                <span class="k">if</span> y == (<span class="n">1</span> <span class="k">if</span> white(p) <span class="k">else</span> <span class="n">6</span>) <span class="k">and</span> (x, y + <span class="n">2</span> * d) <span class="k">not</span> <span class="k">in</span> self.at: <span class="k">yield</span> x, y + <span class="n">2</span> * d
+            <span class="k">yield</span> <span class="k">from</span> ((x + s, y + d) <span class="k">for</span> s <span class="k">in</span> (-<span class="n">1</span>, <span class="n">1</span>) <span class="k">if</span> (x + s, y + d) <span class="k">in</span> self.at <span class="k">and</span> white(self.at[x + s, y + d]) != white(p))
+            <span class="k">return</span>
+        directions, far = MOVES[p.lower()]
+        <span class="k">for</span> dx, dy <span class="k">in</span> directions:
+            <span class="k">for</span> n <span class="k">in</span> range(<span class="n">1</span>, far + <span class="n">1</span>):
+                to = x + dx * n, y + dy * n
+                <span class="k">if</span> <span class="k">not</span> (<span class="n">0</span> &#60;= to[<span class="n">0</span>] &#60; <span class="n">8</span> <span class="k">and</span> <span class="n">0</span> &#60;= to[<span class="n">1</span>] &#60; <span class="n">8</span>): <span class="k">break</span>
+                <span class="k">if</span> to <span class="k">in</span> self.at:
+                    <span class="k">if</span> white(self.at[to]) != white(p): <span class="k">yield</span> to
+                    <span class="k">break</span>
+                <span class="k">yield</span> to
+
+    <span class="k">def</span> in_check(self, is_white):
+        king = next(s <span class="k">for</span> s, p <span class="k">in</span> self.at.items() <span class="k">if</span> p == (<span class="s">&#34;K&#34;</span> <span class="k">if</span> is_white <span class="k">else</span> <span class="s">&#34;k&#34;</span>))
+        <span class="k">return</span> any(king <span class="k">in</span> self.reach(s) <span class="k">for</span> s, p <span class="k">in</span> list(self.at.items()) <span class="k">if</span> white(p) != is_white)
+
+    <span class="k">def</span> legal(self, is_white):
+        <span class="k">for</span> a <span class="k">in</span> [s <span class="k">for</span> s, p <span class="k">in</span> self.at.items() <span class="k">if</span> white(p) == is_white]:
+            <span class="k">for</span> b <span class="k">in</span> list(self.reach(a)):
+                before = dict(self.at); self.at[b] = self.at.pop(a)       <span class="m"># try it</span>
+                ok = <span class="k">not</span> self.in_check(is_white); self.at = before        <span class="m"># take it back</span>
+                <span class="k">if</span> ok: <span class="k">yield</span> a, b
+
+    <span class="k">def</span> status(self, is_white):
+        <span class="k">if</span> any(self.legal(is_white)): <span class="k">return</span> <span class="s">&#34;check&#34;</span> <span class="k">if</span> self.in_check(is_white) <span class="k">else</span> <span class="s">&#34;playing&#34;</span>
+        <span class="k">return</span> <span class="s">&#34;checkmate&#34;</span> <span class="k">if</span> self.in_check(is_white) <span class="k">else</span> <span class="s">&#34;stalemate&#34;</span>
+
+start = Board(<span class="s">&#34;rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR&#34;</span>)
+print(<span class="s">&#34;first moves:&#34;</span>, len(list(start.legal(<span class="k">True</span>))))
+print(Board(<span class="s">&#34;rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR&#34;</span>).status(<span class="k">True</span>), <span class="s">&#34;(fool&#39;s mate)&#34;</span>)
+print(Board(<span class="s">&#34;7k/5Q2/6K1/8/8/8/8/8&#34;</span>).status(<span class="k">False</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Moves, check and checkmate">first moves: 20
+checkmate (fool's mate)
+stalemate</pre></figure>
+<p>Twenty first moves: that is the known, correct number. Such <strong>reference numbers</strong> (“perft”) are the best test for a chess program.</p>
+<h2 id="why-like-this">Why like this?</h2>
+<ul>
+<li>“May this move be made?” is answered by <strong>trying it</strong>: make the move, look for check, take it back. That’s simpler than any special rule.</li>
+<li>Rook, bishop, queen, king and knight are one line of data each. Five classes with nearly the same code would be worse.</li>
+<li><code>reach</code> and <code>legal</code> are separate, because the check test itself needs <code>reach</code>. If it asked for legal moves, it would call itself forever.</li>
+</ul>
+<h2 id="going-further">Going further</h2>
+<ul>
+<li><strong>Undo, replay:</strong> moves as <a href="../behavioural-patterns/">commands</a> in a list.</li>
+<li><strong>Castling, en passant</strong> depend on the <em>history</em>, not only on the position. So they belong to the game, which knows the last moves.</li>
+<li><strong>Online:</strong> the server checks every move. The client only shows. For the clock, the server’s time counts.</li>
+<li><strong>Computer opponent:</strong> minimax with alpha-beta over exactly this interface.</li>
+</ul>
+<div class="remember"><p>Put rules where their knowledge is: the piece, the board, the game. Describe similar things with data, and test against known numbers.</p></div>
+<quick-check><p>Why does the check test use <code>reach</code> and not <code>legal</code>?</p><ul><li>It is shorter</li><li right><code>legal</code> itself asks about check, so it would never end</li><li>Because of the pawns</li></ul><div>A pinned piece may not move, but it still gives check. That’s why <code>reach</code> is right in content as well.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.chessprogramming.org/Perft_Results">Chess Programming Wiki: Perft results</a></li><li><a href="https://www.hellointerview.com/learn/low-level-design/in-a-hurry/introduction">Hello Interview: Low level design problem breakdowns</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../lld-splitwise/"><small>Back</small>Design a bill-splitting app</a><a class="next-link on" href="../lld-booking/"><small>Next</small>Design seat booking</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passwords and secrets · Learn</title>
+<meta name="description" content="Passwords of your users and keys of your servers: two kinds of secrets, and two ways to lose everything.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Passwords and secrets · Promptuary Learn">
+<meta property="og:description" content="Passwords of your users and keys of your servers: two kinds of secrets, and two ways to lose everything.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/passwords/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/passwords/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Passwords and secrets","description":"Passwords of your users and keys of your servers: two kinds of secrets, and two ways to lose everything.","url":"https://learn.promptuary.in/passwords/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="passwords">
+<p class="facts" data-still><span>Security</span><span>Intermediate</span><span>7 min</span></p>
+<h1>Passwords and secrets</h1>
+<p class="lead">Passwords of your users and keys of your servers: two kinds of secrets, and two ways to lose everything.</p>
+<h2 id="storing-passwords">Storing passwords</h2>
+<p>Never as text. Not encrypted either, because the key gets stolen along with it. Store a <strong>slow, salted hash</strong>.</p>
+<ul>
+<li><strong>Slow:</strong> a graphics card tries billions of SHA-256 per second. Argon2id takes about 50 ms and much memory for each attempt.</li>
+<li><strong>Salt:</strong> a random value per user. Equal passwords get different hashes, and precomputed tables are useless.</li>
+</ul>
+<figure class="example"><figcaption><b>Slow on purpose</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Slow on purpose"><span class="k">import</span> hashlib, hmac, os
+<span class="k">def</span> store(password):
+    salt = os.urandom(<span class="n">16</span>)
+    <span class="k">return</span> salt, hashlib.scrypt(password.encode(), salt=salt, n=<span class="n">2</span>**<span class="n">14</span>, r=<span class="n">8</span>, p=<span class="n">1</span>)
+<span class="k">def</span> check(password, record):
+    salt, expected = record
+    <span class="k">return</span> hmac.compare_digest(hashlib.scrypt(password.encode(), salt=salt, n=<span class="n">2</span>**<span class="n">14</span>, r=<span class="n">8</span>, p=<span class="n">1</span>), expected)
+
+ada, bo = store(<span class="s">&#34;correct horse&#34;</span>), store(<span class="s">&#34;correct horse&#34;</span>)
+print(<span class="s">&#34;same password, same hash?&#34;</span>, ada[<span class="n">1</span>] == bo[<span class="n">1</span>])
+print(check(<span class="s">&#34;correct horse&#34;</span>, ada), check(<span class="s">&#34;wrong horse&#34;</span>, ada))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Slow on purpose">same password, same hash? False
+True False</pre></figure>
+<p>In real projects: a library for <strong>Argon2id</strong>, or bcrypt. The settings are part of the stored text, so you can raise them later and renew each hash at the next login.</p>
+<h2 id="rules-that-help">Rules that help</h2>
+<p>According to current guidance from NIST:</p>
+<ul>
+<li>length matters: at least 15 characters if it is the only factor, and allow long ones,</li>
+<li><strong>compare with lists of leaked passwords</strong>,</li>
+<li>no rules such as “one capital, one digit, one symbol”,</li>
+<li>no forced change every 90 days, only after a leak,</li>
+<li>allow pasting, so that password managers work.</li>
+</ul>
+<p>The greatest danger is <strong>credential stuffing</strong>: passwords leaked elsewhere are tried on your site. Against it: second factor, passkeys, limits per account and address.</p>
+<h2 id="say-little">Say little</h2>
+<p>“This email is not registered” tells an attacker who your customers are. Say the same for both: “Email or password is wrong”. The time to answer should be the same as well. Links to reset a password: random, valid once, for an hour at most.</p>
+<h2 id="secrets-of-your-servers">Secrets of your servers</h2>
+<step-diagram name="secret-store" heading="How a program gets its key"><noscript><p><b>How a program gets its key</b></p><ol><li>The program starts. There's no password in the code, nor in the image.</li><li>The platform gives it an <b>identity</b>, valid for a short time.</li><li>With this it goes to the secret manager.</li><li>It checks and records who got what.</li><li>Best of all are passwords created just for this and valid for an hour.</li></ol></noscript></step-diagram>
+<ol>
+<li><strong>Not in the code</strong>, not in Git, not in an image.</li>
+<li>In a <strong>secret manager</strong> (Vault, AWS Secrets Manager, and so on), which controls and records who reads what.</li>
+<li>Best is <strong>none at all</strong>: let the platform give the program an identity and short-lived access.</li>
+<li><strong>Replace</strong> them regularly and automatically. If you have never changed a key, you won’t manage it at three in the morning.</li>
+<li>One key per service and environment. Then you know what is affected.</li>
+</ol>
+<p>Turn on <strong>secret scanning</strong> and push protection, so that a key doesn’t get into the repository in the first place. If one leaks: <em>cancel it at once</em>, then look at what happened with it. Deleting the commit isn’t enough.</p>
+<div class="remember"><p>Argon2id with a salt for passwords, a secret manager or no secrets at all for servers, and practise replacing them.</p></div>
+<quick-check><p>Why is SHA-256 bad for passwords, though it is unbroken?</p><ul><li>It is too long</li><li right>It is fast, so attackers can try billions of guesses per second</li><li>It can be decrypted</li></ul><div>For passwords, slowness is the protection. Argon2id needs time and memory for each guess.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP: Password storage cheat sheet</a></li><li><a href="https://pages.nist.gov/800-63-4/sp800-63b.html">NIST SP 800-63B: Authentication and authenticator management</a></li><li><a href="https://haveibeenpwned.com/Passwords">Have I Been Pwned: Pwned Passwords</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../cryptography/"><small>Back</small>Cryptography you will use</a><a class="next-link on" href="../supply-chain/"><small>Next</small>The software supply chain</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

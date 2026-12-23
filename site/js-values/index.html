@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript: values and surprises · Learn</title>
+<meta name="description" content="JavaScript was made in ten days in 1995 and may never break old pages. So it has good parts, odd parts, and a safe path between them.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="JavaScript: values and surprises · Promptuary Learn">
+<meta property="og:description" content="JavaScript was made in ten days in 1995 and may never break old pages. So it has good parts, odd parts, and a safe path between them.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/js-values/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/js-values/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JavaScript: values and surprises","description":"JavaScript was made in ten days in 1995 and may never break old pages. So it has good parts, odd parts, and a safe path between them.","url":"https://learn.promptuary.in/js-values/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT11M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="js-values">
+<p class="facts" data-still><span>JavaScript and TypeScript</span><span>Beginner</span><span>11 min</span></p>
+<h1>JavaScript: values and surprises</h1>
+<p class="lead">JavaScript was made in ten days in 1995 and may never break old pages. So it has good parts, odd parts, and a safe path between them.</p>
+<h2 id="the-basics">The basics</h2>
+<figure class="example"><figcaption><b>Names and values</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Names and values"><span class="k">const</span> price = <span class="n">29</span>;            <span class="m">// can&#39;t point to something else later</span>
+<span class="k">let</span> count = <span class="n">1</span>;               <span class="m">// can</span>
+count += <span class="n">1</span>;
+console.log(<span class="s">`${count} pots cost €${price * count}`</span>);
+console.log(<span class="k">typeof</span> <span class="s">&#34;a&#34;</span>, <span class="k">typeof</span> <span class="n">1</span>, <span class="k">typeof</span> <span class="k">true</span>, <span class="k">typeof</span> <span class="k">undefined</span>, <span class="k">typeof</span> <span class="k">null</span>, <span class="k">typeof</span> {}, <span class="k">typeof</span> (() =&#62; <span class="n">1</span>));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Names and values">2 pots cost €58
+string number boolean undefined object object function</pre></figure>
+<p>Use <code>const</code> by default, <code>let</code> when you must change it, and never <code>var</code>. Yes, <code>typeof null</code> says “object”. It is a mistake from the first version that can’t be corrected any more.</p>
+<p>There are two kinds of nothing. <code>undefined</code>: nobody has set it. <code>null</code>: somebody set it to nothing on purpose.</p>
+<h2 id="equality">Equality</h2>
+<figure class="example"><figcaption><b>Use three signs</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Use three signs">console.log(<span class="n">1</span> == <span class="s">&#34;1&#34;</span>, <span class="n">0</span> == <span class="s">&#34;&#34;</span>, <span class="k">null</span> == <span class="k">undefined</span>, [] == <span class="k">false</span>);
+console.log(<span class="n">1</span> === <span class="s">&#34;1&#34;</span>, <span class="n">0</span> === <span class="s">&#34;&#34;</span>, <span class="k">null</span> === <span class="k">undefined</span>);
+console.log({ a: <span class="n">1</span> } === { a: <span class="n">1</span> }, NaN === NaN, Object.is(NaN, NaN));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Use three signs">true true true true
+false false false
+false false true</pre></figure>
+<p><code>==</code> converts first, by rules nobody remembers. <code>===</code> doesn’t. Always use <code>===</code>. Objects are only equal to themselves: it compares <em>which</em> object, not what is in it.</p>
+<h2 id="true-and-false">True and false</h2>
+<p>These count as false: <code>false</code>, <code>0</code>, <code>&quot;&quot;</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Everything else is true, even <code>[]</code>, <code>{}</code> and <code>&quot;0&quot;</code>.</p>
+<figure class="example"><figcaption><b>A default that is wrong for 0</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A default that is wrong for 0"><span class="k">const</span> settings = { volume: <span class="n">0</span>, name: <span class="s">&#34;&#34;</span> };
+console.log(settings.volume || <span class="n">50</span>, settings.volume ?? <span class="n">50</span>);
+console.log(settings.theme?.colour ?? <span class="s">&#34;no theme&#34;</span>);</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A default that is wrong for 0">50 0
+no theme</pre></figure>
+<p><code>??</code> takes the default only for <code>null</code> and <code>undefined</code>. <code>?.</code> stops quietly if something is missing.</p>
+<h2 id="objects-and-arrays">Objects and arrays</h2>
+<figure class="example"><figcaption><b>Take apart, put together</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Take apart, put together"><span class="k">const</span> user = { name: <span class="s">&#34;Ada&#34;</span>, city: <span class="s">&#34;London&#34;</span>, age: <span class="n">36</span> };
+<span class="k">const</span> { name, ...rest } = user;
+<span class="k">const</span> older = { ...user, age: <span class="n">37</span> };             <span class="m">// a changed copy</span>
+console.log(name, rest, older.age, user.age);
+
+<span class="k">const</span> nums = [<span class="n">5</span>, <span class="n">1</span>, <span class="n">10</span>];
+console.log(nums.toSorted(), nums.toSorted((a, b) =&#62; a - b), nums);
+console.log(nums.filter((n) =&#62; n &#62; <span class="n">1</span>).map((n) =&#62; n * <span class="n">2</span>).reduce((a, b) =&#62; a + b, <span class="n">0</span>));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Take apart, put together">Ada { city: 'London', age: 36 } 37 36
+[ 1, 10, 5 ] [ 1, 5, 10 ] [ 5, 1, 10 ]
+30</pre></figure>
+<p><code>sort</code> compares as <em>text</em> unless you give it a function, so 10 comes before 5. And <code>sort</code> changes the array, while <code>toSorted</code> makes a new one.</p>
+<p>The copy with <code>...</code> is <strong>shallow</strong>: objects inside are still shared. <code>structuredClone(x)</code> copies everything.</p>
+<h2 id="map-and-set">Map and Set</h2>
+<p>For keys that aren’t fixed in advance, take <code>Map</code>. It accepts any kind of key, knows its <code>size</code> and keeps the order. <code>Object.groupBy(list, fn)</code> groups a list in one line.</p>
+<h2 id="numbers">Numbers</h2>
+<p>All numbers are <a href="../numbers-in-memory/">floats</a>. <code>0.1 + 0.2 !== 0.3</code>, and whole numbers are safe only up to 2⁵³ − 1. For larger ones there is <code>123n</code>, a BigInt.</p>
+<div class="remember"><p><code>const</code>, <code>===</code>, <code>??</code>, <code>?.</code>, copies with <code>...</code>. With these habits, most surprises disappear.</p></div>
+<quick-check><p>What does <code>[10, 9, 1].sort()</code> give?</p><ul><li><code>[1, 9, 10]</code></li><li right><code>[1, 10, 9]</code></li><li>An error</li></ul><div>Without a function, values are compared as text, and “10” comes before “9”. Use <code>(a, b) =&gt; a - b</code>.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide">MDN: JavaScript guide</a></li><li><a href="https://javascript.info/">The Modern JavaScript Tutorial</a></li><li><a href="https://eloquentjavascript.net/">Eloquent JavaScript, 4th edition (free)</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../how-browsers-work/"><small>Back</small>How browsers work</a><a class="next-link on" href="../js-functions/"><small>Next</small>Functions, closures and this</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

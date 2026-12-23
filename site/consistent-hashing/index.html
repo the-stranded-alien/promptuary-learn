@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consistent hashing · Learn</title>
+<meta name="description" content="Ten cache servers, each with its own keys. One fails. With hash(key) % 10, nearly all keys now belong somewhere else, every cache is worthless, and the…">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Consistent hashing · Promptuary Learn">
+<meta property="og:description" content="Ten cache servers, each with its own keys. One fails. With hash(key) % 10, nearly all keys now belong somewhere else, every cache is worthless, and the…">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/consistent-hashing/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/consistent-hashing/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Consistent hashing","description":"Ten cache servers, each with its own keys. One fails. With hash(key) % 10, nearly all keys now belong somewhere else, every cache is worthless, and the database gets everything at once. Consistent hashing moves only a tenth.","url":"https://learn.promptuary.in/consistent-hashing/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="consistent-hashing">
+<p class="facts" data-still><span>Distributed systems</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Consistent hashing</h1>
+<p class="lead">Ten cache servers, each with its own keys. One fails. With <code>hash(key) % 10</code>, nearly <em>all</em> keys now belong somewhere else, every cache is worthless, and the database gets everything at once. Consistent hashing moves only a tenth.</p>
+<h2 id="the-ring">The ring</h2>
+<step-diagram name="hash-ring" heading="Clockwise to the next server"><noscript><p><b>Clockwise to the next server</b></p><ol><li>Servers get a place on a circle by their hash.</li><li>A key belongs to the next server clockwise. Key 1: B.</li><li>Key 2: C.</li><li>B fails.</li><li>Only B's keys move on, to C.</li><li>Key 2 doesn't notice anything. With <code>% 3</code>, nearly all would have moved.</li></ol></noscript></step-diagram>
+<p>Put servers and keys on a circle by their hash. A key belongs to the <strong>next server clockwise</strong>. If a server disappears, only its section goes to the next one. All others stay.</p>
+<figure class="example"><figcaption><b>The ring, with virtual nodes</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The ring, with virtual nodes"><span class="k">import</span> bisect, hashlib
+<span class="k">from</span> collections <span class="k">import</span> Counter
+h = <span class="k">lambda</span> s: int.from_bytes(hashlib.md5(s.encode()).digest()[:<span class="n">8</span>])
+
+<span class="k">class</span> Ring:
+    <span class="k">def</span> __init__(self, servers, copies): self.copies = copies; self.build(servers)
+    <span class="k">def</span> build(self, servers):
+        self.points = sorted((h(<span class="s">f&#34;{s}#{i}&#34;</span>), s) <span class="k">for</span> s <span class="k">in</span> servers <span class="k">for</span> i <span class="k">in</span> range(self.copies))
+        self.hashes = [p <span class="k">for</span> p, _ <span class="k">in</span> self.points]
+    <span class="k">def</span> owner(self, key): <span class="k">return</span> self.points[bisect.bisect(self.hashes, h(key)) % len(self.points)][<span class="n">1</span>]
+
+keys, servers = [<span class="s">f&#34;key{i}&#34;</span> <span class="k">for</span> i <span class="k">in</span> range(<span class="n">50_000</span>)], [<span class="s">f&#34;s{i}&#34;</span> <span class="k">for</span> i <span class="k">in</span> range(<span class="n">10</span>)]
+<span class="k">for</span> copies <span class="k">in</span> (<span class="n">1</span>, <span class="n">200</span>):
+    r = Ring(servers, copies); before = {k: r.owner(k) <span class="k">for</span> k <span class="k">in</span> keys}; load = Counter(before.values())
+    gone = max(load, key=load.get); r.build([s <span class="k">for</span> s <span class="k">in</span> servers <span class="k">if</span> s != gone])      <span class="m"># the fullest one fails</span>
+    moved = sum(before[k] != r.owner(k) <span class="k">for</span> k <span class="k">in</span> keys) / len(keys)
+    print(<span class="s">f&#34;{copies:&#62;3} points per server: fullest {max(load.values()) / 5000:.1f}×, emptiest {min(load[s] for s in servers) / 5000:.1f}× the average; {moved:.0%} moved after a failure&#34;</span>)
+moved = sum(h(k) % <span class="n">10</span> != h(k) % <span class="n">9</span> <span class="k">for</span> k <span class="k">in</span> keys) / len(keys)
+print(<span class="s">f&#34;modulo: {moved:.0%} moved&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The ring, with virtual nodes">  1 points per server: fullest 2.7×, emptiest 0.0× the average; 27% moved after a failure
+200 points per server: fullest 1.2×, emptiest 0.9× the average; 12% moved after a failure
+modulo: 90% moved</pre></figure>
+<h2 id="virtual-nodes">Virtual nodes</h2>
+<p>With one point each, the sections vary greatly. So each server gets a hundred or more points. Then the load is even, a failed server’s keys go to <em>all</em> the others and not only to the neighbour, and a stronger server simply gets more points.</p>
+<h2 id="copies">Copies</h2>
+<p>With three copies, the key goes to the next three <em>different</em> servers, ideally in different zones. This list is the <strong>preference list</strong>.</p>
+<h2 id="alternatives">Alternatives</h2>
+<ul>
+<li><strong>Rendezvous hashing:</strong> for each server, calculate <code>hash(key, server)</code>; the highest wins. No ring, three lines of code, excellent for a small number of servers.</li>
+<li><strong>Jump hash:</strong> without memory, very even, but servers can only be added or removed at the end.</li>
+<li><strong>Fixed slots:</strong> as in <a href="../sharding/">sharding</a>. Easier to understand and control, and preferred by many databases.</li>
+</ul>
+<figure class="example"><figcaption><b>Rendezvous hashing</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Rendezvous hashing"><span class="k">import</span> hashlib
+<span class="k">def</span> owner(key, servers): <span class="k">return</span> max(servers, key=<span class="k">lambda</span> s: hashlib.md5(<span class="s">f&#34;{key}|{s}&#34;</span>.encode()).digest())
+keys = range(<span class="n">10_000</span>); a = {k: owner(k, <span class="s">&#34;ABCDE&#34;</span>) <span class="k">for</span> k <span class="k">in</span> keys}; b = {k: owner(k, <span class="s">&#34;ABCD&#34;</span>) <span class="k">for</span> k <span class="k">in</span> keys}
+print(<span class="s">f&#34;{sum(a[k] != b[k] for k in keys) / 100:.0f}% moved, all of them from E:&#34;</span>, {a[k] <span class="k">for</span> k <span class="k">in</span> keys <span class="k">if</span> a[k] != b[k]})</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Rendezvous hashing">21% moved, all of them from E: {'E'}</pre></figure>
+<h2 id="it-doesn-t-help-against-hot-keys">It doesn’t help against hot keys</h2>
+<p>One key that everybody wants lands on <em>one</em> server, however well you hash. Help: copy it to several, or keep it briefly in each application server’s memory.</p>
+<div class="remember"><p>On a ring, only the failed server’s keys move. Many virtual points make it even. Hot keys need another remedy.</p></div>
+<quick-check><p>What are virtual nodes good for?</p><ul><li>They save memory</li><li right>They spread load evenly, and that of a failed server over all the others</li><li>They make the hash safer</li></ul><div>With one point per server, sections are of very different sizes, and the neighbour would have to take over everything.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf">Karger and others: Consistent hashing and random trees</a></li><li><a href="https://dgryski.medium.com/consistent-hashing-algorithmic-tradeoffs-ef6b8e2fcae8">Damian Gryski: Consistent hashing, algorithmic tradeoffs</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../leases-and-locks/"><small>Back</small>Locks, leases and leaders</a><a class="next-link on" href="../outbox-and-sagas/"><small>Next</small>Transactions across services</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

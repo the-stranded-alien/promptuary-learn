@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design file sync · Learn</title>
+<meta name="description" content="You save on the laptop, and a second later it’s on the phone. You’ve changed one word in a 1 GB file. Surely the whole file isn’t sent again?">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design file sync · Promptuary Learn">
+<meta property="og:description" content="You save on the laptop, and a second later it’s on the phone. You’ve changed one word in a 1 GB file. Surely the whole file isn’t sent again?">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/design-file-sync/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/design-file-sync/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design file sync","description":"You save on the laptop, and a second later it’s on the phone. You’ve changed one word in a 1 GB file. Surely the whole file isn’t sent again?","url":"https://learn.promptuary.in/design-file-sync/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT10M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="design-file-sync">
+<p class="facts" data-still><span>System design: worked problems</span><span>Advanced</span><span>10 min</span></p>
+<h1>Design file sync</h1>
+<p class="lead">You save on the laptop, and a second later it’s on the phone. You’ve changed one word in a 1 GB file. Surely the whole file isn’t sent again?</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Files on all devices, also offline, with older versions, sharing.</li>
+<li>100 million users, 10 GB on average: an exabyte.</li>
+<li>Never lose data. Conflicts must be visible.</li>
+</ul>
+<h2 id="blocks">Blocks</h2>
+<p>Cut files into blocks of about 4 MB and name each by its <strong>hash</strong>.</p>
+<step-diagram name="file-sync" heading="Files are lists of blocks"><noscript><p><b>Files are lists of blocks</b></p><ol><li>The file consists of 250 blocks, each named by its hash. You change one word.</li><li>Only the changed block is uploaded. The storage already has the others.</li><li><b>Then</b> the new list of blocks is stored. Not before, or someone would see a file with a hole.</li><li>The phone hears that something has changed, and asks for everything after its last position.</li><li>It fetches one block and puts the file together.</li></ol></noscript></step-diagram>
+<ul>
+<li>Changed? Only the new blocks are sent.</li>
+<li>The same block twice, even with different users? Stored once (<strong>deduplication</strong>).</li>
+<li>Interrupted? Go on with the next block.</li>
+<li>Damaged? The hash shows it.</li>
+</ul>
+<p>But if you insert <em>one byte at the beginning</em>, all fixed blocks shift. The solution: let the <strong>content</strong> decide where to cut.</p>
+<figure class="example"><figcaption><b>Cut by content</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Cut by content"><span class="k">import</span> hashlib, random
+rng = random.Random(<span class="n">1</span>); data = bytes(rng.randrange(<span class="n">256</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">200_000</span>))
+T = [rng.getrandbits(<span class="n">32</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">256</span>)]
+fixed = <span class="k">lambda</span> d, n=<span class="n">1024</span>: [d[i:i + n] <span class="k">for</span> i <span class="k">in</span> range(<span class="n">0</span>, len(d), n)]
+<span class="k">def</span> by_content(d, mask=<span class="n">1023</span>, low=<span class="n">256</span>):
+    out, start, h = [], <span class="n">0</span>, <span class="n">0</span>
+    <span class="k">for</span> i, b <span class="k">in</span> enumerate(d):
+        h = ((h &#60;&#60; <span class="n">1</span>) + T[b]) &#38; 0xFFFFFFFF                       <span class="m"># depends on the last 32 bytes only</span>
+        <span class="k">if</span> i - start &#62;= low <span class="k">and</span> h &#38; mask == <span class="n">0</span>: out.append(d[start:i + <span class="n">1</span>]); start = i + <span class="n">1</span>
+    <span class="k">return</span> out + [d[start:]]
+names = <span class="k">lambda</span> blocks: {hashlib.sha256(b).digest() <span class="k">for</span> b <span class="k">in</span> blocks}
+changed = <span class="s">b&#34;X&#34;</span> + data                                            <span class="m"># one byte at the front</span>
+<span class="k">for</span> name, cut <span class="k">in</span> ((<span class="s">&#34;fixed size&#34;</span>, fixed), (<span class="s">&#34;by content&#34;</span>, by_content)):
+    a, b = names(cut(data)), names(cut(changed)); print(<span class="s">f&#34;{name}: {len(b - a)} of {len(b)} blocks are new&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Cut by content">fixed size: 196 of 196 blocks are new
+by content: 1 of 141 blocks are new</pre></figure>
+<h2 id="design">Design</h2>
+<ul>
+<li><strong>Metadata</strong> in a relational database: <code>file(id, folder, name, version)</code>, <code>version(id, blocks[])</code>, sharded by user or team. Transactions matter here.</li>
+<li><strong>Blocks</strong> in object storage, with the hash as the name. They never change.</li>
+<li><strong>Notifying:</strong> “something is new for you”, through a long-lived connection. It carries no content. The device then asks: <em>everything after my position 8,812</em>, just like <a href="../design-chat/">the chat</a>.</li>
+</ul>
+<p><strong>The order when uploading:</strong> first all blocks, <em>then</em> the new version in the metadata, in one transaction. So nobody ever sees a file whose blocks are missing.</p>
+<h2 id="conflicts">Conflicts</h2>
+<p>Laptop and phone change the same file offline. Each says when uploading: “my change is based on version 7”.</p>
+<figure class="example"><figcaption><b>Based on which version?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Based on which version?"><span class="k">class</span> Server:
+    <span class="k">def</span> __init__(self): self.files = {<span class="s">&#34;notes.txt&#34;</span>: (<span class="n">7</span>, <span class="s">&#34;tea&#34;</span>)}
+    <span class="k">def</span> upload(self, name, based_on, text, device):
+        v, _ = self.files[name]
+        <span class="k">if</span> based_on == v: self.files[name] = (v + <span class="n">1</span>, text); <span class="k">return</span> <span class="s">f&#34;version {v + 1}&#34;</span>
+        copy = <span class="s">f&#34;notes (conflicted copy, {device}).txt&#34;</span>; self.files[copy] = (<span class="n">1</span>, text)
+        <span class="k">return</span> <span class="s">f&#34;conflict: kept as “{copy}”&#34;</span>
+s = Server(); print(s.upload(<span class="s">&#34;notes.txt&#34;</span>, <span class="n">7</span>, <span class="s">&#34;tea, milk&#34;</span>, <span class="s">&#34;laptop&#34;</span>)); print(s.upload(<span class="s">&#34;notes.txt&#34;</span>, <span class="n">7</span>, <span class="s">&#34;tea, jam&#34;</span>, <span class="s">&#34;phone&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Based on which version?">version 8
+conflict: kept as “notes (conflicted copy, phone).txt”</pre></figure>
+<p>A file sync doesn’t understand the content, so it keeps <strong>both</strong> and lets the person decide. Merging inside a document needs <a href="../crdts/">CRDTs</a> or something similar.</p>
+<h2 id="the-hard-part-is-the-client">The hard part is the client</h2>
+<p>It watches the file system, which behaves differently on every system: upper and lower case, forbidden characters, files that are being written at this moment, a folder moved while its content changes. Dropbox rewrote its sync engine from the ground up and tested it with millions of random sequences, in which any failure can be repeated exactly.</p>
+<h2 id="clearing-up">Clearing up</h2>
+<p>A block may only be deleted when <em>no</em> version refers to it any more. Count references, or mark and sweep, with a waiting period of some days. Mistakes here are irreversible.</p>
+<div class="remember"><p>Content-defined blocks named by hash, first the blocks and then the metadata, a position per device, and conflicts are kept rather than swallowed.</p></div>
+<quick-check><p>Why are the blocks uploaded before the metadata?</p><ul><li>They’re larger</li><li right>Otherwise another device might see a version whose content doesn’t exist yet</li><li>The order doesn’t matter</li></ul><div>If something breaks off, only unused blocks remain, and those can be cleared away. The reverse would be a broken file.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://dropbox.tech/infrastructure/rewriting-the-heart-of-our-sync-engine">Dropbox: Rewriting the heart of our sync engine</a></li><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/dropbox">Hello Interview: Design Dropbox</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../design-ride-hailing/"><small>Back</small>Design a ride-hailing service</a><a class="next-link on" href="../design-web-crawler/"><small>Next</small>Design a web crawler</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

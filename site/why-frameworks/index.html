@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why frameworks exist · Learn</title>
+<meta name="description" content="You can build anything with plain JavaScript. The trouble starts when one piece of data is shown in five places, and each must be updated by hand.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Why frameworks exist · Promptuary Learn">
+<meta property="og:description" content="You can build anything with plain JavaScript. The trouble starts when one piece of data is shown in five places, and each must be updated by hand.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/why-frameworks/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/why-frameworks/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Why frameworks exist","description":"You can build anything with plain JavaScript. The trouble starts when one piece of data is shown in five places, and each must be updated by hand.","url":"https://learn.promptuary.in/why-frameworks/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT6M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="why-frameworks">
+<p class="facts" data-still><span>React and frameworks</span><span>Beginner</span><span>6 min</span></p>
+<h1>Why frameworks exist</h1>
+<p class="lead">You can build anything with plain JavaScript. The trouble starts when one piece of data is shown in five places, and each must be updated by hand.</p>
+<h2 id="the-problem-in-one-example">The problem in one example</h2>
+<p>A shop shows the number of items in the basket: in the header, in the basket, at the button, in the total. Every action must remember all of them. With 20 actions and 20 places, there are 400 possibilities to forget one.</p>
+<h2 id="the-idea">The idea</h2>
+<p><strong>The interface is a function of the state.</strong> You describe how it should look <em>for a given state</em>. When the state changes, the framework finds out what must change on the page.</p>
+<div class="maths" tabindex="0" role="region" aria-label="Formula 1"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>U</mi><mi>I</mi><mo>=</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>s</mi><mi>t</mi><mi>a</mi><mi>t</mi><mi>e</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></div>
+<figure class="example"><figcaption><b>A framework in fifteen lines</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A framework in fifteen lines"><span class="k">const</span> h = (tag, ...children) =&#62; ({ tag, children });
+<span class="k">const</span> toText = (n) =&#62; (<span class="k">typeof</span> n === <span class="s">&#34;object&#34;</span> ? <span class="s">`&#60;${n.tag}&#62;${n.children.map(toText).join(&#34;&#34;)}&#60;/${n.tag}&#62;`</span> : n);
+
+<span class="k">function</span> diff(a, b, path = <span class="s">&#34;root&#34;</span>) {             <span class="m">// what changed between two descriptions?</span>
+  <span class="k">if</span> (<span class="k">typeof</span> a !== <span class="k">typeof</span> b || a.tag !== b.tag) <span class="k">return</span> [<span class="s">`replace ${path}`</span>];
+  <span class="k">if</span> (<span class="k">typeof</span> a !== <span class="s">&#34;object&#34;</span>) <span class="k">return</span> a === b ? [] : [<span class="s">`text of ${path}: ${a} → ${b}`</span>];
+  <span class="k">const</span> out = [];
+  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &#60; Math.max(a.children.length, b.children.length); i++) {
+    <span class="k">const</span> p = <span class="s">`${path}/${i}`</span>;
+    <span class="k">if</span> (a.children[i] === <span class="k">undefined</span>) out.push(<span class="s">`add ${toText(b.children[i])} at ${p}`</span>);
+    <span class="k">else</span> <span class="k">if</span> (b.children[i] === <span class="k">undefined</span>) out.push(<span class="s">`remove ${p}`</span>);
+    <span class="k">else</span> out.push(...diff(a.children[i], b.children[i], p));
+  }
+  <span class="k">return</span> out;
+}
+<span class="k">const</span> view = (s) =&#62; h(<span class="s">&#34;div&#34;</span>, h(<span class="s">&#34;p&#34;</span>, <span class="s">`Basket: ${s.items.length}`</span>), h(<span class="s">&#34;ul&#34;</span>, ...s.items.map((i) =&#62; h(<span class="s">&#34;li&#34;</span>, i))));
+console.log(diff(view({ items: [<span class="s">&#34;tea&#34;</span>] }), view({ items: [<span class="s">&#34;tea&#34;</span>, <span class="s">&#34;milk&#34;</span>] })));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A framework in fifteen lines">[
+  'text of root/0/0: Basket: 1 → Basket: 2',
+  'add &lt;li&gt;milk&lt;/li&gt; at root/1/1'
+]</pre></figure>
+<p>You wrote only <code>view</code>. The list of small changes was calculated. This is the <strong>virtual DOM</strong> in miniature.</p>
+<h2 id="two-families">Two families</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>How it finds changes</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Describe again and compare</strong></td>
+<td>run the component again, compare the results</td>
+<td>React</td>
+</tr>
+<tr>
+<td><strong>Track what is used</strong> (<em>signals</em>)</td>
+<td>remember which part of the page reads which value</td>
+<td>Solid, Vue, Svelte, Angular</td>
+</tr>
+</tbody>
+</table></div>
+<p>Signals update more precisely. Describing again is simpler to think about. Compilers bring the two closer together: the React Compiler adds the caching that people used to write by hand.</p>
+<h2 id="do-you-need-one">Do you need one?</h2>
+<p>For text pages, blogs and marketing sites: often not. HTML, CSS and a few lines of JavaScript load faster and live longer. <strong>Astro</strong> and similar tools make static pages with small interactive islands.</p>
+<p>For editors, dashboards, chats and shops with many states: yes. Then take one that your team knows, and that has a healthy community.</p>
+<div class="remember"><p>Describe the page for a state and let the framework work out the changes. The state is the only truth.</p></div>
+<quick-check><p>What does “the interface is a function of the state” mean for you?</p><ul><li>Every element is a function</li><li right>You never change the page by hand; you change the state, and the page follows</li><li>State is stored in the DOM</li></ul><div>That is why a page and its data can’t drift apart. There is only one source.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://react.dev/learn/thinking-in-react">React docs: Thinking in React</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries/Introduction">MDN: Introduction to client-side frameworks</a></li><li><a href="https://svelte.dev/blog/virtual-dom-is-pure-overhead">Svelte blog: Virtual DOM is pure overhead</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../browser-apis/"><small>Back</small>What browsers can do</a><a class="next-link on" href="../react-components/"><small>Next</small>Components, props and lists</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing · Learn</title>
+<meta name="description" content="Tests aren’t there to prove that code is right. They let you change it on Friday afternoon without fear.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Testing · Promptuary Learn">
+<meta property="og:description" content="Tests aren’t there to prove that code is right. They let you change it on Friday afternoon without fear.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/testing/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/testing/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Testing","description":"Tests aren’t there to prove that code is right. They let you change it on Friday afternoon without fear.","url":"https://learn.promptuary.in/testing/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="testing">
+<p class="facts" data-still><span>Software engineering</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Testing</h1>
+<p class="lead">Tests aren’t there to prove that code is right. They let you change it on Friday afternoon without fear.</p>
+<h2 id="a-test-has-three-parts">A test has three parts</h2>
+<figure class="example"><figcaption><b>Arrange, act, assert</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Arrange, act, assert"><span class="k">import</span> unittest
+<span class="k">from</span> datetime <span class="k">import</span> date, timedelta
+
+<span class="k">def</span> fee(due: date, returned: date, per_day=<span class="n">20</span>, most=<span class="n">500</span>) -&#62; int:
+    late = max(<span class="n">0</span>, (returned - due).days)
+    <span class="k">return</span> min(late * per_day, most)
+
+<span class="k">class</span> LateFee(unittest.TestCase):
+    due = date(<span class="n">2026</span>, <span class="n">3</span>, <span class="n">1</span>)
+    <span class="k">def</span> test_no_fee_on_the_last_day(self): self.assertEqual(fee(self.due, self.due), <span class="n">0</span>)
+    <span class="k">def</span> test_early_return_costs_nothing(self): self.assertEqual(fee(self.due, self.due - timedelta(<span class="n">3</span>)), <span class="n">0</span>)
+    <span class="k">def</span> test_every_day_counts(self): self.assertEqual(fee(self.due, self.due + timedelta(<span class="n">3</span>)), <span class="n">60</span>)
+    <span class="k">def</span> test_never_above_the_maximum(self): self.assertEqual(fee(self.due, self.due + timedelta(<span class="n">900</span>)), <span class="n">500</span>)
+
+result = unittest.TextTestRunner(stream=open(<span class="s">&#34;/dev/null&#34;</span>, <span class="s">&#34;w&#34;</span>)).run(unittest.defaultTestLoader.loadTestsFromTestCase(LateFee))
+print(result.testsRun, <span class="s">&#34;tests,&#34;</span>, len(result.failures), <span class="s">&#34;failed&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Arrange, act, assert">4 tests, 0 failed</pre></figure>
+<p>The names read like a specification. Test the <strong>borders</strong>: zero, one, the maximum, empty, the last day.</p>
+<h2 id="which-tests-and-how-many">Which tests, and how many?</h2>
+<step-diagram name="test-levels" heading="Fast and many, slow and few"><noscript><p><b>Fast and many, slow and few</b></p><ol><li>The cheapest check: the computer reads your code without running it.</li><li><b>Unit tests</b> check rules and borders. Have many of them.</li><li><b>Integration tests</b> find wrong SQL and wrong assumptions.</li><li><b>End-to-end tests</b> walk through the whole app. A few, for what earns money.</li><li>The further right, the closer to reality, and the slower and more fragile.</li></ol></noscript></step-diagram>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Checks</th>
+<th>Finds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Unit</strong></td>
+<td>logic, without disk or network</td>
+<td>mistakes in calculation</td>
+</tr>
+<tr>
+<td><strong>Integration</strong></td>
+<td>code with a real database</td>
+<td>wrong SQL, wrong assumptions</td>
+</tr>
+<tr>
+<td><strong>Contract</strong></td>
+<td>do the two sides of an API agree?</td>
+<td>breaks between teams</td>
+</tr>
+<tr>
+<td><strong>End to end</strong></td>
+<td>the whole path</td>
+<td>wrong wiring</td>
+</tr>
+</tbody>
+</table></div>
+<p>Whether you call it a pyramid or a trophy matters little. What matters: quick, reliable, close to real use. Run the <strong>real</strong> database in a container (Testcontainers) instead of faking it. An imitation accepts SQL that the real one refuses.</p>
+<h2 id="test-doubles">Test doubles</h2>
+<ul>
+<li><strong>Stub:</strong> gives fixed answers.</li>
+<li><strong>Fake:</strong> a simple, working version, such as a mail service that writes into a list.</li>
+<li><strong>Mock:</strong> checks that it was called in a certain way.</li>
+</ul>
+<p>Prefer fakes. Tests with many mocks repeat the code line by line: they break at each change and still find no mistakes. Replace what you don’t control: time, chance, other companies’ services.</p>
+<h2 id="make-code-testable">Make code testable</h2>
+<p>If something is hard to test, the design is trying to tell you something. The usual fix: separate <strong>calculating</strong> from <strong>doing</strong>. A pure function decides, and a thin shell reads and writes. Pass time in as a parameter instead of asking the clock inside.</p>
+<h2 id="test-driven-development">Test-driven development</h2>
+<p><strong>Red:</strong> write a test that fails. <strong>Green:</strong> the simplest code that passes. <strong>Refactor:</strong> tidy up. The strength lies in seeing the interface as a user before you build it. It fits clear rules and bug fixes very well, and exploring less so.</p>
+<p>For every bug: first a test that shows it. Then it can’t come back unnoticed.</p>
+<h2 id="more-than-examples">More than examples</h2>
+<p><strong>Property-based</strong> tests look for counterexamples themselves:</p>
+<figure class="example"><figcaption><b>Let the machine invent cases</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Let the machine invent cases"><span class="k">import</span> random
+<span class="k">def</span> encode(s): 
+    out, i = [], <span class="n">0</span>
+    <span class="k">while</span> i &#60; len(s):
+        j = i
+        <span class="k">while</span> j &#60; len(s) <span class="k">and</span> s[j] == s[i]: j += <span class="n">1</span>
+        out.append((s[i], j - i)); i = j
+    <span class="k">return</span> out
+<span class="k">def</span> decode(p): <span class="k">return</span> <span class="s">&#34;&#34;</span>.join(c * n <span class="k">for</span> c, n <span class="k">in</span> p)
+
+rng = random.Random(<span class="n">1</span>)
+<span class="k">for</span> _ <span class="k">in</span> range(<span class="n">5000</span>):
+    s = <span class="s">&#34;&#34;</span>.join(rng.choice(<span class="s">&#34;ab &#34;</span>) <span class="k">for</span> _ <span class="k">in</span> range(rng.randrange(<span class="n">12</span>)))
+    assert decode(encode(s)) == s, s
+print(<span class="s">&#34;5,000 random texts survive the round trip&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Let the machine invent cases">5,000 random texts survive the round trip</pre></figure>
+<h2 id="coverage">Coverage</h2>
+<p>It shows what is certainly <em>not</em> tested. 100% doesn’t say that anything is checked. <strong>Mutation testing</strong> is more honest: it builds mistakes into your code and sees whether a test notices.</p>
+<p>A <strong>flaky</strong> test, that fails now and then, damages trust in all the others. Repair or delete it the same day.</p>
+<div class="remember"><p>Test behaviour at its borders, quickly and reliably. Use the real database, fakes instead of mocks, and a test for every bug.</p></div>
+<quick-check><p>A colleague renames a private helper function, and 30 tests fail though everything works. What is wrong?</p><ul><li>The colleague should ask first</li><li right>The tests depend on the inside and not on the behaviour</li><li>There are too few tests</li></ul><div>Tests should allow exactly this kind of change. Test through the public interface.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://abseil.io/resources/swe-book/html/ch11.html">Software Engineering at Google: Testing chapters (free)</a></li><li><a href="https://martinfowler.com/articles/practical-test-pyramid.html">Martin Fowler: The practical test pyramid</a></li><li><a href="https://hypothesis.readthedocs.io/">Hypothesis: Property-based testing</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../clean-code/"><small>Back</small>Code that others can read</a><a class="next-link on" href="../refactoring/"><small>Next</small>Refactoring and old code</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

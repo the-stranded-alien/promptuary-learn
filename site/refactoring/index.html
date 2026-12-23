@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refactoring and old code · Learn</title>
+<meta name="description" content="Refactoring changes the structure without changing the behaviour. Most of your work will be in code that already exists, so this is your most important craft.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Refactoring and old code · Promptuary Learn">
+<meta property="og:description" content="Refactoring changes the structure without changing the behaviour. Most of your work will be in code that already exists, so this is your most important craft.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/refactoring/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/refactoring/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Refactoring and old code","description":"Refactoring changes the structure without changing the behaviour. Most of your work will be in code that already exists, so this is your most important craft.","url":"https://learn.promptuary.in/refactoring/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="refactoring">
+<p class="facts" data-still><span>Software engineering</span><span>Intermediate</span><span>8 min</span></p>
+<h1>Refactoring and old code</h1>
+<p class="lead"><strong>Refactoring</strong> changes the structure without changing the behaviour. Most of your work will be in code that already exists, so this is your most important craft.</p>
+<h2 id="small-steps">Small steps</h2>
+<p>Never “refactor everything for two weeks”. Instead: one small change, tests green, commit. And again. Each step can be undone, and you can stop at any time.</p>
+<p>Keep the two hats apart: <em>either</em> change behaviour <em>or</em> structure, never in the same commit. Then the reviewer knows what to look for.</p>
+<p>Kent Beck: <em>first make the change easy (this may be hard), then make the easy change.</em></p>
+<h2 id="smells">Smells</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Smell</th>
+<th>Medicine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Long function</td>
+<td>extract, with a good name</td>
+</tr>
+<tr>
+<td>Same <code>switch</code> in many places</td>
+<td>polymorphism, or a table</td>
+</tr>
+<tr>
+<td>Long list of parameters</td>
+<td>an object</td>
+</tr>
+<tr>
+<td>One change touches ten files</td>
+<td>bring together what belongs together</td>
+</tr>
+<tr>
+<td>One file changes for ten reasons</td>
+<td>divide</td>
+</tr>
+<tr>
+<td><code>if type == …</code> everywhere</td>
+<td>a union with a complete <code>match</code></td>
+</tr>
+<tr>
+<td>Comment that explains a block</td>
+<td>a function with that name</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>From conditions to a table</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: From conditions to a table"><span class="k">def</span> price_before(kind, days):
+    <span class="k">if</span> kind == <span class="s">&#34;book&#34;</span>:
+        <span class="k">if</span> days &#62; <span class="n">14</span>: <span class="k">return</span> (days - <span class="n">14</span>) * <span class="n">20</span>
+        <span class="k">return</span> <span class="n">0</span>
+    <span class="k">elif</span> kind == <span class="s">&#34;film&#34;</span>:
+        <span class="k">if</span> days &#62; <span class="n">3</span>: <span class="k">return</span> (days - <span class="n">3</span>) * <span class="n">100</span>
+        <span class="k">return</span> <span class="n">0</span>
+    <span class="k">elif</span> kind == <span class="s">&#34;game&#34;</span>:
+        <span class="k">return</span> days * <span class="n">150</span>
+
+RULES = {<span class="s">&#34;book&#34;</span>: (<span class="n">14</span>, <span class="n">20</span>), <span class="s">&#34;film&#34;</span>: (<span class="n">3</span>, <span class="n">100</span>), <span class="s">&#34;game&#34;</span>: (<span class="n">0</span>, <span class="n">150</span>)}      <span class="m"># free days, cents a day</span>
+<span class="k">def</span> price(kind, days):
+    free, rate = RULES[kind]
+    <span class="k">return</span> max(<span class="n">0</span>, days - free) * rate
+
+assert all(price(k, d) == price_before(k, d) <span class="k">for</span> k <span class="k">in</span> RULES <span class="k">for</span> d <span class="k">in</span> range(<span class="n">60</span>))
+print(<span class="s">&#34;identical in&#34;</span>, <span class="n">3</span> * <span class="n">60</span>, <span class="s">&#34;cases&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: From conditions to a table">identical in 180 cases</pre></figure>
+<p>Look at the last lines: comparing old and new over many inputs is the quickest safety net.</p>
+<h2 id="code-without-tests">Code without tests</h2>
+<p>Michael Feathers calls that <em>legacy code</em>. The way in:</p>
+<ol>
+<li><strong>Characterisation test:</strong> write down what it does <em>now</em>, right or wrong.</li>
+<li>Find a <strong>seam</strong>, a place where you can put in something else: a parameter for the clock, a fake for the mail service.</li>
+<li>Change in small steps.</li>
+<li>If something odd appears, ask before you repair it. Somebody may depend on it.</li>
+</ol>
+<p><strong>Chesterton’s fence:</strong> don’t take down a fence until you know why it was put up. <code>git log -S</code> and <code>git blame</code> often know.</p>
+<h2 id="replacing-something-large">Replacing something large</h2>
+<p>Rewriting from zero is tempting and usually goes wrong: for two years no new features, and the old one runs ahead. The better way is the <strong>strangler fig</strong>:</p>
+<step-diagram name="strangler" heading="The new grows around the old"><noscript><p><b>The new grows around the old</b></p><ol><li>Put a layer in front. At first, it changes nothing.</li><li>Everything still goes to the old system.</li><li>The first piece is ready: search goes to the new one.</li><li>Piece by piece moves over. If something goes wrong, the layer switches back.</li><li>In the end, nobody asks the old one any more. Switch it off, <b>really</b>.</li></ol></noscript></step-diagram>
+<p>Put a layer in front. Move one area after another. Run both in parallel and compare the results. At the end, switch off the old.</p>
+<h2 id="technical-debt">Technical debt</h2>
+<p>Taking a short cut <em>on purpose</em> to deliver on Tuesday can be right. It is a loan: you pay interest with each later change. Not every ugly corner is debt, though. Code that nobody touches costs no interest.</p>
+<p>So work where the changes are. Which files change most often <em>and</em> are complicated? <code>git log --format= --name-only | sort | uniq -c | sort -rn | head</code> gives a first answer. Explain it with numbers: “every change here takes three days instead of one”, not “it’s ugly”.</p>
+<div class="remember"><p>Small steps with green tests, structure and behaviour in separate commits, replace large things piece by piece.</p></div>
+<quick-check><p>You want to add a feature and tidy up the function on the way. How do you commit?</p><ul><li>All together</li><li right>First the tidying on its own, then the feature</li><li>Only the feature, and tidy up never</li></ul><div>The first commit changes no behaviour and is quickly checked. The second is small, because the ground is prepared.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://refactoring.com/catalog/">Martin Fowler: Refactoring catalogue</a></li><li><a href="https://www.oreilly.com/library/view/working-effectively-with/0131177052/">Michael Feathers: Working Effectively with Legacy Code</a></li><li><a href="https://martinfowler.com/bliki/StranglerFigApplication.html">Martin Fowler: Strangler fig application</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../testing/"><small>Back</small>Testing</a><a class="next-link on" href="../code-review/"><small>Next</small>Code review</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

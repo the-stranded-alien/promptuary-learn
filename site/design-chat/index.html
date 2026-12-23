@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design a chat · Learn</title>
+<meta name="description" content="Messages in under a second, on all devices, in the right order, and none may get lost, even if the phone is in a tunnel.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Design a chat · Promptuary Learn">
+<meta property="og:description" content="Messages in under a second, on all devices, in the right order, and none may get lost, even if the phone is in a tunnel.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/design-chat/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/design-chat/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Design a chat","description":"Messages in under a second, on all devices, in the right order, and none may get lost, even if the phone is in a tunnel.","url":"https://learn.promptuary.in/design-chat/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="design-chat">
+<p class="facts" data-still><span>System design: worked problems</span><span>Intermediate</span><span>8 min</span></p>
+<h1>Design a chat</h1>
+<p class="lead">Messages in under a second, on all devices, in the right order, and none may get lost, even if the phone is in a tunnel.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Conversations between two and in groups (up to 1,000).</li>
+<li>Delivered and read. Online status.</li>
+<li>Offline: deliver when the device is back.</li>
+<li>500 million users per day, 40 messages each: 230,000 per second, 100 TB per year and more.</li>
+</ul>
+<h2 id="design">Design</h2>
+<step-diagram name="chat" heading="From phone to phone"><noscript><p><b>From phone to phone</b></p><ol><li>The message goes over a connection that's always open.</li><li>The chat service gives it the next number in this chat: 1,205.</li><li>First store it. From now on, it can't be lost.</li><li>Ada sees one tick.</li><li>The directory knows which server Bo's phone is connected to.</li><li>Delivered: two ticks. If Bo is offline, the phone later asks for everything after 1,204.</li></ol></noscript></step-diagram>
+<ul>
+<li>Each device holds a <strong>WebSocket</strong> to one of many <em>connection servers</em>. A server holds 100,000 and more.</li>
+<li>A <strong>directory</strong> (Redis) knows: <em>Ada’s phone is on server 17</em>. With an expiry time, extended by heartbeats.</li>
+<li>The <strong>chat service</strong> stores and distributes.</li>
+</ul>
+<h2 id="a-message-on-its-way">A message on its way</h2>
+<ol>
+<li>The phone sends <code>{client_id: &quot;uuid&quot;, chat: 9, text}</code>.</li>
+<li>The service gives it the next <strong>number in this chat</strong> and stores it.</li>
+<li>Confirmation to the sender: ✓ (stored, not yet delivered).</li>
+<li>For each device of the receivers: online? To its server. Offline? A push notification.</li>
+<li>The receiver confirms: ✓✓.</li>
+</ol>
+<p><strong>Store first, then deliver.</strong> If delivery fails, the message is there and gets fetched.</p>
+<h2 id="nothing-twice-nothing-missing">Nothing twice, nothing missing</h2>
+<figure class="example"><figcaption><b>Numbers show the gaps</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Numbers show the gaps"><span class="k">class</span> Chat:
+    <span class="k">def</span> __init__(self): self.log, self.by_client = [], {}
+    <span class="k">def</span> send(self, client_id, text):
+        <span class="k">if</span> client_id <span class="k">not</span> <span class="k">in</span> self.by_client:                         <span class="m"># repeated after a lost confirmation</span>
+            self.log.append(text); self.by_client[client_id] = len(self.log)
+        <span class="k">return</span> self.by_client[client_id]
+    <span class="k">def</span> since(self, n): <span class="k">return</span> list(enumerate(self.log[n:], start=n + <span class="n">1</span>))
+<span class="k">class</span> Phone:
+    <span class="k">def</span> __init__(self, chat): self.chat, self.last, self.screen = chat, <span class="n">0</span>, []
+    <span class="k">def</span> push(self, n, text):
+        <span class="k">if</span> n == self.last + <span class="n">1</span>: self.last, self.screen = n, self.screen + [text]
+        <span class="k">elif</span> n &#62; self.last + <span class="n">1</span>: self.sync()                          <span class="m"># a gap: fetch what&#39;s missing</span>
+    <span class="k">def</span> sync(self):
+        <span class="k">for</span> n, text <span class="k">in</span> self.chat.since(self.last): self.last = n; self.screen.append(text)
+chat = Chat(); phone = Phone(chat)
+<span class="k">for</span> i, t <span class="k">in</span> enumerate([<span class="s">&#34;hi&#34;</span>, <span class="s">&#34;tea?&#34;</span>, <span class="s">&#34;at four&#34;</span>, <span class="s">&#34;ok&#34;</span>]):
+    n = chat.send(<span class="s">f&#34;id{i}&#34;</span>, t); chat.send(<span class="s">f&#34;id{i}&#34;</span>, t)              <span class="m"># the sender repeats every message</span>
+    <span class="k">if</span> t != <span class="s">&#34;tea?&#34;</span>: phone.push(n, t)                                <span class="m"># one push gets lost</span>
+print(phone.screen)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Numbers show the gaps">['hi', 'tea?', 'at four', 'ok']</pre></figure>
+<p>The device knows its last number. When it comes back, it asks: “everything after 1,204”. That one question solves offline, gaps and new devices.</p>
+<p>The order holds <strong>per chat</strong>, given by <em>one</em> place. A common order for all chats isn’t needed.</p>
+<h2 id="storing">Storing</h2>
+<p>The question is always: <em>the last 50 of chat 9</em>. So a wide-column database (Cassandra, ScyllaDB): partition <code>(chat_id, month)</code>, sorted by number. Discord describes exactly this.</p>
+<h2 id="groups">Groups</h2>
+<ul>
+<li>Small: one entry per receiver, as in the <a href="../design-news-feed/">feed</a>.</li>
+<li>Large channels with 100,000 people: store the message <em>once</em>, and everyone fetches with their own reading position.</li>
+</ul>
+<h2 id="online-status">Online status</h2>
+<p>Surprisingly expensive: each change interests all your contacts. So only tell those who are <em>looking at the chat right now</em>, and wait 30 seconds before “offline”, or it flickers in the underground.</p>
+<h2 id="encryption">Encryption</h2>
+<p>With <strong>end-to-end encryption</strong> (Signal protocol), the server sees only sealed letters. Consequences: no search on the server, every device needs its own copy, and a new phone needs a way to get at the old messages.</p>
+<div class="remember"><p>Hold the connection, store first, number per chat, and the device asks for everything after its last number.</p></div>
+<quick-check><p>The confirmation to the sender gets lost, and the app sends again. Why does the message not appear twice?</p><ul><li>TCP prevents it</li><li right>It carries an id from the client, and the server recognises it</li><li>The receiver deletes it</li></ul><div>The app can’t know what happened. With the same id, repeating is harmless.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://discord.com/blog/how-discord-stores-trillions-of-messages">Discord: How Discord stores trillions of messages</a></li><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp">Hello Interview: Design WhatsApp</a></li><li><a href="https://signal.org/docs/">Signal: Technical documentation</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../design-news-feed/"><small>Back</small>Design a news feed</a><a class="next-link on" href="../design-notifications/"><small>Next</small>Design a notification system</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

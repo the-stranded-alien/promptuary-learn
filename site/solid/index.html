@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOLID, coupling and cohesion · Learn</title>
+<meta name="description" content="Good design has one aim: that the next change is easy. Everything here is a means to that, and none of it is an end in itself.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="SOLID, coupling and cohesion · Promptuary Learn">
+<meta property="og:description" content="Good design has one aim: that the next change is easy. Everything here is a means to that, and none of it is an end in itself.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/solid/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/solid/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SOLID, coupling and cohesion","description":"Good design has one aim: that the next change is easy. Everything here is a means to that, and none of it is an end in itself.","url":"https://learn.promptuary.in/solid/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="solid">
+<p class="facts" data-still><span>Object design and patterns</span><span>Intermediate</span><span>9 min</span></p>
+<h1>SOLID, coupling and cohesion</h1>
+<p class="lead">Good design has one aim: that the next change is easy. Everything here is a means to that, and none of it is an end in itself.</p>
+<h2 id="the-two-forces">The two forces</h2>
+<ul>
+<li><strong>Cohesion:</strong> what is inside a module belongs together. <em>High is good.</em></li>
+<li><strong>Coupling:</strong> how much modules must know about each other. <em>Low is good.</em></li>
+</ul>
+<p>The test: <em>how many files do I touch for a typical change?</em></p>
+<h2 id="solid">SOLID</h2>
+<p><strong>S, single responsibility.</strong> One reason to change. If the finance department and the design team both ask for changes to the same class, it’s two.</p>
+<p><strong>O, open/closed.</strong> New behaviour through new code, not by changing the old. A new payment method is a new class, not another <code>elif</code>.</p>
+<p><strong>L, Liskov substitution.</strong> A child must keep what the parent promises.</p>
+<figure class="example"><figcaption><b>The famous square</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The famous square"><span class="k">class</span> Rectangle:
+    <span class="k">def</span> __init__(self, w, h): self.w, self.h = w, h
+    <span class="k">def</span> set_width(self, w): self.w = w
+    <span class="k">def</span> area(self): <span class="k">return</span> self.w * self.h
+<span class="k">class</span> Square(Rectangle):
+    <span class="k">def</span> __init__(self, a): super().__init__(a, a)
+    <span class="k">def</span> set_width(self, w): self.w = self.h = w          <span class="m"># keeps it square, breaks the promise</span>
+
+<span class="k">def</span> double_the_width(r):
+    before = r.area(); r.set_width(r.w * <span class="n">2</span>)
+    <span class="k">return</span> r.area() == before * <span class="n">2</span>
+print(<span class="s">&#34;rectangle:&#34;</span>, double_the_width(Rectangle(<span class="n">2</span>, <span class="n">3</span>)), <span class="s">&#34;| square:&#34;</span>, double_the_width(Square(<span class="n">3</span>)))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The famous square">rectangle: True | square: False</pre></figure>
+<p>In mathematics, a square is a rectangle. In code that changes the width, it isn’t. <em>Behaviour</em> counts.</p>
+<p><strong>I, interface segregation.</strong> Small interfaces. Whoever only reads shouldn’t depend on <code>delete</code>.</p>
+<p><strong>D, dependency inversion.</strong> The important logic doesn’t depend on details. Both depend on an interface.</p>
+<step-diagram name="dependency-inversion" heading="Turn the arrow around"><noscript><p><b>Turn the arrow around</b></p><ol><li>The rules depend directly on a detail. You can't test without sending mail.</li><li>Turned around: the rules say what they <b>need</b>, as an interface.</li><li>The detail now depends on the interface. The arrow points the other way.</li><li>In a test, something else is put in. The rules don't notice.</li></ol></noscript></step-diagram>
+<figure class="example"><figcaption><b>Dependency injection, without a framework</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Dependency injection, without a framework"><span class="k">from</span> typing <span class="k">import</span> Protocol
+<span class="k">class</span> Notifier(Protocol):
+    <span class="k">def</span> send(self, to: str, text: str) -&#62; <span class="k">None</span>: ...
+
+<span class="k">class</span> Orders:
+    <span class="k">def</span> __init__(self, notifier: Notifier): self.notifier = notifier      <span class="m"># it&#39;s handed in</span>
+    <span class="k">def</span> place(self, customer): self.notifier.send(customer, <span class="s">&#34;Thank you for your order&#34;</span>); <span class="k">return</span> <span class="s">&#34;placed&#34;</span>
+
+<span class="k">class</span> Email:
+    <span class="k">def</span> send(self, to, text): print(<span class="s">&#34;email to&#34;</span>, to)
+<span class="k">class</span> FakeNotifier:
+    <span class="k">def</span> __init__(self): self.sent = []
+    <span class="k">def</span> send(self, to, text): self.sent.append(to)
+
+Orders(Email()).place(<span class="s">&#34;ada&#34;</span>)
+fake = FakeNotifier(); Orders(fake).place(<span class="s">&#34;bo&#34;</span>); print(<span class="s">&#34;test sees:&#34;</span>, fake.sent)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Dependency injection, without a framework">email to ada
+test sees: ['bo']</pre></figure>
+<p><code>Orders</code> doesn’t know about mail. In the test, you put in a fake. That’s all <strong>dependency injection</strong> is: pass it in rather than create it inside.</p>
+<h2 id="more-good-rules">More good rules</h2>
+<ul>
+<li><strong>Law of Demeter:</strong> <code>order.customer.address.city.tax</code> knows too much. Ask <code>order.tax()</code>.</li>
+<li><strong>Tell, don’t ask:</strong> <code>account.withdraw(5)</code>, not <code>if account.balance &gt; 5: account.balance -= 5</code>.</li>
+<li><strong>Make illegal states unrepresentable:</strong> an order that is either <code>Draft</code>, <code>Paid(at)</code> or <code>Sent(at, tracking)</code> can’t be “sent but unpaid”.</li>
+</ul>
+<h2 id="the-other-side">The other side</h2>
+<p>An interface with only one implementation, a factory for a factory, eight files for “save user”: that is also bad design. Each layer costs everyone who reads it. Add flexibility where changes <em>really happen</em>. You recognise the place at the second or third change.</p>
+<div class="remember"><p>Things that change together belong together. Pass dependencies in, keep the parent’s promises, and don’t build layers in advance.</p></div>
+<quick-check><p>You need to test a class that charges real cards. What helps most?</p><ul><li>Test in production</li><li right>Hand the payment service in through an interface, and use a fake in the test</li><li>No test</li></ul><div>The class doesn’t care who is behind it. This is dependency inversion in practice.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="http://butunclebob.com/ArticleS.UncleBob.PrinciplesOfOod">Robert C. Martin: The principles of OOD</a></li><li><a href="https://martinfowler.com/articles/injection.html">Martin Fowler: Inversion of control containers and dependency injection</a></li><li><a href="https://dannorth.net/blog/cupid-for-joyful-coding/">Dan North: CUPID, for joyful coding</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../oop-basics/"><small>Back</small>Objects and classes</a><a class="next-link on" href="../uml/"><small>Next</small>Drawing designs</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

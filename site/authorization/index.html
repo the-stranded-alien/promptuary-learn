@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What are you allowed to do? · Learn</title>
+<meta name="description" content="You are logged in as Ada. May you open invoice 1043? The most common serious hole in web applications is that nobody asked.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="What are you allowed to do? · Promptuary Learn">
+<meta property="og:description" content="You are logged in as Ada. May you open invoice 1043? The most common serious hole in web applications is that nobody asked.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/authorization/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/authorization/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"What are you allowed to do?","description":"You are logged in as Ada. May you open invoice 1043? The most common serious hole in web applications is that nobody asked.","url":"https://learn.promptuary.in/authorization/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT10M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="authorization">
+<p class="facts" data-still><span>Backend</span><span>Intermediate</span><span>10 min</span></p>
+<h1>What are you allowed to do?</h1>
+<p class="lead">You are logged in as Ada. May you open invoice 1043? The most common serious hole in web applications is that nobody asked.</p>
+<h2 id="the-hole">The hole</h2>
+<figure class="example"><figcaption><b>Python</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Python"><span class="d">@app.get</span>(<span class="s">&#34;/invoices/{id}&#34;</span>)
+<span class="k">def</span> invoice(id: int, user = Depends(current_user)):
+    <span class="k">return</span> db.get_invoice(id)            <span class="m"># logged in, yes. But is it yours?</span></pre></figure>
+<p>Change 1042 to 1043 in the address, and you read a stranger’s invoice. It is called <strong>broken object level authorisation</strong> (or IDOR) and has been number one in the OWASP list for APIs for years. Random ids make guessing harder, but they are no protection.</p>
+<p>The most reliable fix is to put the question into the query:</p>
+<figure class="example"><figcaption><b>SQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: SQL"><span class="k">SELECT</span> * <span class="k">FROM</span> invoices <span class="k">WHERE</span> id = $<span class="n">1</span> <span class="k">AND</span> customer_id = $<span class="n">2</span>;   <span class="m">-- $2 comes from the session</span></pre></figure>
+<p>If nothing is found, answer 404. A 403 tells strangers that the invoice exists.</p>
+<h2 id="models">Models</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Rule</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RBAC</strong> roles</td>
+<td>role → permissions</td>
+<td>editors may publish</td>
+</tr>
+<tr>
+<td><strong>ABAC</strong> attributes</td>
+<td>conditions on user, thing and situation</td>
+<td>only your own department, only during working hours</td>
+</tr>
+<tr>
+<td><strong>ReBAC</strong> relations</td>
+<td>paths in a graph</td>
+<td>may read, because you are in the team that owns the folder</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>Permissions through relations</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Permissions through relations">members = {<span class="s">&#34;team:design&#34;</span>: {<span class="s">&#34;ada&#34;</span>}, <span class="s">&#34;folder:logos&#34;</span>: {<span class="s">&#34;team:design&#34;</span>}}      <span class="m"># who has access to what</span>
+inside = {<span class="s">&#34;doc:cube&#34;</span>: <span class="s">&#34;folder:logos&#34;</span>, <span class="s">&#34;doc:pay&#34;</span>: <span class="s">&#34;folder:hr&#34;</span>}
+
+<span class="k">def</span> can_read(user, thing):
+    allowed = members.get(thing, set())
+    <span class="k">if</span> user <span class="k">in</span> allowed <span class="k">or</span> any(user <span class="k">in</span> members.get(g, set()) <span class="k">for</span> g <span class="k">in</span> allowed): <span class="k">return</span> <span class="k">True</span>
+    <span class="k">return</span> can_read(user, inside[thing]) <span class="k">if</span> thing <span class="k">in</span> inside <span class="k">else</span> <span class="k">False</span>
+
+print(can_read(<span class="s">&#34;ada&#34;</span>, <span class="s">&#34;doc:cube&#34;</span>), can_read(<span class="s">&#34;ada&#34;</span>, <span class="s">&#34;doc:pay&#34;</span>), can_read(<span class="s">&#34;bo&#34;</span>, <span class="s">&#34;doc:cube&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Permissions through relations">True False False</pre></figure>
+<p>Google describes this idea for Drive and others in the <strong>Zanzibar</strong> paper. SpiceDB and OpenFGA are open versions.</p>
+<p>Start with roles. Check <strong>permissions</strong> in the code (<code>can(&quot;invoice:refund&quot;)</code>), not roles (<code>if role == &quot;manager&quot;</code>). Then you can change who may do what without searching the code.</p>
+<h2 id="principles">Principles</h2>
+<ol>
+<li><strong>Closed by default.</strong> An endpoint without a rule must refuse, not allow. Best if the framework forces you to state one.</li>
+<li><strong>Least privilege:</strong> only what is needed, and only for as long as needed.</li>
+<li><strong>Check on the server,</strong> at each request. A hidden button isn’t protection.</li>
+<li><strong>In one place.</strong> Forty copies of <code>if user.id == …</code> contain one mistake.</li>
+<li><strong>Test the forbidden.</strong> For each endpoint: another customer, a lower role, nobody.</li>
+<li><strong>Write down</strong> who changed what, for sensitive actions.</li>
+</ol>
+<h2 id="many-customers-one-database">Many customers, one database</h2>
+<p>In SaaS products, one mistake shows customer A’s data to customer B. A second line of defence is <strong>row-level security</strong> in PostgreSQL. The database itself adds the condition to every query:</p>
+<figure class="example"><figcaption><b>SQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: SQL, 265"><span class="k">ALTER</span> <span class="k">TABLE</span> invoices ENABLE <span class="k">ROW</span> <span class="k">LEVEL</span> SECURITY;
+<span class="k">CREATE</span> POLICY own_tenant <span class="k">ON</span> invoices <span class="k">USING</span> (tenant_id = current_setting(<span class="s">&#39;app.tenant&#39;</span>)::<span class="k">bigint</span>);</pre></figure>
+<p>Table owners bypass this, so the application should use its own database user.</p>
+<div class="remember"><p>Being logged in isn’t permission. Ask for each object, on the server, closed by default, and test that strangers are refused.</p></div>
+<quick-check><p>The API uses long random ids, so nobody can guess them. Do you still need to check the owner?</p><ul><li>No</li><li right>Yes: ids appear in links, logs and screenshots</li><li>Only for administrators</li></ul><div>An id is a name and not a key. Whoever learns it must still be refused if it isn’t theirs.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://owasp.org/API-Security/editions/2023/en/0x11-t10/">OWASP API Security Top 10</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP: Authorization cheat sheet</a></li><li><a href="https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/">Zanzibar: Google's consistent, global authorization system</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../oauth/"><small>Back</small>OAuth and &quot;Sign in with…&quot;</a><a class="next-link on" href="../database-access/"><small>Next</small>Talking to the database</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designing tables · Learn</title>
+<meta name="description" content="Code can be rewritten in a week. Data stays for decades. Time spent on the schema is the best-invested time of a project.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Designing tables · Promptuary Learn">
+<meta property="og:description" content="Code can be rewritten in a week. Data stays for decades. Time spent on the schema is the best-invested time of a project.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/database-design/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/database-design/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Designing tables","description":"Code can be rewritten in a week. Data stays for decades. Time spent on the schema is the best-invested time of a project.","url":"https://learn.promptuary.in/database-design/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT10M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="database-design">
+<p class="facts" data-still><span>Databases and SQL</span><span>Intermediate</span><span>10 min</span></p>
+<h1>Designing tables</h1>
+<p class="lead">Code can be rewritten in a week. Data stays for decades. Time spent on the schema is the best-invested time of a project.</p>
+<h2 id="each-fact-once">Each fact once</h2>
+<figure class="example"><figcaption><b>One table for everything: trouble</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: One table for everything: trouble">order | customer | city    | product | cents
+10    | Ada      | London  | pot     | 2900
+11    | Ada      | London  | tea     | 450
+12    | Ada      | Londn   | tea     | 450</pre></figure>
+<ul>
+<li><strong>Update:</strong> Ada moves, and three rows must change. One was forgotten, or mistyped.</li>
+<li><strong>Insert:</strong> a customer without an order can’t be stored.</li>
+<li><strong>Delete:</strong> delete Bo’s last order, and Bo is gone too.</li>
+</ul>
+<p>The remedy is <strong>normalisation</strong>. In plain words: <em>every column depends on the key, the whole key, and nothing but the key.</em></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1NF</td>
+<td>one value per cell, no lists</td>
+</tr>
+<tr>
+<td>2NF</td>
+<td>nothing depends on only a part of the key</td>
+</tr>
+<tr>
+<td>3NF</td>
+<td>nothing depends on something that isn’t the key (city depends on the customer, not on the order)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a-shop">A shop</h2>
+<step-diagram name="shop-schema" heading="Tables and their relations"><noscript><p><b>Tables and their relations</b></p><ol><li>Each fact lives in one place. Ada's address is here, and only here.</li><li>An order refers to <b>one</b> customer. A customer can have many orders.</li><li>An order has many products, and a product is in many orders. So there's a table in between.</li><li>Each row in it says: this product, in this order, this many.</li><li>It also holds the price <b>at that time</b>. If tea gets more expensive tomorrow, old orders stay right.</li></ol></noscript></step-diagram>
+<figure class="example"><figcaption><b>Rules in the database</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Rules in the database"><span class="k">CREATE</span> <span class="k">TABLE</span> customer (id <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>, email <span class="k">TEXT</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">UNIQUE</span>);
+<span class="k">CREATE</span> <span class="k">TABLE</span> product  (id <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>, name <span class="k">TEXT</span> <span class="k">NOT</span> <span class="k">NULL</span>, cents <span class="k">INTEGER</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">CHECK</span> (cents &#62;= <span class="n">0</span>));
+<span class="k">CREATE</span> <span class="k">TABLE</span> orders   (id <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>, customer_id <span class="k">INTEGER</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">REFERENCES</span> customer(id),
+                       status <span class="k">TEXT</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">DEFAULT</span> <span class="s">&#39;open&#39;</span> <span class="k">CHECK</span> (status <span class="k">IN</span> (<span class="s">&#39;open&#39;</span>,<span class="s">&#39;paid&#39;</span>,<span class="s">&#39;sent&#39;</span>)));
+<span class="k">CREATE</span> <span class="k">TABLE</span> order_item (
+  order_id <span class="k">INTEGER</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">REFERENCES</span> orders(id), product_id <span class="k">INTEGER</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">REFERENCES</span> product(id),
+  quantity <span class="k">INTEGER</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">CHECK</span> (quantity &#62; <span class="n">0</span>),
+  cents <span class="k">INTEGER</span> <span class="k">NOT</span> <span class="k">NULL</span>,                 <span class="m">-- the price at that moment, on purpose</span>
+  <span class="k">PRIMARY</span> <span class="k">KEY</span> (order_id, product_id));
+<span class="k">INSERT</span> <span class="k">INTO</span> customer <span class="k">VALUES</span> (<span class="n">1</span>, <span class="s">&#39;ada@example.com&#39;</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> orders (id, customer_id, status) <span class="k">VALUES</span> (<span class="n">1</span>, <span class="n">1</span>, <span class="s">&#39;lost&#39;</span>);  <span class="m">-- fails</span>
+<span class="k">INSERT</span> <span class="k">INTO</span> customer <span class="k">VALUES</span> (<span class="n">2</span>, <span class="s">&#39;ada@example.com&#39;</span>);  <span class="m">-- fails</span></pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Rules in the database">Error: CHECK constraint failed: status IN ('open','paid','sent')
+
+Error: UNIQUE constraint failed: customer.email</pre></figure>
+<ul>
+<li><strong>1 to many:</strong> the key of the “one” goes into the “many”.</li>
+<li><strong>Many to many:</strong> a table in between, <code>order_item</code>.</li>
+<li>The price in <code>order_item</code> isn’t a repeat. It is another fact: what it cost <em>then</em>.</li>
+</ul>
+<p><strong>Constraints</strong> are the last line of defence. Applications have bugs, scripts are run by hand, two requests come together. <code>UNIQUE</code>, <code>CHECK</code>, <code>NOT NULL</code> and <code>REFERENCES</code> always hold.</p>
+<h2 id="which-key">Which key?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>For</th>
+<th>Against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Growing number</td>
+<td>small, quick</td>
+<td>tells outsiders how many orders you have</td>
+</tr>
+<tr>
+<td>Random UUID (v4)</td>
+<td>created anywhere, can’t be guessed</td>
+<td>scatters inserts over the whole index</td>
+</tr>
+<tr>
+<td><strong>UUIDv7</strong></td>
+<td>starts with the time, so it is nearly sorted</td>
+<td>16 bytes, shows the time of creation</td>
+</tr>
+<tr>
+<td>Natural, such as an email</td>
+<td>no extra column</td>
+<td>changes one day</td>
+</tr>
+</tbody>
+</table></div>
+<p>A technical key plus <code>UNIQUE</code> on the natural one is nearly always right.</p>
+<h2 id="when-to-repeat-data-on-purpose">When to repeat data on purpose</h2>
+<p><strong>Denormalisation</strong> stores something twice to read faster: the number of comments beside the post. It is a trade: faster reading for the duty to keep it right. First normalise, then measure, then repeat on purpose, and note who keeps it up to date.</p>
+<h2 id="practical-advice">Practical advice</h2>
+<ul>
+<li>Money as whole cents or <code>numeric</code>, never <code>float</code>. Times with a zone: <code>timestamptz</code>.</li>
+<li>Not three columns <code>phone1, phone2, phone3</code>, but a table.</li>
+<li>Avoid “a table for everything” with <code>entity, attribute, value</code>. You lose types and constraints.</li>
+<li><code>jsonb</code> is good for what really varies, such as properties of different products. Not for what you filter by every day.</li>
+<li><code>created_at</code> and <code>updated_at</code> in every table. Some day you will need them.</li>
+<li>History: <em>what was the price on 1 March?</em> needs rows with a period, <code>valid_from</code> and <code>valid_to</code>.</li>
+<li><code>deleted_at</code> instead of deleting looks harmless, but every query must think of it, and <code>UNIQUE</code> gets complicated.</li>
+</ul>
+<div class="remember"><p>Store each fact once, put the rules into the schema, choose keys carefully, and repeat data only on purpose.</p></div>
+<quick-check><p>The order stores the product’s price again. Is this a violation of normalisation?</p><ul><li>Yes, remove it</li><li right>No, the price at the time of the order is a separate fact</li><li>Only if the price is large</li></ul><div>If the product gets more expensive tomorrow, old invoices must not change.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://opentextbc.ca/dbdesign01/">Database Design, 2nd edition (free)</a></li><li><a href="https://www.postgresql.org/docs/current/ddl-constraints.html">PostgreSQL docs: Constraints</a></li><li><a href="https://wiki.postgresql.org/wiki/Don%27t_Do_This">PostgreSQL wiki: Don't do this</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../sql-advanced/"><small>Back</small>Windows, CTEs and recursion</a><a class="next-link on" href="../indexes/"><small>Next</small>Indexes</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

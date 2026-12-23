@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code that others can read · Learn</title>
+<meta name="description" content="Code is read far more often than it is written, often by you in six months. Readable code isn’t decoration. It is what lets a team stay fast.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Code that others can read · Promptuary Learn">
+<meta property="og:description" content="Code is read far more often than it is written, often by you in six months. Readable code isn’t decoration. It is what lets a team stay fast.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/clean-code/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/clean-code/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Code that others can read","description":"Code is read far more often than it is written, often by you in six months. Readable code isn’t decoration. It is what lets a team stay fast.","url":"https://learn.promptuary.in/clean-code/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Beginner","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="clean-code">
+<p class="facts" data-still><span>Software engineering</span><span>Beginner</span><span>7 min</span></p>
+<h1>Code that others can read</h1>
+<p class="lead">Code is read far more often than it is written, often by you in six months. Readable code isn’t decoration. It is what lets a team stay fast.</p>
+<h2 id="names">Names</h2>
+<p>A good name saves a comment.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Weak</th>
+<th>Better</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>d</code></td>
+<td><code>days_until_due</code></td>
+</tr>
+<tr>
+<td><code>data</code>, <code>info</code>, <code>manager</code></td>
+<td>what is it really? <code>invoice</code>, <code>PriceList</code></td>
+</tr>
+<tr>
+<td><code>check()</code></td>
+<td><code>is_expired()</code></td>
+</tr>
+<tr>
+<td><code>list2</code></td>
+<td><code>unpaid_orders</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The wider the reach of a name, the longer it may be. <code>i</code> in a three-line loop is fine. If you can’t find a name, the thing probably does two things.</p>
+<h2 id="flat-instead-of-nested">Flat instead of nested</h2>
+<figure class="example"><figcaption><b>The same rules, twice</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The same rules, twice"><span class="k">def</span> shipping_nested(order):
+    <span class="k">if</span> order:
+        <span class="k">if</span> order[<span class="s">&#34;items&#34;</span>]:
+            <span class="k">if</span> order[<span class="s">&#34;country&#34;</span>] == <span class="s">&#34;DE&#34;</span>:
+                <span class="k">if</span> order[<span class="s">&#34;total&#34;</span>] &#62;= <span class="n">50</span>: <span class="k">return</span> <span class="n">0</span>
+                <span class="k">else</span>: <span class="k">return</span> <span class="n">5</span>
+            <span class="k">else</span>: <span class="k">return</span> <span class="n">15</span>
+        <span class="k">else</span>: <span class="k">return</span> <span class="k">None</span>
+    <span class="k">else</span>: <span class="k">return</span> <span class="k">None</span>
+
+FREE_FROM, HOME, ABROAD = <span class="n">50</span>, <span class="n">5</span>, <span class="n">15</span>
+<span class="k">def</span> shipping(order):
+    <span class="k">if</span> <span class="k">not</span> order <span class="k">or</span> <span class="k">not</span> order[<span class="s">&#34;items&#34;</span>]: <span class="k">return</span> <span class="k">None</span>      <span class="m"># the special cases leave first</span>
+    <span class="k">if</span> order[<span class="s">&#34;country&#34;</span>] != <span class="s">&#34;DE&#34;</span>: <span class="k">return</span> ABROAD
+    <span class="k">return</span> <span class="n">0</span> <span class="k">if</span> order[<span class="s">&#34;total&#34;</span>] &#62;= FREE_FROM <span class="k">else</span> HOME
+
+<span class="k">for</span> o <span class="k">in</span> ({<span class="s">&#34;items&#34;</span>: [<span class="n">1</span>], <span class="s">&#34;country&#34;</span>: <span class="s">&#34;DE&#34;</span>, <span class="s">&#34;total&#34;</span>: <span class="n">60</span>}, {<span class="s">&#34;items&#34;</span>: [<span class="n">1</span>], <span class="s">&#34;country&#34;</span>: <span class="s">&#34;FR&#34;</span>, <span class="s">&#34;total&#34;</span>: <span class="n">60</span>}, <span class="k">None</span>):
+    assert shipping(o) == shipping_nested(o)
+print(<span class="s">&#34;same results, half the indentation&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The same rules, twice">same results, half the indentation</pre></figure>
+<p><strong>Guard clauses</strong> deal with special cases first. After that, the normal way is a straight line.</p>
+<h2 id="functions">Functions</h2>
+<ul>
+<li>One level: either <em>what</em> happens (<code>check</code>, <code>charge</code>, <code>confirm</code>) or <em>how</em>, not mixed.</li>
+<li>Few parameters. <code>create(true, false, 3)</code> is a riddle. Name them, or make two functions.</li>
+<li>Either change something or answer a question. A <code>get_user</code> that also writes is a trap.</li>
+</ul>
+<p>Length alone is a poor measure. Five functions that only make sense together are harder to read than one of forty lines. John Ousterhout calls good modules <strong>deep</strong>: a small interface with much behind it.</p>
+<h2 id="comments">Comments</h2>
+<p>Say <strong>why</strong>, not what.</p>
+<figure class="example"><figcaption><b>Python</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Python">i += <span class="n">1</span>                       <span class="m"># add one to i               ← useless</span>
+time.sleep(<span class="n">0.2</span>)              <span class="m"># the provider allows 5 requests a second  ← valuable</span></pre></figure>
+<p>Also valuable: which alternatives failed, a link to the bug, units, borders. A wrong comment is worse than none.</p>
+<h2 id="repetition">Repetition</h2>
+<p><strong>DRY</strong>, “don’t repeat yourself”, means <em>knowledge</em>, not letters. The tax rate belongs in one place. But two functions that look alike by chance and change for different reasons should stay apart. A wrong abstraction costs more than some repetition. Wait for the third case.</p>
+<p>And <strong>YAGNI</strong>, “you aren’t gonna need it”: don’t build for a future that you only imagine.</p>
+<h2 id="leave-the-small-stuff-to-machines">Leave the small stuff to machines</h2>
+<p>Formatting (Prettier, Ruff, gofmt) isn’t a matter for discussion. Set it up once, automatically. Then reviews are about content.</p>
+<div class="remember"><p>Clear names, special cases first, comments that say why, and no abstraction before the third case.</p></div>
+<quick-check><p>Two functions calculate discount and tax with the same formula, by coincidence. Do you merge them?</p><ul><li>Yes, never repeat code</li><li right>No: they change for different reasons</li><li>Only if they are long</li></ul><div>Tomorrow the tax changes and the discount doesn’t. Then the shared function gets a switch, and later another.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://web.stanford.edu/~ouster/cgi-bin/book.php">John Ousterhout: A Philosophy of Software Design</a></li><li><a href="https://testing.googleblog.com/search/label/Code%20Health">Google: Code health, testing on the toilet</a></li><li><a href="https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction">Sandi Metz: The wrong abstraction</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../database-operations/"><small>Back</small>Databases in production</a><a class="next-link on" href="../testing/"><small>Next</small>Testing</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

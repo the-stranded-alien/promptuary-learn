@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every screen, every preference · Learn</title>
+<meta name="description" content="Your page is opened on a phone in the sun, on a television, at 200% zoom, by someone who prefers dark. One flexible page serves them all.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Every screen, every preference · Promptuary Learn">
+<meta property="og:description" content="Your page is opened on a phone in the sun, on a television, at 200% zoom, by someone who prefers dark. One flexible page serves them all.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/responsive-design/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/responsive-design/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Every screen, every preference","description":"Your page is opened on a phone in the sun, on a television, at 200% zoom, by someone who prefers dark. One flexible page serves them all.","url":"https://learn.promptuary.in/responsive-design/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT10M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="responsive-design">
+<p class="facts" data-still><span>HTML, CSS and the browser</span><span>Intermediate</span><span>10 min</span></p>
+<h1>Every screen, every preference</h1>
+<p class="lead">Your page is opened on a phone in the sun, on a television, at 200% zoom, by someone who prefers dark. One flexible page serves them all.</p>
+<h2 id="start-small">Start small</h2>
+<p>Write styles for the narrow screen first. Then add rules for more space. The basic version is simple, and the additions stay few.</p>
+<figure class="example"><figcaption><b>CSS</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: CSS">.shop { display: <span class="k">grid</span>; gap: 16px; }
+<span class="d">@media</span> (width &#62;= 48rem) { .shop { <span class="k">grid</span>-template-columns: 240px 1fr; } }</pre></figure>
+<p>Set the breaks where <em>your content</em> starts to look wrong, not at the sizes of particular phones.</p>
+<h2 id="let-things-flow">Let things flow</h2>
+<ul>
+<li><code>max-width: 65ch</code> for text: long lines are tiring.</li>
+<li><code>font-size: clamp(1.75rem, 1rem + 3vw, 3rem)</code>: grows with the window, within limits. Keep a <code>rem</code> part, or zooming won’t enlarge it.</li>
+<li><code>img { max-width: 100%; height: auto; }</code></li>
+</ul>
+<h2 id="components-that-look-at-their-own-place">Components that look at their own place</h2>
+<p>A card in a side column is narrow, even on a large screen. <strong>Container queries</strong> ask how much room <em>the component</em> has.</p>
+<figure class="example"><figcaption><b>CSS</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: CSS, 180">.card-area { container-type: inline-size; }
+<span class="d">@container</span> (width &#62;= 28rem) { .card { display: <span class="k">flex</span>; } }</pre></figure>
+<h2 id="preferences">Preferences</h2>
+<figure class="example"><figcaption><b>CSS</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: CSS, 181"><span class="d">@media</span> (prefers-color-scheme: dark) { … }
+<span class="d">@media</span> (prefers-reduced-motion: reduce) { * { animation: none; scroll-behavior: <span class="k">auto</span>; } }
+<span class="d">@media</span> (prefers-contrast: more) { … }
+<span class="d">@media</span> (hover: hover) { .card:hover { … } }    <span class="m">/* only where there is a real pointer */</span></pre></figure>
+<p>Movement makes some people feel sick. Respecting the setting costs one line.</p>
+<h2 id="pictures">Pictures</h2>
+<p>Send a phone a picture for a phone:</p>
+<figure class="example"><figcaption><b>HTML</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTML"><span class="d">&#60;img</span> src=<span class="s">&#34;tea-800.webp&#34;</span> alt=<span class="s">&#34;Two cups of tea&#34;</span>
+     srcset=<span class="s">&#34;tea-400.webp 400w, tea-800.webp 800w, tea-1600.webp 1600w&#34;</span>
+     sizes=<span class="s">&#34;(width &#62;= 48rem) 50vw, 100vw&#34;</span> width=<span class="s">&#34;800&#34;</span> height=<span class="s">&#34;600&#34;</span><span class="d">&#62;</span></pre></figure>
+<p><code>sizes</code> says how wide it will be shown, and the browser chooses. AVIF and WebP are much smaller than JPEG at the same quality.</p>
+<h2 id="modern-css-replaces-javascript">Modern CSS replaces JavaScript</h2>
+<ul>
+<li><code>:has()</code> selects by content: <code>.field:has(input:invalid)</code>. For twenty years people asked for a “parent selector”.</li>
+<li>Nesting, as in Sass, works directly in browsers.</li>
+<li><code>color-mix()</code> and <code>oklch()</code> make steady colour scales.</li>
+<li>Scroll-driven animations and <strong>view transitions</strong> move between states.</li>
+</ul>
+<p>Before using something new, look at <strong>Baseline</strong> on MDN or web.dev. “Widely available” means that it has worked in all major browsers for two and a half years.</p>
+<h2 id="test">Test</h2>
+<p>Pull the window slowly from 320 pixels to very wide. Zoom to 200%. Use a real phone, because touch and speed can’t be simulated well. Try German: words get longer.</p>
+<div class="remember"><p>Narrow first, content decides the breaks, containers over windows, and the reader’s preferences always win.</p></div>
+<quick-check><p>A card should change its layout depending on the column it sits in, not on the window. What helps?</p><ul><li>A media query</li><li right>A container query</li><li>JavaScript that measures the window</li></ul><div>Media queries only know the window. A container query knows the space around the component.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://web.dev/learn/design">web.dev: Learn Responsive Design</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries">MDN: CSS container queries</a></li><li><a href="https://web.dev/baseline">web.dev: Baseline</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../layout/"><small>Back</small>Layout: flex, grid and position</a><a class="next-link on" href="../accessibility/"><small>Next</small>Accessibility</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

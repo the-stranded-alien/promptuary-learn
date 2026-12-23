@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replication · Learn</title>
+<meta name="description" content="One server is one accident away from standing still. Copies protect against that and take over reading. They bring a new question: which copy is right?">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Replication · Promptuary Learn">
+<meta property="og:description" content="One server is one accident away from standing still. Copies protect against that and take over reading. They bring a new question: which copy is right?">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/replication/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/replication/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Replication","description":"One server is one accident away from standing still. Copies protect against that and take over reading. They bring a new question: which copy is right?","url":"https://learn.promptuary.in/replication/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT7M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="replication">
+<p class="facts" data-still><span>Inside databases, and NoSQL</span><span>Intermediate</span><span>7 min</span></p>
+<h1>Replication</h1>
+<p class="lead">One server is one accident away from standing still. Copies protect against that and take over reading. They bring a new question: which copy is right?</p>
+<h2 id="leader-and-followers">Leader and followers</h2>
+<step-diagram name="replication" heading="One writes, many read"><noscript><p><b>One writes, many read</b></p><ol><li>All writes go to the leader.</li><li>It sends its log to the followers.</li><li>One of them is a little slower.</li><li>Reading from there, you see an old state for a moment: <b>replication lag</b>.</li><li>If the leader fails …</li><li>… the most up-to-date follower takes over.</li></ol></noscript></step-diagram>
+<p>All writes go to the <strong>leader</strong>. It sends its log to the <strong>followers</strong>, and everybody can read from them. PostgreSQL, MySQL, MongoDB and most others work like this.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Confirms when</th>
+<th>If the leader dies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Asynchronous</strong></td>
+<td>the leader has it</td>
+<td>the last changes may be lost</td>
+</tr>
+<tr>
+<td><strong>Synchronous</strong></td>
+<td>a follower has it too</td>
+<td>nothing is lost, but writes wait, and stop if the follower is gone</td>
+</tr>
+<tr>
+<td><strong>Semi</strong></td>
+<td>one of several has it</td>
+<td>a good middle way</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="replication-lag">Replication lag</h2>
+<p>Followers are usually milliseconds behind. Under load, it can be seconds or minutes. Then strange things happen:</p>
+<figure class="example"><figcaption><b>Where is my comment?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Where is my comment?">leader, follower, pending = {}, {}, []
+<span class="k">def</span> write(k, v): leader[k] = v; pending.append((k, v))
+<span class="k">def</span> catch_up():
+    <span class="k">while</span> pending: k, v = pending.pop(<span class="n">0</span>); follower[k] = v
+
+write(<span class="s">&#34;comment:1&#34;</span>, <span class="s">&#34;Nice teapot!&#34;</span>)
+print(<span class="s">&#34;page reloads, reads from a follower:&#34;</span>, follower.get(<span class="s">&#34;comment:1&#34;</span>, <span class="s">&#34;nothing here&#34;</span>))
+print(<span class="s">&#34;reads its own writes from the leader:&#34;</span>, leader[<span class="s">&#34;comment:1&#34;</span>])
+catch_up(); print(<span class="s">&#34;a moment later, follower:          &#34;</span>, follower[<span class="s">&#34;comment:1&#34;</span>])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Where is my comment?">page reloads, reads from a follower: nothing here
+reads its own writes from the leader: Nice teapot!
+a moment later, follower:           Nice teapot!</pre></figure>
+<p>Three promises that you may need to give:</p>
+<ul>
+<li><strong>Read your own writes:</strong> after a change, read from the leader for some seconds, or wait until the follower has reached a certain log position.</li>
+<li><strong>Monotonic reads:</strong> don’t jump back in time. Keep a user on the same follower.</li>
+<li><strong>Consistent prefix:</strong> don’t show an answer before its question.</li>
+</ul>
+<h2 id="failover">Failover</h2>
+<p>The leader is gone. Somebody must notice, choose the most up-to-date follower, make it the leader and redirect everybody. Things that go wrong:</p>
+<ul>
+<li>It wasn’t dead, only slow. Now there are two leaders: <strong>split brain</strong>. Both accept writes. Fencing helps: the old one is cut off for certain.</li>
+<li>Data that the old one had but hadn’t sent is missing.</li>
+<li>The new one is cold and too slow at first.</li>
+</ul>
+<p>Tools such as Patroni, or managed databases, do this. <em>Practise</em> it, because a failover that has never been tried is only a hope.</p>
+<h2 id="other-forms">Other forms</h2>
+<ul>
+<li><strong>Several leaders:</strong> in every region one. Writes are quick everywhere, but conflicts must be resolved: the last one wins (and something is lost), or merge with <a href="../crdts/">CRDTs</a>.</li>
+<li><strong>Without a leader:</strong> the client writes to several copies and asks several. See <a href="../quorums/">quorums</a>.</li>
+</ul>
+<h2 id="a-replica-isn-t-a-backup">A replica isn’t a backup</h2>
+<p><code>DELETE FROM customers</code> is copied perfectly within a millisecond. You also need <strong>backups</strong>: regular, in another place, protected from deletion, and with a <strong>restore you have tried</strong>.</p>
+<div class="remember"><p>Copies give safety and reading power. Asynchronous ones may lag and lose the last moment. And replicas don’t replace backups.</p></div>
+<quick-check><p>A user changes the profile picture, reloads, and sees the old one. What is likely?</p><ul><li>The upload failed</li><li right>The page was read from a follower that hasn’t caught up</li><li>The browser is broken</li></ul><div>Read your own writes from the leader for a short while, or wait for the log position.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://dataintensive.net/">Designing Data-Intensive Applications, chapter on replication</a></li><li><a href="https://www.postgresql.org/docs/current/high-availability.html">PostgreSQL docs: High availability and replication</a></li><li><a href="https://github.blog/news-insights/company-news/oct21-post-incident-analysis/">GitHub: October 21 post-incident analysis</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../olap-and-columns/"><small>Back</small>Analytics and column stores</a><a class="next-link on" href="../sharding/"><small>Next</small>Sharding</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

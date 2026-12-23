@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threads and locks · Learn</title>
+<meta name="description" content="Threads are several lines of execution inside one process. They share memory. That makes them fast, and it makes them dangerous.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Threads and locks · Promptuary Learn">
+<meta property="og:description" content="Threads are several lines of execution inside one process. They share memory. That makes them fast, and it makes them dangerous.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/threads-and-locks/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/threads-and-locks/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Threads and locks","description":"Threads are several lines of execution inside one process. They share memory. That makes them fast, and it makes them dangerous.","url":"https://learn.promptuary.in/threads-and-locks/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Intermediate","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="threads-and-locks">
+<p class="facts" data-still><span>Operating systems</span><span>Intermediate</span><span>9 min</span></p>
+<h1>Threads and locks</h1>
+<p class="lead">Threads are several lines of execution inside one process. They share memory. That makes them fast, and it makes them dangerous.</p>
+<h2 id="shared-memory-own-stack">Shared memory, own stack</h2>
+<p>Threads of a process share the heap, global values and open files. Each has its own stack and registers. Starting one costs far less than starting a process, and sharing data is just using the same variable.</p>
+<h2 id="the-race">The race</h2>
+<figure class="example"><figcaption><b>Two withdrawals, one account</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two withdrawals, one account">balance = <span class="n">100</span>
+
+<span class="k">def</span> withdraw(amount):                     <span class="m"># written as steps, so we can choose the order</span>
+    <span class="k">global</span> balance
+    seen = balance;  <span class="k">yield</span>                <span class="m"># read</span>
+    <span class="k">if</span> seen &#62;= amount: balance = seen - amount   <span class="m"># write what we worked out</span>
+    <span class="k">yield</span>
+
+a, b = withdraw(<span class="n">80</span>), withdraw(<span class="n">80</span>)
+<span class="k">for</span> step <span class="k">in</span> (a, b, a, b): next(step)      <span class="m"># a reads, b reads, a writes, b writes</span>
+print(<span class="s">&#34;paid out 160, balance:&#34;</span>, balance)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two withdrawals, one account">paid out 160, balance: 20</pre></figure>
+<p>Both read 100, both think it is enough, both write 20. This is a <strong>race condition</strong>: the result depends on who is faster. Even <code>counter += 1</code> is three steps: read, add, write.</p>
+<p>Races are nasty. They appear once in a million runs, never on your laptop, and vanish when you add a print.</p>
+<step-diagram name="race" heading="How an update gets lost"><noscript><p><b>How an update gets lost</b></p><ol><li>Thread A reads 5.</li><li>Before A has written, thread B reads 5 too.</li><li>A writes 6.</li><li>B writes 6 as well. Two were added, and one is gone.</li><li>The remedy: a <b>lock</b>. Reading, adding and writing become one step, and the second must wait.</li></ol></noscript></step-diagram>
+<h2 id="locks">Locks</h2>
+<p>A <strong>mutex</strong> (lock) lets one thread at a time into a <strong>critical section</strong>.</p>
+<figure class="example"><figcaption><b>With a lock</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: With a lock"><span class="k">import</span> threading
+balance, paid, lock = <span class="n">1000</span>, <span class="n">0</span>, threading.Lock()
+
+<span class="k">def</span> withdraw(amount):
+    <span class="k">global</span> balance, paid
+    <span class="k">with</span> lock:                            <span class="m"># check and change belong together</span>
+        <span class="k">if</span> balance &#62;= amount:
+            balance -= amount; paid += amount
+
+threads = [threading.Thread(target=withdraw, args=(<span class="n">30</span>,)) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">100</span>)]
+<span class="k">for</span> t <span class="k">in</span> threads: t.start()
+<span class="k">for</span> t <span class="k">in</span> threads: t.join()
+print(balance, paid, balance + paid)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: With a lock">10 990 1000</pre></figure>
+<p>The lock must cover the <em>whole</em> decision: check <strong>and</strong> change. Protecting each step alone doesn’t help.</p>
+<h2 id="how-a-lock-works">How a lock works</h2>
+<p>The processor has instructions that read and write in one step that can’t be divided, such as <strong>compare-and-swap</strong>: <em>if the value is still 0, set it to 1, and tell me whether it worked</em>. A <strong>spin lock</strong> tries again and again. It is good for very short waits. A normal mutex tries briefly, then asks the kernel to sleep until the lock is free.</p>
+<h2 id="how-much-to-lock">How much to lock</h2>
+<p>One big lock is simple, and everybody waits for everybody. Many small locks allow more at once, and more mistakes. Begin with one. Split only when you have <em>measured</em> that threads wait for it.</p>
+<p>Rules that keep you sane:</p>
+<ul>
+<li>Hold a lock as briefly as possible. <strong>Never</strong> while waiting for the network or a disk.</li>
+<li>Write down which lock protects which data.</li>
+<li>Best of all: don’t share. Data that never changes, or that belongs to one thread, needs no lock.</li>
+</ul>
+<h2 id="a-word-on-python">A word on Python</h2>
+<p>In the usual build of Python, the <strong>global interpreter lock</strong> lets only one thread run Python code at a time. Threads help while waiting for the network, not for computing. Races between steps are still possible. Since version 3.13 there are builds without this lock.</p>
+<div class="remember"><p>Threads share memory, so any “read, decide, write” can be interrupted. One lock around the whole decision, held briefly.</p></div>
+<quick-check><p>A map is protected: every <code>get</code> and every <code>put</code> takes the lock. Is <code>if not m.get(k): m.put(k, v)</code> safe with many threads?</p><ul><li>Yes, both calls are locked</li><li right>No, another thread can put the key between the two calls</li><li>Only in Java</li></ul><div>The lock is free between the calls. The check and the change must be in one locked section, or use an operation such as putIfAbsent.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf">OSTEP: Concurrency and locks</a></li><li><a href="https://docs.python.org/3/library/threading.html">Python docs: threading</a></li><li><a href="https://docs.python.org/3/howto/free-threading-python.html">Python docs: Free-threaded CPython</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../virtual-memory/"><small>Back</small>Virtual memory</a><a class="next-link on" href="../coordination/"><small>Next</small>Semaphores, conditions and deadlock</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

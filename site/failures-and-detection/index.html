@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Failures and how to notice them · Learn</title>
+<meta name="description" content="“Is the other one still alive?” Nobody can say for certain. But you have to decide, and both mistakes cost something.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Failures and how to notice them · Promptuary Learn">
+<meta property="og:description" content="“Is the other one still alive?” Nobody can say for certain. But you have to decide, and both mistakes cost something.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/failures-and-detection/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/failures-and-detection/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Failures and how to notice them","description":"“Is the other one still alive?” Nobody can say for certain. But you have to decide, and both mistakes cost something.","url":"https://learn.promptuary.in/failures-and-detection/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT9M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="failures-and-detection">
+<p class="facts" data-still><span>Distributed systems</span><span>Advanced</span><span>9 min</span></p>
+<h1>Failures and how to notice them</h1>
+<p class="lead">“Is the other one still alive?” Nobody can say for certain. But you have to decide, and both mistakes cost something.</p>
+<h2 id="kinds-of-failure">Kinds of failure</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>What happens</th>
+<th>How bad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Crash</strong></td>
+<td>stops and stays gone</td>
+<td>easiest</td>
+</tr>
+<tr>
+<td><strong>Crash and recovery</strong></td>
+<td>comes back, remembers what is on disk</td>
+<td>the usual assumption</td>
+</tr>
+<tr>
+<td><strong>Omission</strong></td>
+<td>loses messages</td>
+<td>network</td>
+</tr>
+<tr>
+<td><strong>Timing</strong></td>
+<td>answers too late</td>
+<td><em>slow is the worst</em></td>
+</tr>
+<tr>
+<td><strong>Byzantine</strong></td>
+<td>says wrong things, by mistake or on purpose</td>
+<td><a href="../byzantine/">very hard</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>And <strong>partitions:</strong> two groups run, but can’t hear each other. Each believes that the other is dead.</p>
+<p><strong>Grey failures</strong> are the nastiest: healthy by its own check, but useless for others. A network card that loses 1% of packets, a disk that sometimes takes two seconds.</p>
+<h2 id="heartbeats">Heartbeats</h2>
+<p>“I’m alive”, every second. No sign for <em>n</em> seconds: suspect.</p>
+<figure class="example"><figcaption><b>Too impatient or too slow</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Too impatient or too slow"><span class="k">import</span> random
+rng = random.Random(<span class="n">3</span>)
+gaps = [<span class="n">1</span> + max(<span class="n">0</span>, rng.gauss(<span class="n">0</span>, <span class="n">0.1</span>)) + (rng.uniform(<span class="n">1</span>, <span class="n">6</span>) <span class="k">if</span> rng.random() &#60; <span class="n">0.002</span> <span class="k">else</span> <span class="n">0</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">100_000</span>)]
+<span class="k">for</span> timeout <span class="k">in</span> (<span class="n">1.5</span>, <span class="n">3</span>, <span class="n">5</span>, <span class="n">10</span>):
+    print(<span class="s">f&#34;timeout {timeout:&#62;4} s: {sum(g &#62; timeout for g in gaps):&#62;4} false alarms in a day, a real failure noticed after {timeout} s&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Too impatient or too slow">timeout  1.5 s:  183 false alarms in a day, a real failure noticed after 1.5 s
+timeout    3 s:  145 false alarms in a day, a real failure noticed after 3 s
+timeout    5 s:   85 false alarms in a day, a real failure noticed after 5 s
+timeout   10 s:    0 false alarms in a day, a real failure noticed after 10 s</pre></figure>
+<p>Short: many false alarms, each with an expensive failover. Long: long outages. There’s no right value, only a trade. <strong>Phi accrual</strong> detectors (Cassandra, Akka) learn the usual gaps and give a <em>degree</em> of suspicion instead of yes or no.</p>
+<h2 id="the-zombie">The zombie</h2>
+<p>A node pauses for 20 seconds: garbage collection, a virtual machine being moved. The others choose a new leader. Then it wakes up, notices nothing and <em>goes on writing as leader</em>.</p>
+<step-diagram name="fencing" heading="The old leader is stopped at the door"><noscript><p><b>The old leader is stopped at the door</b></p><ol><li>The leader has the number 33. Its writes are accepted.</li><li>It stands still for 20 seconds.</li><li>The others have chosen a new one, with a <b>higher</b> number. The storage remembers 34.</li><li>The old one wakes up and suspects nothing.</li><li>33 is lower than 34: <b>refused</b>. The data is safe, though the old one didn't know.</li></ol></noscript></step-diagram>
+<p>The solution isn’t a better detector but a <strong>fencing token</strong>: every new leader gets a higher number. Whoever stores data refuses anything with a lower number than the highest seen so far.</p>
+<figure class="example"><figcaption><b>Fencing</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Fencing"><span class="k">class</span> Store:
+    <span class="k">def</span> __init__(self): self.highest, self.data = <span class="n">0</span>, []
+    <span class="k">def</span> write(self, token, value):
+        <span class="k">if</span> token &#60; self.highest: <span class="k">return</span> <span class="s">f&#34;refused: token {token} is old, {self.highest} is current&#34;</span>
+        self.highest = token; self.data.append(value); <span class="k">return</span> <span class="s">&#34;ok&#34;</span>
+s = Store()
+print(s.write(<span class="n">33</span>, <span class="s">&#34;from the old leader&#34;</span>)); print(s.write(<span class="n">34</span>, <span class="s">&#34;from the new leader&#34;</span>)); print(s.write(<span class="n">33</span>, <span class="s">&#34;from the zombie&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Fencing">ok
+ok
+refused: token 33 is old, 34 is current</pre></figure>
+<h2 id="impossible-and-still-possible">Impossible, and still possible</h2>
+<p><strong>FLP</strong> (1985): in a network without any bounds on delay, no algorithm can <em>guarantee</em> agreement if even one node may fail. In practice, we help ourselves with timeouts: algorithms such as <a href="../raft/">Raft</a> are <em>always correct</em>, and make progress as soon as the network is calm again.</p>
+<p>That’s a useful distinction for every design:</p>
+<ul>
+<li><strong>Safety:</strong> nothing bad ever happens. Must <em>always</em> hold.</li>
+<li><strong>Liveness:</strong> something good happens eventually. May wait.</li>
+</ul>
+<div class="remember"><p>You can’t tell slow from dead. Choose timeouts as a trade, and protect data against sleepers with increasing numbers.</p></div>
+<quick-check><p>A node was silent for 20 seconds and is replaced. Then it wakes up. What protects your data?</p><ul><li>A shorter timeout</li><li right>Fencing tokens that the storage checks</li><li>Asking the node to stop</li></ul><div>The node doesn’t know it has been replaced. The storage must refuse, since that’s the only place where it’s certain.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf">Fischer, Lynch, Paterson: Impossibility of distributed consensus</a></li><li><a href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html">Martin Kleppmann: How to do distributed locking</a></li><li><a href="https://www.microsoft.com/en-us/research/publication/gray-failure-achilles-heel-cloud-scale-systems/">Huang and others: Gray failure, the Achilles' heel of cloud-scale systems</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../time-and-clocks/"><small>Back</small>Time and order</a><a class="next-link on" href="../consistency-models/"><small>Next</small>Consistency</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>

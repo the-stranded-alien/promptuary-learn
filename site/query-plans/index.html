@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-facet="amber">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading query plans · Learn</title>
+<meta name="description" content="You say what you want, and the database decides how. EXPLAIN shows its decision. It is the most useful tool for slow queries.">
+<meta name="application-name" content="Learn">
+<meta name="apple-mobile-web-app-title" content="Learn">
+<meta property="og:site_name" content="Promptuary Learn">
+<meta property="og:title" content="Reading query plans · Promptuary Learn">
+<meta property="og:description" content="You say what you want, and the database decides how. EXPLAIN shows its decision. It is the most useful tool for slow queries.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://learn.promptuary.in/query-plans/">
+<meta property="og:image" content="https://learn.promptuary.in/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Promptuary Learn: logo and address">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learn.promptuary.in/query-plans/">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),e=document.documentElement,d=e.classList;d.add('js');
+if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(t==='sepia')d.add('theme-sepia');
+if(localStorage.getItem('learn-look')==='bold')e.dataset.look='bold';
+if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
+var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing|width|justify)$/.test(k))e.dataset[k]=r[k]}catch(e){}</script>
+<link rel="stylesheet" href="../promptuary.css">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../kit/calm.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Reading query plans","description":"You say what you want, and the database decides how. EXPLAIN shows its decision. It is the most useful tool for slow queries.","url":"https://learn.promptuary.in/query-plans/","inLanguage":"en","isAccessibleForFree":true,"learningResourceType":"Lesson","educationalLevel":"Advanced","timeRequired":"PT8M","dateModified":"2026-12-23","isPartOf":{"@type":"Course","@id":"https://learn.promptuary.in/#course","name":"Promptuary Learn","url":"https://learn.promptuary.in/","description":"A free course on software engineering, from the first line of code to designing large systems. Lessons with drawings, charts you can move, code that was really run, and quizzes.","provider":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}},"publisher":{"@type":"Organization","name":"Promptuary","url":"https://promptuary.in/"}}</script>
+</head>
+<body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="top">
+  <div class="top-start">
+    <button id="menu-button" class="pr-icon-btn" aria-label="Lessons" data-tooltip="Lessons" aria-expanded="false" aria-controls="menu"></button>
+    <a class="lockup" href="../"><img src="../favicon.svg" alt="" width="28" height="28"><b>Promptuary</b><span>Learn</span></a>
+  </div>
+  <div class="top-middle"><button id="search-button" class="search-button" aria-haspopup="dialog"></button></div>
+  <div class="top-end">
+    <button id="search-icon" class="pr-icon-btn" aria-label="Search" data-tooltip="Search" aria-haspopup="dialog"></button>
+    <button id="theme-button" class="pr-icon-btn"></button>
+    <button id="settings-button" class="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" aria-haspopup="dialog"></button>
+    <button id="help-button" class="pr-icon-btn" aria-label="Help" data-tooltip="Help" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<div class="frame">
+  <nav id="menu" aria-label="Lessons"></nav>
+  <main id="page" tabindex="-1" class="guide" data-at="query-plans">
+<p class="facts" data-still><span>Databases and SQL</span><span>Advanced</span><span>8 min</span></p>
+<h1>Reading query plans</h1>
+<p class="lead">You say what you want, and the database decides how. <code>EXPLAIN</code> shows its decision. It is the most useful tool for slow queries.</p>
+<h2 id="how-it-decides">How it decides</h2>
+<p>For a join of five tables, there are hundreds of ways. The <strong>planner</strong> estimates the cost of each, from <strong>statistics</strong>: how many rows, how many different values, which are frequent. Then it takes the cheapest.</p>
+<step-diagram name="query-planner" heading="From text to rows"><noscript><p><b>From text to rows</b></p><ol><li>The text becomes a tree. Do the tables and columns exist?</li><li>The planner thinks of several ways to get the same result.</li><li>From statistics it guesses how many rows each step will bring.</li><li>It takes the cheapest way. A <b>wrong guess</b> here is the usual reason for slow queries.</li><li>The executor fetches row by row.</li></ol></noscript></step-diagram>
+<h2 id="reading-one">Reading one</h2>
+<figure class="example"><figcaption><b>EXPLAIN (ANALYZE, BUFFERS) in PostgreSQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: EXPLAIN (ANALYZE, BUFFERS) in PostgreSQL">Limit  (cost=0.43..12.30 rows=10) (actual time=0.05..0.11 rows=10 loops=1)
+  -&#62;  Nested Loop  (cost=0.43..5120 rows=4310) (actual time=0.05..0.10 rows=10 loops=1)
+        -&#62;  Index Scan using orders_customer on orders o  (rows=4310) (actual rows=10 loops=1)
+              Index Cond: (customer_id = 7)
+        -&#62;  Index Scan using product_pkey on product p  (rows=1) (actual rows=1 loops=10)
+Buffers: shared hit=43</pre></figure>
+<ul>
+<li>Read <strong>from the inside out</strong>. The innermost steps come first.</li>
+<li><code>cost</code> and <code>rows</code> are estimates. <code>actual</code> is what happened (only with <code>ANALYZE</code>, which really runs the query).</li>
+<li><code>loops=10</code>: the step ran ten times. Multiply.</li>
+<li><code>Buffers</code>: pages read. <code>hit</code> from memory, <code>read</code> from disk.</li>
+</ul>
+<h2 id="what-to-look-for">What to look for</h2>
+<ol>
+<li><strong>The most time.</strong> Which step takes the most, multiplied by its loops?</li>
+<li><strong>Estimate far from reality.</strong> <code>rows=1</code> expected, <code>rows=50000</code> came. Then the planner chose for one row and did it 50,000 times. Run <code>ANALYZE</code>, or create statistics for columns that depend on each other.</li>
+<li><strong><code>Seq Scan</code> with “Rows Removed by Filter: 4999990”.</strong> An index is missing.</li>
+<li><strong><code>Sort Method: external merge Disk</code>.</strong> Not enough <code>work_mem</code>, or an index could give the order.</li>
+<li><strong>Nested loop with many loops.</strong> A hash join would often be better.</li>
+</ol>
+<p>A <code>Seq Scan</code> isn’t bad in itself. If you need half the table, reading in a row is the fastest way.</p>
+<h2 id="a-method">A method</h2>
+<figure class="example"><figcaption><b>SQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: SQL"><span class="k">SELECT</span> query, calls, round(total_exec_time) <span class="k">AS</span> ms, round(mean_exec_time, <span class="n">1</span>) <span class="k">AS</span> mean
+<span class="k">FROM</span> pg_stat_statements <span class="k">ORDER</span> <span class="k">BY</span> total_exec_time <span class="k">DESC</span> <span class="k">LIMIT</span> <span class="n">10</span>;</pre></figure>
+<p>Sort by <strong>total</strong> time. A query with 3 ms that runs a million times costs more than one with 2 seconds that runs once a day.</p>
+<p>Then: <code>EXPLAIN (ANALYZE, BUFFERS)</code> with <strong>real values</strong> on <strong>data of real size</strong>. Change one thing. Compare.</p>
+<h2 id="rewriting">Rewriting</h2>
+<ul>
+<li>Read only the columns you need. <code>SELECT *</code> prevents covering indexes and moves needless data.</li>
+<li>Turn a subquery that runs per row into a join.</li>
+<li><code>OR</code> over different columns: try <code>UNION ALL</code>.</li>
+<li>Filter early, sort late, limit always.</li>
+<li>For a dashboard: a <strong>materialised view</strong> that is renewed every few minutes.</li>
+</ul>
+<div class="remember"><p>Read from the inside, compare estimates with reality, look for the largest total time. Test with real data.</p></div>
+<quick-check><p>The planner expects 1 row, and 80,000 come. The query is slow. What is the likely cause?</p><ul><li>The disk is broken</li><li right>Out-of-date or missing statistics led to an unsuitable plan</li><li>Too many indexes</li></ul><div>For one row, a nested loop is ideal. For 80,000 it is a disaster. <code>ANALYZE</code> renews the numbers.</div></quick-check>
+<h2 id="sources-and-further-reading">Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.postgresql.org/docs/current/using-explain.html">PostgreSQL docs: Using EXPLAIN</a></li><li><a href="https://explain.dalibo.com/">explain.dalibo.com: See a plan as a picture</a></li><li><a href="https://www.postgresql.org/docs/current/pgstatstatements.html">PostgreSQL docs: pg_stat_statements</a></li></ul>
+<nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../indexes/"><small>Back</small>Indexes</a><a class="next-link on" href="../transactions/"><small>Next</small>Transactions</a></nav>
+</main>
+</div>
+<dialog id="search-dialog" class="palette" aria-label="Search"></dialog>
+<dialog id="settings-dialog" class="settings" aria-labelledby="settings-title"></dialog>
+<dialog id="help-dialog" aria-labelledby="help-title"></dialog>
+<div id="toast" class="toast-area" role="status"></div>
+<noscript><style>.top-middle,.top-end,#menu{display:none}step-diagram,live-chart,try-code{display:block;padding:4px 20px}.frame{display:block}</style></noscript>
+<script type="module" src="../app.js"></script>
+</body>
+</html>
