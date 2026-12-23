@@ -65,5 +65,7 @@ trap
 <p>Forget <code>WHERE</code>, and <em>every</em> row is changed. First write it as a <code>SELECT</code> and look at what comes. In production, start with <code>BEGIN</code>, look at the number of rows, then <code>COMMIT</code> or <code>ROLLBACK</code>.</p>
 <div class="remember"><p>Describe the result. Filter before grouping with <code>WHERE</code>, after it with <code>HAVING</code>. <code>NULL</code> means unknown and infects comparisons.</p></div>
 <quick-check><p>Which rows does <code>WHERE city &lt;&gt; 'Paris'</code> leave out, apart from Paris?</p><ul><li>None</li><li right>The rows where the city is NULL</li><li>The rows with an empty text</li></ul><div>Unknown compared with Paris is unknown, and only true rows pass. Add <code>OR city IS NULL</code> if you want them.</div></quick-check>
+<h2>Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai.promptuary.in/sql/">SQL</a> <small>AI course</small></li></ul>
 <h2>Sources and further reading</h2>
 <ul class="links"><li><a href="https://www.postgresql.org/docs/current/tutorial.html">PostgreSQL tutorial</a></li><li><a href="https://sqlbolt.com/">SQLBolt: interactive lessons</a></li><li><a href="https://pgexercises.com/">PostgreSQL exercises</a></li></ul>

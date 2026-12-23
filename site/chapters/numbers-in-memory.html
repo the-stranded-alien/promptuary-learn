@@ -45,5 +45,7 @@ False inf
 <p>The number 1 in 32 bits can be stored as <code>00 00 00 01</code> (<strong>big-endian</strong>, used in network protocols) or <code>01 00 00 00</code> (<strong>little-endian</strong>, used by nearly every processor today). It matters when you read raw data that another machine wrote.</p>
 <div class="remember"><p>Bits have no meaning of their own. Integers have limits, floats have gaps. Know which one you use.</p></div>
 <quick-check><p>Your API sends the id 9007199254740993 as a JSON number to a browser. What may happen?</p><ul><li right>JavaScript shows a slightly different number</li><li>The browser refuses the JSON</li><li>Nothing, numbers are exact</li></ul><div>It is above 2 to the power of 53. JavaScript rounds to the nearest float, 9007199254740992. Send ids as strings.</div></quick-check>
+<h2>Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai.promptuary.in/quantisation/">Smaller numbers: quantisation</a> <small>AI course</small></li></ul>
 <h2>Sources and further reading</h2>
 <ul class="links"><li><a href="https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html">What every computer scientist should know about floating-point arithmetic</a></li><li><a href="https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/">Joshua Bloch: Nearly all binary searches and mergesorts are broken</a></li><li><a href="https://csapp.cs.cmu.edu/">Computer Systems: A Programmer's Perspective</a></li></ul>

@@ -86,5 +86,7 @@ print(<span class="s">&#34;5,000 random texts survive the round trip&#34;</span>
 <p>A <strong>flaky</strong> test, that fails now and then, damages trust in all the others. Repair or delete it the same day.</p>
 <div class="remember"><p>Test behaviour at its borders, quickly and reliably. Use the real database, fakes instead of mocks, and a test for every bug.</p></div>
 <quick-check><p>A colleague renames a private helper function, and 30 tests fail though everything works. What is wrong?</p><ul><li>The colleague should ask first</li><li right>The tests depend on the inside and not on the behaviour</li><li>There are too few tests</li></ul><div>Tests should allow exactly this kind of change. Test through the public interface.</div></quick-check>
+<h2>Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai.promptuary.in/llm-evaluation/">How good is a language model?</a> <small>AI course</small></li></ul>
 <h2>Sources and further reading</h2>
 <ul class="links"><li><a href="https://abseil.io/resources/swe-book/html/ch11.html">Software Engineering at Google: Testing chapters (free)</a></li><li><a href="https://martinfowler.com/articles/practical-test-pyramid.html">Martin Fowler: The practical test pyramid</a></li><li><a href="https://hypothesis.readthedocs.io/">Hypothesis: Property-based testing</a></li></ul>

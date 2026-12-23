@@ -143,6 +143,8 @@ dead letters: ['broken']</pre></figure>
 <p>The worst answer is an unlimited queue in memory. It hides the problem until everything collapses.</p>
 <div class="remember"><p>A queue absorbs peaks and failures. Everything can come twice, order only per key, and it must have a limit.</p></div>
 <quick-check><p>The queue gets longer every day, even at night. What helps?</p><ul><li>A larger queue</li><li right>More workers or faster work, since more comes in than goes out</li><li>A shorter timeout</li></ul><div>A queue balances out fluctuations, not a permanent lack of capacity.</div></quick-check>
+<h2 id="go-deeper">Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai-frameworks.promptuary.in/temporal-messages/">Messages and long waits</a> <small>AI Frameworks course</small></li></ul>
 <h2 id="sources-and-further-reading">Sources and further reading</h2>
 <ul class="links"><li><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html">AWS: SQS visibility timeout</a></li><li><a href="https://www.rabbitmq.com/tutorials">RabbitMQ tutorials</a></li><li><a href="https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/">AWS Builders' Library: Avoiding insurmountable queue backlogs</a></li></ul>
 <nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../outbox-and-sagas/"><small>Back</small>Transactions across services</a><a class="next-link on" href="../event-streams/"><small>Next</small>Event logs: Kafka</a></nav>

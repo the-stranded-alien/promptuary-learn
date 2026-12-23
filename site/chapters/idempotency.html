@@ -64,5 +64,7 @@ charged: [5000]</pre></figure>
 <p>People promise “exactly-once delivery”. Over a network that isn’t possible: either you may lose something, or you may repeat it. What works is <strong>at least once, plus effects that can be repeated</strong>. The result looks like exactly once.</p>
 <div class="remember"><p>Whoever wants to repeat sends a key. Whoever acts stores the key together with the effect.</p></div>
 <quick-check><p>Who should create the idempotency key?</p><ul><li>The server, at each request</li><li right>The client, once per intended action, and the same one for every repeat</li><li>The database</li></ul><div>Only the client knows that the second request means the same action as the first.</div></quick-check>
+<h2>Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai-frameworks.promptuary.in/temporal-reliability/">Retries, timeouts, undoing work</a> <small>AI Frameworks course</small></li></ul>
 <h2>Sources and further reading</h2>
 <ul class="links"><li><a href="https://docs.stripe.com/api/idempotent_requests">Stripe: Idempotent requests</a></li><li><a href="https://brandur.org/idempotency-keys">brandur.org: Implementing Stripe-like idempotency keys in Postgres</a></li><li><a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS Builders' Library: Making retries safe with idempotent APIs</a></li></ul>

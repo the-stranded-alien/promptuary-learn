@@ -125,6 +125,8 @@ var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(
 <p>Timeouts and repeats, unique ids, logical clocks, majorities, consensus, logs. All answer the same question: <em>how do several computers agree, although messages get lost?</em></p>
 <div class="remember"><p>Over a network, there’s yes, no and silence. Silence tells you nothing. Everything here is about living with that.</p></div>
 <quick-check><p>You call a payment service and get a timeout. What do you know?</p><ul><li>The payment failed</li><li>The payment went through</li><li right>Neither: it may have happened or not</li></ul><div>Hence idempotency keys: you may ask again without paying twice.</div></quick-check>
+<h2 id="go-deeper">Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai.promptuary.in/distributed/">Training on many GPUs</a> <small>AI course</small></li></ul>
 <h2 id="sources-and-further-reading">Sources and further reading</h2>
 <ul class="links"><li><a href="https://pdos.csail.mit.edu/6.824/">MIT 6.5840: Distributed systems</a></li><li><a href="https://www.youtube.com/playlist?list=PLeKd45zvjcDFUEv_ohr_HdUFe97RItdiB">Martin Kleppmann: Distributed systems lectures</a></li><li><a href="https://scholar.harvard.edu/files/waldo/files/waldo-94.pdf">A Note on Distributed Computing, Waldo and others</a></li></ul>
 <nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../chaos-engineering/"><small>Back</small>Testing for failure</a><a class="next-link on" href="../time-and-clocks/"><small>Next</small>Time and order</a></nav>

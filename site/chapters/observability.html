@@ -58,5 +58,7 @@ a page with 40 such calls hits a slow one in 70% of cases</pre></figure>
 <p>And ask from outside too: a small check from another place, “can one buy something?”, notices what your own systems don’t.</p>
 <div class="remember"><p>Metrics raise the alarm, traces show where, logs explain. Percentiles rather than averages, and alarms only for what users feel.</p></div>
 <quick-check><p>p50 is 80 ms, p99 is 3 seconds. What do you say?</p><ul><li>All is well, the average is low</li><li right>One request in a hundred is very slow, and as pages make many requests, many visitors feel it</li><li>The measurement is wrong</li></ul><div>With 40 requests per page, about a third of pages hit at least one from the slowest hundredth.</div></quick-check>
+<h2>Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai.promptuary.in/monitoring/">Watch for change: drift</a> <small>AI course</small></li></ul>
 <h2>Sources and further reading</h2>
 <ul class="links"><li><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE book: Monitoring distributed systems</a></li><li><a href="https://opentelemetry.io/docs/concepts/">OpenTelemetry: Concepts</a></li><li><a href="https://prometheus.io/docs/practices/histograms/">Prometheus: Histograms and summaries</a></li><li><a href="https://www.brendangregg.com/usemethod.html">Brendan Gregg: The USE method</a></li></ul>

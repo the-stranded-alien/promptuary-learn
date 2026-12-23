@@ -49,5 +49,7 @@ avg = sum(length.values()) / len(docs)
 <p>Collect 50 to 100 real questions and mark the good results. Measure how many good ones are in the top ten, <em>before</em> you change weights. Watch searches with zero results: they show what your customers want.</p>
 <div class="remember"><p>An inverted index finds, BM25 ranks, analysers decide what a word is. Treat the search engine as a copy that you can rebuild.</p></div>
 <quick-check><p>Why does “teapot” weigh more than “for” in a search?</p><ul><li>It is longer</li><li right>It appears in few documents, so it separates them better</li><li>It comes first</li></ul><div>A word found everywhere says nothing about which document fits.</div></quick-check>
+<h2>Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai.promptuary.in/ranking/">Search and ranking</a> <small>AI course</small></li></ul>
 <h2>Sources and further reading</h2>
 <ul class="links"><li><a href="https://nlp.stanford.edu/IR-book/">Introduction to Information Retrieval, Stanford (free book)</a></li><li><a href="https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables">Elastic: Practical BM25</a></li><li><a href="https://www.postgresql.org/docs/current/textsearch.html">PostgreSQL docs: Full text search</a></li></ul>

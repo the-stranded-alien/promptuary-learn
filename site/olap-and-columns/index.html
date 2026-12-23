@@ -127,6 +127,8 @@ as runs:   [('DE', 33334), ('FR', 33333), ('IN', 33333)]</pre></figure>
 <p>Don’t run reports on your main database. A replica is the first step, a warehouse the second.</p>
 <div class="remember"><p>Rows for transactions, columns for analysis. Read few columns, compress, skip blocks. Keep analysis away from the main database.</p></div>
 <quick-check><p>Why does a column store compress better?</p><ul><li>It uses a newer algorithm</li><li right>Values of the same kind lie next to each other, often equal or similar</li><li>It leaves out rows</li></ul><div>A thousand times “DE” in a row becomes “DE × 1000”.</div></quick-check>
+<h2 id="go-deeper">Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai.promptuary.in/big-data/">Data that doesn’t fit</a> <small>AI course</small></li></ul>
 <h2 id="sources-and-further-reading">Sources and further reading</h2>
 <ul class="links"><li><a href="https://duckdb.org/why_duckdb">DuckDB: Why DuckDB</a></li><li><a href="https://www.vldb.org/archives/website/2005/program/paper/thu/p553-stonebraker.pdf">C-Store: A column-oriented DBMS</a></li><li><a href="https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/">Fundamentals of Data Engineering, Reis and Housley</a></li><li><a href="https://docs.getdbt.com/docs/introduction">dbt: What is dbt?</a></li></ul>
 <nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../search-engines/"><small>Back</small>Search engines</a><a class="next-link on" href="../replication/"><small>Next</small>Replication</a></nav>

@@ -120,6 +120,8 @@ w1 dies; 40 s later w3 takes over (1, 100)</pre></figure>
 <p>What people really want: <em>why didn’t my job run?</em> So a history, logs, a button “run again”, and an alarm if it failed <strong>or didn’t start at all</strong>.</p>
 <div class="remember"><p>Planning, waiting and doing are separate. A unique key per job and time prevents repeats, leases catch dead workers.</p></div>
 <quick-check><p>Two planners start at the same moment. What prevents double runs?</p><ul><li>A pause between them</li><li right>The primary key of job and planned time</li><li>The queue notices it</li></ul><div>The second insert finds the row already there and does nothing. No election of a leader is needed for it.</div></quick-check>
+<h2 id="go-deeper">Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai-frameworks.promptuary.in/temporal-basics/">Workflows, Activities, Workers</a> <small>AI Frameworks course</small></li></ul>
 <h2 id="sources-and-further-reading">Sources and further reading</h2>
 <ul class="links"><li><a href="https://sre.google/sre-book/distributed-periodic-scheduling/">Google SRE book: Distributed periodic scheduling with cron</a></li><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/job-scheduler">Hello Interview: Design a job scheduler</a></li><li><a href="https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html">Apache Airflow: Architecture overview</a></li></ul>
 <nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../design-metrics/"><small>Back</small>Design a monitoring system</a><a class="next-link on" href="../design-collaborative-editor/"><small>Next</small>Design a collaborative editor</a></nav>

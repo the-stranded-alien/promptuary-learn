@@ -87,6 +87,8 @@ sorted:       100% right</pre></figure>
 <p>A processor has a few clever cores. A graphics card has thousands of simple ones that do the same step on different data. They are unbeatable for pictures and neural networks, and useless for code full of decisions. Moving the data to the card and back often costs more than the calculation, so batches should be large.</p>
 <div class="remember"><p>Cores run instructions in parallel, out of order, and on guesses. Predictable code over tidy data lets them. Sharing written data between cores costs time.</p></div>
 <quick-check><p>Two threads increase two separate counters that sit next to each other in memory. The program is slow. Why?</p><ul><li>Counters can’t be increased in parallel</li><li right>They share a cache line, which jumps between the cores</li><li>The threads wait for a lock</li></ul><div>The hardware tracks whole lines, not variables. Putting the counters 64 or 128 bytes apart solves it.</div></quick-check>
+<h2 id="go-deeper">Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai.promptuary.in/gpus/">GPUs and mixed precision</a> <small>AI course</small></li></ul>
 <h2 id="sources-and-further-reading">Sources and further reading</h2>
 <ul class="links"><li><a href="https://www.agner.org/optimize/">Agner Fog: Optimization manuals</a></li><li><a href="https://meltdownattack.com/">Meltdown and Spectre</a></li><li><a href="https://en.algorithmica.org/hpc/">Algorithmica: Algorithms for modern hardware</a></li></ul>
 <nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../memory-hierarchy/"><small>Back</small>Memory and caches</a><a class="next-link on" href="../stack-and-heap/"><small>Next</small>Stack, heap and pointers</a></nav>

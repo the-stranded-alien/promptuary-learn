@@ -132,6 +132,8 @@ hostname box; ps aux         <span class="m"> # two processes. The rest of the m
 <p>How to use them day to day is in <a href="../containers/">Containers and Docker</a>.</p>
 <div class="remember"><p>A container is a process with namespaces, cgroups and a layered file system. It shares the kernel, so it isolates less than a virtual machine.</p></div>
 <quick-check><p>Average processor use is 20%, but some requests are very slow, and the container has a limit of one core. What do you check?</p><ul><li>The hard disk</li><li right>Whether it is being throttled in short bursts</li><li>The number of images</li></ul><div>Several threads can use up the allowance in the first few milliseconds of a period. Then all of them are paused until the next.</div></quick-check>
+<h2 id="go-deeper">Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai-frameworks.promptuary.in/harness-work/">Files, commands, sandboxes</a> <small>AI Frameworks course</small></li></ul>
 <h2 id="sources-and-further-reading">Sources and further reading</h2>
 <ul class="links"><li><a href="https://man7.org/linux/man-pages/man7/namespaces.7.html">Linux man pages: namespaces(7)</a></li><li><a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">Linux kernel docs: Control group v2</a></li><li><a href="https://www.usenix.org/conference/nsdi20/presentation/agache">Firecracker: Lightweight virtualization for serverless applications</a></li></ul>
 <nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../io-models/"><small>Back</small>Waiting for thousands of connections</a><a class="next-link on" href="../network-layers/"><small>Next</small>The network in layers</a></nav>

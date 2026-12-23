@@ -35,5 +35,7 @@ after recovery:       {'ada': 60, 'bo': 40}</pre></figure>
 <p>“The log is the database, and tables are only a cache of it” is a fruitful way of thinking. You meet it again in <a href="#event-streams">event streams</a>.</p>
 <div class="remember"><p>First the log, then <code>fsync</code>, then “committed”. The log gives recovery, replicas, backups to the second, and a stream of changes.</p></div>
 <quick-check><p>The server crashes right after “committed”, and the table pages aren’t on disk yet. Is the data lost?</p><ul><li>Yes</li><li right>No: the log is on disk, and the change is repeated from it</li><li>Only if there is a backup</li></ul><div>That is exactly why the log is written first.</div></quick-check>
+<h2>Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai-frameworks.promptuary.in/langgraph-persistence/">Checkpoints and pauses</a> <small>AI Frameworks course</small></li></ul>
 <h2>Sources and further reading</h2>
 <ul class="links"><li><a href="https://www.postgresql.org/docs/current/wal-intro.html">PostgreSQL docs: Write-ahead logging</a></li><li><a href="https://dl.acm.org/doi/10.1145/128765.128770">ARIES: A transaction recovery method</a></li><li><a href="https://martin.kleppmann.com/2015/05/27/logs-for-data-infrastructure.html">Martin Kleppmann: Using logs to build a solid data infrastructure</a></li></ul>

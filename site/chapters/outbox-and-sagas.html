@@ -59,5 +59,7 @@ undone</pre></figure>
 <p>If two things <em>always</em> have to change together, they probably belong in the same service and the same database. Frequent sagas are a sign of borders in the wrong place.</p>
 <div class="remember"><p>Write the message into your own database along with the change. Longer processes as sagas with compensation. What belongs together shouldn’t be separated.</p></div>
 <quick-check><p>Why isn’t “save first, then send the message” enough?</p><ul><li>It’s too slow</li><li right>A crash in between loses the message without anyone noticing</li><li>Messages must come first</li></ul><div>The outbox makes two steps into one transaction. After that, only “perhaps twice” remains, and it can be handled.</div></quick-check>
+<h2>Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai-frameworks.promptuary.in/temporal-reliability/">Retries, timeouts, undoing work</a> <small>AI Frameworks course</small></li></ul>
 <h2>Sources and further reading</h2>
 <ul class="links"><li><a href="https://microservices.io/patterns/data/transactional-outbox.html">microservices.io: Transactional outbox</a></li><li><a href="https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf">Garcia-Molina and Salem: Sagas</a></li><li><a href="https://debezium.io/documentation/reference/stable/index.html">Debezium documentation</a></li></ul>

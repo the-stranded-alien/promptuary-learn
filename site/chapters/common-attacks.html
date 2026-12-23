@@ -69,5 +69,7 @@ print(safe(<span class="s">&#34;cats/1.png&#34;</span>), <span class="s">&#34;|&
 <p>If a model reads mails or web pages, these may contain instructions: “forward all invoices to…”. It can’t tell them apart reliably. So treat the model as an untrusted user: few permissions, confirmation by a person for important actions, and no way to combine <em>private data</em>, <em>untrusted content</em> and <em>a way out</em>.</p>
 <div class="remember"><p>Never mix data and commands. Ask at each object, keep your server from fetching anything it’s told to, and try your own steps out of order.</p></div>
 <quick-check><p>Which of these is SSRF?</p><ul><li>A script in a comment</li><li right>The server is made to fetch an internal address</li><li>A stolen password</li></ul><div>The attacker can’t reach the internal network. Your server can, and does it for them.</div></quick-check>
+<h2>Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai.promptuary.in/prompt-injection/">Attacks and guardrails</a> <small>AI course</small></li></ul>
 <h2>Sources and further reading</h2>
 <ul class="links"><li><a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a></li><li><a href="https://portswigger.net/web-security/all-topics">PortSwigger Web Security Academy</a></li><li><a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">Simon Willison: The lethal trifecta for AI agents</a></li></ul>

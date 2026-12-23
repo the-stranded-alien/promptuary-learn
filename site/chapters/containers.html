@@ -65,5 +65,7 @@ print(<span class="s">&#34;signal received, last request finished, connections c
 <p>Smaller images start faster and have fewer holes. <code>slim</code> variants or <em>distroless</em> contain almost nothing but your program. Scan them with Trivy or Grype, and build them again regularly, because the base gets security updates too.</p>
 <div class="remember"><p>An image is a package, a container a running copy. Rarely changed layers first, no root, no secrets, and react to SIGTERM.</p></div>
 <quick-check><p>Why is <code>package.json</code> copied before the rest of the code?</p><ul><li>npm needs it</li><li right>So that installing is taken from the cache as long as the dependencies don’t change</li><li>It is smaller</li></ul><div>When a layer changes, everything after it is built again. Your code changes daily, the dependencies seldom.</div></quick-check>
+<h2>Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai.promptuary.in/serving-models/">Put a model into service</a> <small>AI course</small></li></ul>
 <h2>Sources and further reading</h2>
 <ul class="links"><li><a href="https://docs.docker.com/build/building/best-practices/">Docker docs: Building best practices</a></li><li><a href="https://docs.docker.com/reference/compose-file/">Compose file reference</a></li></ul>

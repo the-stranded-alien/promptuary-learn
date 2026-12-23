@@ -109,6 +109,8 @@ c = continuous(); print(<span class="s">f&#34;fixed batches: {static:,} steps, c
 <p>Response time and errors aren’t enough. Collect real questions with good answers and check every change to the prompt or model against them (<strong>evals</strong>), as with <a href="../testing/">tests</a>. Record which version of the prompt created which answer.</p>
 <div class="remember"><p>Stream answers, count and limit tokens, fill the cards continuously, stop when the user stops, and measure quality, not only time.</p></div>
 <quick-check><p>Why limit by tokens instead of by requests?</p><ul><li>Tokens are easier to count</li><li right>One request can cost a thousand times as much as another</li><li>Providers require it</li></ul><div>Ten requests a minute say nothing about cost if one of them contains a whole book.</div></quick-check>
+<h2 id="go-deeper">Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai.promptuary.in/inference/">Fast and cheap answers</a> <small>AI course</small></li></ul>
 <h2 id="sources-and-further-reading">Sources and further reading</h2>
 <ul class="links"><li><a href="https://blog.vllm.ai/2023/06/20/vllm.html">vLLM: Easy, fast, and cheap LLM serving with PagedAttention</a></li><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/chatgpt">Hello Interview: Design ChatGPT</a></li><li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic: Prompt caching</a></li></ul>
 <nav class="next" aria-label="Previous and next lesson" data-still><a class="next-link back" href="../design-collaborative-editor/"><small>Back</small>Design a collaborative editor</a><a class="next-link on" href="../practice/"><small>Next</small>Test yourself</a></nav>

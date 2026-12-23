@@ -71,5 +71,7 @@ Content-Type: application/problem+json
 <p>Ada and Bo both open order 42 and both save. The second overwrites the first. With an <code>ETag</code>, the server gives each version a fingerprint. The client sends it back: <code>If-Match: &quot;v7&quot;</code>. If the order has changed since, the answer is <code>412 Precondition Failed</code>.</p>
 <div class="remember"><p>Nouns for addresses, clear errors with stable codes, only additive changes, and a machine-readable description.</p></div>
 <quick-check><p>Which change breaks existing clients?</p><ul><li>Adding a field <code>currency</code> to the answer</li><li>A new endpoint</li><li right>Renaming <code>total</code> to <code>total_cents</code></li></ul><div>Whoever reads <code>total</code> gets nothing now. Add the new field, keep the old for a while, then retire it.</div></quick-check>
+<h2>Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai.promptuary.in/llm-api/">Talk to a model from code</a> <small>AI course</small></li></ul>
 <h2>Sources and further reading</h2>
 <ul class="links"><li><a href="https://google.aip.dev/">Google API Improvement Proposals</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9457">RFC 9457: Problem details for HTTP APIs</a></li><li><a href="https://spec.openapis.org/oas/latest.html">OpenAPI Specification</a></li><li><a href="https://docs.stripe.com/api">Stripe API reference, a well-known example</a></li></ul>

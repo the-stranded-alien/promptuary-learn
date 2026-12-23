@@ -68,5 +68,7 @@ Bo        03-01  5000   6200     3800    1</pre></figure>
 <p><code>SUM(cents) FILTER (WHERE month = '2026-01') AS jan</code> turns rows into columns, one for each month.</p>
 <div class="remember"><p><code>WITH</code> gives names, windows look at neighbours without melting rows, <code>ROW_NUMBER</code> finds the latest, recursion walks trees.</p></div>
 <quick-check><p>What is the difference between <code>GROUP BY customer</code> and <code>OVER (PARTITION BY customer)</code>?</p><ul><li>None</li><li right>The first returns one row per customer, the second keeps every row and adds a value</li><li>The second is only for numbers</li></ul><div>With a window, you see each order <em>and</em> the customer’s total beside it.</div></quick-check>
+<h2>Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai.promptuary.in/sql-windows/">SQL window functions</a> <small>AI course</small></li></ul>
 <h2>Sources and further reading</h2>
 <ul class="links"><li><a href="https://www.postgresql.org/docs/current/tutorial-window.html">PostgreSQL docs: Window functions</a></li><li><a href="https://modern-sql.com/">Modern SQL</a></li><li><a href="https://www.postgresql.org/docs/current/queries-with.html">PostgreSQL docs: WITH queries</a></li></ul>

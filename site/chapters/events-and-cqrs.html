@@ -80,5 +80,7 @@ a new question about old data: 2 withdrawals</pre></figure>
 <p>A plain table <code>order_history</code>, filled in the same transaction, gives you 80% of the benefit with 5% of the effort.</p>
 <div class="remember"><p>Events tell what happened, CQRS separates reading from writing, event sourcing stores the history. Take each only where you need it.</p></div>
 <quick-check><p>Which one is an event?</p><ul><li><code>SendInvoice</code></li><li right><code>InvoiceSent</code></li><li><code>GetInvoice</code></li></ul><div>An event is in the past and can’t be refused any more. <code>SendInvoice</code> is a request to somebody.</div></quick-check>
+<h2>Go deeper</h2>
+<ul class="links deeper"><li><a href="https://ai-frameworks.promptuary.in/temporal-basics/">Workflows, Activities, Workers</a> <small>AI Frameworks course</small></li></ul>
 <h2>Sources and further reading</h2>
 <ul class="links"><li><a href="https://martinfowler.com/articles/201701-event-driven.html">Martin Fowler: What do you mean by &quot;event-driven&quot;?</a></li><li><a href="https://cqrs.wordpress.com/wp-content/uploads/2010/11/cqrs_documents.pdf">Greg Young: CQRS documents</a></li><li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing">Azure: Event sourcing pattern</a></li></ul>
