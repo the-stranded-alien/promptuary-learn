@@ -1,6 +1,6 @@
 # Promptuary Learn
 
-A static course on software engineering at learn.promptuary.in. Part of the Promptuary family: the rules in `../CLAUDE.md` and `../brand/` apply. Facet: amber. Look: the hub's Brutal style (ink lines, flat fills, hard shadows), as in `../ai-frame` and `../ai`, whose engine this shares.
+A static course on software engineering at learn.promptuary.in. Part of the Promptuary family: the rules in `../CLAUDE.md` and `../brand/` apply. Facet: amber. Two looks, for every theme: **Calm** (the default, `kit/calm.css`: thin lines, no shadows, made for long reading) and **Bold** (`kit/kit.css`: ink lines, flat fills, hard shadows), chosen in Settings, Appearance. Check both after a change.
 
 ## How it works
 

@@ -24,11 +24,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>try{var t=localStorage.getItem('learn-theme')||'system',c=localStorage.getItem('learn-contrast'),d=document.documentElement.classList;
 if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))d.add('dark');
+if(localStorage.getItem('learn-look')==='bold')document.documentElement.dataset.look='bold';
 if(c?c==='high':matchMedia('(prefers-contrast: more)').matches)d.add('high-contrast');
 var r=JSON.parse(localStorage.getItem('learn-reading')||'{}');for(var k in r)if(/^(text|code|size|spacing)$/.test(k))document.documentElement.dataset[k]=r[k]}catch(e){}</script>
 <link rel="stylesheet" href="promptuary.css">
 <link rel="stylesheet" href="kit/kit.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="kit/calm.css">
 </head>
 <body>
 <a class="skip" href="#page">Skip to content</a>
