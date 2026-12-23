@@ -1,0 +1,30 @@
+// What is special about this course. Everything in kit/ is shared and copied from ../learn-kit: never edit it here.
+export const APP_VERSION = "0.2";
+export const RELEASES = [
+  { version: "0.2", date: "2026-12-23", notes: ["Progress that can’t be read is kept aside, and you can download it in Settings", "You are told when your browser can’t save your progress"] },
+  { version: "0.1.1", date: "2026-12-23", notes: ["A link to the course now shows a picture when you share it"] },
+  { version: "0.1", date: "2026-12-23", notes: ["A course on software engineering, from the first line of code to the design of large systems", "Drawings to step through, charts with sliders, and code with the output it really printed", "Paths for different goals, a practice quiz and flashcards", "Lessons you can keep for reading without a connection"] },
+];
+
+// Names are permanent: they hold people's progress.
+export const KEYS = { read: "learn-read", theme: "learn-theme", contrast: "learn-contrast", backup: "learn-last-backup", reading: "learn-reading" };
+
+export const COURSE = {
+  app: "promptuary-learn", // in the names of backups, and the repo on GitHub: never change it
+  name: "Learn",
+  called: "Learn", // in a sentence: "a backup from …"
+  about: "A course on software engineering, from the first line of code to the design of large systems. Free, with no account.",
+  credit: "The outline follows well-known university and open courses. Every lesson links to its sources. This course is not made by the makers of them.",
+  sample: { text: "A program is a list of small steps. The computer follows them exactly, even when they are wrong.", code: "if loss &lt;= 0.1 and step != 0: return w1lI0O" }, // in Settings, Reading
+  tryWord: "cache", // a word the search always finds
+  offline: true, // is there a sw.js?
+  colour: (name) => `var(--pr-${name})`, // the colour of a module, named in its first line in content/
+  kinds: { v: "pr-violet-ink", m: "pr-magenta-ink", c: "pr-coral-ink", a: "pr-amber-ink", t: "pr-teal-ink" }, // the colours of boxes in drawings
+  help: [
+    ["Getting started", "<p>New to all of this? Begin with the first lesson and press Next. Know some already? Choose a path for your goal, or search for a topic.</p><p><button class=\"btn\" data-go=\"paths\">Show the paths</button></p>"],
+    ["Levels", "<p>Every lesson is marked Beginner, Intermediate or Advanced. “Read first” names the lessons it builds on.</p>"],
+    ["Drawings and charts", "<p>Press Next under a drawing to go one step on, or Play to watch it. Move the sliders of a chart: the sentence below says what changed.</p>"],
+    ["Code", "<p>Every example marked Output was really run, and that is what it printed. Copy it, change one thing, and run it again.</p><p><button class=\"btn\" data-go=\"set-up\">Set up your computer</button></p>"],
+    ["Listen, print, or read without a connection", "<p>Listen, at the top of a lesson, reads it aloud with the voice of your device. Your browser prints lessons without the menus. To keep all lessons on this device, open Storage.</p>"],
+  ],
+};

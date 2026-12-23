@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Opens every outside link in content/ and reports the ones that don't work.
-//   node tools/links.mjs
+//   node tools/kit/links.mjs
 import { readdirSync, readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '../content'), found = new Map()
-for (const f of readdirSync(CONTENT).filter((f) => /\.(md|txt)$/.test(f))) for (const [url] of readFileSync(join(CONTENT, f), 'utf8').replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '').matchAll(/https?:\/\/[^\s)|"<>`]+/g)) if (!found.has(url) && !url.includes('…')) found.set(url, f)
+import { join } from 'node:path'
+import { ROOT } from './where.mjs'
+const CONTENT = join(ROOT, 'content'), found = new Map()
+for (const f of readdirSync(CONTENT).filter((f) => /\.(md|txt)$/.test(f))) for (const [url] of readFileSync(join(CONTENT, f), 'utf8').replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '').matchAll(/https?:\/\/[^\s)|"<>`]+/g)) if (!found.has(url) && !url.includes('…') && !/\.example\b/.test(url)) found.set(url, f)
 const hosts = Map.groupBy([...found.keys()], (u) => new URL(u).host), dead = [], unsure = []
 async function look(url) {
   for (let i = 0; i < 2; i++) {

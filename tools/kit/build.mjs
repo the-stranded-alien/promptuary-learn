@@ -1,26 +1,28 @@
 #!/usr/bin/env node
 // Turns content/*.md into the page: site/chapters/*.html, course.js, search.json, questions.json and words.json.
-//   node tools/build.mjs            write everything
-//   node tools/build.mjs --check    write nothing, fail if the page is older than the content
+//   node tools/kit/build.mjs            write everything
+//   node tools/kit/build.mjs --check    write nothing, fail if the page is older than the content
 // The way lessons are written is explained in CLAUDE.md. The build stops at anything that is wrong.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import MarkdownIt from 'markdown-it'
 import temml from 'temml'
-import { highlight } from './highlight.mjs'
-import { readScenes } from './scenes.mjs'
-import { CHARTS } from '../site/chart-list.js'
+import { offlineWorker } from './offline.mjs'
+import { searchIndex } from './search-index.mjs'
+import { ROOT, SITE, tool } from './where.mjs'
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), CONTENT = join(ROOT, 'content'), SITE = join(ROOT, 'site')
+const { CHARTS } = await import(join(SITE, 'chart-list.js'))
+const CONTENT = join(ROOT, 'content')
 const read = (name) => readFileSync(join(CONTENT, name), 'utf8')
 const problems = [], bad = (where, text) => problems.push(`${where}: ${text}`)
-const SCENES = readScenes(CONTENT, bad)
+const SCENES = await tool.scenes(CONTENT, bad)
 const outputs = existsSync(join(CONTENT, 'outputs.json')) ? JSON.parse(read('outputs.json')) : {}
 const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const md = new MarkdownIt({ html: true, typographer: false })
 export const keyOf = (code) => createHash('sha256').update(code.trim()).digest('hex').slice(0, 16) // the same in run.py
+
+const neat = (s) => (tool.curly ? s.replaceAll("'", '’') : s)
 
 // --- read the modules ---
 
@@ -28,12 +30,12 @@ const modules = [], lessons = new Map(), usedScenes = new Set(), usedCharts = ne
 for (const file of readdirSync(CONTENT).filter((f) => /^\d\d-.*\.md$/.test(f)).sort()) {
   const [head, ...parts] = read(file).split(/^=== /m)
   const [title, part, colour, about] = head.match(/^%% (.*)$/m)[1].split('|').map((s) => s.trim())
-  const group = { id: file.slice(3, -3), title: title.replaceAll("'", '’'), part, colour, about, items: [] }
+  const group = { id: file.slice(3, -3), title: neat(title), part, colour, about, items: [] }
   for (const text of parts) {
     const at = text.indexOf('\n'), [id, name, level, needs] = text.slice(0, at).split('|').map((s) => s.trim())
     if (lessons.has(id)) bad(id, 'this lesson exists twice')
     if (!/^[a-z0-9-]{1,60}$/.test(id)) bad(id, 'not a valid address')
-    const lesson = { id, name: name.replaceAll("'", '’'), level: +level || 0, needs: needs ? needs.split(',').map((s) => s.trim()) : [], body: text.slice(at + 1).trim(), group }
+    const lesson = { id, name: neat(name), level: +level || 0, needs: needs ? needs.split(',').map((s) => s.trim()) : [], body: text.slice(at + 1).trim(), group }
     lessons.set(id, lesson); group.items.push(lesson)
   }
   modules.push(group)
@@ -42,9 +44,9 @@ for (const file of readdirSync(CONTENT).filter((f) => /^\d\d-.*\.md$/.test(f)).s
 // --- one lesson ---
 
 /** Straight quotes in prose become curly ones. Tags, code and formulas stay as they are. */
-export const curly = (html) => html.split(/(<(?:pre|code|math|kbd|step-diagram|live-chart)\b[\s\S]*?<\/(?:pre|code|math|kbd|step-diagram|live-chart)>|<[^>]+>)/).map((s, i, all) => (i % 2 ? s : (/^<\/|^<code|^<math/.test(all[i - 1] || '') ? s.replace(/^(?:&quot;|")/, '”').replace(/^'/, '’') : s)
-  .replace(/(\w|^)'(\w)/g, '$1’$2').replace(/(^|[\s(\[“/])'/g, '$1‘').replace(/'/g, '’')
-  .replace(/(^|[\s(\[/])(?:&quot;|")(?=\S)/g, '$1“').replace(/&quot;|"/g, '”'))).join('')
+const curly = (html) => (!tool.curly ? html : html.split(/(<(?:pre|code|math|kbd|step-diagram|live-chart)\b[\s\S]*?<\/(?:pre|code|math|kbd|step-diagram|live-chart)>|<[^>]+>)/).map((s, i, all) => (i % 2 ? s : (/^<\/|^<code|^<math/.test(all[i - 1] || '') ? s.replace(/^(?:&quot;|")/, '”').replace(/^'/, '’') : s)
+  .replace(/(\w|^)'(\w)/g, '$1’$2').replace(/(^|[\s([“/])'/g, '$1‘').replace(/'/g, '’')
+  .replace(/(^|[\s([/])(?:&quot;|")(?=\S)/g, '$1“').replace(/&quot;|"/g, '”'))).join(''))
 
 function maths(where, text, display) {
   try { return temml.renderToString(text.trim(), { displayMode: display, throwOnError: true, annotate: false }) } catch (e) { bad(where, `formula ${text}: ${e.message}`); return '' }
@@ -72,15 +74,15 @@ function render(lesson) {
     const [flag, ...title] = how.split(' '), runs = flag === 'run', heading = (runs ? title.join(' ') : how).trim()
     if (lang === 'out') return hold(`<pre class="plain" tabindex="0" role="region" aria-label="Text ${++plains}">${esc(code)}</pre>`)
     examples++
-    const label = heading || { sh: 'Terminal', sql: 'SQL', text: 'Text', json: 'JSON', yaml: 'YAML', dockerfile: 'Dockerfile', py: 'Python', js: 'JavaScript', ts: 'TypeScript', jsx: 'React', html: 'HTML', css: 'CSS', c: 'C', go: 'Go', java: 'Java', http: 'HTTP', nginx: 'nginx', hcl: 'Terraform', proto: 'Protocol Buffers', graphql: 'GraphQL', asm: 'Assembly' }[lang] || 'Code', name = named.has(label) ? `${label}, ${examples}` : label; named.add(label)
+    const label = heading || { sh: 'Terminal', sql: 'SQL', text: 'Text', json: 'JSON', yaml: 'YAML', prompt: 'Prompt', dockerfile: 'Dockerfile', py: 'Python', js: 'JavaScript', ts: 'TypeScript', jsx: 'React', html: 'HTML', css: 'CSS', c: 'C', go: 'Go', java: 'Java', http: 'HTTP', nginx: 'nginx', hcl: 'Terraform', proto: 'Protocol Buffers', graphql: 'GraphQL', asm: 'Assembly' }[lang] || 'Code', name = named.has(label) ? `${label}, ${examples}` : label; named.add(label)
     let out = ''
     if (runs) {
       const saved = outputs[keyOf(code)]
-      if (!saved) bad(id, `“${heading || code.split('\n')[0]}” has no recorded output. Run: python3 tools/run.py`)
+      if (!saved) bad(id, `“${heading || code.split('\n')[0]}” has no recorded output. Run: ${tool.run}`)
       else if (!saved.ok) bad(id, `“${heading}” fails:\n${saved.out}`)
       else { ran++; out = `<p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: ${esc(name)}">${esc(saved.out)}</pre>` }
     }
-    const body = highlight(lang, code)
+    const body = tool.highlight(lang, code)
     return hold(`<figure class="example"><figcaption><b>${esc(label)}</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: ${esc(name)}">${body}</pre>${out}</figure>`)
   })
   text = text.replace(/^\?\? (.*)\n((?:[-+] .*\n)+)>> (.*)$/gm, (_, question, answers, why) => {
@@ -138,19 +140,15 @@ const GENERATE = {
 
 // --- write ---
 
-const files = new Map([['scenes.js', `// Made by tools/build.mjs from content/scenes-*.txt. Do not edit by hand.\nexport const SCENES = ${JSON.stringify(SCENES)};\n`]]), pages = [...lessons.values()]
+const files = new Map(tool.scenesFile ? [['scenes.js', `// Made by tools/kit/build.mjs from content/scenes-*.txt. Do not edit by hand.\nexport const SCENES = ${JSON.stringify(SCENES)};\n`]] : []), pages = [...lessons.values()]
 for (const l of pages.filter((l) => !/@generate/.test(l.body))) files.set(`chapters/${l.id}.html`, render(l))
 for (const l of pages.filter((l) => /@generate/.test(l.body))) files.set(`chapters/${l.id}.html`, render(l))
 for (const name of Object.keys(SCENES)) if (!usedScenes.has(name)) bad(`scene ${name}`, 'is never used')
 for (const name of Object.keys(CHARTS)) if (!usedCharts.has(name)) bad('charts.js', `${name} is never used`)
 
 const { checked } = JSON.parse(read('course.json'))
-files.set('course.js', `// Made by tools/build.mjs. Do not edit by hand.\nexport const CHECKED = ${JSON.stringify(checked)};\nexport const GROUPS = ${JSON.stringify(modules.map((m) => ({ id: m.id, title: m.title, part: m.part, colour: m.colour, items: m.items.map((l) => ({ id: l.id, name: l.name, level: l.level, minutes: l.minutes, ...(l.needs.length ? { needs: l.needs } : {}) })) })), null, 0)};\nfor (const group of GROUPS) group.items.forEach((page, i) => Object.assign(page, { group, lesson: i + 1 }));\nexport const PAGES = GROUPS.flatMap((g) => g.items);\n`)
-const decode = (s) => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e])
-files.set('search.json', JSON.stringify(pages.flatMap((l) => files.get(`chapters/${l.id}.html`).replace(/<math[\s\S]*?<\/math>/g, ' ').replace(/<h1>.*?<\/h1>/, '').split(/<h2>/).map((part, i) => {
-  const [heading, rest] = i ? part.split('</h2>') : ['', part]
-  return [l.id, decode(heading.replace(/<[^>]+>/g, '')), decode(rest.replace(/<pre class="out"[\s\S]*?<\/pre>/g, ' ').replace(/heading="([^"]*)"[^>]*>/g, '>$1 ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim().slice(0, 1500)]
-}).filter(([, h]) => h !== 'Sources and further reading'))))
+files.set('course.js', `// Made by tools/kit/build.mjs. Do not edit by hand.\nexport const CHECKED = ${JSON.stringify(checked)};\nexport const GROUPS = ${JSON.stringify(modules.map((m) => ({ id: m.id, title: m.title, part: m.part, colour: m.colour, items: m.items.map((l) => ({ id: l.id, name: l.name, level: l.level, minutes: l.minutes, ...(l.needs.length ? { needs: l.needs } : {}) })) })), null, 0)};\nfor (const group of GROUPS) group.items.forEach((page, i) => Object.assign(page, { group, lesson: i + 1 }));\nexport const PAGES = GROUPS.flatMap((g) => g.items);\n`)
+files.set('search.json', searchIndex(pages.map((l) => ({ id: l.id, html: files.get(`chapters/${l.id}.html`) })), 'Sources and further reading'))
 files.set('questions.json', JSON.stringify(questions))
 files.set('words.json', JSON.stringify(words.map(({ w, what }) => [w, line('words', what)])))
 
@@ -158,9 +156,7 @@ if (problems.length) { console.error(problems.map((p) => `✘ ${p}`).join('\n'))
 const check = process.argv.includes('--check')
 mkdirSync(join(SITE, 'chapters'), { recursive: true })
 // The offline copy gets a new name when anything on the page changes.
-const shell = readdirSync(SITE).filter((f) => /\.(js|css|html)$/.test(f) && f !== 'sw.js' && !files.has(f)).sort().map((f) => readFileSync(join(SITE, f), 'utf8')).join('')
-const version = createHash('sha256').update(shell + [...files.values()].join('')).digest('hex').slice(0, 10)
-files.set('sw.js', read('../tools/sw.template.js').replace('__VERSION__', version))
+files.set('sw.js', offlineWorker(files))
 const old = []
 for (const [name, text] of files) { const path = join(SITE, name); if (!existsSync(path) || readFileSync(path, 'utf8') !== text) { old.push(name); if (!check) writeFileSync(path, text) } }
 for (const f of readdirSync(join(SITE, 'chapters'))) if (!files.has(`chapters/${f}`)) { old.push(`chapters/${f}`); if (!check) rmSync(join(SITE, 'chapters', f)) }

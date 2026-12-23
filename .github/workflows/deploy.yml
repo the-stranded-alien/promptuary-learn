@@ -17,6 +17,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -31,15 +44,15 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - name: The published pages match content/
-        run: node tools/build.mjs --check
+        run: node tools/kit/build.mjs --check
       - name: Check the lessons in Chrome
         run: |
           npx playwright-core install --with-deps chrome
-          node tools/check.mjs --only ${{ matrix.part }}
+          node tools/kit/check.mjs --only ${{ matrix.part }}
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: check
+    needs: [test, check]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

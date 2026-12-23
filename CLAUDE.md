@@ -4,11 +4,13 @@ A static course on software engineering at learn.promptuary.in. Part of the Prom
 
 ## How it works
 
-`content/*.md` + `content/scenes-*.txt` → `node tools/build.mjs` → `site/` (committed and published as it is). Never edit these by hand: `site/chapters/`, `course.js`, `scenes.js`, `search.json`, `questions.json`, `words.json`, `sw.js`.
+`content/*.md` + `content/scenes-*.txt` → `node tools/kit/build.mjs` → `site/` (committed and published as it is). Never edit these by hand: `site/chapters/`, `course.js`, `scenes.js`, `search.json`, `questions.json`, `words.json`, `sw.js`.
 
-- `site/app.js` pages and menu, `shell.js` Settings, Help and search, `practice.js` quiz and cards, `diagram.js` drawings, `charts.js` + `chart-list.js` charts, `saved.js` everything in localStorage (`learn-*` keys: never rename them) and the release notes.
+- `site/kit/`, `tools/kit/` and `tests/kit/` are copies of `../learn-kit`, shared by the three courses. Never edit them here: change `../learn-kit`, then run `../scripts/sync-learn-kit.sh --write`.
+- `site/config.js`: name, words, version, release notes and the `learn-*` storage names (never rename them). `site/style.css`: only what this course needs beyond `kit/kit.css`. `chart-list.js`: the charts. `tools/course.mjs`: what the tools need to know.
+- `npm test` reads what earlier versions stored (`tests/saved-data.json`: never change it), `npm run lint` finds mistakes.
 - `tools/run.py` runs every example marked `run` and keeps its output in `content/outputs.json`. The build stops if one is missing.
-- After changing a lesson: `python3 tools/run.py && npm run build && npm run check`. For a deploy: a minor version and at most four notes in `saved.js`.
+- After changing a lesson: `python3 tools/run.py && npm run build && npm run check`. For a deploy: a minor version and at most four notes in `site/config.js`, with the same version in `package.json`.
 
 ## Writing a lesson
 

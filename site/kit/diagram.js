@@ -1,13 +1,14 @@
 // <step-diagram name="…" heading="…">: boxes and arrows you walk through one step at a time. The scenes are in scenes.js.
-import { animate } from "./vendor/motion.js";
-import { icon } from "./icons.js";
-import { SCENES } from "./scenes.js";
-import { esc } from "./util.js";
+import { animate } from "../vendor/motion.js";
+import { icon } from "../icons.js";
+import { SCENES } from "../scenes.js";
+import { COURSE } from "../config.js";
+import { esc } from "./text.js";
 
 const PITCH_X = 184, PITCH_Y = 126, BOX_X = 138, BOX_Y = 74, PAD_X = 12, PAD_TOP = 26, PAD_BOTTOM = 14;
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rich = (text) => esc(text).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*([^*]+)\*/g, "<b>$1</b>");
-const KINDS = { v: "pr-violet-ink", m: "pr-magenta-ink", c: "pr-coral-ink", a: "pr-amber-ink", t: "pr-teal-ink" };
+const KINDS = COURSE.kinds;
 
 const centre = ([x, y]) => [PAD_X + x * PITCH_X + BOX_X / 2, PAD_TOP + y * PITCH_Y + BOX_Y / 2];
 /** The point where a line from the centre towards `to` leaves the box. */

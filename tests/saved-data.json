@@ -1,0 +1,51 @@
+{
+ "note": "Written by version 0.1.1. Never change it: it stands for what people have in their browsers.",
+ "keys": {
+  "read": "learn-read",
+  "theme": "learn-theme",
+  "contrast": "learn-contrast",
+  "backup": "learn-last-backup",
+  "reading": "learn-reading"
+ },
+ "lessons": [
+  "welcome",
+  "functions",
+  "i18n"
+ ],
+ "reading": {
+  "text": "lora",
+  "code": "fira",
+  "size": "large",
+  "spacing": "loose"
+ },
+ "browser": {
+  "learn-read": "[\"welcome\",\"functions\",\"i18n\"]",
+  "learn-theme": "dark",
+  "learn-contrast": "high",
+  "learn-reading": "{\"text\":\"lora\",\"code\":\"fira\",\"size\":\"large\",\"spacing\":\"loose\"}"
+ },
+ "backup": {
+  "app": "promptuary-learn",
+  "version": 1,
+  "appVersion": "0.1.1",
+  "createdAt": "2026-12-23T15:58:41.003Z",
+  "counts": {
+   "lessons": 3
+  },
+  "lessons": [
+   "welcome",
+   "functions",
+   "i18n"
+  ],
+  "settings": {
+   "theme": "dark",
+   "contrast": "high",
+   "reading": {
+    "text": "lora",
+    "code": "fira",
+    "size": "large",
+    "spacing": "loose"
+   }
+  }
+ }
+}

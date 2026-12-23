@@ -1,8 +1,7 @@
 // <live-chart name="…" heading="…">: a chart with sliders. Every number is worked out here, from the rule the text explains.
-import { CHARTS } from "./chart-list.js";
-import { esc } from "./util.js";
+import { CHARTS } from "../chart-list.js";
+import { esc } from "./text.js";
 
-export { CHARTS };
 
 let made = 0;
 export class LiveChart extends HTMLElement {
@@ -24,7 +23,7 @@ export class LiveChart extends HTMLElement {
     this.seen = new IntersectionObserver(async ([entry]) => {
       if (!entry.isIntersecting || this.loading) return;
       this.loading = true; this.seen.disconnect();
-      const { init } = await import("./vendor/charts.js").catch(() => ({}));
+      const { init } = await import("../vendor/charts.js").catch(() => ({}));
       if (!init) { this.querySelector(".canvas").hidden = true; return; } // the sentence below still tells the result
       this.start = () => { if (!this.isConnected) return; this.chart?.dispose(); this.chart = init(this.querySelector(".canvas"), document.documentElement.classList.contains("dark") ? "promptuary-dark" : "promptuary", { renderer: "svg" }); this.draw(); };
       this.start();

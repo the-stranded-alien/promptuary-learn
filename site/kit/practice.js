@@ -1,5 +1,5 @@
 // <practice-quiz>: questions from all lessons, mixed. <flash-cards>: the glossary, one word at a time.
-import { GROUPS, PAGES } from "./course.js";
+import { GROUPS, PAGES } from "../course.js";
 import { readLessons } from "./saved.js";
 
 const shuffle = (list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

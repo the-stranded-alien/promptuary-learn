@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Writes site/icons.js: the few IconPark icons this course uses, as plain SVG text.
+// Writes icons.js: the few IconPark icons this course uses, as plain SVG text.
 // The page has no build step, so it cannot import the React package itself.
-//   node tools/build-icons.mjs
+//   node tools/kit/build-icons.mjs
 import { writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+import { ROOT, SITE } from './where.mjs'
 
-const HERE = dirname(fileURLToPath(import.meta.url)), need = createRequire(import.meta.url)
+const need = createRequire(join(ROOT, 'package.json'))
 const park = need('@icon-park/react'), { createElement } = need('react'), { renderToStaticMarkup } = need('react-dom/server')
 
 // Our name → IconPark's name. The same action uses the same icon in every Promptuary app.
@@ -24,7 +24,7 @@ const out = Object.entries(ICONS).map(([name, source]) => {
     .replace(/icon-[a-z0-9]+/gi, `ip-${name}`) // mask ids are random; a fixed one keeps this file the same on every run
   return `  ${name}: ${JSON.stringify(svg)},`
 })
-writeFileSync(join(HERE, '../site/icons.js'), `// Made by tools/build-icons.mjs from IconPark (Apache-2.0). Do not edit by hand.
+writeFileSync(join(SITE, 'icons.js'), `// Made by tools/kit/build-icons.mjs from IconPark (Apache-2.0). Do not edit by hand.
 const ICONS = {
 ${out.join('\n')}
 };

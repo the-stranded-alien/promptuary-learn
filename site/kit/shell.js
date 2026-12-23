@@ -1,8 +1,9 @@
 // The parts every Promptuary app has: theme, Settings, Help, search, tooltips and toasts.
-import { icon } from "./icons.js";
-import { PAGES } from "./course.js";
-import { APP_VERSION, get, KEYS, makeBackup, openBackup, READING, readLessons, readReading, RELEASES, saveLessons, set } from "./saved.js";
-import { esc } from "./util.js";
+import { APP_VERSION, COURSE, KEYS, RELEASES } from "../config.js";
+import { icon } from "../icons.js";
+import { PAGES } from "../course.js";
+import { get, isDamaged, makeBackup, openBackup, READING, readLessons, readReading, saveLessons, set, unreadable } from "./saved.js";
+import { esc, makeIndex, rank, slug, snippet } from "./text.js";
 
 const $ = (id) => document.getElementById(id);
 const mac = /Mac|iPhone|iPad/.test(navigator.platform);
@@ -71,7 +72,7 @@ const PANELS = {
     const choices = (k) => (order[k] ? order[k].map((id) => READING[k].find((c) => c[0] === id)) : READING[k]);
     const group = (k, legend, sample) => `<fieldset class="choices ${sample ? "fonts" : ""}"><legend>${legend}</legend>${choices(k).map(([id, name]) => `<label class="choice"><input type="radio" name="${k}" value="${id}" data-reading ${now[k] === id ? "checked" : ""}>${sample ? `<span class="sample" data-font="${id}" aria-hidden="true">${sample}</span>` : ""}<span>${name}</span></label>`).join("")}</fieldset>`;
     return `<p class="hint">For the lessons and their code. Buttons and menus stay the same.</p>
-      <div class="reading-preview" aria-hidden="true"><p>A program is a list of small steps. The computer follows them exactly, even when they are wrong.</p><pre>if loss &lt;= 0.1 and step != 0: return w1lI0O</pre></div>
+      <div class="reading-preview" aria-hidden="true"><p>${COURSE.sample.text}</p><pre>${COURSE.sample.code}</pre></div>
       ${group("text", "Text font", "Ag")}${group("code", "Code font", "{}")}${group("size", "Text size")}${group("spacing", "Line spacing")}
       <button class="btn" data-act="reading">Use the normal settings</button>`;
   },
@@ -80,17 +81,18 @@ const PANELS = {
     return `<div class="space"><p><span>Space used</span><span><b>${used < 1000 ? "less than 1 KB" : `${Math.round(used / 1000)} KB`}</b> of about 5 MB</span></p></div>
     ${row("Your progress", `${lessons(done)} of ${PAGES.length} done. Kept in this browser only.`, "")}
     ${row("Keep my progress", "Browsers may clear site data when the disk is nearly full. Ask this one not to.", `<button class="btn" data-act="keep">${icon("Shield", 16)}Keep my progress</button>`)}
-    ${row("Read without a connection", "Keeps every lesson on this device, about 5 MB. Lessons you have opened are kept by themselves.", `<button class="btn" data-act="offline">${icon("Download", 16)}Keep all lessons</button>`)}
+    ${unreadable() ? row("Progress that couldn’t be read", "Something damaged the list of lessons you have done. It is kept as it was. Download it before you clear this browser.", `<button class="btn" data-act="damaged">${icon("Download", 16)}Download it</button>`) : ""}
+    ${COURSE.offline ? row("Read without a connection", "Keeps every lesson on this device, about 5 MB. Lessons you have opened are kept by themselves.", `<button class="btn" data-act="offline">${icon("Download", 16)}Keep all lessons</button>`) : ""}
     ${row("Back up", last ? `Last backup: ${day(last)}.` : "Saves your progress to one file on your device.", `<button class="btn" data-act="backup">${icon("Download", 16)}Back up</button>`)}
     ${row("Restore", "Adds the lessons from a backup to what’s here. Nothing is removed.", `<button class="btn" data-act="restore">${icon("Upload", 16)}Restore…</button><input type="file" accept=".json,application/json" hidden aria-label="Backup file">`)}
     <p class="hint" id="storage-says" role="status"></p>
     ${row("Delete my progress", "Marks every lesson as not done. Your settings stay.", `<button class="btn danger" data-act="delete" ${done ? "" : "disabled"}>${icon("Trash", 16)}Delete my progress</button>`)}`;
   },
   versions: () => RELEASES.map((r) => `<div class="release"><h4>${r.version}</h4><time datetime="${r.date}">${day(r.date)}</time><ul>${r.notes.map((n) => `<li>${n}</li>`).join("")}</ul></div>`).join(""),
-  about: () => `<div class="about"><img src="favicon.svg" alt="" width="48" height="48"><h4>Promptuary Learn <span class="chip">Version ${APP_VERSION}</span></h4>
-    <p>A course on software engineering, from the first line of code to the design of large systems. Free, with no account.</p>
+  about: () => `<div class="about"><img src="favicon.svg" alt="" width="48" height="48"><h4>Promptuary ${COURSE.name} <span class="chip">Version ${APP_VERSION}</span></h4>
+    <p>${COURSE.about}</p>
     <p class="private">${icon("Lock", 16)}Runs on your device. Nothing is uploaded.</p>
-    <p class="hint">The outline follows well-known university and open courses. Every lesson links to its sources. This course is not made by the makers of them.</p>
+    <p class="hint">${COURSE.credit}</p>
     <a class="btn" href="https://promptuary.in" target="_blank" rel="noopener">More Promptuary apps</a></div>`,
 };
 
@@ -105,6 +107,14 @@ export function openSettings(section = "appearance") {
     <div class="settings-panel" role="region" aria-labelledby="section-title" tabindex="0"></div></div>`;
   showSection(section);
   dialog.showModal();
+}
+
+function download(name, text) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 const ACTIONS = {
@@ -123,14 +133,11 @@ const ACTIONS = {
     say(done === PAGES.length ? "Every lesson is on this device now." : `${done} of ${PAGES.length} lessons were kept. Check your connection and try again.`);
   },
   backup(say) {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([makeBackup()], { type: "application/json" }));
-    link.download = `promptuary-learn-backup-${new Date().toLocaleDateString("en-CA")}.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    download(`${COURSE.app}-backup-${new Date().toLocaleDateString("en-CA")}.json`, makeBackup());
     set(KEYS.backup, new Date().toISOString());
     say(`Backup of ${lessons(readLessons().size)} downloaded.`);
   },
+  damaged(say) { download(`${COURSE.app}-unreadable.txt`, unreadable()); say("Downloaded. Your browser still has its copy."); },
   restore() { $("settings-dialog").querySelector("input[type=file]").click(); },
   delete() {
     const before = readLessons();
@@ -156,7 +163,7 @@ function setUpSettings() {
     try {
       const backup = openBackup(await e.target.files[0].text());
       const before = readLessons(), all = new Set([...before, ...backup.lessons]);
-      saveLessons(all);
+      if (!saveLessons(all)) return say("The lessons couldn’t be saved: this browser’s storage is full or turned off. They stay ticked until you close the page.");
       showSection("storage");
       say(`Restored. ${lessons(all.size - before.size)} added${backup.createdAt && !Number.isNaN(Date.parse(backup.createdAt)) ? ` from the backup of ${day(backup.createdAt)}` : ""}.`);
     } catch (error) { e.target.value = ""; say(error.message); }
@@ -168,11 +175,7 @@ function setUpSettings() {
 const KEYS_HELP = [[mac ? "⌘ K" : "Ctrl K", "Search the lessons"], ["[", "Previous lesson"], ["]", "Next lesson"], ["?", "Open Help"], ["Esc", "Close a dialog"]];
 function openHelp() {
   $("help-dialog").innerHTML = `${title("help-title", "Help")}<div class="dialog-body" tabindex="0" role="region" aria-label="Help topics">
-    <h3>Getting started</h3><p>New to all of this? Begin with the first lesson and press Next. Know some already? Choose a path for your goal, or search for a topic.</p><p><button class="btn" data-go="paths">Show the paths</button></p>
-    <h3>Levels</h3><p>Every lesson is marked Beginner, Intermediate or Advanced. “Read first” names the lessons it builds on.</p>
-    <h3>Drawings and charts</h3><p>Press Next under a drawing to go one step on, or Play to watch it. Move the sliders of a chart: the sentence below says what changed.</p>
-    <h3>Code</h3><p>Every example marked Output was really run, and that is what it printed. Copy it, change one thing, and run it again.</p><p><button class="btn" data-go="set-up">Set up your computer</button></p>
-    <h3>Listen, print, or read without a connection</h3><p>Listen, at the top of a lesson, reads it aloud with the voice of your device. Your browser prints lessons without the menus. To keep all lessons on this device, open Storage.</p>
+    ${COURSE.help.map(([heading, text]) => `<h3>${heading}</h3>${text}`).join("\n    ")}
     <h3>Your progress</h3><p>A lesson counts as done when you press Next at its end. Progress stays in this browser. You can back it up in Settings. Fonts and text size are there too, under Reading.</p><p><button class="btn" data-storage>Open Storage</button></p>
     <h3>Shortcuts</h3><dl class="keys">${KEYS_HELP.map(([k, what]) => `<div><dt><kbd>${k}</kbd></dt><dd>${what}</dd></div>`).join("")}</dl></div>`;
   $("help-dialog").showModal();
@@ -180,31 +183,9 @@ function openHelp() {
 
 // --- search ---
 
-const plain = (text) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
-export const slug = (text) => plain(text).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 let index;
-/** One entry for each section of each page. Loaded the first time somebody searches. */
-const buildIndex = () => (index ??= fetch("search.json").then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((all) => {
-  const pages = new Map(PAGES.map((p) => [p.id, p]));
-  return all.map(([id, heading, text]) => { const page = pages.get(id); return { page, heading, text, find: plain(`${page.name} ${page.group.title}`), findHeading: plain(heading), findText: plain(text) }; });
-}));
-
-function rank(entries, query) {
-  const words = plain(query).split(/\s+/).filter(Boolean);
-  return entries.map((e) => {
-    let score = 0;
-    for (const w of words) {
-      const s = (e.findHeading.includes(w) ? 6 : 0) + (e.find.includes(w) ? (e.heading ? 2 : 7) : 0) + (e.findText.includes(w) ? 1 : 0);
-      if (!s) return null;
-      score += s;
-    }
-    return { ...e, score };
-  }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 12);
-}
-function snippet(entry, query) {
-  const word = plain(query).split(/\s+/)[0], text = entry.text.trim(), near = Math.max(0, plain(text).indexOf(word) - 40), at = near && text.indexOf(" ", near) + 1;
-  return `${at ? "…" : ""}${text.slice(at, at + 110)}…`;
-}
+/** Loaded the first time somebody searches. */
+const buildIndex = () => (index ??= fetch("search.json").then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((all) => makeIndex(all, PAGES)));
 
 async function openSearch() {
   const dialog = $("search-dialog");
@@ -226,7 +207,7 @@ async function openSearch() {
     const query = input.value.trim(), done = readLessons();
     const found = query ? rank(entries, query) : PAGES.filter((p) => !done.has(p.id)).slice(0, 7).map((page) => ({ page, heading: "", text: "" }));
     box.innerHTML = found.map((e, i) => `<div role="option" id="result-${i}" data-to="${e.page.id}${e.heading ? `/${slug(e.heading)}` : ""}"><b>${esc(e.heading || e.page.name)}</b><small>${esc(e.heading ? `${e.page.group.title}: ${e.page.name}` : e.page.group.title)}</small>${query && e.text.trim() ? `<span>${esc(snippet(e, query))}</span>` : ""}</div>`).join("");
-    none.textContent = found.length ? "" : query ? `Nothing found for “${query}”. Try one shorter word, such as “cache”.` : "You have finished every lesson.";
+    none.textContent = found.length ? "" : query ? `Nothing found for “${query}”. Try one shorter word, such as “${COURSE.tryWord}”.` : "You have finished every lesson.";
     select(0);
   };
   input.oninput = draw;
@@ -251,6 +232,9 @@ export function setUpShell({ step }) {
   paintReading();
   for (const query of ["(prefers-color-scheme: dark)", "(prefers-contrast: more)"]) matchMedia(query).addEventListener("change", paintLook);
   addEventListener("storage", (e) => { if ([KEYS.theme, KEYS.contrast, null].includes(e.key)) paintLook(); if ([KEYS.reading, null].includes(e.key)) paintReading(); if ([KEYS.read, null].includes(e.key)) dispatchEvent(new Event("progress")); });
+  let told = false; // once is enough: every lesson would say it again
+  addEventListener("not-saved", () => { if (!told) toast("Your progress couldn’t be saved: this browser’s storage is full or turned off.", { label: "Back up", run: () => ACTIONS.backup(() => {}) }); told = true; });
+  if (isDamaged()) toast("Some of your progress couldn’t be read. It is kept safe.", { label: "Show me", run: () => openSettings("storage") });
   setUpSettings();
   closeOnBackdrop($("help-dialog"));
   closeOnBackdrop($("search-dialog"));

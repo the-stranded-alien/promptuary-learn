@@ -1,5 +1,5 @@
-// Made by tools/build.mjs from tools/sw.template.js. Keeps lessons for reading without a connection.
-const CACHE = "learn-cbe0e6aa86", SHELL = ["./", "app.js", "shell.js", "saved.js", "util.js", "icons.js", "course.js", "diagram.js", "scenes.js", "charts.js", "chart-list.js", "practice.js", "style.css", "promptuary.css", "favicon.svg", "manifest.webmanifest", "search.json", "questions.json", "words.json", "fonts/inter.woff2", "fonts/inter-italic.woff2", "fonts/jetbrains-mono.woff2", "fonts/stix-two-math.woff2", "vendor/motion.js", "vendor/charts.js", "chapters/welcome.html"];
+// Made by the build from tools/kit/sw.template.js. Keeps lessons for reading without a connection.
+const CACHE = "learn-5ed0600bb0", SHELL = ["./","app.js","chart-list.js","config.js","course.js","icons.js","kit/charts.js","kit/diagram.js","kit/kit.css","kit/lessons.js","kit/practice.js","kit/saved.js","kit/shell.js","kit/text.js","promptuary.css","scenes.js","style.css","favicon.svg","manifest.webmanifest","questions.json","search.json","words.json","fonts/inter.woff2","fonts/inter-italic.woff2","fonts/jetbrains-mono.woff2","fonts/stix-two-math.woff2","vendor/charts.js","vendor/motion.js","chapters/welcome.html"];
 addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))).then(() => skipWaiting())));
 addEventListener("activate", (e) => e.waitUntil((async () => {
   // Lessons kept by the version before this one move over, so an update never empties the offline copy.
