@@ -1,0 +1,70 @@
+<h1>Git: branches and teamwork</h1>
+<p class="lead">A branch is a separate line of work. It lets you try something without disturbing anyone, and lets the team look at a change before it becomes part of the product.</p>
+<h2>Branches are cheap</h2>
+<p>A branch is only a movable label on a commit. Creating one takes no time and no space.</p>
+<figure class="example"><figcaption><b>Terminal</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Terminal">git switch -c faster-search    <span class="m"> # create and go there</span><span class="m">
+# edit, add, commit …</span>
+git switch main                <span class="m"> # back to main: your files change with it</span>
+git branch -d faster-search    <span class="m"> # remove the label when done</span></pre></figure>
+<h2>Merge or rebase</h2>
+<p>While you worked, <code>main</code> moved on. There are two ways to bring the lines together.</p>
+<step-diagram name="merge-rebase" heading="Two ways to join two lines of work"></step-diagram>
+<ul>
+<li><strong>Merge</strong> creates a commit with two parents. Nothing is rewritten. The history shows what really happened, with all its loops.</li>
+<li><strong>Rebase</strong> takes your commits and replays them on top of the new <code>main</code>. The history is a straight line. But the replayed commits are <em>new</em> commits with new ids.</li>
+</ul>
+<p>One rule: <strong>don’t rebase commits that others have built on.</strong> On your own branch, rebase as you like. Many teams “squash” a branch into a single commit when it is merged, which makes the question small.</p>
+<h2>Conflicts</h2>
+<p>If two people changed the same lines, Git asks you:</p>
+<figure class="example"><figcaption><b>A conflict</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A conflict">&#60;&#60;&#60;&#60;&#60;&#60;&#60; HEAD
+limit = 50
+=======
+limit = 100
+&#62;&#62;&#62;&#62;&#62;&#62;&#62; faster-search</pre></figure>
+<p>Above the line is what the branch you are on has, below what comes in. Decide what the right code is (maybe neither), delete the marks, run the tests, <code>git add</code> the file and continue. A conflict isn’t an error. It is two people having two opinions about one line.</p>
+<p>Small branches that live a day or two have small conflicts. Branches that live a month have terrible ones.</p>
+<h2>The pull request</h2>
+<p>A <strong>pull request</strong> (GitHub) or merge request (GitLab) says: <em>please look at this branch, then merge it</em>. Automatic checks run, somebody reads the change, you talk about it.</p>
+<p>A good one is small, says what and why, and says how it was tested. People find real problems in a change of 200 lines and wave through one of 2,000. See <a href="#code-review">code review</a>.</p>
+<h2>Two ways a team can work</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Trunk-based</th>
+<th>Long-lived branches (Git flow)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Branches live</td>
+<td>hours to two days</td>
+<td>weeks</td>
+</tr>
+<tr>
+<td>Unfinished work</td>
+<td>hidden behind a <a href="#deployment-strategies">feature flag</a></td>
+<td>waits on its branch</td>
+</tr>
+<tr>
+<td>Releases</td>
+<td>from <code>main</code>, any time</td>
+<td>from a release branch</td>
+</tr>
+<tr>
+<td>Fits</td>
+<td>web services, most teams</td>
+<td>software installed by customers in several versions</td>
+</tr>
+</tbody>
+</table></div>
+<p>The research behind the book <em>Accelerate</em> links trunk-based work with teams that deliver faster and break less.</p>
+<h2>Finding the guilty commit</h2>
+<figure class="example"><figcaption><b>Terminal</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Terminal, 46">git blame src/prices.py        <span class="m"> # who changed each line last, and in which commit</span>
+git log -S <span class="s">&#34;round(&#34;</span> --oneline  <span class="m"> # commits that added or removed this text</span>
+git bisect start HEAD v1.<span class="n">4</span>     <span class="m"> # search between bad and good, by halves</span></pre></figure>
+<p><code>bisect</code> finds the one commit out of a thousand that broke something in about ten steps, because each test halves what is left.</p>
+<div class="remember"><p>A branch is a label. Merge keeps history as it was, rebase makes it straight. Keep branches short and changes small.</p></div>
+<quick-check><p>When is <code>git rebase</code> a bad idea?</p><ul><li>On a branch only you use</li><li right>On a branch a colleague has already built on</li><li>Before opening a pull request</li></ul><div>Rebase makes new commits. Your colleague still has the old ones, and the two histories no longer fit together.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell">Pro Git: Branching</a></li><li><a href="https://learngitbranching.js.org/">Learn Git Branching, an interactive game</a></li><li><a href="https://trunkbaseddevelopment.com/">Trunk Based Development</a></li><li><a href="https://dora.dev/capabilities/trunk-based-development/">DORA: Trunk-based development</a></li></ul>

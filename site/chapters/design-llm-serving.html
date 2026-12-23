@@ -1,0 +1,58 @@
+<h1>Design an AI chat service</h1>
+<p class="lead">A chat with a language model. It looks like any other backend, until you notice that a single answer takes 20 seconds, occupies a graphics card and costs real money. This lesson is about the system around the model. How models work is part of Promptuary’s AI course.</p>
+<h2>Requirements</h2>
+<ul>
+<li>Conversations with history, answers appear word by word.</li>
+<li>1 million users a day, ten questions each.</li>
+<li>First word in under a second. Stop at any time.</li>
+<li>Costs under control.</li>
+</ul>
+<figure class="example"><figcaption><b>Everything is counted in tokens</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Everything is counted in tokens">questions = 1e6 * <span class="n">10</span>; tokens_in, tokens_out = <span class="n">1500</span>, <span class="n">400</span>
+per_s = questions / <span class="n">86_400</span> * <span class="n">3</span>                                 <span class="m"># peak</span>
+print(<span class="s">f&#34;peak: {per_s:.0f} questions/s, {per_s * tokens_out:,.0f} tokens/s out&#34;</span>)
+print(<span class="s">f&#34;at 40 tokens/s per answer: each takes {tokens_out / 40:.0f} s → {per_s * tokens_out / 40:,.0f} answers at the same time&#34;</span>)
+price_in, price_out = <span class="n">1.0</span>, <span class="n">5.0</span>                                 <span class="m"># example prices in $ per million tokens</span>
+print(<span class="s">f&#34;per day: ${questions * (tokens_in * price_in + tokens_out * price_out) / 1e6:,.0f}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Everything is counted in tokens">peak: 347 questions/s, 138,889 tokens/s out
+at 40 tokens/s per answer: each takes 10 s → 3,472 answers at the same time
+per day: $35,000</pre></figure>
+<h2>Design</h2>
+<step-diagram name="llm-serving" heading="A chat with an expensive middle"></step-diagram>
+<ol>
+<li>The browser opens a stream (<a href="#realtime-protocols">SSE</a>).</li>
+<li>The <strong>chat service</strong> checks login, limit and budget, loads the history and builds the prompt.</li>
+<li>The <strong>model gateway</strong> chooses model and provider, repeats, counts tokens.</li>
+<li>Tokens flow back. At the end, the answer is stored.</li>
+</ol>
+<h2>Own graphics cards or an API?</h2>
+<p>At the start, an API. With steady, large load or strict data rules, your own.</p>
+<p>If you run it yourself, <strong>batching</strong> is everything. A card can work on many answers at the same time.</p>
+<figure class="example"><figcaption><b>Wait for the longest, or fill the gaps</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Wait for the longest, or fill the gaps"><span class="k">import</span> random
+rng = random.Random(<span class="n">1</span>); jobs = [rng.choice([<span class="n">20</span>, <span class="n">50</span>, <span class="n">100</span>, <span class="n">800</span>]) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">400</span>)]; SLOTS = <span class="n">16</span>
+static = sum(max(jobs[i:i + SLOTS]) <span class="k">for</span> i <span class="k">in</span> range(<span class="n">0</span>, len(jobs), SLOTS))
+<span class="k">def</span> continuous():
+    todo, running, steps = list(jobs), [], <span class="n">0</span>
+    <span class="k">while</span> todo <span class="k">or</span> running:
+        <span class="k">while</span> todo <span class="k">and</span> len(running) &#60; SLOTS: running.append(todo.pop(<span class="n">0</span>))
+        n = min(running); steps += n; running = [r - n <span class="k">for</span> r <span class="k">in</span> running <span class="k">if</span> r &#62; n]
+    <span class="k">return</span> steps
+c = continuous(); print(<span class="s">f&#34;fixed batches: {static:,} steps, continuous: {c:,} steps → {static / c:.1f}× the throughput&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Wait for the longest, or fill the gaps">fixed batches: 20,000 steps, continuous: 6,190 steps → 3.2× the throughput</pre></figure>
+<p><strong>Continuous batching:</strong> as soon as an answer is finished, the next takes its place. vLLM and others do this. In addition, they keep the calculated beginning of a prompt (<strong>KV cache</strong>). So send the same user to the same card, if possible, and put what never changes at the front of the prompt.</p>
+<h2>Limits by tokens, not requests</h2>
+<p>One question with 200,000 tokens costs as much as a thousand small ones. So count tokens per user and minute, plus a daily budget. <em>Reserve</em> the expected amount beforehand and correct it afterwards.</p>
+<h2>Long conversations</h2>
+<p>The history grows and costs again with every question. Options: only the last <em>n</em> messages, summarise older ones, fetch what fits from a search. Prompt caching at the provider makes repeated beginnings much cheaper.</p>
+<h2>When it fails</h2>
+<ul>
+<li>Provider overloaded: a second one or a smaller model. The gateway decides.</li>
+<li>The stream breaks in the middle: the answer continues on the server and gets stored. The browser fetches it after reconnecting.</li>
+<li>The user presses <em>stop</em>: really stop the model as well, or you go on paying.</li>
+<li>Time limits: on the <em>first</em> token and <em>between</em> tokens, not on the whole.</li>
+</ul>
+<h2>Safety</h2>
+<p>Texts from the web and from files can contain instructions (<a href="#common-attacks">prompt injection</a>). The model’s tools run with the <strong>user’s</strong> rights, never with those of the server. The output is foreign text: don’t insert it as HTML.</p>
+<h2>Is it good?</h2>
+<p>Response time and errors aren’t enough. Collect real questions with good answers and check every change to the prompt or model against them (<strong>evals</strong>), as with <a href="#testing">tests</a>. Record which version of the prompt created which answer.</p>
+<div class="remember"><p>Stream answers, count and limit tokens, fill the cards continuously, stop when the user stops, and measure quality, not only time.</p></div>
+<quick-check><p>Why limit by tokens instead of by requests?</p><ul><li>Tokens are easier to count</li><li right>One request can cost a thousand times as much as another</li><li>Providers require it</li></ul><div>Ten requests a minute say nothing about cost if one of them contains a whole book.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://blog.vllm.ai/2023/06/20/vllm.html">vLLM: Easy, fast, and cheap LLM serving with PagedAttention</a></li><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/chatgpt">Hello Interview: Design ChatGPT</a></li><li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic: Prompt caching</a></li></ul>

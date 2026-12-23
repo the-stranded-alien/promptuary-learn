@@ -1,0 +1,65 @@
+<h1>From switches to a processor</h1>
+<p class="lead">A processor is billions of tiny switches. A few clever combinations of them can calculate, remember and follow instructions.</p>
+<h2>Switches become logic</h2>
+<p>A <strong>transistor</strong> is a switch that another signal controls. Four of them make a NAND gate: its output is off only when both inputs are on. From NAND alone you can build every other gate, and from gates every circuit.</p>
+<figure class="example"><figcaption><b>An adder made of NAND</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: An adder made of NAND"><span class="k">def</span> nand(a, b): <span class="k">return</span> <span class="n">1</span> - (a &#38; b)
+<span class="k">def</span> xor(a, b):
+    c = nand(a, b)
+    <span class="k">return</span> nand(nand(a, c), nand(b, c))
+<span class="k">def</span> and_(a, b): <span class="k">return</span> nand(nand(a, b), nand(a, b))
+<span class="k">def</span> or_(a, b): <span class="k">return</span> nand(nand(a, a), nand(b, b))
+
+<span class="k">def</span> full_adder(a, b, carry):
+    s = xor(a, b)
+    <span class="k">return</span> xor(s, carry), or_(and_(a, b), and_(s, carry))
+
+<span class="k">def</span> add(x, y, bits=<span class="n">8</span>):
+    carry, out = <span class="n">0</span>, <span class="n">0</span>
+    <span class="k">for</span> i <span class="k">in</span> range(bits):
+        s, carry = full_adder(x &#62;&#62; i &#38; <span class="n">1</span>, y &#62;&#62; i &#38; <span class="n">1</span>, carry)
+        out |= s &#60;&#60; i
+    <span class="k">return</span> out
+
+print(add(<span class="n">87</span>, <span class="n">45</span>), add(<span class="n">200</span>, <span class="n">100</span>), <span class="s">&#34;(8 bits overflow)&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: An adder made of NAND">132 44 (8 bits overflow)</pre></figure>
+<p>This is how hardware adds: bit by bit, with a carry, only all at once and with tricks to make the carry faster.</p>
+<h2>Logic that remembers</h2>
+<p>If the output of a gate feeds back into its input, it can hold a value. That is a <strong>flip-flop</strong>: one bit of memory. Sixty-four side by side are a <strong>register</strong>, the fastest storage there is. A <strong>clock</strong> ticks a few billion times a second and says when registers take their new values.</p>
+<h2>The parts of a processor</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Job</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Registers</strong></td>
+<td>A few dozen values in use right now</td>
+</tr>
+<tr>
+<td><strong>ALU</strong></td>
+<td>Adds, compares, shifts, does logic</td>
+</tr>
+<tr>
+<td><strong>Program counter</strong></td>
+<td>The address of the next instruction</td>
+</tr>
+<tr>
+<td><strong>Control unit</strong></td>
+<td>Reads the instruction and switches the right paths</td>
+</tr>
+<tr>
+<td><strong>Caches</strong></td>
+<td>Copies of memory, close by</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Fetch, decode, execute</h2>
+<p>The processor repeats one loop for as long as it has power: fetch the instruction at the program counter, work out what it means, do it, move on. A jump simply changes the program counter. Both <code>if</code> and <code>while</code> become jumps.</p>
+<step-diagram name="fetch-execute" heading="One instruction after another"></step-diagram>
+<p>Instructions and data live in the same memory, as numbers. This idea, the <strong>stored program</strong>, is from the 1940s. It is why a computer can load an app, and also why an attacker who can make data run as code can take over.</p>
+<div class="remember"><p>Switches make gates, gates make adders and memory, and a clock drives a loop: fetch, decode, execute.</p></div>
+<quick-check><p>How does a processor carry out an <code>if</code>?</p><ul><li>It has a special part that understands <code>if</code></li><li right>It compares two values and, depending on the result, changes the address of the next instruction</li><li>It runs both branches and shows one</li></ul><div>A conditional jump either moves the program counter or lets it go on. Loops work the same way.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.nand2tetris.org/">Nand2Tetris: Build a modern computer from first principles</a></li><li><a href="https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/">MIT 6.004: Computation Structures</a></li><li><a href="https://eater.net/8bit">Ben Eater: Build an 8-bit computer</a></li></ul>

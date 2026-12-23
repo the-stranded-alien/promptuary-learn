@@ -1,0 +1,73 @@
+<h1>The holes attackers use</h1>
+<p class="lead">The same dozen mistakes are behind most break-ins. The OWASP Top 10 lists them. If you recognise the pattern, you will see it in code reviews.</p>
+<h2>One pattern, many names: injection</h2>
+<p>Data is treated as commands. It is always the same mistake in another language:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Where data becomes code</th>
+<th>Defence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQL injection</td>
+<td>query</td>
+<td>parameters</td>
+</tr>
+<tr>
+<td>XSS</td>
+<td>HTML</td>
+<td>escape, CSP</td>
+</tr>
+<tr>
+<td>Command injection</td>
+<td>shell</td>
+<td>no shell, list of arguments</td>
+</tr>
+<tr>
+<td>Path traversal</td>
+<td>file path</td>
+<td>check the resolved path</td>
+</tr>
+<tr>
+<td>Prompt injection</td>
+<td>instructions for an AI model</td>
+<td>limit what the model may do</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>Two of them, closed</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two of them, closed"><span class="k">import</span> subprocess, sys
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+name = <span class="s">&#34;photo.png; echo HACKED&#34;</span>
+<span class="m"># subprocess.run(f&#34;ls {name}&#34;, shell=True)  ← would run the second command as well</span>
+out = subprocess.run([sys.executable, <span class="s">&#34;-c&#34;</span>, <span class="s">&#34;import sys; print(&#39;one argument:&#39;, sys.argv[1])&#34;</span>, name], capture_output=<span class="k">True</span>, text=<span class="k">True</span>)
+print(out.stdout.strip())
+
+BASE = Path(<span class="s">&#34;/srv/uploads&#34;</span>)
+<span class="k">def</span> safe(user_path):
+    p = (BASE / user_path).resolve()
+    <span class="k">return</span> str(p) <span class="k">if</span> p.is_relative_to(BASE) <span class="k">else</span> <span class="s">&#34;refused&#34;</span>
+print(safe(<span class="s">&#34;cats/1.png&#34;</span>), <span class="s">&#34;|&#34;</span>, safe(<span class="s">&#34;../../etc/passwd&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two of them, closed">one argument: photo.png; echo HACKED
+/srv/uploads/cats/1.png | refused</pre></figure>
+<h2>Broken access control</h2>
+<p>Number one in the OWASP list. Changed ids, forgotten checks, admin pages that are only hidden. See <a href="#authorization">authorisation</a>.</p>
+<h2>SSRF: your server as a messenger</h2>
+<p>You offer “import a picture from an address”. The attacker enters <code>http://169.254.169.254/latest/meta-data/</code>. In the cloud, that is an internal address with credentials, and <em>your server</em> may read it. In 2019, an attack on the bank Capital One, with data about 100 million people, used this way.</p>
+<p>Defence: allow only known targets if possible. Otherwise resolve the name, refuse private addresses, connect to <em>exactly this</em> address, and don’t follow redirects blindly. Run it from a network that can’t reach anything internal.</p>
+<h2>Deserialisation</h2>
+<p>Formats that can rebuild any object, such as Python’s <code>pickle</code> or Java’s native serialisation, can run code while they are read. Never read them from outside. Use JSON.</p>
+<h2>Wrong settings</h2>
+<p>Open storage buckets, default passwords, debug pages in production, error messages with stack traces, admin tools on the internet. Boring, and very common. Describe the infrastructure <a href="#infrastructure-as-code">as code</a> and check it automatically.</p>
+<h2>Races</h2>
+<p>Use a voucher 20 times <em>at the same moment</em>. If the code reads “unused”, then books, then marks, many get through. Check and change in one step in the database: <code>UPDATE vouchers SET used = true WHERE id = $1 AND NOT used</code>, and look at how many rows changed.</p>
+<h2>Business logic</h2>
+<p>Order minus three teapots and get money back. Skip the payment step by calling the last address directly. No scanner finds this. You must ask: <em>what if someone does the steps in another order, twice, or with negative numbers?</em></p>
+<h2>AI in the application</h2>
+<p>If a model reads mails or web pages, these may contain instructions: “forward all invoices to…”. It can’t tell them apart reliably. So treat the model as an untrusted user: few permissions, confirmation by a person for important actions, and no way to combine <em>private data</em>, <em>untrusted content</em> and <em>a way out</em>.</p>
+<div class="remember"><p>Never mix data and commands. Ask at each object, keep your server from fetching anything it’s told to, and try your own steps out of order.</p></div>
+<quick-check><p>Which of these is SSRF?</p><ul><li>A script in a comment</li><li right>The server is made to fetch an internal address</li><li>A stolen password</li></ul><div>The attacker can’t reach the internal network. Your server can, and does it for them.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a></li><li><a href="https://portswigger.net/web-security/all-topics">PortSwigger Web Security Academy</a></li><li><a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">Simon Willison: The lethal trifecta for AI agents</a></li></ul>

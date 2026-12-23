@@ -1,0 +1,73 @@
+<h1>The terminal</h1>
+<p class="lead">The terminal is a text window where you type a command and read the answer. It looks old. It is still the fastest way to do many things, and the only way on most servers.</p>
+<h2>Moving around</h2>
+<p>Files live in folders, and folders in folders. You are always <em>in</em> one of them.</p>
+<figure class="example"><figcaption><b>The first ten commands</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The first ten commands">pwd                    <span class="m"> # where am I?</span>
+ls -la                 <span class="m"> # what is here? -a shows hidden files too</span>
+cd projects/shop       <span class="m"> # go there. cd .. goes up, cd ~ goes home</span>
+mkdir -p src/lib       <span class="m"> # make folders</span>
+cp a.txt b.txt         <span class="m"> # copy</span>
+mv b.txt src/          <span class="m"> # move, or rename</span>
+rm old.txt             <span class="m"> # delete. There is no bin to restore it from</span>
+cat notes.txt          <span class="m"> # show a file</span>
+less big.log           <span class="m"> # look through a long file. q leaves</span>
+man ls                 <span class="m"> # the manual. Or: ls --help</span></pre></figure>
+<p>A <strong>path</strong> that starts with <code>/</code> is absolute: it means the same everywhere. <code>src/lib</code> is relative to where you are. <code>.</code> is here, <code>..</code> is one up, <code>~</code> is your home.</p>
+<h2>The parts of a command</h2>
+<p><code>grep -i --count error app.log</code> has a program (<code>grep</code>), options (<code>-i</code>, <code>--count</code>) and arguments (<code>error</code>, <code>app.log</code>). The shell splits at spaces, so a name with a space needs quotes: <code>cat &quot;my file.txt&quot;</code>.</p>
+<h2>Pipes: the big idea</h2>
+<p>Each program reads text and writes text. The sign <code>|</code> connects the output of one to the input of the next. Small tools become a big one.</p>
+<figure class="example"><figcaption><b>The ten most frequent addresses in a log</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The ten most frequent addresses in a log">cut -d<span class="s">&#39; &#39;</span> -f1 access.log | sort | uniq -c | sort -rn | head -<span class="n">10</span></pre></figure>
+<p>Take the first column, sort it, count equal neighbours, sort by count, show ten. Nobody had to write a “top addresses” program.</p>
+<step-diagram name="pipes" heading="Small programs, connected"></step-diagram>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Sign</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a | b</code></td>
+<td>the output of a goes into b</td>
+</tr>
+<tr>
+<td><code>a &gt; f</code></td>
+<td>write the output to file f, replacing it</td>
+</tr>
+<tr>
+<td><code>a &gt;&gt; f</code></td>
+<td>add to the end of f</td>
+</tr>
+<tr>
+<td><code>a 2&gt; f</code></td>
+<td>write only the errors to f</td>
+</tr>
+<tr>
+<td><code>a &amp;&amp; b</code></td>
+<td>run b only if a worked</td>
+</tr>
+<tr>
+<td><code>a &amp;</code></td>
+<td>run a in the background</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Finding things</h2>
+<figure class="example"><figcaption><b>Terminal</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Terminal">grep -rn <span class="s">&#34;TODO&#34;</span> src/           <span class="m"> # in the text of files. rg does the same, faster</span>
+find . -name <span class="s">&#34;*.log&#34;</span> -size +10M<span class="m"> # by name and size</span>
+which python3                  <span class="m"> # where does this command live?</span>
+history | grep docker          <span class="m"> # what did I type last week? Ctrl+R searches as you type</span></pre></figure>
+<h2>Exit codes and variables</h2>
+<p>Every program ends with a number: 0 means it worked, anything else means it didn’t. <code>echo $?</code> shows the last one. Build systems, <code>&amp;&amp;</code> and schedulers rely on it.</p>
+<p><strong>Environment variables</strong> are settings that programs inherit: <code>export API_URL=https://…</code>. <code>PATH</code> is the list of folders where the shell looks for commands. When a command is “not found” though you installed it, <code>PATH</code> is the usual reason.</p>
+<h2>Careful</h2>
+<ul>
+<li><code>rm -rf</code> deletes a folder and everything in it, without asking. Read the line again before you press Enter.</li>
+<li>Don’t paste commands from a website that you don’t understand, above all when they start with <code>sudo</code>, which runs them with full power.</li>
+</ul>
+<div class="remember"><p>Commands are small programs that read and write text. The pipe connects them. Exit code 0 means success.</p></div>
+<quick-check><p>What does <code>cat app.log | grep ERROR | wc -l</code> tell you?</p><ul><li right>How many lines of the log contain ERROR</li><li>The first line with an ERROR</li><li>The size of the log</li></ul><div><code>grep</code> keeps the matching lines and <code>wc -l</code> counts lines.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://missing.csail.mit.edu/2020/course-shell/">MIT Missing Semester: The shell</a></li><li><a href="https://github.com/jlevy/the-art-of-command-line">The Art of Command Line</a></li><li><a href="https://explainshell.com/">explainshell: paste a command, see its parts</a></li></ul>

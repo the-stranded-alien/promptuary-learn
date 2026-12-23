@@ -1,0 +1,66 @@
+<h1>Patterns for composing</h1>
+<p class="lead">How do you put parts together without having to change them? These patterns wrap, translate and simplify.</p>
+<h2>Adapter</h2>
+<p>Makes something foreign fit your interface.</p>
+<figure class="example"><figcaption><b>Two providers, one interface</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two providers, one interface"><span class="k">class</span> PayFast:                                        <span class="m"># foreign, not to be changed</span>
+    <span class="k">def</span> make_payment(self, amount_eur, ref): <span class="k">return</span> {<span class="s">&#34;state&#34;</span>: <span class="s">&#34;OK&#34;</span>, <span class="s">&#34;ref&#34;</span>: ref, <span class="s">&#34;amount&#34;</span>: amount_eur}
+<span class="k">class</span> PayFastAdapter:                                 <span class="m"># ours</span>
+    <span class="k">def</span> __init__(self, api): self.api = api
+    <span class="k">def</span> charge(self, cents, order_id): <span class="k">return</span> self.api.make_payment(cents / <span class="n">100</span>, <span class="s">f&#34;order-{order_id}&#34;</span>)[<span class="s">&#34;state&#34;</span>] == <span class="s">&#34;OK&#34;</span>
+print(PayFastAdapter(PayFast()).charge(<span class="n">2900</span>, <span class="n">42</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two providers, one interface">True</pre></figure>
+<p>Your code knows only <code>charge(cents, order_id)</code>. If you change the provider, you write one new adapter. In domain-driven design, a whole layer of these is called an <strong>anti-corruption layer</strong>.</p>
+<h2>Decorator</h2>
+<p>Puts something around an object with the <em>same</em> interface and adds behaviour. Can be stacked.</p>
+<figure class="example"><figcaption><b>Layers around a call</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Layers around a call"><span class="k">import</span> functools
+<span class="k">def</span> retry(times):
+    <span class="k">def</span> wrap(fn):
+<span class="d">        @functools.wraps</span>(fn)
+        <span class="k">def</span> inner(*a):
+            <span class="k">for</span> n <span class="k">in</span> range(<span class="n">1</span>, times + <span class="n">1</span>):
+                <span class="k">try</span>: <span class="k">return</span> fn(*a)
+                <span class="k">except</span> ConnectionError:
+                    print(<span class="s">f&#34;  attempt {n} failed&#34;</span>)
+                    <span class="k">if</span> n == times: <span class="k">raise</span>
+        <span class="k">return</span> inner
+    <span class="k">return</span> wrap
+<span class="k">def</span> cached(fn):
+    memory = {}
+    <span class="k">def</span> inner(*a):
+        <span class="k">if</span> a <span class="k">not</span> <span class="k">in</span> memory: memory[a] = fn(*a)
+        <span class="k">return</span> memory[a]
+    <span class="k">return</span> inner
+
+failures = iter([<span class="k">True</span>, <span class="k">True</span>, <span class="k">False</span>])
+<span class="d">@cached</span>
+<span class="d">@retry</span>(<span class="n">3</span>)
+<span class="k">def</span> price(product):
+    <span class="k">if</span> next(failures): <span class="k">raise</span> ConnectionError
+    <span class="k">return</span> <span class="n">2900</span>
+print(price(<span class="s">&#34;pot&#34;</span>)); print(price(<span class="s">&#34;pot&#34;</span>), <span class="s">&#34;from the cache&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Layers around a call">  attempt 1 failed
+  attempt 2 failed
+2900
+2900 from the cache</pre></figure>
+<p>Middleware in web frameworks is the same idea. Note the order: here, the cache is outside, so a hit needs no attempts.</p>
+<h2>Facade</h2>
+<p>One simple door in front of a complicated house: <code>checkout.place(cart)</code> instead of calling eight services in the right order.</p>
+<h2>Proxy</h2>
+<p>The same interface, but controls access: loads later (<em>lazy</em>), checks permissions, or stands for an object on another machine. It looks like a decorator. The purpose differs: a decorator <em>adds</em>, a proxy <em>controls</em>.</p>
+<h2>Composite</h2>
+<p>A single thing and a group are treated alike. For trees:</p>
+<figure class="example"><figcaption><b>Files and folders</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Files and folders"><span class="k">class</span> File:
+    <span class="k">def</span> __init__(self, name, size): self.name, self._size = name, size
+    <span class="k">def</span> size(self): <span class="k">return</span> self._size
+<span class="k">class</span> Folder:
+    <span class="k">def</span> __init__(self, name, *children): self.name, self.children = name, children
+    <span class="k">def</span> size(self): <span class="k">return</span> sum(c.size() <span class="k">for</span> c <span class="k">in</span> self.children)
+home = Folder(<span class="s">&#34;home&#34;</span>, File(<span class="s">&#34;a.txt&#34;</span>, <span class="n">10</span>), Folder(<span class="s">&#34;photos&#34;</span>, File(<span class="s">&#34;1.jpg&#34;</span>, <span class="n">500</span>), File(<span class="s">&#34;2.jpg&#34;</span>, <span class="n">700</span>)))
+print(home.size())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Files and folders">1210</pre></figure>
+<h2>Bridge and flyweight</h2>
+<ul>
+<li><strong>Bridge:</strong> two things that vary independently, for instance <em>kind of message</em> × <em>channel</em>. Not <code>UrgentEmail, UrgentSms, NormalEmail, NormalSms</code>, but a message that <em>has</em> a channel. 2 + 2 classes instead of 2 × 2.</li>
+<li><strong>Flyweight:</strong> share what is the same. In a text with a million letters, each “a” doesn’t need its own picture.</li>
+</ul>
+<div class="remember"><p>An adapter translates, a decorator adds, a facade simplifies, a proxy controls, a composite makes trees uniform.</p></div>
+<quick-check><p>You want to log every call to a repository without changing the repository. Which pattern?</p><ul><li>Adapter</li><li right>Decorator</li><li>Composite</li></ul><div>Same interface, something added around it. The rest of the program doesn’t notice.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://refactoring.guru/design-patterns/structural-patterns">Refactoring.Guru: Structural patterns</a></li><li><a href="https://sourcemaking.com/design_patterns/structural_patterns">SourceMaking: Structural patterns</a></li></ul>

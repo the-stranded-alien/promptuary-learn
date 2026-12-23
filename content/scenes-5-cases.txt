@@ -1,0 +1,204 @@
+@url-shortener
+u 0 0 Browser | | you
+s 1 0 Service | | v
+n 1 1 Number blocks | 1,000 each | a
+d 2 0 Database | code → address | store
+c 2 1 Cache | popular links | t
+- n>s "1,000 to 1,999" :: Each server fetches a block of numbers in advance.
+- u>s "a long address" :: Someone wants to shorten a link.
+- s>d "x7Kp2a → https…" d=ok :: The next number becomes a code. No clash is possible, so nothing to check.
+- u>s "GET /x7Kp2a" @s :: Later, a thousand people click on it.
+- s>c "x7Kp2a?" c=ok :: The answer never changes: perfect for a cache.
+- s>u "302 → https…" u=ok :: And off they go. The click is counted in the background.
+@rate-limiter
+c 0 0 Clients | | you
+a 1 0 Gateway 1 | 10 in reserve | v
+b 1 1 Gateway 2 | 10 in reserve | v
+r 2 0 Redis | 100 a minute | store
+s 3 0 Your service | | t
+- a>r "10 for key k1" r=ok :: The gateway fetches ten tokens at once, in one atomic step.
+- c>a "a request" :: The next ten requests are decided locally, in microseconds.
+- a>s "through" s=ok :: Allowed.
+- b>r "10 for key k1" :: Another gateway counts at the same place. So the limit holds for all together.
+- r>b "0 left" b=bad :: Used up.
+- c>b "a request" @b,c c=wait :: `429`, "try again in 12 seconds". Until then, the gateway doesn't even ask Redis.
+@feed-fanout
+a 0 0 Ada | 200 followers | you
+s 0 1 A star | 100 million | c
+w 1 0 Fan-out | | v
+l 2 0 Bo's list | ids, ready | store
+p 1 1 Star's posts | | store
+b 2 1 Bo's feed | | t
+- a>w "a post" :: Ada posts something.
+- w>l "id 901" l=ok :: Its id is put into the list of each follower: 200 small writes.
+- s>p "a post" p=ok :: The star posts too. It's only stored, *not* distributed to 100 million lists.
+- l>b "20 ids" :: Bo opens the app: his list is ready.
+- p>b "merge in" b=ok :: The few stars that Bo follows are merged in. Both ways, each where it's cheap.
+@chat
+a 0 0 Ada's phone | | you
+g 1 0 Connections 1 | holds sockets | v
+c 1 1 Chat service | numbers, stores | a
+d 0 1 Messages | by chat | store
+h 2 0 Connections 2 | holds sockets | v
+b 3 0 Bo's phone | | t
+- a>g "hi" :: The message goes over a connection that's always open.
+- g>c "chat 9: hi" :: The chat service gives it the next number in this chat: 1,205.
+- c>d "9 / 1,205" d=ok :: First store it. From now on, it can't be lost.
+- c>a "✓ 1,205" a=ok :: Ada sees one tick.
+- c>h "Bo is there" :: The directory knows which server Bo's phone is connected to.
+- h>b "1,205: hi" b=ok :: Delivered: two ticks. If Bo is offline, the phone later asks for everything after 1,204.
+@notifications
+s 0 0 Services | order shipped | you
+d 1 0 Decide | wishes, limits | v
+u 2 0 Queue: urgent | codes | c
+m 2 1 Queue: campaigns | a million | a
+p 3 0 Push, SMS | | t
+e 3 1 Mail | | t
+- s>d "order_shipped, ada" :: A service only says *what* happened, with a key against repeats.
+- @d d=ok :: Here it's decided: does Ada want this? By which channel? Is it night there?
+- d>m "newsletter" m=wait :: A campaign fills its own queue with a million entries …
+- d>u "login code" u=ok :: … and the code doesn't have to queue behind it.
+- u>p "at once" p=ok :: It goes out in a second.
+- m>e "calmly" e=ok :: The campaign follows at a speed that mail providers accept.
+@video
+u 0 0 Upload | in parts | you
+o 1 0 Object storage | | store
+w 2 0 Converters | 900 at once | a
+c 2 1 CDN | near the viewer | v
+p 1 1 Player | chooses quality | t
+- u>o "2 GB, in parts" o=ok :: The video goes straight to storage.
+- o>w "4-second pieces" w=wait :: It's cut up, and hundreds of machines convert the pieces at the same time.
+- w>o "360p to 4K" w=ok @o :: Each piece in several qualities, plus a list of them.
+- o>c "popular ones" :: The CDN brings them close to the viewers.
+- c>p "piece 1, 720p" p=ok :: The player starts carefully …
+- c>p "piece 2, 1080p" @p :: … and measures. If the network gets worse, the next piece is simply smaller.
+@ride-hailing
+d 0 0 Drivers | every 4 seconds | t
+p 1 0 Positions | in memory | a
+r 0 1 Rider | | you
+m 1 1 Matching | | v
+s 2 1 Rides | PostgreSQL | store
+- d>p "I'm here" p=ok :: A million positions every four seconds. Only the last one counts, so memory is enough.
+- r>m "a car, please" :: Someone orders a ride.
+- m>p "who's near?" :: The 20 nearest, from the cell and its neighbours.
+- m>d "for you?" d=wait :: The best is asked and reserved for ten seconds.
+- m>s "driver 7, if free" s=ok d=ok :: The database decides at last: `… WHERE ride IS NULL`. Nobody gets two rides.
+- m>r "3 minutes" r=ok :: And the rider sees the car coming.
+@file-sync
+l 0 0 Laptop | file changed | you
+b 1 0 Block storage | by hash | store
+m 1 1 Metadata | version 8 | v
+p 2 1 Phone | | t
+- @l :: The file consists of 250 blocks, each named by its hash. You change one word.
+- l>b "1 new block" b=ok :: Only the changed block is uploaded. The storage already has the others.
+- l>m "version 8" m=ok :: *Then* the new list of blocks is stored. Not before, or someone would see a file with a hole.
+- m>p "something's new" :: The phone hears that something has changed, and asks for everything after its last position.
+- b>p "1 block" p=ok :: It fetches one block and puts the file together.
+@crawler
+f 0 0 Frontier | a queue per host | a
+g 1 0 Fetch | politely | v
+s 2 0 Raw pages | | store
+p 2 1 Read | text, links | c
+b 1 1 Seen? | Bloom filter | t
+- f>g "a.org/1" :: The next address whose host has had its rest.
+- g>s "store" s=ok :: The page is stored first. If the reader has a bug, nobody needs to be bothered again.
+- s>p "read" :: Then text and links are taken out.
+- p>b "40 links" :: Have we had these already?
+- b>f "7 new ones" f=ok :: Only new ones go back into the queue. And so on, for a billion pages.
+@typeahead
+s 0 0 Searches | billions | you
+c 1 0 Count | every hour | a
+t 2 0 Table | te → teapot, team | store
+e 2 1 CDN edge | | v
+u 1 1 You type "te" | | t
+- s>c "teapot, team …" :: *The slow half:* all searches are collected.
+- c>t "top 10 for each" t=ok :: For each beginning, the best ten are worked out in advance.
+- u>e "te?" :: *The fast half:* you type two letters.
+- e>u "teapot, team" u=ok :: The answer is the same for all, so it's often waiting at the edge.
+- e>t "teap?" :: If not, it's one lookup. Nothing gets sorted while you wait.
+@ticketing
+p 0 0 2 million | people | you
+c 1 0 Waiting room | CDN: one number | a
+s 2 0 Shop | 5,000 inside | v
+d 3 0 Seats | PostgreSQL | store
+- p>c "10:00 sharp" c=ok :: Everybody lands in the waiting room. It's little more than a file on a CDN.
+- @c :: Everyone gets a place, and sees one number: "admitted up to 14,300".
+- c>s "21 per second" s=ok :: Only as many are let in as the shop can handle, with a signed ticket.
+- s>d "seat A7?" d=wait :: Inside, it's like an ordinary booking: hold, pay, sold.
+- d>c "sold out" d=ok :: And when nothing is left, everyone still waiting hears it at once.
+@payments
+c 0 0 Customer | | you
+p 1 0 Payment | state machine | v
+x 2 0 Provider | moves the money | c
+l 1 1 Ledger | sums to zero | store
+r 2 1 Comparison | every night | t
+- c>p "pay, key k1" p=wait :: The intention is stored first: "processing".
+- p>x "100.00, key k1" x=wait :: Then the provider is asked, with a key.
+- x>p "(no answer)" :: Timeout. *Not* "failed"! We don't know.
+- p>x "what about k1?" @x x=ok :: So ask, with the same key. "It worked."
+- p>l "+100, −95, −5" l=ok p=ok :: Only now is it booked, in lines that add up to zero.
+- x>r "their list" :: At night, both sides are compared. Differences go to a person.
+- l>r "our list" r=ok :: What isn't compared isn't known.
+@kv-store
+c 0 0 put(k, v) | | you
+h 1 0 Hash ring | who has k? | a
+a 2 0 Node A | LSM tree | t
+b 2 1 Node B | LSM tree | t
+d 2 2 Node C | is down | t
+e 1 2 Node D | helps out | v
+- c>h "k" :: The hash of the key says who is responsible: A, B and C.
+- h>a "v, version 8" a=ok :: The value goes to all three.
+- h>b "v, version 8" b=ok :: Two have confirmed. That's enough for "written".
+- h>e "for C" d=off e=wait :: C is down. D keeps a note for it (*hint*).
+- e>d "you missed this" d=ok e=ok :: When C is back, it gets what it missed.
+- @a,b,d :: What still differs is found by comparing Merkle trees. And gossip tells everybody who is alive.
+@metrics
+s 0 0 Servers | 10,000 | you
+c 1 0 Collect | every 10 s | v
+m 2 0 Newest 2 hours | in memory | a
+o 3 0 Older | compressed, thinned | store
+r 2 1 Rules | every 30 s | c
+p 3 1 On call | | t
+- c>s "your numbers?" s=ok :: The collector asks each server. If one doesn't answer, that's a message in itself.
+- c>m "1 million/s" m=ok :: The newest values stay in memory. Nearly all questions concern them.
+- m>o "about 1.4 bytes each" o=ok :: Neighbouring values are alike, so they shrink enormously.
+- r>m "errors > 2%?" :: Rules ask all the time.
+- r>p "for 5 minutes now" p=wait :: Only when it lasts is somebody woken. One message, not a thousand.
+@job-scheduler
+j 0 0 Jobs | with next time | store
+p 1 0 Planner | what's due? | v
+r 2 0 Runs | unique: job + time | store
+w 3 0 Worker 1 | 30 s lease | t
+x 3 1 Worker 2 | | t
+q 1 1 Planner 2 | works as well | v
+- p>j "due now?" :: The planner looks for everything that's due.
+- p>r "job 7, 02:00" r=ok :: It creates a run.
+- q>r "job 7, 02:00" q=wait :: A second planner tries the same. The unique key refuses it. No harm done.
+- w>r "I'll take it" w=ok :: A worker takes the run, with a lease that it keeps extending.
+- @w w=off :: It dies.
+- x>r "the lease is up" x=ok :: The time runs out, and another takes over.
+@collab-editor
+a 0 0 Ada | types | you
+b 0 1 Bo | types | you
+p 1 0 One process | for this document | v
+l 2 0 Log | every change | store
+s 2 1 Snapshot | now and then | t
+- @a a=ok :: Ada types. She sees her letter at once, without waiting for anybody.
+- a>p "insert after a7" :: The change goes to the *one* place responsible for this document.
+- p>l "no. 4,118" l=ok :: It gives it a number and writes it down.
+- p>b "insert after a7" b=ok :: Bo gets it. As it refers to a letter and not to a position, it still fits.
+- l>s "every 500" s=ok :: Now and then, the whole text is saved, so that opening is quick.
+- @p p=bad :: If the process dies, another loads snapshot and log, and all go on.
+@llm-serving
+u 0 0 Browser | open stream | you
+c 1 0 Chat service | login, budget | v
+h 1 1 History | | store
+g 2 0 Model gateway | chooses, counts | a
+m 3 0 GPUs | many answers at once | t
+- u>c "a question" :: The browser keeps the connection open for the answer.
+- c>h "what was said?" :: The model remembers nothing. The history has to be sent each time.
+- c>g "1,500 tokens" :: Login, limit and budget are fine.
+- g>m "to a free place" m=wait :: The question takes a place on a card, next to 15 others.
+- m>g "The, tea, …" m=ok :: Token by token comes back …
+- c>u "The tea …" u=ok :: … and appears at once.
+- @u,m u=off m=off :: If the user presses stop, the model must stop as well. Otherwise it goes on costing.

@@ -1,0 +1,68 @@
+<h1>Safe to repeat</h1>
+<p class="lead">Networks lose answers. Clients repeat, queues repeat, users press twice. A system is only reliable if doing something twice has the same effect as once.</p>
+<h2>The problem</h2>
+<step-diagram name="lost-answer" heading="Did it work?"></step-diagram>
+<p>The client sends “pay 50 euros”. The server charges the card. The answer gets lost. The client sees a timeout. It can’t know whether to send it again.</p>
+<h2>By nature or by design</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Naturally idempotent</th>
+<th>Not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>set the status to “paid”</td>
+<td>add 50 to the balance</td>
+</tr>
+<tr>
+<td>delete order 42</td>
+<td>create an order</td>
+</tr>
+<tr>
+<td>put 3 in the basket</td>
+<td>put <em>one more</em> in the basket</td>
+</tr>
+</tbody>
+</table></div>
+<p>Often you can say it differently: “set the quantity to 3” instead of “plus one”.</p>
+<h2>Idempotency keys</h2>
+<p>For the rest, the <em>client</em> invents a random key for each action it intends, and sends the same key with each repeat.</p>
+<figure class="example"><figcaption><b>A payment API that can be repeated</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A payment API that can be repeated"><span class="k">import</span> json
+charges, seen = [], {}
+
+<span class="k">def</span> pay(key, body):
+    <span class="k">if</span> key <span class="k">in</span> seen:
+        old_body, answer = seen[key]
+        <span class="k">return</span> answer <span class="k">if</span> old_body == body <span class="k">else</span> (<span class="n">422</span>, <span class="s">&#34;this key was used for something else&#34;</span>)
+    charges.append(body[<span class="s">&#34;cents&#34;</span>])
+    answer = (<span class="n">201</span>, <span class="s">f&#34;charge_{len(charges)}&#34;</span>)
+    seen[key] = (body, answer)
+    <span class="k">return</span> answer
+
+print(pay(<span class="s">&#34;k1&#34;</span>, {<span class="s">&#34;cents&#34;</span>: <span class="n">5000</span>}))
+print(pay(<span class="s">&#34;k1&#34;</span>, {<span class="s">&#34;cents&#34;</span>: <span class="n">5000</span>}), <span class="s">&#34;again, after a timeout&#34;</span>)
+print(pay(<span class="s">&#34;k1&#34;</span>, {<span class="s">&#34;cents&#34;</span>: <span class="n">9900</span>}))
+print(<span class="s">&#34;charged:&#34;</span>, charges)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A payment API that can be repeated">(201, 'charge_1')
+(201, 'charge_1') again, after a timeout
+(422, 'this key was used for something else')
+charged: [5000]</pre></figure>
+<p>In a real system, two details decide:</p>
+<ol>
+<li><strong>The same transaction.</strong> Key, result and change are stored together. Otherwise a crash in between breaks the promise.</li>
+<li><strong>Two at the same moment.</strong> A <code>UNIQUE</code> index on the key makes one of them fail. It then waits, or answers 409.</li>
+</ol>
+<figure class="example"><figcaption><b>SQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: SQL"><span class="k">INSERT</span> <span class="k">INTO</span> idempotency (<span class="k">key</span>, request_hash) <span class="k">VALUES</span> ($<span class="n">1</span>, $<span class="n">2</span>)
+<span class="k">ON</span> <span class="k">CONFLICT</span> (<span class="k">key</span>) <span class="k">DO</span> <span class="k">NOTHING</span>;       <span class="m">-- 0 rows: someone was here before me</span></pre></figure>
+<p>Keep keys for a day or more, longer than any client repeats.</p>
+<h2>Natural keys</h2>
+<p>Better still, if the matter itself has an identity: <em>one</em> refund per order, <em>one</em> reminder per invoice and month. Then a <code>UNIQUE (order_id)</code> is enough, and no client can forget the key.</p>
+<h2>Calling others</h2>
+<p>If you call a payment provider, send them a key too, made from <em>your</em> order (<code>order-42-charge</code>). Then a repeat after a crash uses the same key. If a partner offers nothing of the kind, ask first: “is there already a payment for order 42?”</p>
+<h2>Exactly once?</h2>
+<p>People promise “exactly-once delivery”. Over a network that isn’t possible: either you may lose something, or you may repeat it. What works is <strong>at least once, plus effects that can be repeated</strong>. The result looks like exactly once.</p>
+<div class="remember"><p>Whoever wants to repeat sends a key. Whoever acts stores the key together with the effect.</p></div>
+<quick-check><p>Who should create the idempotency key?</p><ul><li>The server, at each request</li><li right>The client, once per intended action, and the same one for every repeat</li><li>The database</li></ul><div>Only the client knows that the second request means the same action as the first.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.stripe.com/api/idempotent_requests">Stripe: Idempotent requests</a></li><li><a href="https://brandur.org/idempotency-keys">brandur.org: Implementing Stripe-like idempotency keys in Postgres</a></li><li><a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS Builders' Library: Making retries safe with idempotent APIs</a></li></ul>

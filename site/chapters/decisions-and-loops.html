@@ -1,0 +1,58 @@
+<h1>Decisions and loops</h1>
+<p class="lead">A program gets interesting when it can choose and repeat. Two tools are enough for every program ever written: a condition and a loop.</p>
+<h2>Choosing with if</h2>
+<figure class="example"><figcaption><b>A decision</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A decision"><span class="k">def</span> ticket(age):
+    <span class="k">if</span> age &#60; <span class="n">6</span>:
+        <span class="k">return</span> <span class="s">&#34;free&#34;</span>
+    <span class="k">elif</span> age &#60; <span class="n">18</span>:
+        <span class="k">return</span> <span class="s">&#34;half price&#34;</span>
+    <span class="k">else</span>:
+        <span class="k">return</span> <span class="s">&#34;full price&#34;</span>
+
+<span class="k">for</span> age <span class="k">in</span> (<span class="n">4</span>, <span class="n">6</span>, <span class="n">17</span>, <span class="n">18</span>):
+    print(age, ticket(age))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A decision">4 free
+6 half price
+17 half price
+18 full price</pre></figure>
+<p>The first condition that is true wins, and the rest are skipped. Test the <strong>edges</strong>: 5, 6, 17 and 18, not 10 and 30. Most mistakes sit exactly there: <code>&lt;</code> where <code>&lt;=</code> was meant. They have a name, <strong>off-by-one errors</strong>.</p>
+<h2>Combining conditions</h2>
+<p><code>and</code> needs both, <code>or</code> needs one, <code>not</code> turns it around. Python stops as soon as the answer is clear. This is called <strong>short-circuiting</strong>, and it is useful:</p>
+<figure class="example"><figcaption><b>The second part is never reached</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The second part is never reached">user = <span class="k">None</span>
+<span class="k">if</span> user <span class="k">is</span> <span class="k">not</span> <span class="k">None</span> <span class="k">and</span> user[<span class="s">&#34;age&#34;</span>] &#62; <span class="n">18</span>:
+    print(<span class="s">&#34;adult&#34;</span>)
+<span class="k">else</span>:
+    print(<span class="s">&#34;no user, and no crash&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The second part is never reached">no user, and no crash</pre></figure>
+<h2>Repeating</h2>
+<p>Use <code>for</code> when you go through things, and <code>while</code> when you wait for something to become true.</p>
+<figure class="example"><figcaption><b>Two kinds of loops</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two kinds of loops"><span class="k">for</span> letter <span class="k">in</span> <span class="s">&#34;abc&#34;</span>:
+    print(letter, end=<span class="s">&#34; &#34;</span>)
+print()
+
+<span class="k">for</span> i <span class="k">in</span> range(<span class="n">3</span>):       <span class="m"># 0, 1, 2: three numbers, starting at 0</span>
+    print(i, end=<span class="s">&#34; &#34;</span>)
+print()
+
+money, years = <span class="n">1000</span>, <span class="n">0</span>
+<span class="k">while</span> money &#60; <span class="n">2000</span>:      <span class="m"># how long until it doubles at 7 percent?</span>
+    money *= <span class="n">1.07</span>
+    years += <span class="n">1</span>
+print(years, <span class="s">&#34;years&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two kinds of loops">a b c 
+0 1 2 
+11 years</pre></figure>
+<p><code>break</code> leaves a loop, <code>continue</code> jumps to the next round.</p>
+<h2>Loops that never end</h2>
+<p>A <code>while</code> loop needs something that moves it towards the end. Forget it, and it runs forever. Before writing one, ask: <em>what changes in each round, and why must it stop?</em> That question has a grown-up name, the <strong>termination argument</strong>, and it returns when we prove that algorithms work.</p>
+<h2>Loops inside loops</h2>
+<figure class="example"><figcaption><b>Every pair</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Every pair">colours, sizes = [<span class="s">&#34;red&#34;</span>, <span class="s">&#34;blue&#34;</span>], [<span class="s">&#34;S&#34;</span>, <span class="s">&#34;M&#34;</span>, <span class="s">&#34;L&#34;</span>]
+count = <span class="n">0</span>
+<span class="k">for</span> colour <span class="k">in</span> colours:
+    <span class="k">for</span> size <span class="k">in</span> sizes:
+        count += <span class="n">1</span>
+        print(colour, size, end=<span class="s">&#34;; &#34;</span>)
+print(<span class="s">&#34;\n&#34;</span>, count, <span class="s">&#34;combinations&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Every pair">red S; red M; red L; blue S; blue M; blue L; 
+ 6 combinations</pre></figure>
+<p>Two lists of 1,000 items make a million rounds. Nested loops are the first thing to look at when a program is slow. The lesson on <a href="#big-o">Big O</a> turns this into a method.</p>
+<div class="remember"><p><code>if</code> chooses, <code>for</code> goes through things, <code>while</code> waits for a condition. Test the edges, and make sure every loop moves towards its end.</p></div>
+<quick-check><p>How many times does <code>for i in range(2, 6)</code> run?</p><ul><li>3</li><li right>4</li><li>5</li></ul><div>It gives 2, 3, 4 and 5. The end is not included, so the count is 6 − 2.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.python.org/3/tutorial/controlflow.html">Python tutorial: More control flow tools</a></li><li><a href="https://automatetheboringstuff.com/">Automate the Boring Stuff with Python (free online)</a></li></ul>

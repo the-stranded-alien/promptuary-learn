@@ -1,0 +1,53 @@
+<h1>Forms</h1>
+<p class="lead">Forms are where people give you something: an order, a question, their trust. The browser does a surprising amount of the work if you let it.</p>
+<h2>The browser’s own form</h2>
+<figure class="example"><figcaption><b>HTML</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTML"><span class="d">&#60;form</span> method=<span class="s">&#34;post&#34;</span> action=<span class="s">&#34;/orders&#34;</span><span class="d">&#62;</span>
+  <span class="d">&#60;label</span> for=<span class="s">&#34;email&#34;</span><span class="d">&#62;</span>Email<span class="d">&#60;/label</span><span class="d">&#62;</span>
+  <span class="d">&#60;input</span> id=<span class="s">&#34;email&#34;</span> name=<span class="s">&#34;email&#34;</span> type=<span class="s">&#34;email&#34;</span> autocomplete=<span class="s">&#34;email&#34;</span> required<span class="d">&#62;</span>
+
+  <span class="d">&#60;label</span> for=<span class="s">&#34;qty&#34;</span><span class="d">&#62;</span>How many?<span class="d">&#60;/label</span><span class="d">&#62;</span>
+  <span class="d">&#60;input</span> id=<span class="s">&#34;qty&#34;</span> name=<span class="s">&#34;qty&#34;</span> type=<span class="s">&#34;number&#34;</span> inputmode=<span class="s">&#34;numeric&#34;</span> min=<span class="s">&#34;1&#34;</span> max=<span class="s">&#34;20&#34;</span> value=<span class="s">&#34;1&#34;</span><span class="d">&#62;</span>
+
+  <span class="d">&#60;fieldset</span><span class="d">&#62;</span><span class="d">&#60;legend</span><span class="d">&#62;</span>Delivery<span class="d">&#60;/legend</span><span class="d">&#62;</span>
+    <span class="d">&#60;label</span><span class="d">&#62;</span><span class="d">&#60;input</span> type=<span class="s">&#34;radio&#34;</span> name=<span class="s">&#34;ship&#34;</span> value=<span class="s">&#34;standard&#34;</span> checked<span class="d">&#62;</span> Standard<span class="d">&#60;/label</span><span class="d">&#62;</span>
+    <span class="d">&#60;label</span><span class="d">&#62;</span><span class="d">&#60;input</span> type=<span class="s">&#34;radio&#34;</span> name=<span class="s">&#34;ship&#34;</span> value=<span class="s">&#34;express&#34;</span><span class="d">&#62;</span> Express<span class="d">&#60;/label</span><span class="d">&#62;</span>
+  <span class="d">&#60;/fieldset</span><span class="d">&#62;</span>
+  <span class="d">&#60;button</span><span class="d">&#62;</span>Order<span class="d">&#60;/button</span><span class="d">&#62;</span>
+<span class="d">&#60;/form</span><span class="d">&#62;</span></pre></figure>
+<p>It sends, checks, works without JavaScript, and Enter submits it. <code>type</code> decides which keyboard a phone shows. <code>autocomplete</code> fills in the rest, and lets password managers do their job.</p>
+<h2>Better with a little JavaScript</h2>
+<figure class="example"><figcaption><b>Send without leaving the page</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Send without leaving the page">form.addEventListener(<span class="s">&#34;submit&#34;</span>, <span class="k">async</span> (event) =&#62; {
+  event.preventDefault();
+  <span class="k">const</span> button = form.querySelector(<span class="s">&#34;button&#34;</span>);
+  button.disabled = <span class="k">true</span>;
+  <span class="k">try</span> {
+    <span class="k">const</span> answer = <span class="k">await</span> fetch(form.action, { method: <span class="s">&#34;POST&#34;</span>, body: <span class="k">new</span> FormData(form) });
+    <span class="k">if</span> (answer.status === <span class="n">422</span>) <span class="k">return</span> showErrors(<span class="k">await</span> answer.json());
+    <span class="k">if</span> (!answer.ok) <span class="k">throw</span> <span class="k">new</span> Error(answer.status);
+    location.href = <span class="s">&#34;/thanks&#34;</span>;
+  } <span class="k">catch</span> { showMessage(<span class="s">&#34;That didn&#39;t work. Your entries are still here. Try again.&#34;</span>); }
+  <span class="k">finally</span> { button.disabled = <span class="k">false</span>; }
+});</pre></figure>
+<p>If JavaScript fails, the form still works. This is <strong>progressive enhancement</strong>.</p>
+<h2>When to complain</h2>
+<ul>
+<li>Not while someone is still typing the address.</li>
+<li>After leaving the field, or when sending.</li>
+<li>Once a field is marked as wrong, check at each key, so that the message disappears as soon as it is right.</li>
+</ul>
+<p>CSS has <code>:user-invalid</code>, which matches only after the person has used the field.</p>
+<h2>Check twice</h2>
+<p>Checks in the browser are for <em>comfort</em>. Checks on the server are for <em>safety</em>. Anyone can send a request without your page. The rules can be shared if both sides use the same language, for instance with a schema library.</p>
+<h2>Good forms are short</h2>
+<ul>
+<li>Ask only for what you need now. Each field costs people.</li>
+<li>One column. Labels above the fields.</li>
+<li>Don’t split what people think of as one thing, such as a card number or a date of birth.</li>
+<li>Accept what people write: spaces in phone numbers, capital letters in emails. Clean it up yourself.</li>
+<li>Keep what was entered when something fails. Losing a long text is unforgivable.</li>
+<li>Say what the button does: “Pay €29”, not “Submit”.</li>
+</ul>
+<div class="remember"><p>Use the browser’s fields, labels and checks. Enhance with JavaScript, check again on the server, never lose what people typed.</p></div>
+<quick-check><p>Your form checks the quantity in the browser. Do you need the same check on the server?</p><ul><li>No, once is enough</li><li right>Yes, because requests can be sent without your page</li><li>Only for logged-in users</li></ul><div>The browser belongs to the user. A single <code>curl</code> command goes around every check there.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://web.dev/learn/forms">web.dev: Learn Forms</a></li><li><a href="https://design-system.service.gov.uk/patterns/question-pages/">GOV.UK Design System: Question pages and error messages</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms">MDN: Web forms</a></li></ul>

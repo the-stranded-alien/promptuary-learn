@@ -1,0 +1,76 @@
+<h1>Lists, dictionaries and sets</h1>
+<p class="lead">Real programs handle many values. Choosing the right container is often half of the solution.</p>
+<h2>Four containers</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Container</th>
+<th>Written</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>List</strong></td>
+<td><code>[3, 1, 2]</code></td>
+<td>Things in order, which may repeat</td>
+</tr>
+<tr>
+<td><strong>Tuple</strong></td>
+<td><code>(48.1, 11.5)</code></td>
+<td>A fixed group that belongs together</td>
+</tr>
+<tr>
+<td><strong>Dictionary</strong></td>
+<td><code>{&quot;ada&quot;: 36}</code></td>
+<td>Finding a value by its key</td>
+</tr>
+<tr>
+<td><strong>Set</strong></td>
+<td><code>{1, 2, 3}</code></td>
+<td>“Is it in there?”, and no duplicates</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>The daily operations</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The daily operations">prices = [<span class="n">30</span>, <span class="n">10</span>, <span class="n">20</span>]
+prices.append(<span class="n">40</span>)
+print(prices[<span class="n">0</span>], prices[-<span class="n">1</span>], prices[<span class="n">1</span>:<span class="n">3</span>], sorted(prices), sum(prices))
+
+ages = {<span class="s">&#34;ada&#34;</span>: <span class="n">36</span>, <span class="s">&#34;alan&#34;</span>: <span class="n">41</span>}
+ages[<span class="s">&#34;grace&#34;</span>] = <span class="n">85</span>
+print(ages[<span class="s">&#34;ada&#34;</span>], ages.get(<span class="s">&#34;nobody&#34;</span>, <span class="s">&#34;unknown&#34;</span>), list(ages))
+
+print({<span class="s">&#34;a&#34;</span>, <span class="s">&#34;b&#34;</span>, <span class="s">&#34;a&#34;</span>}, {<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>} &#38; {<span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>}, {<span class="n">1</span>, <span class="n">2</span>} | {<span class="n">2</span>, <span class="n">3</span>}, {<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>} - {<span class="n">2</span>})</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The daily operations">30 40 [10, 20] [10, 20, 30, 40] 100
+36 unknown ['ada', 'alan', 'grace']
+{'a', 'b'} {2, 3} {1, 2, 3} {1, 3}</pre></figure>
+<p>Counting starts at 0. <code>prices[-1]</code> is the last item, <code>prices[1:3]</code> is a <strong>slice</strong> from position 1 up to, not including, 3.</p>
+<h2>The dictionary is the workhorse</h2>
+<p>Counting, grouping, looking up and remembering all become short with a dictionary:</p>
+<figure class="example"><figcaption><b>Count and group</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Count and group">words = <span class="s">&#34;the cat and the dog and the bird&#34;</span>.split()
+
+counts = {}
+<span class="k">for</span> w <span class="k">in</span> words:
+    counts[w] = counts.get(w, <span class="n">0</span>) + <span class="n">1</span>
+print(counts)
+
+by_length = {}
+<span class="k">for</span> w <span class="k">in</span> set(words):
+    by_length.setdefault(len(w), []).append(w)
+print({n: sorted(ws) <span class="k">for</span> n, ws <span class="k">in</span> sorted(by_length.items())})</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Count and group">{'the': 3, 'cat': 1, 'and': 2, 'dog': 1, 'bird': 1}
+{3: ['and', 'cat', 'dog', 'the'], 4: ['bird']}</pre></figure>
+<p>Looking something up in a dictionary takes about the same time whether it holds ten items or ten million. In a list, the computer must look at each item in turn. The lesson on <a href="#hash-tables">hash tables</a> shows how that is possible.</p>
+<h2>Building lists in one line</h2>
+<figure class="example"><figcaption><b>Comprehensions</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Comprehensions">orders = [{<span class="s">&#34;id&#34;</span>: <span class="n">1</span>, <span class="s">&#34;cents&#34;</span>: <span class="n">1200</span>, <span class="s">&#34;paid&#34;</span>: <span class="k">True</span>}, {<span class="s">&#34;id&#34;</span>: <span class="n">2</span>, <span class="s">&#34;cents&#34;</span>: <span class="n">500</span>, <span class="s">&#34;paid&#34;</span>: <span class="k">False</span>}, {<span class="s">&#34;id&#34;</span>: <span class="n">3</span>, <span class="s">&#34;cents&#34;</span>: <span class="n">300</span>, <span class="s">&#34;paid&#34;</span>: <span class="k">True</span>}]
+
+print([o[<span class="s">&#34;id&#34;</span>] <span class="k">for</span> o <span class="k">in</span> orders <span class="k">if</span> o[<span class="s">&#34;paid&#34;</span>]])
+print(sum(o[<span class="s">&#34;cents&#34;</span>] <span class="k">for</span> o <span class="k">in</span> orders <span class="k">if</span> o[<span class="s">&#34;paid&#34;</span>]))
+print(sorted(orders, key=<span class="k">lambda</span> o: o[<span class="s">&#34;cents&#34;</span>])[<span class="n">0</span>][<span class="s">&#34;id&#34;</span>])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Comprehensions">[1, 3]
+1500
+3</pre></figure>
+<p>Read a comprehension from the middle: <em>for each order, if it is paid, give its id</em>. If it doesn’t fit on one line comfortably, write a loop.</p>
+<h2>Nesting</h2>
+<p>Lists of dictionaries, dictionaries of lists: this is the shape of nearly all data that travels between programs. JSON, the format of most web services, is exactly that.</p>
+<div class="remember"><p>Lists keep order, dictionaries find things by key, sets answer “is it there?”. When code gets complicated, first ask whether another container would make it simple.</p></div>
+<quick-check><p>You read 2 million user ids and must report which appear more than once. Which container helps most?</p><ul><li>A list, checking <code>id in list</code> each time</li><li right>A set of the ids seen so far</li><li>A tuple</li></ul><div>A set answers “seen before?” in about constant time. With a list, each check walks through everything before it, which would take hours.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.python.org/3/tutorial/datastructures.html">Python tutorial: Data structures</a></li><li><a href="https://docs.python.org/3/library/collections.html">Python docs: collections</a></li></ul>

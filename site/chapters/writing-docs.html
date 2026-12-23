@@ -1,0 +1,65 @@
+<h1>Writing for engineers</h1>
+<p class="lead">The higher you rise, the more you write. A clear page replaces ten meetings and still works when you’re asleep or gone.</p>
+<h2>Four kinds of documentation</h2>
+<p>The <strong>Diátaxis</strong> model. Mixing them is the usual reason why documentation doesn’t help.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Answers</th>
+<th>Form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tutorial</strong></td>
+<td>“I’m new, take me along”</td>
+<td>one safe path that works</td>
+</tr>
+<tr>
+<td><strong>How-to</strong></td>
+<td>“How do I do X?”</td>
+<td>steps, no theory</td>
+</tr>
+<tr>
+<td><strong>Reference</strong></td>
+<td>“What exactly does this parameter do?”</td>
+<td>complete, dry</td>
+</tr>
+<tr>
+<td><strong>Explanation</strong></td>
+<td>“Why is it like this?”</td>
+<td>background, trade-offs</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>README</strong> answers in the first ten lines: what is it, for whom, how do I start it?</p>
+<h2>The design document</h2>
+<p>Before a larger change, two to five pages:</p>
+<figure class="example"><figcaption><b>Text</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Text">Title, author, date, status
+1. Problem and goals. And what is NOT a goal
+2. Background a newcomer needs
+3. The proposal, with a drawing
+4. Alternatives, and why not
+5. Risks: security, data, operation, cost, how do we get back?
+6. Open questions</pre></figure>
+<p>The greatest value is in part 4. Whoever writes down only one solution hasn’t thought long enough. Changing a paragraph takes a minute, and changing a finished system takes months.</p>
+<h2>Decisions: ADR</h2>
+<p>An <strong>architecture decision record</strong> is one page per decision, in the repository: <em>context, decision, consequences</em>. It is never changed, only replaced by a new one. In two years, somebody will ask “why on earth do we use X?” Here is the answer.</p>
+<h2>Writing clearly</h2>
+<ul>
+<li>The most important thing first. Many read only the first paragraph.</li>
+<li>Short sentences, common words, one thought per paragraph.</li>
+<li>Active: “the worker deletes the file”, not “the file is deleted”. By whom?</li>
+<li>Say it concretely: “answers in 40 ms”, not “very fast”.</li>
+<li>An example is worth more than a definition.</li>
+<li>Remove the first draft’s introduction. It was for you, not for the reader.</li>
+</ul>
+<h2>Asking well</h2>
+<p>Say what you want to achieve, what you tried, what you expected and what happened, with the exact message. While writing it down, you’ll solve a third of your questions yourself (<em>rubber duck</em>). And ask the actual question at once, instead of just “hi, do you have a minute?”</p>
+<h2>Keeping it true</h2>
+<p>Documentation lives next to the code and is changed in the same commit. Test examples automatically. Delete what is outdated: wrong documentation costs more than none.</p>
+<div class="remember"><p>Know which of the four kinds you’re writing. Put decisions and their reasons in the repository. The most important thing goes first.</p></div>
+<quick-check><p>Which section of a design document prevents the most later discussion?</p><ul><li>The title</li><li right>The alternatives, with reasons why they weren’t chosen</li><li>The list of files</li></ul><div>It shows that you looked at them, and it answers “why didn’t you simply…” before anyone asks.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://diataxis.fr/">Diátaxis</a></li><li><a href="https://developers.google.com/tech-writing">Google: Technical writing courses (free)</a></li><li><a href="https://www.industrialempathy.com/posts/design-docs-at-google/">Malte Ubl: Design docs at Google</a></li><li><a href="https://adr.github.io/">Architecture decision records</a></li></ul>

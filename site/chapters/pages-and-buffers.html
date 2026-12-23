@@ -1,0 +1,33 @@
+<h1>Pages, rows and the buffer pool</h1>
+<p class="lead">A database seems to work with rows. Really it works with <strong>pages</strong>: blocks of 4 to 16 KB. Knowing this explains why some queries are quick and others aren’t.</p>
+<h2>Why pages?</h2>
+<p>Disks read blocks, not bytes. Reading one byte costs as much as reading 4 KB. So a database packs many rows into a page and always reads the whole page.</p>
+<step-diagram name="buffer-pool" heading="From the query to the disk"></step-diagram>
+<p>A page has a header, a list of pointers growing from the front, and rows growing from the back. In between is free space. A row is found by <em>page number and position</em>. So it can move inside its page without anyone outside noticing.</p>
+<figure class="example"><figcaption><b>How many rows fit, how many pages are read?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: How many rows fit, how many pages are read?">PAGE = <span class="n">8192</span>
+<span class="k">def</span> pages(rows, row_bytes): <span class="k">return</span> -(-rows // (PAGE // row_bytes))
+rows = <span class="n">10_000_000</span>
+print(<span class="s">&#34;narrow rows, 100 B: &#34;</span>, <span class="s">f&#34;{pages(rows, 100):&#62;9,} pages&#34;</span>)
+print(<span class="s">&#34;wide rows, 2,000 B: &#34;</span>, <span class="s">f&#34;{pages(rows, 2000):&#62;9,} pages&#34;</span>)
+print(<span class="s">&#34;B-tree levels with 300 keys per page:&#34;</span>, next(h <span class="k">for</span> h <span class="k">in</span> range(<span class="n">1</span>, <span class="n">9</span>) <span class="k">if</span> <span class="n">300</span> ** h &#62;= rows))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: How many rows fit, how many pages are read?">narrow rows, 100 B:    123,457 pages
+wide rows, 2,000 B:  2,500,000 pages
+B-tree levels with 300 keys per page: 3</pre></figure>
+<p>Finding one row through an index reads three or four pages. Reading the whole narrow table is 120,000 pages, the wide one 2.5 million.</p>
+<h2>The buffer pool</h2>
+<p>The <strong>buffer pool</strong> keeps used pages in memory. If your <em>often used</em> data fits in it, nearly every read is quick. If not, the database suddenly becomes slow, although nothing changed but the amount of data. This is a cliff, not a slope.</p>
+<p>Which page has to go? Plain LRU is a bad idea here: one report that reads the whole table would throw out everything useful. Databases use variants that recognise large scans.</p>
+<p>Changed pages are <strong>dirty</strong>. They are written to disk later, in the background. What protects them until then is the <a href="#wal-and-recovery">log</a>.</p>
+<h2>Heap and clustered</h2>
+<ul>
+<li><strong>PostgreSQL:</strong> rows lie in a <strong>heap</strong>, in no order. Every index points into it.</li>
+<li><strong>MySQL (InnoDB), SQL Server:</strong> rows lie <em>in</em> the primary key’s B-tree (<strong>clustered</strong>). Reading a range of keys is very quick. All other indexes store the primary key, so a long key makes every index larger.</li>
+</ul>
+<p>That is why random keys (UUIDv4) hurt MySQL most: each insert lands on another page.</p>
+<h2>Large values</h2>
+<p>A text of 1 MB doesn’t fit in a page. It goes elsewhere (in PostgreSQL: <strong>TOAST</strong>), and the row holds a pointer. If you don’t ask for the column, it isn’t read. Another reason against <code>SELECT *</code>.</p>
+<h2>Rows or columns</h2>
+<p>Everything so far stores whole <strong>rows</strong> together: good for “show order 42”. For “average price of all orders”, a <a href="#olap-and-columns">column store</a> is right: it reads one column and leaves the others alone.</p>
+<div class="remember"><p>Databases read pages. What matters is how many, and whether they are in memory. Narrow rows and a hot set that fits in memory make a database quick.</p></div>
+<quick-check><p>A database gets ten times slower within a week, and only the data has grown by 10%. What could it be?</p><ul><li>The network</li><li right>The often-used pages no longer fit in memory, so many reads go to disk</li><li>The SQL got older</li></ul><div>Memory is about a thousand times faster than an SSD. If only a few per cent of the reads miss, the average collapses.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://15445.courses.cs.cmu.edu/">CMU 15-445: Database storage and buffer pools</a></li><li><a href="https://www.postgresql.org/docs/current/storage-page-layout.html">PostgreSQL docs: Database page layout</a></li><li><a href="https://www.databass.dev/">Database Internals, Alex Petrov</a></li></ul>

@@ -1,0 +1,87 @@
+<h1>Cryptography you will use</h1>
+<p class="lead">You should never invent cryptography. But you must know which tool does what, because using the right tool wrongly is the usual mistake.</p>
+<h2>The toolbox</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>I want</th>
+<th>Tool</th>
+<th>Take</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a fingerprint</td>
+<td><strong>hash</strong></td>
+<td>SHA-256, BLAKE3</td>
+</tr>
+<tr>
+<td>to prove that I sent it, with a shared key</td>
+<td><strong>MAC</strong></td>
+<td>HMAC-SHA-256</td>
+</tr>
+<tr>
+<td>to prove it to everyone</td>
+<td><strong>signature</strong></td>
+<td>Ed25519</td>
+</tr>
+<tr>
+<td>to hide it, with a shared key</td>
+<td><strong>symmetric encryption</strong></td>
+<td>AES-256-GCM, ChaCha20-Poly1305</td>
+</tr>
+<tr>
+<td>to agree on a key with a stranger</td>
+<td><strong>key exchange</strong></td>
+<td>X25519</td>
+</tr>
+<tr>
+<td>to store a password</td>
+<td><strong>slow hash</strong></td>
+<td>Argon2id</td>
+</tr>
+<tr>
+<td>something unpredictable</td>
+<td><strong>random numbers</strong></td>
+<td>the operating system</td>
+</tr>
+</tbody>
+</table></div>
+<step-diagram name="sign-verify" heading="Sign and check"></step-diagram>
+<h2>Hash, encoding and encryption</h2>
+<ul>
+<li><strong>Encoding</strong> (Base64) hides nothing. Everybody can turn it back.</li>
+<li><strong>Hashing</strong> can’t be turned back. But short, guessable inputs, such as phone numbers, can be tried out.</li>
+<li><strong>Encryption</strong> can be turned back, with the key.</li>
+</ul>
+<figure class="example"><figcaption><b>A small change, a completely different hash</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A small change, a completely different hash"><span class="k">import</span> hashlib, secrets, hmac
+print(hashlib.sha256(<span class="s">b&#34;pay 10 euros&#34;</span>).hexdigest()[:<span class="n">32</span>])
+print(hashlib.sha256(<span class="s">b&#34;pay 90 euros&#34;</span>).hexdigest()[:<span class="n">32</span>])
+key = secrets.token_bytes(<span class="n">32</span>)
+tag = hmac.new(key, <span class="s">b&#34;pay 10 euros&#34;</span>, <span class="s">&#34;sha256&#34;</span>).digest()
+print(hmac.compare_digest(tag, hmac.new(key, <span class="s">b&#34;pay 90 euros&#34;</span>, <span class="s">&#34;sha256&#34;</span>).digest()))
+print(len(secrets.token_urlsafe(<span class="n">32</span>)), <span class="s">&#34;characters of real randomness&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A small change, a completely different hash">3bc7de32111cf297803a4d9d278053ba
+d3baa6f637226fc8e8a8b9ac39e3e9d8
+False
+43 characters of real randomness</pre></figure>
+<p>A plain hash next to a message proves nothing: whoever changes the message also calculates a new hash. An HMAC needs the key.</p>
+<h2>Always authenticated</h2>
+<p>Encryption alone doesn’t prevent changes. <strong>AEAD</strong> methods such as AES-GCM do both: hide, and notice any change. They need a <strong>nonce</strong>, a number that must never repeat with the same key. With GCM, a single repeat can reveal everything. Let the library choose it.</p>
+<h2>Envelope encryption</h2>
+<p>How do you encrypt a million files without giving the main key to every server? Each file gets its own <strong>data key</strong>. This key is encrypted with a <strong>main key</strong> that never leaves a key service (KMS). To change the main key, only the small data keys are encrypted again. To delete a customer’s data for certain, delete their key.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li>Randomness from <code>random</code> or <code>Math.random()</code>. It is predictable. Use <code>secrets</code> or <code>crypto.getRandomValues</code>.</li>
+<li>ECB mode: equal blocks stay equal, and patterns remain visible.</li>
+<li>MD5 and SHA-1 for security. Both are broken.</li>
+<li>Comparing signatures with <code>==</code>.</li>
+<li>A key in the code.</li>
+<li>“Encrypted in the database”, with the key on the same server. It helps against stolen disks, not against someone who has got into the application.</li>
+</ul>
+<h2>After quantum computers</h2>
+<p>A large quantum computer would break RSA and elliptic curves. Data recorded today could be read then. So browsers and servers already combine X25519 with the new method <strong>ML-KEM</strong>. Symmetric encryption with 256 bits stays safe. For you it means: keep libraries up to date, and make algorithms replaceable.</p>
+<p>Good libraries make the right way the easy one: libsodium, Google’s Tink, the language’s standard library.</p>
+<div class="remember"><p>Know the job of each tool: hash, MAC, signature, encryption. Use authenticated encryption, real randomness and proven libraries.</p></div>
+<quick-check><p>You want to make sure that a downloaded file comes from you and is unchanged. What do you publish?</p><ul><li>Its SHA-256 on the same page</li><li right>A signature, and your public key through a trusted way</li><li>The file, encrypted</li></ul><div>Whoever can replace the file can replace the hash beside it. A signature needs your private key.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.coursera.org/learn/crypto">Cryptography I, Stanford (Dan Boneh)</a></li><li><a href="https://www.latacora.com/blog/2018/04/03/cryptographic-right-answers/">Cryptographic right answers</a></li><li><a href="https://cryptopals.com/">Cryptopals: learn by breaking</a></li></ul>

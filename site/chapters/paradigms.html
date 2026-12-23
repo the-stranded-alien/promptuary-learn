@@ -1,0 +1,49 @@
+<h1>Styles of programming</h1>
+<p class="lead">The same problem can be solved as a list of orders, as objects that talk, or as data flowing through functions. Good programmers know all three and mix them.</p>
+<h2>One task, three styles</h2>
+<p><em>The total of paid orders, by country.</em></p>
+<figure class="example"><figcaption><b>Imperative: how, step by step</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Imperative: how, step by step">orders = [(<span class="s">&#34;DE&#34;</span>, <span class="n">30</span>, <span class="k">True</span>), (<span class="s">&#34;FR&#34;</span>, <span class="n">20</span>, <span class="k">True</span>), (<span class="s">&#34;DE&#34;</span>, <span class="n">5</span>, <span class="k">False</span>), (<span class="s">&#34;DE&#34;</span>, <span class="n">10</span>, <span class="k">True</span>)]
+
+totals = {}
+<span class="k">for</span> country, amount, paid <span class="k">in</span> orders:
+    <span class="k">if</span> paid: totals[country] = totals.get(country, <span class="n">0</span>) + amount
+print(totals)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Imperative: how, step by step">{'DE': 40, 'FR': 20}</pre></figure>
+<figure class="example"><figcaption><b>Object-oriented: who is responsible?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Object-oriented: who is responsible?"><span class="k">class</span> Report:
+    <span class="k">def</span> __init__(self): self._totals = {}
+    <span class="k">def</span> record(self, country, amount): self._totals[country] = self._totals.get(country, <span class="n">0</span>) + amount
+    <span class="k">def</span> total(self, country): <span class="k">return</span> self._totals.get(country, <span class="n">0</span>)
+
+report = Report()
+<span class="k">for</span> country, amount, paid <span class="k">in</span> [(<span class="s">&#34;DE&#34;</span>, <span class="n">30</span>, <span class="k">True</span>), (<span class="s">&#34;FR&#34;</span>, <span class="n">20</span>, <span class="k">True</span>), (<span class="s">&#34;DE&#34;</span>, <span class="n">5</span>, <span class="k">False</span>), (<span class="s">&#34;DE&#34;</span>, <span class="n">10</span>, <span class="k">True</span>)]:
+    <span class="k">if</span> paid: report.record(country, amount)
+print(report.total(<span class="s">&#34;DE&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Object-oriented: who is responsible?">40</pre></figure>
+<figure class="example"><figcaption><b>Functional: what is it, in terms of the input?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Functional: what is it, in terms of the input?"><span class="k">from</span> itertools <span class="k">import</span> groupby
+orders = [(<span class="s">&#34;DE&#34;</span>, <span class="n">30</span>, <span class="k">True</span>), (<span class="s">&#34;FR&#34;</span>, <span class="n">20</span>, <span class="k">True</span>), (<span class="s">&#34;DE&#34;</span>, <span class="n">5</span>, <span class="k">False</span>), (<span class="s">&#34;DE&#34;</span>, <span class="n">10</span>, <span class="k">True</span>)]
+paid = sorted(o <span class="k">for</span> o <span class="k">in</span> orders <span class="k">if</span> o[<span class="n">2</span>])
+print({c: sum(o[<span class="n">1</span>] <span class="k">for</span> o <span class="k">in</span> group) <span class="k">for</span> c, group <span class="k">in</span> groupby(paid, key=<span class="k">lambda</span> o: o[<span class="n">0</span>])})</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Functional: what is it, in terms of the input?">{'DE': 40, 'FR': 20}</pre></figure>
+<p>And <strong>declarative</strong>: <code>SELECT country, SUM(amount) FROM orders WHERE paid GROUP BY country</code>. You say what you want, and the database decides how.</p>
+<h2>Ideas from functional programming that won everywhere</h2>
+<ul>
+<li><strong>Pure functions:</strong> same input, same result, nothing else touched.</li>
+<li><strong>Data that doesn’t change:</strong> make a new version instead. Safe to share, easy to undo.</li>
+<li><strong>Functions as values:</strong> pass them, return them, <code>map</code>, <code>filter</code>, <code>reduce</code>.</li>
+<li><strong>Composition:</strong> big functions from small ones.</li>
+</ul>
+<p>React, Spark and modern Java are full of them.</p>
+<figure class="example"><figcaption><b>Closures: functions that remember</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Closures: functions that remember"><span class="k">const</span> discount = (percent) =&#62; (cents) =&#62; Math.round(cents * (<span class="n">1</span> - percent / <span class="n">100</span>));
+<span class="k">const</span> loyal = discount(<span class="n">10</span>);
+<span class="k">const</span> pipe = (...fns) =&#62; (x) =&#62; fns.reduce((v, f) =&#62; f(v), x);
+<span class="k">const</span> price = pipe(loyal, (c) =&#62; c + <span class="n">490</span>, (c) =&#62; <span class="s">`€${(c / 100).toFixed(2)}`</span>);
+console.log(price(<span class="n">2900</span>), [<span class="n">1000</span>, <span class="n">2000</span>].map(price));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Closures: functions that remember">€31.00 [ '€13.90', '€22.90' ]</pre></figure>
+<h2>Ideas from object orientation that won</h2>
+<ul>
+<li><strong>Hide the inside:</strong> others depend on what an object <em>does</em>, not on how it stores things.</li>
+<li><strong>Many forms:</strong> callers don’t care which kind of storage or payment they get.</li>
+</ul>
+<p>The deep trees of inheritance from the 1990s have gone out of fashion. See <a href="#oop-basics">objects done well</a>.</p>
+<h2>A shape that works</h2>
+<p><strong>Functional core, imperative shell.</strong> Decisions are pure functions on plain data. Around them is a thin layer that reads, calls the core, and writes. The core is tested without mocks, and the shell has little that can be wrong.</p>
+<div class="remember"><p>Imperative says how, functional says what in terms of inputs, objects say who. Keep the decisions pure and the effects at the edge.</p></div>
+<quick-check><p>Why are pure functions easy to test?</p><ul><li>They are always short</li><li right>Give inputs, compare the output. Nothing has to be set up or cleaned</li><li>They can’t have bugs</li></ul><div>No database, no clock, no hidden state. One line per case.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.destroyallsoftware.com/talks/boundaries">Gary Bernhardt: Boundaries (talk)</a></li><li><a href="https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/6515/sicp.zip/index.html">Structure and Interpretation of Computer Programs</a></li><li><a href="https://www.cse.chalmers.se/~rjmh/Papers/whyfp.html">John Hughes: Why functional programming matters</a></li></ul>

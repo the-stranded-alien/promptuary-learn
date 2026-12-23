@@ -1,0 +1,94 @@
+<h1>Four ways to do many things</h1>
+<p class="lead"><strong>Concurrency</strong> is dealing with many things at once. <strong>Parallelism</strong> is doing many things at once. One cook with three pots is concurrent. Three cooks are parallel. Languages offer different ways to say what you want.</p>
+<h2>The four models</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Idea</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Threads and locks</strong></td>
+<td>shared memory, guarded</td>
+<td>Java, C++, C#, everywhere</td>
+</tr>
+<tr>
+<td><strong>Event loop</strong></td>
+<td>one thread, never blocks</td>
+<td>JavaScript, Python’s asyncio</td>
+</tr>
+<tr>
+<td><strong>Channels (CSP)</strong></td>
+<td>small processes pass values along</td>
+<td>Go, Clojure, Kotlin</td>
+</tr>
+<tr>
+<td><strong>Actors</strong></td>
+<td>each owns its data and reads its mail</td>
+<td>Erlang, Elixir, Akka</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Channels: share by talking</h2>
+<p>Go’s motto: <em>don’t communicate by sharing memory; share memory by communicating</em>. A value moves through a channel, and with it the right to use it.</p>
+<figure class="example"><figcaption><b>Three workers, one channel</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Three workers, one channel"><span class="k">func</span> main() {
+    jobs, results := make(<span class="k">chan</span> <span class="k">int</span>, <span class="n">10</span>), make(<span class="k">chan</span> <span class="k">int</span>, <span class="n">10</span>)
+    <span class="k">for</span> w := <span class="n">0</span>; w &#60; <span class="n">3</span>; w++ {
+        <span class="k">go</span> <span class="k">func</span>() {
+            <span class="k">for</span> n := <span class="k">range</span> jobs { results &#60;- n * n }
+        }()
+    }
+    <span class="k">for</span> i := <span class="n">1</span>; i &#60;= <span class="n">5</span>; i++ { jobs &#60;- i }
+    close(jobs)                       <span class="m">// the workers&#39; loops end</span>
+    <span class="k">for</span> i := <span class="n">0</span>; i &#60; <span class="n">5</span>; i++ { fmt.Println(&#60;-results) }
+}</pre></figure>
+<p>The same shape in Python, with a thread-safe queue as the channel:</p>
+<figure class="example"><figcaption><b>Workers and a queue</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Workers and a queue"><span class="k">import</span> queue, threading
+jobs, results = queue.Queue(), queue.Queue()
+
+<span class="k">def</span> worker():
+    <span class="k">while</span> (n := jobs.get()) <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>: results.put(n * n)
+
+team = [threading.Thread(target=worker) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">3</span>)]
+<span class="k">for</span> t <span class="k">in</span> team: t.start()
+<span class="k">for</span> i <span class="k">in</span> range(<span class="n">1</span>, <span class="n">6</span>): jobs.put(i)
+<span class="k">for</span> _ <span class="k">in</span> team: jobs.put(<span class="k">None</span>)              <span class="m"># one goodbye for each worker</span>
+<span class="k">for</span> t <span class="k">in</span> team: t.join()
+print(sorted(results.queue))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Workers and a queue">[1, 4, 9, 16, 25]</pre></figure>
+<h2>Actors: a mailbox each</h2>
+<p>An actor has private state and a mailbox. It handles one message at a time, so there is nothing to lock. It can send messages, start other actors, and change its own state.</p>
+<figure class="example"><figcaption><b>An account as an actor</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: An account as an actor"><span class="k">import</span> asyncio
+
+<span class="k">class</span> Account:
+    <span class="k">def</span> __init__(self): self.money, self.mail = <span class="n">100</span>, asyncio.Queue()
+    <span class="k">async</span> <span class="k">def</span> run(self):
+        <span class="k">while</span> (m := <span class="k">await</span> self.mail.get()) <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+            kind, amount, reply = m
+            <span class="k">if</span> kind == <span class="s">&#34;withdraw&#34;</span> <span class="k">and</span> amount &#62; self.money: reply.set_result(<span class="s">&#34;refused&#34;</span>); <span class="k">continue</span>
+            self.money += amount <span class="k">if</span> kind == <span class="s">&#34;deposit&#34;</span> <span class="k">else</span> -amount
+            reply.set_result(self.money)
+    <span class="k">async</span> <span class="k">def</span> ask(self, kind, amount):
+        reply = asyncio.get_running_loop().create_future()
+        <span class="k">await</span> self.mail.put((kind, amount, reply)); <span class="k">return</span> <span class="k">await</span> reply
+
+<span class="k">async</span> <span class="k">def</span> main():
+    a = Account(); task = asyncio.create_task(a.run())
+    print(<span class="k">await</span> asyncio.gather(a.ask(<span class="s">&#34;withdraw&#34;</span>, <span class="n">80</span>), a.ask(<span class="s">&#34;withdraw&#34;</span>, <span class="n">80</span>), a.ask(<span class="s">&#34;deposit&#34;</span>, <span class="n">5</span>)))
+    <span class="k">await</span> a.mail.put(<span class="k">None</span>); <span class="k">await</span> task
+asyncio.run(main())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: An account as an actor">[20, 'refused', 25]</pre></figure>
+<p>Erlang adds supervision: if an actor crashes, a supervisor starts it again with a clean state. “Let it crash” is easier than handling every strange case. WhatsApp served hundreds of millions of users with a few dozen engineers on this base.</p>
+<h2>Choosing</h2>
+<ul>
+<li>Much waiting, little computing: event loop, or light threads.</li>
+<li>Computing on several cores: threads or processes, one per core.</li>
+<li>Things with their own state, such as players, devices or documents: actors.</li>
+<li>Steps of a pipeline: channels.</li>
+<li>When in doubt, use what your language does best.</li>
+</ul>
+<div class="remember"><p>Concurrency is structure, parallelism is speed. Prefer passing data on to sharing it.</p></div>
+<quick-check><p>Why does an actor need no lock for its own data?</p><ul><li>Actors are always on one computer</li><li right>It handles one message at a time, and nobody else can touch the data</li><li>Its data never changes</li></ul><div>The mailbox puts all requests in a line. The order is decided there and not by a race.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://go.dev/blog/waza-talk">Rob Pike: Concurrency is not parallelism</a></li><li><a href="https://go.dev/doc/effective_go#concurrency">Effective Go: Concurrency</a></li><li><a href="https://www.erlang.org/doc/system/design_principles.html">Erlang: Design principles and supervision</a></li></ul>

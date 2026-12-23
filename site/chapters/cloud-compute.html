@@ -1,0 +1,78 @@
+<h1>Machines, containers, functions</h1>
+<p class="lead">Where does your code run? Four answers, from “a computer of my own” to “I only bring a function”.</p>
+<h2>The choice</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Start</th>
+<th>You pay for</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Virtual machine</strong></td>
+<td>minute</td>
+<td>running time</td>
+<td>everything, full control</td>
+</tr>
+<tr>
+<td><strong>Container service</strong></td>
+<td>seconds</td>
+<td>running time or requests</td>
+<td>most web applications</td>
+</tr>
+<tr>
+<td><strong>Kubernetes</strong></td>
+<td>seconds</td>
+<td>the cluster</td>
+<td>many services, own platform</td>
+</tr>
+<tr>
+<td><strong>Function</strong></td>
+<td>ms to seconds</td>
+<td>calls</td>
+<td>occasional events, glue</td>
+</tr>
+</tbody>
+</table></div>
+<p>A good default: a <strong>container service</strong> without a cluster, such as Cloud Run, Fargate or Container Apps. Your container also runs elsewhere, and there are no servers to maintain.</p>
+<h2>Virtual machines</h2>
+<p>Names such as <code>m7g.large</code> say: family (m = general, c = compute, r = memory), generation, processor (g = ARM, often cheaper), size.</p>
+<p>Three ways of paying:</p>
+<ul>
+<li><strong>On demand:</strong> full price, no commitment.</li>
+<li><strong>Reserved:</strong> one to three years, up to about 70% cheaper. For the base load.</li>
+<li><strong>Spot:</strong> spare capacity, up to 90% cheaper, may be taken back with two minutes’ notice. For work that can be repeated.</li>
+</ul>
+<h2>Scaling automatically</h2>
+<step-diagram name="autoscaling" heading="Measure, decide, start"></step-diagram>
+<p>An <strong>autoscaling group</strong> keeps, say, processor load near 60%. New machines need a minute or more, so don’t aim for 95%. If the queue is the bottleneck, scale by the age of the oldest job, not by the processor.</p>
+<p>The condition is that your servers are <a href="#what-is-a-backend">stateless</a>.</p>
+<h2>Functions</h2>
+<p>You upload code, and it runs when something happens: a request, a file, a message, a time.</p>
+<ul>
+<li>No idle cost, and scales from zero to thousands.</li>
+<li><strong>Cold start:</strong> if none is waiting, one has to be started. From 100 ms to several seconds.</li>
+<li>Limits: running time (15 minutes for Lambda), memory, no local state.</li>
+<li><strong>Thousands of functions, one database:</strong> each opens a connection, and the database collapses. Put a pooler in between.</li>
+</ul>
+<p>When is it cheaper?</p>
+<figure class="example"><figcaption><b>Function or container?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Function or container?"><span class="k">def</span> function(requests, ms=<span class="n">100</span>, gb=<span class="n">0.5</span>): <span class="k">return</span> requests * <span class="n">0.20</span> / 1e6 + requests * ms / <span class="n">1000</span> * gb * <span class="n">0.0000166667</span>
+container = <span class="n">2</span> * <span class="n">18</span>                                          <span class="m"># two small ones, all month (rounded example price)</span>
+<span class="k">for</span> r <span class="k">in</span> (<span class="n">100_000</span>, <span class="n">10_000_000</span>, <span class="n">30_000_000</span>, <span class="n">100_000_000</span>): print(<span class="s">f&#34;{r:&#62;11,} requests: function ${function(r):&#62;7.2f}, containers ${container}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Function or container?">    100,000 requests: function $   0.10, containers $36
+ 10,000,000 requests: function $  10.33, containers $36
+ 30,000,000 requests: function $  31.00, containers $36
+100,000,000 requests: function $ 103.33, containers $36</pre></figure>
+<p>The prices are examples (as listed for Lambda in one US region) and change. The pattern stays: functions win with little or irregular load, and running containers win with steady load.</p>
+<h2>ARM, GPUs, edge</h2>
+<ul>
+<li><strong>ARM</strong> processors (Graviton, Axion, Cobalt) often give more for the money. Build your images for both.</li>
+<li><strong>GPUs</strong> are scarce and expensive. An unused one costs as much as a busy one.</li>
+<li><strong>Edge functions</strong> (Cloudflare Workers and others) run in hundreds of places with practically no cold start, but with a restricted environment. If your database is in Frankfurt, an edge function in Tokyo doesn’t help much.</li>
+</ul>
+<div class="remember"><p>Start with a container service. Functions for occasional things, machines for control, Kubernetes only with many services.</p></div>
+<quick-check><p>A report runs for ten minutes at night. What’s the cheapest?</p><ul><li>A machine that runs all day</li><li right>A function or a job that exists only for these ten minutes</li><li>A Kubernetes cluster</li></ul><div>You pay for ten minutes, not for 24 hours. If it may be interrupted, spot capacity is cheaper still.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html">AWS Lambda: Quotas</a></li><li><a href="https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run">Google Cloud Run documentation</a></li><li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html">AWS: EC2 Spot best practices</a></li></ul>

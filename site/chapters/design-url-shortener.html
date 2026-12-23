@@ -1,0 +1,76 @@
+<h1>Design a link shortener</h1>
+<p class="lead"><code>https://sho.rt/x7Kp2a</code> leads to a long address. The classic first task, because it’s small enough to be done completely.</p>
+<h2>Requirements</h2>
+<ul>
+<li>Create a short link, follow it, optionally count clicks.</li>
+<li>100 million new links per month, 100 times as many clicks.</li>
+<li>A link never changes. Following it must be quick and nearly always work.</li>
+</ul>
+<h2>Arithmetic</h2>
+<figure class="example"><figcaption><b>How much is it?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: How much is it?">links, month = 100e6, <span class="n">30</span> * <span class="n">86_400</span>
+print(<span class="s">f&#34;create: {links / month:.0f}/s, follow: {100 * links / month:,.0f}/s, in 5 years {links * 60 / 1e9:.0f} billion links, {links * 60 * 500 / 1e12:.0f} TB&#34;</span>)
+print(<span class="s">&#34;codes with 7 characters of 62:&#34;</span>, <span class="s">f&#34;{62 ** 7 / 1e12:.1f} trillion&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: How much is it?">create: 39/s, follow: 3,858/s, in 5 years 6 billion links, 3 TB
+codes with 7 characters of 62: 3.5 trillion</pre></figure>
+<p>Writing is harmless. <strong>Reading</strong> is the theme, and it’s perfect for caching, as nothing changes.</p>
+<h2>Design</h2>
+<step-diagram name="url-shortener" heading="Create and follow"></step-diagram>
+<figure class="example"><figcaption><b>HTTP</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTTP">POST /links   { &#34;url&#34;: &#34;https://…&#34; }     → 201 { &#34;short&#34;: &#34;https://sho.rt/x7Kp2a&#34; }
+GET  /x7Kp2a                              → 302 Location: https://…</pre></figure>
+<p>One table: <code>code</code> (primary key), <code>url</code>, <code>created_at</code>, <code>owner</code>.</p>
+<h2>The interesting part: the code</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Way</th>
+<th>Good</th>
+<th>Bad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hash of the address, first 7 characters</td>
+<td>same address, same code</td>
+<td>clashes; must be checked</td>
+</tr>
+<tr>
+<td>Random</td>
+<td>can’t be guessed</td>
+<td>clashes; must be checked</td>
+</tr>
+<tr>
+<td><strong>Counter in base 62</strong></td>
+<td>no clashes</td>
+<td>guessable: +1 is the next one</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>A counter that doesn’t look like one</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A counter that doesn't look like one">A = <span class="s">&#34;0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz&#34;</span>
+<span class="k">def</span> base62(n):
+    out = <span class="s">&#34;&#34;</span>
+    <span class="k">while</span> n: n, r = divmod(n, <span class="n">62</span>); out = A[r] + out
+    <span class="k">return</span> out.rjust(<span class="n">7</span>, <span class="s">&#34;0&#34;</span>)
+M, K = <span class="n">62</span> ** <span class="n">7</span>, <span class="n">1_580_030_173_111</span>                          <span class="m"># K shares no factor with 62, so nothing repeats</span>
+<span class="k">def</span> code(n): <span class="k">return</span> base62(n * K % M)
+<span class="k">def</span> number(c): <span class="k">return</span> sum(A.index(x) * <span class="n">62</span> ** i <span class="k">for</span> i, x <span class="k">in</span> enumerate(reversed(c))) * pow(K, -<span class="n">1</span>, M) % M
+print([base62(n) <span class="k">for</span> n <span class="k">in</span> (<span class="n">1000</span>, <span class="n">1001</span>, <span class="n">1002</span>)], <span class="s">&#34;→&#34;</span>, [code(n) <span class="k">for</span> n <span class="k">in</span> (<span class="n">1000</span>, <span class="n">1001</span>, <span class="n">1002</span>)])
+print(<span class="s">&#34;and back:&#34;</span>, number(code(<span class="n">1001</span>)), <span class="s">&#34;| 100,000 codes, different:&#34;</span>, len({code(n) <span class="k">for</span> n <span class="k">in</span> range(<span class="n">100_000</span>)}))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A counter that doesn't look like one">['00000G8', '00000G9', '00000GA'] → ['fJfVXaa', '78LH7tP', 'Yx12iCE']
+and back: 1001 | 100,000 codes, different: 100000</pre></figure>
+<p>This only hides the order. It isn’t a secret. Anyone who must not find a link needs a check of permission.</p>
+<p>To avoid asking the database for every number, each server fetches a <strong>block</strong> of 1,000. If it crashes, some numbers are lost, which doesn’t matter.</p>
+<h2>301 or 302?</h2>
+<ul>
+<li><strong>301</strong> (permanent): the browser remembers it and never asks again. Quick, but you count no clicks and can change nothing.</li>
+<li><strong>302</strong> (temporary): you see every click. Usually right.</li>
+</ul>
+<h2>Growing</h2>
+<ul>
+<li>Cache in front (Redis or at the CDN’s edge): few links get most of the clicks. Also cache “doesn’t exist” for a short time.</li>
+<li>The table has a single question, <em>by code</em>. It can be sharded by code with no trouble, or live in a key-value database.</li>
+<li><strong>Counting clicks:</strong> don’t add to a row at each click. Send an event to a stream, and add up in the background.</li>
+</ul>
+<h2>What’s often forgotten</h2>
+<p><strong>Abuse.</strong> Short links hide phishing. Check addresses against known lists, allow blocking, limit creation per user. Don’t allow links to your own service, or you’ll build an endless loop.</p>
+<div class="remember"><p>Few writes, very many identical reads: a unique code from a counter, a cache in front, counting in the background.</p></div>
+<quick-check><p>Why 302 rather than 301, if you want to count clicks?</p><ul><li>302 is quicker</li><li right>With a 301, browsers remember the target and skip your server the next time</li><li>301 is out of date</li></ul><div>You’d see each person only once. And a target could never be changed for them any more.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly">Hello Interview: Design a URL shortener</a></li><li><a href="https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/pastebin/README.md">The System Design Primer: Pastebin</a></li></ul>

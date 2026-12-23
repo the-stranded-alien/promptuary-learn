@@ -1,0 +1,34 @@
+<h1>What an operating system does</h1>
+<p class="lead">Your laptop runs hundreds of programs on a handful of cores. None of them knows about the others. The operating system creates this illusion.</p>
+<h2>Three jobs</h2>
+<ol>
+<li><strong>Share</strong> the hardware: who gets the processor, the memory, the disk, and when.</li>
+<li><strong>Protect:</strong> one program must not read or damage another.</li>
+<li><strong>Simplify:</strong> programs see files, processes and connections, not disk blocks, interrupts and radio waves.</li>
+</ol>
+<p>The book <em>Operating Systems: Three Easy Pieces</em> names the three themes: <strong>virtualisation</strong> (everyone thinks they have the machine alone), <strong>concurrency</strong> (many things at once) and <strong>persistence</strong> (data that survives).</p>
+<h2>Kernel and user mode</h2>
+<p>The processor has two modes. In <strong>kernel mode</strong>, everything is allowed. In <strong>user mode</strong>, programs may calculate, but not touch hardware or other programs’ memory. If they try, the processor stops them and calls the kernel.</p>
+<h2>System calls</h2>
+<p>To do anything in the real world, a program asks the kernel through a <strong>system call</strong>.</p>
+<step-diagram name="system-call" heading="Reading a file, step by step"></step-diagram>
+<figure class="example"><figcaption><b>Watch a program ask (Linux)</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Watch a program ask (Linux)">strace -e trace=openat,read,write cat notes.txt</pre></figure>
+<p>You would see <code>openat(&quot;notes.txt&quot;)</code>, <code>read(3, &quot;milk\n…&quot;)</code>, <code>write(1, &quot;milk\n…&quot;)</code>. There are only a few hundred such calls, and all software rests on them. A call takes roughly a tenth of a microsecond to a microsecond, much longer than a normal function call. So libraries collect small writes in a <strong>buffer</strong> and send them together.</p>
+<h2>File descriptors</h2>
+<p>Open files, connections, pipes and devices are all represented by a small number. 0 is input, 1 output, 2 errors. This is the Unix idea “everything is a file”: the same <code>read</code> and <code>write</code> work for all.</p>
+<figure class="example"><figcaption><b>Small numbers for open things</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Small numbers for open things"><span class="k">import</span> os, tempfile
+fd, path = tempfile.mkstemp()
+print(type(fd).__name__, fd &#62; <span class="n">2</span>)
+os.write(fd, <span class="s">b&#34;hello&#34;</span>); os.lseek(fd, <span class="n">0</span>, <span class="n">0</span>)
+print(os.read(fd, <span class="n">100</span>)); os.close(fd)
+r, w = os.pipe()                       <span class="m"># not a file at all, same functions</span>
+os.write(w, <span class="s">b&#34;through a pipe&#34;</span>); print(os.read(r, <span class="n">100</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Small numbers for open things">int True
+b'hello'
+b'through a pipe'</pre></figure>
+<p>“Too many open files” means that a process has used up its numbers. Usually someone forgets to close connections.</p>
+<h2>Interrupts</h2>
+<p>How does the kernel get control back from a program in an endless loop? A timer interrupts the processor every few milliseconds, and the kernel decides who goes next. The keyboard, network and disk also use <strong>interrupts</strong> to say “something happened”.</p>
+<div class="remember"><p>The kernel shares, protects and simplifies. Programs ask it through system calls, which are cheap but not free.</p></div>
+<quick-check><p>Why is writing one byte at a time to a file so slow?</p><ul><li>Disks can only store large files</li><li right>Each write is a system call, which costs far more than copying a byte</li><li>The bytes are checked for errors</li></ul><div>Entering and leaving the kernel has a price. A buffer turns thousands of calls into one.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/">Operating Systems: Three Easy Pieces (free book)</a></li><li><a href="https://pdos.csail.mit.edu/6.1810/">MIT 6.1810: Operating System Engineering</a></li><li><a href="https://man7.org/linux/man-pages/man2/syscalls.2.html">Linux man pages: system calls</a></li></ul>

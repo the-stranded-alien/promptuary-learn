@@ -1,0 +1,57 @@
+<h1>Backtracking</h1>
+<p class="lead">Some problems have no clever shortcut: you must try possibilities. Backtracking tries them in an orderly way, and gives up on hopeless ones early.</p>
+<h2>Choose, explore, undo</h2>
+<figure class="example"><figcaption><b>The pattern</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The pattern">def search(state):
+    if finished(state): record it; return
+    for choice in choices(state):
+        if allowed(choice, state):
+            make the choice
+            search(state)
+            undo the choice</pre></figure>
+<figure class="example"><figcaption><b>Eight queens that don’t attack each other</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Eight queens that don't attack each other"><span class="k">def</span> queens(n):
+    solutions, cols, up, down, board, tried = [], set(), set(), set(), [], <span class="n">0</span>
+    <span class="k">def</span> place(row):
+        <span class="k">nonlocal</span> tried
+        <span class="k">if</span> row == n: solutions.append(board[:]); <span class="k">return</span>
+        <span class="k">for</span> col <span class="k">in</span> range(n):
+            tried += <span class="n">1</span>
+            <span class="k">if</span> col <span class="k">in</span> cols <span class="k">or</span> row + col <span class="k">in</span> up <span class="k">or</span> row - col <span class="k">in</span> down: <span class="k">continue</span>
+            cols.add(col); up.add(row + col); down.add(row - col); board.append(col)
+            place(row + <span class="n">1</span>)
+            cols.remove(col); up.remove(row + col); down.remove(row - col); board.pop()
+    place(<span class="n">0</span>)
+    <span class="k">return</span> solutions, tried
+
+solutions, tried = queens(<span class="n">8</span>)
+print(len(solutions), <span class="s">&#34;solutions after&#34;</span>, <span class="s">f&#34;{tried:,}&#34;</span>, <span class="s">&#34;tries instead of&#34;</span>, <span class="s">f&#34;{8**8:,}&#34;</span>)
+<span class="k">for</span> col <span class="k">in</span> solutions[<span class="n">0</span>]: print(<span class="s">&#34;.&#34;</span> * col + <span class="s">&#34;Q&#34;</span> + <span class="s">&#34;.&#34;</span> * (<span class="n">7</span> - col))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Eight queens that don't attack each other">92 solutions after 15,720 tries instead of 16,777,216
+Q.......
+....Q...
+.......Q
+.....Q..
+..Q.....
+......Q.
+.Q......
+...Q....</pre></figure>
+<p>Cells on the same diagonal share <code>row + col</code> or <code>row - col</code>. So a check costs one lookup.</p>
+<h2>Cutting branches</h2>
+<p>The search is a tree of choices. Its size decides everything. Three ways to keep it small:</p>
+<ol>
+<li><strong>Check early.</strong> Refuse a queen the moment it is placed, not when the board is full.</li>
+<li><strong>Choose the tightest spot first.</strong> In Sudoku, fill the cell with the fewest options.</li>
+<li><strong>Bound.</strong> If the best possible result of this branch can’t beat what you have, leave it. This is <strong>branch and bound</strong>, used for routes and timetables.</li>
+</ol>
+<h2>Combinations, permutations, subsets</h2>
+<figure class="example"><figcaption><b>Ways to pay an amount</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Ways to pay an amount"><span class="k">def</span> ways(amount, coins, start=<span class="n">0</span>, chosen=()):
+    <span class="k">if</span> amount == <span class="n">0</span>: <span class="k">yield</span> chosen; <span class="k">return</span>
+    <span class="k">for</span> i <span class="k">in</span> range(start, len(coins)):
+        <span class="k">if</span> coins[i] &#60;= amount:
+            <span class="k">yield</span> <span class="k">from</span> ways(amount - coins[i], coins, i, chosen + (coins[i],))
+
+print(list(ways(<span class="n">10</span>, [<span class="n">5</span>, <span class="n">2</span>, <span class="n">1</span>])))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Ways to pay an amount">[(5, 5), (5, 2, 2, 1), (5, 2, 1, 1, 1), (5, 1, 1, 1, 1, 1), (2, 2, 2, 2, 2), (2, 2, 2, 2, 1, 1), (2, 2, 2, 1, 1, 1, 1), (2, 2, 1, 1, 1, 1, 1, 1), (2, 1, 1, 1, 1, 1, 1, 1, 1), (1, 1, 1, 1, 1, 1, 1, 1, 1, 1)]</pre></figure>
+<p>Passing <code>start</code> prevents the same set in another order. If you only need the <em>number</em> of ways, or the fewest coins, don’t list them: many branches meet at the same amount left, and <a href="#dynamic-programming">dynamic programming</a> solves each only once.</p>
+<p>For very hard puzzles with many rules, such as rosters or dependency versions, use a ready-made <strong>SAT</strong> or constraint solver. They do backtracking with thirty years of tricks.</p>
+<div class="remember"><p>Make a choice, go deeper, undo it. The skill is in refusing bad branches as early as possible.</p></div>
+<quick-check><p>A search is correct but takes hours. What usually helps most?</p><ul><li>Writing it in a faster language</li><li right>Rejecting impossible partial solutions earlier</li><li>Using more memory</li></ul><div>A language gives a constant factor. Cutting a branch near the root removes everything below it.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://cp-algorithms.com/">CP-Algorithms: Search and backtracking</a></li><li><a href="https://developers.google.com/optimization/cp">OR-Tools: Constraint optimization</a></li></ul>

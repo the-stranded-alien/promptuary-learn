@@ -1,0 +1,51 @@
+<h1>Threads and locks</h1>
+<p class="lead">Threads are several lines of execution inside one process. They share memory. That makes them fast, and it makes them dangerous.</p>
+<h2>Shared memory, own stack</h2>
+<p>Threads of a process share the heap, global values and open files. Each has its own stack and registers. Starting one costs far less than starting a process, and sharing data is just using the same variable.</p>
+<h2>The race</h2>
+<figure class="example"><figcaption><b>Two withdrawals, one account</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two withdrawals, one account">balance = <span class="n">100</span>
+
+<span class="k">def</span> withdraw(amount):                     <span class="m"># written as steps, so we can choose the order</span>
+    <span class="k">global</span> balance
+    seen = balance;  <span class="k">yield</span>                <span class="m"># read</span>
+    <span class="k">if</span> seen &#62;= amount: balance = seen - amount   <span class="m"># write what we worked out</span>
+    <span class="k">yield</span>
+
+a, b = withdraw(<span class="n">80</span>), withdraw(<span class="n">80</span>)
+<span class="k">for</span> step <span class="k">in</span> (a, b, a, b): next(step)      <span class="m"># a reads, b reads, a writes, b writes</span>
+print(<span class="s">&#34;paid out 160, balance:&#34;</span>, balance)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two withdrawals, one account">paid out 160, balance: 20</pre></figure>
+<p>Both read 100, both think it is enough, both write 20. This is a <strong>race condition</strong>: the result depends on who is faster. Even <code>counter += 1</code> is three steps: read, add, write.</p>
+<p>Races are nasty. They appear once in a million runs, never on your laptop, and vanish when you add a print.</p>
+<step-diagram name="race" heading="How an update gets lost"></step-diagram>
+<h2>Locks</h2>
+<p>A <strong>mutex</strong> (lock) lets one thread at a time into a <strong>critical section</strong>.</p>
+<figure class="example"><figcaption><b>With a lock</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: With a lock"><span class="k">import</span> threading
+balance, paid, lock = <span class="n">1000</span>, <span class="n">0</span>, threading.Lock()
+
+<span class="k">def</span> withdraw(amount):
+    <span class="k">global</span> balance, paid
+    <span class="k">with</span> lock:                            <span class="m"># check and change belong together</span>
+        <span class="k">if</span> balance &#62;= amount:
+            balance -= amount; paid += amount
+
+threads = [threading.Thread(target=withdraw, args=(<span class="n">30</span>,)) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">100</span>)]
+<span class="k">for</span> t <span class="k">in</span> threads: t.start()
+<span class="k">for</span> t <span class="k">in</span> threads: t.join()
+print(balance, paid, balance + paid)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: With a lock">10 990 1000</pre></figure>
+<p>The lock must cover the <em>whole</em> decision: check <strong>and</strong> change. Protecting each step alone doesn’t help.</p>
+<h2>How a lock works</h2>
+<p>The processor has instructions that read and write in one step that can’t be divided, such as <strong>compare-and-swap</strong>: <em>if the value is still 0, set it to 1, and tell me whether it worked</em>. A <strong>spin lock</strong> tries again and again. It is good for very short waits. A normal mutex tries briefly, then asks the kernel to sleep until the lock is free.</p>
+<h2>How much to lock</h2>
+<p>One big lock is simple, and everybody waits for everybody. Many small locks allow more at once, and more mistakes. Begin with one. Split only when you have <em>measured</em> that threads wait for it.</p>
+<p>Rules that keep you sane:</p>
+<ul>
+<li>Hold a lock as briefly as possible. <strong>Never</strong> while waiting for the network or a disk.</li>
+<li>Write down which lock protects which data.</li>
+<li>Best of all: don’t share. Data that never changes, or that belongs to one thread, needs no lock.</li>
+</ul>
+<h2>A word on Python</h2>
+<p>In the usual build of Python, the <strong>global interpreter lock</strong> lets only one thread run Python code at a time. Threads help while waiting for the network, not for computing. Races between steps are still possible. Since version 3.13 there are builds without this lock.</p>
+<div class="remember"><p>Threads share memory, so any “read, decide, write” can be interrupted. One lock around the whole decision, held briefly.</p></div>
+<quick-check><p>A map is protected: every <code>get</code> and every <code>put</code> takes the lock. Is <code>if not m.get(k): m.put(k, v)</code> safe with many threads?</p><ul><li>Yes, both calls are locked</li><li right>No, another thread can put the key between the two calls</li><li>Only in Java</li></ul><div>The lock is free between the calls. The check and the change must be in one locked section, or use an operation such as putIfAbsent.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf">OSTEP: Concurrency and locks</a></li><li><a href="https://docs.python.org/3/library/threading.html">Python docs: threading</a></li><li><a href="https://docs.python.org/3/howto/free-threading-python.html">Python docs: Free-threaded CPython</a></li></ul>

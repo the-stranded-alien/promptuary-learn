@@ -1,0 +1,80 @@
+<h1>Who are you? Sessions and tokens</h1>
+<p class="lead"><strong>Authentication</strong> answers <em>who are you?</em> <strong>Authorisation</strong> answers <em>what may you do?</em> This lesson is about the first, and about how the server recognises you at the next click.</p>
+<h2>Sessions</h2>
+<step-diagram name="session-login" heading="Log in, then come back"></step-diagram>
+<p>After login, the server creates a long random number, stores <em>who belongs to it</em>, and sends it as a cookie. At each request, it looks it up.</p>
+<ul>
+<li>Easy to end: delete the entry, and the user is out.</li>
+<li>Needs a lookup for each request. With Redis, that is well under a millisecond.</li>
+<li>The cookie: <code>HttpOnly; Secure; SameSite=Lax</code>.</li>
+<li>After login, always give a <strong>new</strong> number, or an attacker can plant one beforehand (session fixation).</li>
+</ul>
+<h2>Tokens: JWT</h2>
+<p>A <strong>JSON Web Token</strong> carries the information itself, with a signature. The server needs no lookup.</p>
+<figure class="example"><figcaption><b>Make and check a token</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Make and check a token"><span class="k">import</span> base64, hashlib, hmac, json
+SECRET = <span class="s">b&#34;32 random bytes from a key store&#34;</span>
+b64 = <span class="k">lambda</span> b: base64.urlsafe_b64encode(b).rstrip(<span class="s">b&#34;=&#34;</span>).decode()
+un64 = <span class="k">lambda</span> s: base64.urlsafe_b64decode(s + <span class="s">&#34;=&#34;</span> * (-len(s) % <span class="n">4</span>))
+sign = <span class="k">lambda</span> text: b64(hmac.new(SECRET, text.encode(), hashlib.sha256).digest())
+
+<span class="k">def</span> make(claims):
+    body = b64(<span class="s">b&#39;{&#34;alg&#34;:&#34;HS256&#34;}&#39;</span>) + <span class="s">&#34;.&#34;</span> + b64(json.dumps(claims).encode())
+    <span class="k">return</span> body + <span class="s">&#34;.&#34;</span> + sign(body)
+
+<span class="k">def</span> check(token, now):
+    body, _, signature = token.rpartition(<span class="s">&#34;.&#34;</span>)
+    <span class="k">if</span> <span class="k">not</span> hmac.compare_digest(sign(body), signature): <span class="k">return</span> <span class="s">&#34;refused: changed&#34;</span>
+    claims = json.loads(un64(body.split(<span class="s">&#34;.&#34;</span>)[<span class="n">1</span>]))
+    <span class="k">return</span> claims <span class="k">if</span> claims[<span class="s">&#34;exp&#34;</span>] &#62; now <span class="k">else</span> <span class="s">&#34;refused: expired&#34;</span>
+
+token = make({<span class="s">&#34;sub&#34;</span>: <span class="s">&#34;user_7&#34;</span>, <span class="s">&#34;role&#34;</span>: <span class="s">&#34;customer&#34;</span>, <span class="s">&#34;exp&#34;</span>: <span class="n">1000</span>})
+print(check(token, now=<span class="n">900</span>)); print(check(token, now=<span class="n">2000</span>))
+head, claims, sig = token.split(<span class="s">&#34;.&#34;</span>)
+forged = head + <span class="s">&#34;.&#34;</span> + b64(json.dumps({<span class="s">&#34;sub&#34;</span>: <span class="s">&#34;user_7&#34;</span>, <span class="s">&#34;role&#34;</span>: <span class="s">&#34;admin&#34;</span>, <span class="s">&#34;exp&#34;</span>: <span class="n">1000</span>}).encode()) + <span class="s">&#34;.&#34;</span> + sig
+print(check(forged, now=<span class="n">900</span>))
+print(<span class="s">&#34;anyone can read it:&#34;</span>, un64(claims).decode())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Make and check a token">{'sub': 'user_7', 'role': 'customer', 'exp': 1000}
+refused: expired
+refused: changed
+anyone can read it: {&quot;sub&quot;: &quot;user_7&quot;, &quot;role&quot;: &quot;customer&quot;, &quot;exp&quot;: 1000}</pre></figure>
+<p>It is <strong>signed, not encrypted</strong>. Everybody can read it, nobody can change it.</p>
+<p>The weakness: it is valid until it expires. If you block a user, the token still works. So keep access tokens short (5 to 15 minutes), and use a longer <strong>refresh token</strong>, stored on the server, to get new ones. Then you have a lookup again, only less often.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Session</th>
+<th>JWT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lookup per request</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>End immediately</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Fits</td>
+<td>a website with its own server</td>
+<td>many services, other companies</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a normal web application, a session cookie is simpler <em>and</em> safer.</p>
+<h2>Traps with JWT</h2>
+<ul>
+<li>Fix the algorithm on the server. Libraries once accepted <code>&quot;alg&quot;: &quot;none&quot;</code>.</li>
+<li>Check <code>exp</code>, the issuer <code>iss</code> and the audience <code>aud</code>.</li>
+<li>Nothing secret inside.</li>
+</ul>
+<h2>More factors</h2>
+<p>Something you <strong>know</strong> (password), <strong>have</strong> (phone, key) or <strong>are</strong> (fingerprint). A second factor stops nearly all attacks with stolen passwords. Codes by SMS can be intercepted, and codes from an app can be phished. Both are still far better than nothing.</p>
+<p><strong>Passkeys</strong> (WebAuthn) replace the password. The device keeps a private key for each site and signs a random challenge. The server has only the public key. There is nothing to steal from the server, and nothing to type into a false site, because the key belongs to the real address. How to store passwords, if you must, is in <a href="#passwords">Passwords</a>.</p>
+<div class="remember"><p>A session is a random number with a lookup, a JWT carries signed facts until it expires. Prefer sessions for websites, and offer passkeys.</p></div>
+<quick-check><p>An employee is fired. With 24-hour JWTs and nothing else, what can happen?</p><ul><li>They are logged out at once</li><li right>Their token keeps working for up to a day</li><li>The token deletes itself</li></ul><div>Nobody asks the server whether it is still valid. That is the price for saving the lookup.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">OWASP: Session management cheat sheet</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8725">RFC 8725: JSON Web Token best current practices</a></li><li><a href="https://passkeys.dev/">passkeys.dev</a></li></ul>

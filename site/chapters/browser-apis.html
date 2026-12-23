@@ -1,0 +1,80 @@
+<h1>What browsers can do</h1>
+<p class="lead">Files, databases, background threads, notifications, work without a connection: a browser is an operating system in miniature. Much that needed an app ten years ago is a few lines now.</p>
+<h2>Storage</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Size</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cookies</td>
+<td>4 KB</td>
+<td>sessions; sent with every request</td>
+</tr>
+<tr>
+<td><code>localStorage</code></td>
+<td>about 5 MB</td>
+<td>small settings; blocks the page while it reads</td>
+</tr>
+<tr>
+<td><code>sessionStorage</code></td>
+<td>about 5 MB</td>
+<td>one tab</td>
+</tr>
+<tr>
+<td><strong>IndexedDB</strong></td>
+<td>much</td>
+<td>real data, large, asynchronous</td>
+</tr>
+<tr>
+<td>Cache API</td>
+<td>much</td>
+<td>answers for offline use</td>
+</tr>
+<tr>
+<td>OPFS</td>
+<td>much</td>
+<td>files, very fast; SQLite in the browser uses it</td>
+</tr>
+</tbody>
+</table></div>
+<p>Browsers may delete stored data when the disk is full. <code>navigator.storage.persist()</code> asks for protection. Never store a login token in <code>localStorage</code> lightly: every script on the page can read it.</p>
+<h2>Web workers: a second thread</h2>
+<figure class="example"><figcaption><b>JavaScript</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: JavaScript"><span class="k">const</span> worker = <span class="k">new</span> Worker(<span class="s">&#34;resize.js&#34;</span>, { <span class="k">type</span>: <span class="s">&#34;module&#34;</span> });
+worker.postMessage(bigBuffer, [bigBuffer]);      <span class="m">// hand it over instead of copying</span>
+worker.onmessage = (e) =&#62; show(e.data);</pre></figure>
+<p>A worker has no access to the page. It gets messages and sends some back. Use it for pictures, search, parsing and encryption.</p>
+<h2>Service workers: work without a network</h2>
+<p>A <strong>service worker</strong> sits between the page and the network and can answer requests by itself.</p>
+<step-diagram name="service-worker" heading="Three strategies for a request"></step-diagram>
+<ul>
+<li><strong>Cache first:</strong> files with a fingerprint.</li>
+<li><strong>Network first:</strong> pages that should be fresh, with the copy as a safety net.</li>
+<li><strong>Stale while revalidate:</strong> show the copy at once, and fetch a new one for next time.</li>
+</ul>
+<p>With a manifest and icons, a site becomes a <strong>progressive web app</strong> that can be installed. This course works that way. Be careful with updates: a wrong service worker can hold people on an old version. Always keep a way to replace it.</p>
+<h2>More that is worth knowing</h2>
+<ul>
+<li><strong>Web Share, Clipboard, Notifications, Geolocation:</strong> ask for permission only when people have just pressed something that explains why.</li>
+<li><strong>Web Crypto:</strong> hashing and encryption. Don’t write your own.</li>
+<li><strong>BroadcastChannel:</strong> tabs of the same site talk to each other.</li>
+<li><strong>View Transitions:</strong> smooth change between two pages.</li>
+<li><strong>WebAssembly, WebGPU:</strong> near-native speed, and the graphics card for 3D and AI models.</li>
+<li><strong>Intl:</strong> dates, numbers, plurals and sorting in every language, without a library.</li>
+</ul>
+<figure class="example"><figcaption><b>The browser knows the world</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The browser knows the world">console.log(<span class="k">new</span> Intl.NumberFormat(<span class="s">&#34;de-DE&#34;</span>, { style: <span class="s">&#34;currency&#34;</span>, currency: <span class="s">&#34;EUR&#34;</span> }).format(<span class="n">1234.5</span>));
+console.log(<span class="k">new</span> Intl.DateTimeFormat(<span class="s">&#34;en-GB&#34;</span>, { dateStyle: <span class="s">&#34;long&#34;</span> }).format(<span class="k">new</span> Date(<span class="s">&#34;2026-12-23&#34;</span>)));
+console.log(<span class="k">new</span> Intl.RelativeTimeFormat(<span class="s">&#34;en&#34;</span>, { numeric: <span class="s">&#34;auto&#34;</span> }).format(-<span class="n">1</span>, <span class="s">&#34;day&#34;</span>));
+console.log([<span class="s">&#34;ä&#34;</span>, <span class="s">&#34;z&#34;</span>, <span class="s">&#34;a&#34;</span>].sort(<span class="k">new</span> Intl.Collator(<span class="s">&#34;de&#34;</span>).compare).join(<span class="s">&#34; &#34;</span>));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The browser knows the world">1.234,50 €
+23 December 2026
+yesterday
+a ä z</pre></figure>
+<p>Ask for a <em>capability</em>, not for a browser: <code>if (&quot;share&quot; in navigator)</code>.</p>
+<div class="remember"><p>IndexedDB for data, workers for heavy work, service workers for offline. Check for the feature, and ask for permission at the right moment.</p></div>
+<quick-check><p>Filtering 200,000 rows freezes the page for a second. What do you do?</p><ul><li>Put it in an <code>async</code> function</li><li right>Move it to a web worker</li><li>Use <code>setTimeout</code></li></ul><div><code>async</code> doesn’t create a thread, and the calculation would still block the page. A worker runs beside it.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Web/API">MDN: Web APIs</a></li><li><a href="https://web.dev/learn/pwa">web.dev: Learn PWA</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers">MDN: Using service workers</a></li></ul>

@@ -1,0 +1,44 @@
+<h1>Reading query plans</h1>
+<p class="lead">You say what you want, and the database decides how. <code>EXPLAIN</code> shows its decision. It is the most useful tool for slow queries.</p>
+<h2>How it decides</h2>
+<p>For a join of five tables, there are hundreds of ways. The <strong>planner</strong> estimates the cost of each, from <strong>statistics</strong>: how many rows, how many different values, which are frequent. Then it takes the cheapest.</p>
+<step-diagram name="query-planner" heading="From text to rows"></step-diagram>
+<h2>Reading one</h2>
+<figure class="example"><figcaption><b>EXPLAIN (ANALYZE, BUFFERS) in PostgreSQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: EXPLAIN (ANALYZE, BUFFERS) in PostgreSQL">Limit  (cost=0.43..12.30 rows=10) (actual time=0.05..0.11 rows=10 loops=1)
+  -&#62;  Nested Loop  (cost=0.43..5120 rows=4310) (actual time=0.05..0.10 rows=10 loops=1)
+        -&#62;  Index Scan using orders_customer on orders o  (rows=4310) (actual rows=10 loops=1)
+              Index Cond: (customer_id = 7)
+        -&#62;  Index Scan using product_pkey on product p  (rows=1) (actual rows=1 loops=10)
+Buffers: shared hit=43</pre></figure>
+<ul>
+<li>Read <strong>from the inside out</strong>. The innermost steps come first.</li>
+<li><code>cost</code> and <code>rows</code> are estimates. <code>actual</code> is what happened (only with <code>ANALYZE</code>, which really runs the query).</li>
+<li><code>loops=10</code>: the step ran ten times. Multiply.</li>
+<li><code>Buffers</code>: pages read. <code>hit</code> from memory, <code>read</code> from disk.</li>
+</ul>
+<h2>What to look for</h2>
+<ol>
+<li><strong>The most time.</strong> Which step takes the most, multiplied by its loops?</li>
+<li><strong>Estimate far from reality.</strong> <code>rows=1</code> expected, <code>rows=50000</code> came. Then the planner chose for one row and did it 50,000 times. Run <code>ANALYZE</code>, or create statistics for columns that depend on each other.</li>
+<li><strong><code>Seq Scan</code> with “Rows Removed by Filter: 4999990”.</strong> An index is missing.</li>
+<li><strong><code>Sort Method: external merge Disk</code>.</strong> Not enough <code>work_mem</code>, or an index could give the order.</li>
+<li><strong>Nested loop with many loops.</strong> A hash join would often be better.</li>
+</ol>
+<p>A <code>Seq Scan</code> isn’t bad in itself. If you need half the table, reading in a row is the fastest way.</p>
+<h2>A method</h2>
+<figure class="example"><figcaption><b>SQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: SQL"><span class="k">SELECT</span> query, calls, round(total_exec_time) <span class="k">AS</span> ms, round(mean_exec_time, <span class="n">1</span>) <span class="k">AS</span> mean
+<span class="k">FROM</span> pg_stat_statements <span class="k">ORDER</span> <span class="k">BY</span> total_exec_time <span class="k">DESC</span> <span class="k">LIMIT</span> <span class="n">10</span>;</pre></figure>
+<p>Sort by <strong>total</strong> time. A query with 3 ms that runs a million times costs more than one with 2 seconds that runs once a day.</p>
+<p>Then: <code>EXPLAIN (ANALYZE, BUFFERS)</code> with <strong>real values</strong> on <strong>data of real size</strong>. Change one thing. Compare.</p>
+<h2>Rewriting</h2>
+<ul>
+<li>Read only the columns you need. <code>SELECT *</code> prevents covering indexes and moves needless data.</li>
+<li>Turn a subquery that runs per row into a join.</li>
+<li><code>OR</code> over different columns: try <code>UNION ALL</code>.</li>
+<li>Filter early, sort late, limit always.</li>
+<li>For a dashboard: a <strong>materialised view</strong> that is renewed every few minutes.</li>
+</ul>
+<div class="remember"><p>Read from the inside, compare estimates with reality, look for the largest total time. Test with real data.</p></div>
+<quick-check><p>The planner expects 1 row, and 80,000 come. The query is slow. What is the likely cause?</p><ul><li>The disk is broken</li><li right>Out-of-date or missing statistics led to an unsuitable plan</li><li>Too many indexes</li></ul><div>For one row, a nested loop is ideal. For 80,000 it is a disaster. <code>ANALYZE</code> renews the numbers.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.postgresql.org/docs/current/using-explain.html">PostgreSQL docs: Using EXPLAIN</a></li><li><a href="https://explain.dalibo.com/">explain.dalibo.com: See a plan as a picture</a></li><li><a href="https://www.postgresql.org/docs/current/pgstatstatements.html">PostgreSQL docs: pg_stat_statements</a></li></ul>

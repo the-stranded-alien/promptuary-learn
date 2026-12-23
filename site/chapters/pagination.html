@@ -1,0 +1,76 @@
+<h1>Lists: pages, filters and cursors</h1>
+<p class="lead"><code>GET /orders</code> works well with 50 orders. With five million, it kills the database, the network and the browser. Every list needs a limit from the first day.</p>
+<h2>Pages by number</h2>
+<p><code>?page=3&amp;size=20</code> becomes <code>LIMIT 20 OFFSET 40</code>. Simple, and you can jump to page 17. But:</p>
+<ul>
+<li><strong>Slow at the back.</strong> For <code>OFFSET 1000000</code>, the database reads a million rows and throws them away.</li>
+<li><strong>Wrong when data changes.</strong> If a new order appears at the top while you read, everything moves by one, and you see an entry twice.</li>
+</ul>
+<h2>Cursors</h2>
+<p>Remember <em>where you stopped</em>, not <em>how many you have seen</em>.</p>
+<figure class="example"><figcaption><b>Offset repeats a row, a cursor doesn’t</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Offset repeats a row, a cursor doesn't"><span class="k">CREATE</span> <span class="k">TABLE</span> orders (id <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>, created <span class="k">TEXT</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> orders <span class="k">VALUES</span> (<span class="n">1</span>,<span class="s">&#39;10:00&#39;</span>),(<span class="n">2</span>,<span class="s">&#39;10:01&#39;</span>),(<span class="n">3</span>,<span class="s">&#39;10:02&#39;</span>),(<span class="n">4</span>,<span class="s">&#39;10:02&#39;</span>),(<span class="n">5</span>,<span class="s">&#39;10:03&#39;</span>);
+<span class="k">SELECT</span> id <span class="k">AS</span> page_1 <span class="k">FROM</span> orders <span class="k">ORDER</span> <span class="k">BY</span> created <span class="k">DESC</span>, id <span class="k">DESC</span> <span class="k">LIMIT</span> <span class="n">2</span>;
+<span class="k">INSERT</span> <span class="k">INTO</span> orders <span class="k">VALUES</span> (<span class="n">6</span>,<span class="s">&#39;10:04&#39;</span>);
+<span class="k">SELECT</span> id <span class="k">AS</span> page_2_by_offset <span class="k">FROM</span> orders <span class="k">ORDER</span> <span class="k">BY</span> created <span class="k">DESC</span>, id <span class="k">DESC</span> <span class="k">LIMIT</span> <span class="n">2</span> <span class="k">OFFSET</span> <span class="n">2</span>;
+<span class="k">SELECT</span> id <span class="k">AS</span> page_2_by_cursor <span class="k">FROM</span> orders <span class="k">WHERE</span> (created, id) &#60; (<span class="s">&#39;10:02&#39;</span>, <span class="n">4</span>) <span class="k">ORDER</span> <span class="k">BY</span> created <span class="k">DESC</span>, id <span class="k">DESC</span> <span class="k">LIMIT</span> <span class="n">2</span>;</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Offset repeats a row, a cursor doesn't">page_1
+------
+5
+4
+
+page_2_by_offset
+----------------
+4
+3
+
+page_2_by_cursor
+----------------
+3
+2</pre></figure>
+<p>The offset showed order 4 again, the cursor didn’t. With an index on <code>(created, id)</code>, page 50,000 is as quick as page 1.</p>
+<p>Two details matter:</p>
+<ul>
+<li><strong>The order must be unique.</strong> Orders 3 and 4 have the same time. Without <code>id</code> as a second key, one would be lost at the border.</li>
+<li><strong>The cursor is opaque.</strong> Send it encoded, for instance <code>next_cursor: &quot;eyJjIjoiMTA6MDIi…&quot;</code>. Clients shouldn’t read or build it, so you can change how it works.</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Offset</th>
+<th>Cursor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jump to a page</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Speed at the back</td>
+<td>bad</td>
+<td>constant</td>
+</tr>
+<tr>
+<td>Changing data</td>
+<td>repeats and gaps</td>
+<td>steady</td>
+</tr>
+<tr>
+<td>For</td>
+<td>small admin tables</td>
+<td>feeds, APIs, exports</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Filters and sorting</h2>
+<p><code>?status=open&amp;created_after=2026-01-01&amp;sort=-created</code>. Allow only the fields you have an index for. An open “sort by anything” is an invitation to slow queries. And never put a field name from the outside straight into SQL.</p>
+<h2>The total number</h2>
+<p>“1 to 20 of 4,812,331” needs a <code>COUNT(*)</code> over everything, each time. Do people need it? Often “more than 1,000” or simply a button “Next” is enough. Ask for one more row than you show: if you get it, there is a next page.</p>
+<h2>Limits</h2>
+<p>Set a default and a maximum: <code>limit=1000000</code> becomes 100. For really large exports, offer a <a href="#background-jobs">job</a> that creates a file.</p>
+<div class="remember"><p>Give every list a limit. Cursors with a unique order are quick and steady, offsets are for small tables.</p></div>
+<quick-check><p>Why does the cursor contain the id in addition to the time?</p><ul><li>To make it longer</li><li right>Several rows may have the same time, and the id decides between them</li><li>The id is faster to read</li></ul><div>Without a second key, the border would lie in the middle of equal rows, and some would be skipped or repeated.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://use-the-index-luke.com/no-offset">Use the index, Luke: We need tool support for keyset pagination</a></li><li><a href="https://slack.engineering/evolving-api-pagination-at-slack/">Slack: Evolving API pagination</a></li></ul>

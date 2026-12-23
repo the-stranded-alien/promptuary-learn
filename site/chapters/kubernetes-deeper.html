@@ -1,0 +1,72 @@
+<h1>Kubernetes, one level deeper</h1>
+<p class="lead">What happens between <code>kubectl apply</code> and a running container? If you know the way, you’ll find any fault along it.</p>
+<h2>The way of a deployment</h2>
+<step-diagram name="k8s-control" heading="Who does what"></step-diagram>
+<ol>
+<li><strong>API server:</strong> checks who you are and whether you may, validates, and stores in <strong>etcd</strong>. The only one that speaks to etcd.</li>
+<li><strong>Controller manager:</strong> the deployment controller sees a new deployment and creates a ReplicaSet, which creates pods. So far only entries.</li>
+<li><strong>Scheduler:</strong> finds a node for each pod: first filter (room? right labels?), then rate.</li>
+<li><strong>Kubelet</strong> on the node sees “this pod is mine”, fetches the image and starts it through containerd.</li>
+<li><strong>kube-proxy</strong> or eBPF programs (Cilium) set up the way from the service to the pods.</li>
+</ol>
+<p>Nobody gives orders to anybody. All <em>watch</em> the API server and do their part. That’s why it carries on after a failure of any part.</p>
+<p><strong>etcd</strong> uses <a href="#raft">Raft</a> and needs a majority: three or five. If it’s gone, everything running goes on, but nothing can be changed.</p>
+<h2>Networks</h2>
+<p>Every pod has its own address, and any pod can reach any other. That’s convenient and open. <strong>Network policies</strong> restrict it: begin with “deny everything”, then allow single paths.</p>
+<p>DNS: <code>shop.team-a.svc.cluster.local</code>, or simply <code>shop</code> in the same namespace.</p>
+<h2>Growing</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Scales</th>
+<th>By</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>HPA</strong></td>
+<td>number of pods</td>
+<td>processor, memory, own numbers</td>
+</tr>
+<tr>
+<td><strong>VPA</strong></td>
+<td>size of a pod</td>
+<td>actual use</td>
+</tr>
+<tr>
+<td><strong>KEDA</strong></td>
+<td>even to zero</td>
+<td>length of a queue</td>
+</tr>
+<tr>
+<td><strong>Cluster autoscaler, Karpenter</strong></td>
+<td>nodes</td>
+<td>pods without room</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Rolling out without a gap</h2>
+<p>During an update, new pods start and old ones end. For no request to be lost:</p>
+<ol>
+<li><strong>Readiness</strong> must be true only when the program can really work.</li>
+<li>When a pod ends, two things happen <em>at the same time</em>: it receives SIGTERM, and it’s removed from the service. For a moment, requests still arrive. A short <code>preStop</code> pause of some seconds bridges this.</li>
+<li><strong>PodDisruptionBudget:</strong> “at least two must always run”, even while nodes are being updated.</li>
+<li><strong>Topology spread:</strong> not all on the same node or zone.</li>
+</ol>
+<h2>Extending it</h2>
+<p><strong>Custom resources</strong> add your own kinds, such as <code>kind: PostgresCluster</code>. An <strong>operator</strong> is a controller for them that knows how to do a failover and a backup. CloudNativePG, cert-manager and Argo CD work this way.</p>
+<p>Writing one yourself is worth it if you run <em>many</em> of the same thing.</p>
+<h2>Safety</h2>
+<ul>
+<li>Containers without root, a read-only file system, all capabilities dropped (Pod Security: <em>restricted</em>).</li>
+<li>RBAC: nobody has <code>cluster-admin</code> for everyday work.</li>
+<li><code>Secret</code> is only Base64. Turn on encryption in etcd, or take secrets from outside with the External Secrets Operator.</li>
+<li>Allow only signed images (Kyverno, Gatekeeper).</li>
+</ul>
+<h2>Packages</h2>
+<p><strong>Helm</strong> fills templates with values, <strong>Kustomize</strong> puts changes on top of a base. Helm for software that others install, Kustomize for your own environments. And always through <a href="#gitops-and-platforms">GitOps</a>, not by hand.</p>
+<div class="remember"><p>Everybody watches the API server, and etcd stores the truth. For updates without a gap: readiness, a pause before the end, disruption budgets.</p></div>
+<quick-check><p>etcd has lost its majority. What happens to your running website?</p><ul><li>It stops at once</li><li right>It goes on running, but nothing can be changed or replaced</li><li>It starts elsewhere</li></ul><div>Nodes and pods work without the control plane. But if a pod dies now, nobody will start another.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://kubernetes.io/docs/concepts/architecture/">Kubernetes documentation: Cluster architecture</a></li><li><a href="https://kubernetes.io/docs/concepts/extend-kubernetes/operator/">Kubernetes documentation: Operator pattern</a></li><li><a href="https://learnkube.com/graceful-shutdown">Learnk8s: Graceful shutdown</a></li></ul>

@@ -1,0 +1,57 @@
+<h1>From one server to millions of users</h1>
+<p class="lead">How does a system grow? Not by copying a large one, but step by step. At each step, <em>one</em> thing is the bottleneck, and you solve exactly that.</p>
+<h2>The stairs</h2>
+<step-diagram name="scaling-steps" heading="What comes next"></step-diagram>
+<p><strong>1. One server</strong> with application and database. Up to thousands of users. Plus backups and monitoring.</p>
+<p><strong>2. Separate the database.</strong> Each can grow by itself.</p>
+<p><strong>3. Larger machines</strong> (<strong>vertical</strong>). The most underrated step: no change in the code.</p>
+<p><strong>4. Several application servers</strong> behind a <a href="#load-balancing">load balancer</a> (<strong>horizontal</strong>). Requires that they are stateless.</p>
+<p><strong>5. CDN and cache.</strong> Most requests no longer reach your servers.</p>
+<p><strong>6. Slow things into a queue.</strong> Mails, pictures, reports.</p>
+<p><strong>7. Read replicas.</strong> If reading is the bottleneck.</p>
+<p><strong>8. Divide by domain.</strong> The largest table into its own database.</p>
+<p><strong>9. Shard.</strong> If <em>writing</em> or the amount of data is the bottleneck.</p>
+<p><strong>10. Several regions.</strong> If distance or the failure of a region matters.</p>
+<p>Between two steps, there are often years. Many successful products never get past step 7.</p>
+<h2>Find the bottleneck, don’t guess</h2>
+<p>At each moment, one resource is full: processor, memory, disk, network, connections or <em>locks</em>. Making something else faster changes nothing.</p>
+<p><strong>Amdahl’s law</strong> applies to systems too: if 10% can’t be divided, you’ll never be more than ten times as fast. And it can get worse: the more parts coordinate, the more time goes into coordination.</p>
+<figure class="example"><figcaption><b>More servers, less throughput</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: More servers, less throughput"><span class="k">def</span> throughput(n, wait=<span class="n">0.03</span>, talk=<span class="n">0.0005</span>): <span class="k">return</span> n / (<span class="n">1</span> + wait * (n - <span class="n">1</span>) + talk * n * (n - <span class="n">1</span>))
+<span class="k">for</span> n <span class="k">in</span> (<span class="n">1</span>, <span class="n">8</span>, <span class="n">32</span>, <span class="n">44</span>, <span class="n">64</span>, <span class="n">128</span>): print(<span class="s">f&#34;{n:&#62;4} servers: {throughput(n):5.1f}× {&#39;█&#39; * round(throughput(n) * 2)}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: More servers, less throughput">   1 servers:   1.0× ██
+   8 servers:   6.5× █████████████
+  32 servers:  13.2× ██████████████████████████
+  44 servers:  13.6× ███████████████████████████
+  64 servers:  13.0× ██████████████████████████
+ 128 servers:   9.9× ████████████████████</pre></figure>
+<p>This is the <strong>universal scalability law</strong>: <code>wait</code> is what goes one after another, <code>talk</code> is what everybody has to agree on with everybody. Beyond a certain point, more machines make it <em>slower</em>. So reduce the talking: divide the data, and let parts work independently.</p>
+<live-chart name="amdahl" heading="More machines, limited gain"></live-chart>
+<h2>Read or write?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Much reading</th>
+<th>Much writing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CDN, cache</td>
+<td>queue in front, write in batches</td>
+</tr>
+<tr>
+<td>replicas</td>
+<td>shard</td>
+</tr>
+<tr>
+<td>prepared results</td>
+<td>LSM database, append only</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nearly every system reads much more than it writes. Hence caches are everywhere.</p>
+<h2>Work out in advance, or when asked?</h2>
+<p>The basic question behind many designs: calculate when <em>writing</em> (reading becomes quick) or when <em>reading</em> (writing becomes quick)? The <a href="#design-news-feed">news feed</a> shows it most clearly.</p>
+<div class="remember"><p>One step at a time, always at the measured bottleneck. First larger, then more. The less machines have to talk to each other, the better it scales.</p></div>
+<quick-check><p>Your application servers are at 20% load, the database at 95%. What helps?</p><ul><li>More application servers</li><li right>Something at the database: indexes, a cache, a larger machine, replicas</li><li>A faster language</li></ul><div>More application servers would send it even more. Always work on the fullest part.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.youtube.com/watch?v=kKjm4ehYiMs">AWS: Scaling up to your first 10 million users</a></li><li><a href="http://www.perfdynamics.com/Manifesto/USLscalability.html">Neil Gunther: Universal scalability law</a></li><li><a href="https://nickcraver.com/blog/2016/02/17/stack-overflow-the-architecture-2016-edition/">Stack Overflow: The architecture, 2016 edition</a></li></ul>

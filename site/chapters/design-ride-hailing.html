@@ -1,0 +1,57 @@
+<h1>Design a ride-hailing service</h1>
+<p class="lead">Press a button, and three minutes later a car stands in front of you. Behind it: a million moving points, a match in seconds, and no driver may get two rides at once.</p>
+<h2>Requirements</h2>
+<ul>
+<li>Estimate the price, order a ride, find a driver, follow it on the map, pay.</li>
+<li>1 million drivers online, position every 4 seconds: 250,000 per second.</li>
+<li>Never two rides for one driver.</li>
+<li>Found within a minute, or a clear no.</li>
+</ul>
+<h2>Design</h2>
+<step-diagram name="ride-hailing" heading="Positions, matching, ride"></step-diagram>
+<ul>
+<li><strong>Position service:</strong> only in memory (Redis with geo index, or its own by <a href="#geo-systems">H3 cell</a>), with an expiry time. The course goes to a stream for later.</li>
+<li><strong>Ride service:</strong> PostgreSQL, a state machine: <code>requested → matched → arriving → riding → done</code>.</li>
+<li><strong>Matching:</strong> looks for candidates, offers the ride.</li>
+<li><strong>Connection servers</strong> with WebSockets to all phones, as in <a href="#design-chat">the chat</a>.</li>
+</ul>
+<p>Everything can be divided by <strong>city</strong>. Nobody in Paris needs a driver in Tokyo. If one city fails, the others go on.</p>
+<h2>Matching</h2>
+<ol>
+<li>The closest 20 free drivers by straight line, from the cell and its neighbours.</li>
+<li>For these, the real driving time.</li>
+<li>Offer to the best, <strong>reserved for 10 seconds</strong>.</li>
+<li>Refused or silent? The next.</li>
+</ol>
+<figure class="example"><figcaption><b>Never two rides for one driver</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Never two rides for one driver"><span class="k">class</span> Drivers:
+    <span class="k">def</span> __init__(self, eta): self.eta, self.held = eta, {}
+    <span class="k">def</span> reserve(self, d, ride, now, seconds=<span class="n">10</span>):                 <span class="m"># one atomic step: SET driver:d ride NX EX 10</span>
+        <span class="k">if</span> d <span class="k">in</span> self.held <span class="k">and</span> self.held[d][<span class="n">1</span>] &#62; now: <span class="k">return</span> <span class="k">False</span>
+        self.held[d] = (ride, now + seconds); <span class="k">return</span> <span class="k">True</span>
+<span class="k">def</span> <span class="k">match</span>(drivers, ride, now, accepts):
+    <span class="k">for</span> d <span class="k">in</span> sorted(drivers.eta, key=drivers.eta.get):
+        <span class="k">if</span> <span class="k">not</span> drivers.reserve(d, ride, now): print(<span class="s">f&#34;  {ride}: {d} is being asked by someone else&#34;</span>); <span class="k">continue</span>
+        <span class="k">if</span> accepts(d): <span class="k">return</span> d
+        print(<span class="s">f&#34;  {ride}: {d} says no&#34;</span>); now += <span class="n">3</span>
+drivers = Drivers({<span class="s">&#34;ana&#34;</span>: <span class="n">2</span>, <span class="s">&#34;ben&#34;</span>: <span class="n">3</span>, <span class="s">&#34;cem&#34;</span>: <span class="n">5</span>})
+print(<span class="s">&#34;ride 1 →&#34;</span>, <span class="k">match</span>(drivers, <span class="s">&#34;ride 1&#34;</span>, <span class="n">0</span>, <span class="k">lambda</span> d: d != <span class="s">&#34;ana&#34;</span>))
+print(<span class="s">&#34;ride 2 →&#34;</span>, <span class="k">match</span>(drivers, <span class="s">&#34;ride 2&#34;</span>, <span class="n">1</span>, <span class="k">lambda</span> d: <span class="k">True</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Never two rides for one driver">  ride 1: ana says no
+ride 1 → ben
+  ride 2: ana is being asked by someone else
+  ride 2: ben is being asked by someone else
+ride 2 → cem</pre></figure>
+<p>And at last, the database decides: <code>UPDATE drivers SET ride = $1 WHERE id = $2 AND ride IS NULL</code>. The reservation is only for politeness. The rule holds here.</p>
+<p><strong>Better than one after the other:</strong> collect requests for two seconds, and assign all at once so that the <em>sum</em> of waiting times gets small. The nearest driver for me may be the only one for you.</p>
+<h2>The price</h2>
+<p>Supply and demand per cell and minute, from a stream. More demand: higher price, so that more drivers come. The price quoted is stored and holds for some minutes, though the situation changes.</p>
+<h2>When something fails</h2>
+<ul>
+<li>The driver’s phone loses the connection: 30 seconds of patience, then assign anew.</li>
+<li>The positions are gone (Redis restarts): after four seconds, all have reported again. <em>That’s why</em> they needn’t be stored safely.</li>
+<li>A ride may never get lost. It’s in PostgreSQL, and a process (workflow) watches over it.</li>
+</ul>
+<p>Notice the two worlds: <strong>volatile, large, inaccurate</strong> (positions) and <strong>durable, small, exact</strong> (rides, money). Separate them.</p>
+<div class="remember"><p>Positions in memory with an expiry time, rides in a safe database. Reserve for a short time, and let a condition in the database decide.</p></div>
+<quick-check><p>Why don’t you write all positions into PostgreSQL?</p><ul><li>It can’t store places</li><li right>250,000 writes per second for values that are worthless after four seconds</li><li>It’s too accurate</li></ul><div>Only the last position matters for matching. The history can go into a stream and from there to cheap storage.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.uber.com/blog/h3/">Uber: H3</a></li><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/uber">Hello Interview: Design Uber</a></li></ul>

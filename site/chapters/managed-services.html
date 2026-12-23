@@ -1,0 +1,63 @@
+<h1>Databases, queues and other building blocks</h1>
+<p class="lead">The greatest advantage of the cloud isn’t renting machines but not having to run a database at three in the morning.</p>
+<h2>Managed databases</h2>
+<p>You get backups, updates, failover and monitoring. You still have to do: schema, indexes, queries, connection limits, and the test that a restore works.</p>
+<ul>
+<li><strong>RDS, Cloud SQL:</strong> ordinary PostgreSQL or MySQL, run by somebody else. The sensible default.</li>
+<li><strong>Aurora, AlloyDB, Neon:</strong> separate compute from storage. Replicas share the same storage, so they’re created quickly and lag very little.</li>
+<li><strong>DynamoDB, Firestore, Cosmos DB:</strong> no servers visible at all, and the bill goes by access. Excellent if you know your <a href="#nosql-families">access patterns</a> in advance.</li>
+</ul>
+<step-diagram name="storage-compute" heading="Compute here, storage there"></step-diagram>
+<h2>Queues and events</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Pattern</th>
+<th>After reading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SQS, Pub/Sub</strong> queue</td>
+<td>one message, one worker</td>
+<td>gone</td>
+</tr>
+<tr>
+<td><strong>SNS, EventBridge</strong> topic</td>
+<td>one message to all who are interested</td>
+<td>gone</td>
+</tr>
+<tr>
+<td><strong>Kinesis, managed Kafka</strong> stream</td>
+<td>many readers, in order</td>
+<td>stays for days</td>
+</tr>
+</tbody>
+</table></div>
+<p>The typical combination: one <strong>topic</strong>, and behind it a separate <strong>queue</strong> per receiver. If one receiver is down, its queue simply fills up, and the others notice nothing.</p>
+<h2>Other blocks</h2>
+<ul>
+<li><strong>API gateway:</strong> login, limits and routing in front of your services.</li>
+<li><strong>Secrets and keys:</strong> Secrets Manager, KMS.</li>
+<li><strong>Workflows:</strong> Step Functions, for processes with waiting and repeats.</li>
+<li><strong>Mail, search, maps, identity:</strong> there’s something for everything.</li>
+</ul>
+<h2>Buy or build yourself?</h2>
+<figure class="example"><figcaption><b>A rough calculation</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A rough calculation">hours_per_month, rate = <span class="n">12</span>, <span class="n">80</span>                      <span class="m"># care for your own database: updates, backups, alarms</span>
+own = <span class="n">150</span> + hours_per_month * rate                  <span class="m"># machine + working time</span>
+managed = <span class="n">400</span>
+print(<span class="s">f&#34;your own: about €{own} a month, managed: about €{managed}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A rough calculation">your own: about €1110 a month, managed: about €400</pre></figure>
+<p>The machine is cheaper, the time isn’t. This turns around when you have <em>many</em> and a team for them.</p>
+<h2>Lock-in</h2>
+<p>Fear of dependence often leads to building everything yourself. Look at it soberly: <em>what would it cost to leave?</em></p>
+<ul>
+<li>PostgreSQL as a service: a day or a few. Low.</li>
+<li>S3: many others speak the same API. Low.</li>
+<li>DynamoDB, Step Functions, a hundred Lambda functions: rewriting. High.</li>
+</ul>
+<p>High can be right if the gain is large. Decide on purpose. “Multi-cloud for safety” usually doubles the effort and leaves you with only what both can do.</p>
+<div class="remember"><p>Leave the running of databases and queues to others as long as you’re small. Calculate with working time, and know the price of leaving.</p></div>
+<quick-check><p>One event should inform mail, stock and statistics, and a failure in one mustn’t affect the others. What do you build?</p><ul><li>One queue for all three</li><li right>One topic, with a queue of its own for each receiver</li><li>Three direct calls</li></ul><div>In a shared queue, each message would reach only one. Direct calls hang when one of them hangs.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.amazon.science/publications/amazon-aurora-design-considerations-for-high-throughput-cloud-native-relational-databases">Amazon Aurora: Design considerations for high throughput cloud-native relational databases</a></li><li><a href="https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html">AWS: Fanout to Amazon SQS queues</a></li><li><a href="https://martinfowler.com/articles/oss-lockin.html">Gregor Hohpe: Don't get locked up into avoiding lock-in</a></li></ul>

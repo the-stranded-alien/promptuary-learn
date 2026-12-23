@@ -1,0 +1,60 @@
+<h1>Semaphores, conditions and deadlock</h1>
+<p class="lead">Locks keep threads apart. Often they must also wait for each other: until there is work, until there is room, until everybody is ready.</p>
+<h2>Condition variables: wait until</h2>
+<p>A consumer should sleep until something is in the queue, not ask a million times.</p>
+<figure class="example"><figcaption><b>A queue with a limit</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A queue with a limit"><span class="k">import</span> threading
+<span class="k">from</span> collections <span class="k">import</span> deque
+
+<span class="k">class</span> BoundedQueue:
+    <span class="k">def</span> __init__(self, limit):
+        self.items, self.limit, self.changed = deque(), limit, threading.Condition()
+
+    <span class="k">def</span> put(self, x):
+        <span class="k">with</span> self.changed:
+            <span class="k">while</span> len(self.items) == self.limit: self.changed.wait()   <span class="m"># lets go of the lock while asleep</span>
+            self.items.append(x); self.changed.notify_all()
+
+    <span class="k">def</span> get(self):
+        <span class="k">with</span> self.changed:
+            <span class="k">while</span> <span class="k">not</span> self.items: self.changed.wait()
+            x = self.items.popleft(); self.changed.notify_all()
+            <span class="k">return</span> x
+
+q, got = BoundedQueue(<span class="n">3</span>), []
+<span class="k">def</span> produce():
+    <span class="k">for</span> i <span class="k">in</span> range(<span class="n">10</span>): q.put(i)
+    q.put(<span class="k">None</span>)                          <span class="m"># &#34;no more&#34;</span>
+<span class="k">def</span> consume():
+    <span class="k">while</span> (x := q.get()) <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>: got.append(x)
+
+p, c = threading.Thread(target=produce), threading.Thread(target=consume)
+c.start(); p.start(); p.join(); c.join()
+print(got)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A queue with a limit">[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]</pre></figure>
+<p>Always <code>while</code>, never <code>if</code>: when a thread wakes up, another may have taken the item already. This <strong>producer–consumer</strong> pattern is in every server. Languages have it ready: <code>queue.Queue</code>, <code>BlockingQueue</code>, Go channels.</p>
+<h2>Semaphores: at most n</h2>
+<p>A <strong>semaphore</strong> is a counter. <code>acquire</code> takes one and waits at zero, <code>release</code> gives one back. “At most 10 connections to the database at once” is a semaphore with 10.</p>
+<p>A <strong>read-write lock</strong> lets many readers in together, or a single writer. It pays only if reading is frequent and takes a while.</p>
+<h2>Deadlock</h2>
+<p>Thread 1 holds A and wants B. Thread 2 holds B and wants A. Both wait forever.</p>
+<step-diagram name="deadlock" heading="Two threads, two locks"></step-diagram>
+<p>It needs four things at once: exclusive use, holding while waiting, no taking away, and a circle. Break one and it can’t happen. The practical way is to break the circle: <strong>always take locks in the same order</strong>.</p>
+<figure class="example"><figcaption><b>Same order, no deadlock</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Same order, no deadlock"><span class="k">import</span> threading
+<span class="k">class</span> Account:
+    <span class="k">def</span> __init__(self, id, money): self.id, self.money, self.lock = id, money, threading.Lock()
+
+<span class="k">def</span> transfer(a, b, amount):
+    first, second = sorted((a, b), key=<span class="k">lambda</span> x: x.id)    <span class="m"># the order doesn&#39;t depend on the direction</span>
+    <span class="k">with</span> first.lock, second.lock:
+        a.money -= amount; b.money += amount
+
+x, y = Account(<span class="n">1</span>, <span class="n">1000</span>), Account(<span class="n">2</span>, <span class="n">1000</span>)
+ts = [threading.Thread(target=transfer, args=((x, y, <span class="n">1</span>) <span class="k">if</span> i % <span class="n">2</span> <span class="k">else</span> (y, x, <span class="n">2</span>))) <span class="k">for</span> i <span class="k">in</span> range(<span class="n">200</span>)]
+<span class="k">for</span> t <span class="k">in</span> ts: t.start()
+<span class="k">for</span> t <span class="k">in</span> ts: t.join()
+print(x.money, y.money, x.money + y.money)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Same order, no deadlock">1100 900 2000</pre></figure>
+<p>Other ways: wait only for a limited time, or detect the circle and stop one of them. Databases do the latter. Your transaction gets the error “deadlock detected”, and you should simply try again.</p>
+<p><strong>Livelock</strong> is the polite sister: both step aside, again and again, and nobody gets through. Random waiting times solve it. <strong>Starvation</strong> means that one never gets its turn.</p>
+<div class="remember"><p>Wait in a <code>while</code> loop on a condition, limit with a semaphore, and take several locks always in the same order.</p></div>
+<quick-check><p>Why must you check the condition again after waking up?</p><ul><li>To save energy</li><li right>Another thread may have changed it before you got the lock back</li><li>The wait function returns the wrong value</li></ul><div>Waking up means “something changed”, not “it is your turn”. The world may be different when you hold the lock again.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf">OSTEP: Common concurrency problems</a></li><li><a href="https://greenteapress.com/wp/semaphores/">The Little Book of Semaphores (free)</a></li></ul>

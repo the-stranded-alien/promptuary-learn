@@ -1,0 +1,75 @@
+<h1>Waiting for thousands of connections</h1>
+<p class="lead">A chat server has 100,000 open connections, and nearly all are silent. How do you wait for all of them at once? The answer shaped nginx, Node.js, Redis and every modern web framework.</p>
+<h2>One thread each</h2>
+<p>The simplest way: a thread for every connection, which calls <code>read</code> and sleeps. The code is easy to follow. But each thread has a stack and must be scheduled. Some thousands work, a hundred thousand are a burden.</p>
+<h2>Ask the kernel once</h2>
+<p>Tell the kernel: <em>here are my connections, wake me when any of them has something</em>. That is <code>epoll</code> on Linux and <code>kqueue</code> on a Mac. One thread serves them all in an <strong>event loop</strong>.</p>
+<figure class="example"><figcaption><b>An event loop with three connections</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: An event loop with three connections"><span class="k">import</span> selectors, socket
+
+sel, pairs = selectors.DefaultSelector(), [socket.socketpair() <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">3</span>)]
+<span class="k">for</span> i, (server, client) <span class="k">in</span> enumerate(pairs):
+    server.setblocking(<span class="k">False</span>)
+    sel.register(server, selectors.EVENT_READ, data=<span class="s">f&#34;connection {i}&#34;</span>)
+
+pairs[<span class="n">2</span>][<span class="n">1</span>].sendall(<span class="s">b&#34;hi&#34;</span>); pairs[<span class="n">0</span>][<span class="n">1</span>].sendall(<span class="s">b&#34;hello&#34;</span>)      <span class="m"># only two of them speak</span>
+
+<span class="k">for</span> key, _ <span class="k">in</span> sorted(sel.select(timeout=<span class="n">1</span>), key=<span class="k">lambda</span> e: e[<span class="n">0</span>].data):
+    print(key.data, <span class="s">&#34;says&#34;</span>, key.fileobj.recv(<span class="n">100</span>))
+print(<span class="s">&#34;and connection 1 cost us nothing&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: An event loop with three connections">connection 0 says b'hello'
+connection 2 says b'hi'
+and connection 1 cost us nothing</pre></figure>
+<step-diagram name="event-loop" heading="One thread, many connections"></step-diagram>
+<p>The one rule: <strong>never block the loop</strong>. A slow calculation or a blocking call stops <em>all</em> connections. Give such work to a pool of threads.</p>
+<h2>async and await</h2>
+<p>Handling events by hand scatters one story over many small functions. <code>async</code>/<code>await</code> lets you write it as one. At each <code>await</code>, the function steps aside and the loop does something else.</p>
+<figure class="example"><figcaption><b>Three waits at the same time</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Three waits at the same time"><span class="k">import</span> asyncio, time
+
+<span class="k">async</span> <span class="k">def</span> fetch(name, seconds):
+    <span class="k">await</span> asyncio.sleep(seconds)        <span class="m"># stands for a call over the network</span>
+    <span class="k">return</span> name
+
+<span class="k">async</span> <span class="k">def</span> main():
+    began = time.perf_counter()
+    print(<span class="k">await</span> asyncio.gather(fetch(<span class="s">&#34;user&#34;</span>, <span class="n">0.2</span>), fetch(<span class="s">&#34;orders&#34;</span>, <span class="n">0.3</span>), fetch(<span class="s">&#34;ads&#34;</span>, <span class="n">0.1</span>)))
+    print(<span class="s">f&#34;about {time.perf_counter() - began:.1f} s, not 0.6&#34;</span>)
+
+asyncio.run(main())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Three waits at the same time">['user', 'orders', 'ads']
+about 0.3 s, not 0.6</pre></figure>
+<h2>Threads without the weight</h2>
+<p><strong>Go</strong> gives every connection a <em>goroutine</em> with a tiny stack. The runtime puts many of them on few real threads and uses <code>epoll</code> below. You write simple, blocking-looking code. Java has offered the same since version 21, as <strong>virtual threads</strong>.</p>
+<h2>The next step: io_uring</h2>
+<p>With <code>epoll</code>, the kernel says “you can read now”, and you still have to call. With Linux’s <code>io_uring</code>, you put requests in a ring shared with the kernel and pick up finished results from another. Many operations need no system call at all, and it works for files too. Because of a history of security holes, some environments switch it off.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Code</th>
+<th>Connections</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thread for each</td>
+<td>simple</td>
+<td>thousands</td>
+<td>few connections, heavy work</td>
+</tr>
+<tr>
+<td>Event loop</td>
+<td>callbacks or async</td>
+<td>hundreds of thousands</td>
+<td>much waiting</td>
+</tr>
+<tr>
+<td>Goroutines, virtual threads</td>
+<td>simple</td>
+<td>hundreds of thousands</td>
+<td>most servers</td>
+</tr>
+</tbody>
+</table></div>
+<div class="remember"><p>Waiting is cheap if one thread waits for everybody. Never block an event loop.</p></div>
+<quick-check><p>A Node.js server answers in 5 ms. Then someone adds a report that computes for 2 seconds. What happens?</p><ul><li>Only the report is slow</li><li right>All requests wait up to 2 seconds while the report is computed</li><li>Node starts more threads by itself</li></ul><div>There is one loop. While it computes, nobody else is served. Move the work to a worker thread or a job queue.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="http://www.kegel.com/c10k.html">Dan Kegel: The C10K problem</a></li><li><a href="https://docs.python.org/3/library/asyncio.html">Python docs: asyncio</a></li><li><a href="https://openjdk.org/jeps/444">OpenJDK: JEP 444, Virtual threads</a></li></ul>

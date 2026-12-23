@@ -1,0 +1,64 @@
+<h1>Hash tables</h1>
+<p class="lead">A hash table finds any key among millions in about one step. Dictionaries, sets, database joins, caches and compilers are built on it. If you learn one data structure well, learn this one.</p>
+<h2>The idea</h2>
+<p>An array is instant if you know the position. So: <em>calculate the position from the key</em>.</p>
+<ol>
+<li>A <strong>hash function</strong> turns the key into a large number.</li>
+<li><code>number % size</code> gives a position in an array.</li>
+<li>Look there.</li>
+</ol>
+<step-diagram name="hash-table" heading="Finding a key by calculating"></step-diagram>
+<figure class="example"><figcaption><b>Build one</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Build one"><span class="k">class</span> HashTable:
+    <span class="k">def</span> __init__(self, size=<span class="n">4</span>): self.rows, self.count = [[] <span class="k">for</span> _ <span class="k">in</span> range(size)], <span class="n">0</span>
+
+    <span class="k">def</span> _row(self, key): <span class="k">return</span> self.rows[hash(key) % len(self.rows)]
+
+    <span class="k">def</span> set(self, key, value):
+        row = self._row(key)
+        <span class="k">for</span> i, (k, _) <span class="k">in</span> enumerate(row):
+            <span class="k">if</span> k == key: row[i] = (key, value); <span class="k">return</span>
+        row.append((key, value)); self.count += <span class="n">1</span>
+        <span class="k">if</span> self.count &#62; <span class="n">0.75</span> * len(self.rows): self._grow()
+
+    <span class="k">def</span> get(self, key):
+        <span class="k">for</span> k, v <span class="k">in</span> self._row(key):
+            <span class="k">if</span> k == key: <span class="k">return</span> v
+        <span class="k">raise</span> KeyError(key)
+
+    <span class="k">def</span> _grow(self):
+        pairs = [p <span class="k">for</span> row <span class="k">in</span> self.rows <span class="k">for</span> p <span class="k">in</span> row]
+        self.rows, self.count = [[] <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">2</span> * len(self.rows))], <span class="n">0</span>
+        <span class="k">for</span> k, v <span class="k">in</span> pairs: self.set(k, v)
+
+t = HashTable()
+<span class="k">for</span> n <span class="k">in</span> range(<span class="n">1000</span>): t.set(n * <span class="n">7</span>, n)
+print(t.get(<span class="n">700</span>), len(t.rows), <span class="s">&#34;rows, longest:&#34;</span>, max(map(len, t.rows)))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Build one">100 2048 rows, longest: 1</pre></figure>
+<h2>Collisions</h2>
+<p>Different keys can land in the same place. There are more keys than places, so it can’t be avoided. Two answers:</p>
+<ul>
+<li><strong>Chaining:</strong> each place holds a short list, as above. Java does it, and turns long lists into trees.</li>
+<li><strong>Open addressing:</strong> if the place is taken, try the next one by a rule. It is kinder to the cache. Python, Go and Rust use versions of it.</li>
+</ul>
+<h2>The load factor</h2>
+<p>The fuller the table, the more collisions. At about 70% full, it doubles and every key moves. So a single insert can be slow, while the average stays constant.</p>
+<h2>What makes a good hash function</h2>
+<ul>
+<li>The same key always gives the same number.</li>
+<li>Similar keys give very different numbers.</li>
+<li>It is fast.</li>
+</ul>
+<p>A hash for tables is <em>not</em> a hash for security. If attackers can predict it, they send thousands of keys that all collide and turn <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> into <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>. So Python and others mix in a random secret at every start. For fingerprints use SHA-256, for <a href="#passwords">passwords</a> something slow on purpose.</p>
+<h2>Rules for keys</h2>
+<p>A key must not change while it is in the table, or it will be looked for in the wrong place. That is why Python refuses lists as keys. In Java, if you define <code>equals</code>, you must define <code>hashCode</code> too: equal objects must have equal hashes.</p>
+<figure class="example"><figcaption><b>Equal must mean the same hash</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Equal must mean the same hash"><span class="k">class</span> Point:
+    <span class="k">def</span> __init__(self, x, y): self.x, self.y = x, y
+    <span class="k">def</span> __eq__(self, o): <span class="k">return</span> (self.x, self.y) == (o.x, o.y)
+    <span class="k">def</span> __hash__(self): <span class="k">return</span> hash((self.x, self.y))
+
+print(Point(<span class="n">1</span>, <span class="n">2</span>) <span class="k">in</span> {Point(<span class="n">1</span>, <span class="n">2</span>)})</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Equal must mean the same hash">True</pre></figure>
+<h2>What it can’t do</h2>
+<p>A hash table has no order. “All keys between 100 and 200”, “the next larger one” and “the smallest” need a <a href="#search-trees">tree</a> or a sorted array.</p>
+<div class="remember"><p>Calculate the position from the key. Keep the table roomy, deal with collisions, and never change a key inside it.</p></div>
+<quick-check><p>A user table is a hash table by email. Which question is it bad at?</p><ul><li>Is ada@example.com a user?</li><li right>Which emails start with “ad”?</li><li>What is the name for this email?</li></ul><div>Hashing scatters similar keys on purpose. Finding a prefix or a range means looking at every entry.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-4-hashing/">MIT 6.006 Lecture 4: Hashing</a></li><li><a href="https://github.com/python/cpython/blob/main/Objects/dictnotes.txt">CPython: notes on the design of dictionaries</a></li><li><a href="https://abseil.io/about/design/swisstables">Abseil: SwissTables design notes</a></li></ul>

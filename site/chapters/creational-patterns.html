@@ -1,0 +1,41 @@
+<h1>Patterns for creating</h1>
+<p class="lead">A <strong>design pattern</strong> is a proven solution with a name. The name is half the value: “a builder” says more than five sentences. This lesson is about how objects come into being.</p>
+<h2>Factory</h2>
+<p>One place decides <em>which</em> class is created.</p>
+<figure class="example"><figcaption><b>Choose by a value</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Choose by a value"><span class="k">import</span> json
+<span class="k">class</span> Csv:
+    <span class="k">def</span> write(self, rows): <span class="k">return</span> <span class="s">&#34;\n&#34;</span>.join(<span class="s">&#34;,&#34;</span>.join(map(str, r)) <span class="k">for</span> r <span class="k">in</span> rows)
+<span class="k">class</span> Json:
+    <span class="k">def</span> write(self, rows): <span class="k">return</span> json.dumps(rows)
+EXPORTERS = {<span class="s">&#34;csv&#34;</span>: Csv, <span class="s">&#34;json&#34;</span>: Json}
+<span class="k">def</span> exporter(kind):
+    <span class="k">try</span>: <span class="k">return</span> EXPORTERS[kind]()
+    <span class="k">except</span> KeyError: <span class="k">raise</span> ValueError(<span class="s">f&#34;unknown format {kind!r}, choose from {sorted(EXPORTERS)}&#34;</span>) <span class="k">from</span> <span class="k">None</span>
+print(exporter(<span class="s">&#34;csv&#34;</span>).write([[<span class="n">1</span>, <span class="s">&#34;tea&#34;</span>], [<span class="n">2</span>, <span class="s">&#34;pot&#34;</span>]]))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Choose by a value">1,tea
+2,pot</pre></figure>
+<p>In languages with functions as values, a dictionary is often enough. <strong>Abstract factory</strong> is the larger relative: it creates whole families that fit together, for instance all controls for macOS or for Windows.</p>
+<h2>Builder</h2>
+<p>For objects with many, partly optional parts, step by step. Everything is checked at the end.</p>
+<figure class="example"><figcaption><b>A query, step by step</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A query, step by step"><span class="k">class</span> Query:
+    <span class="k">def</span> __init__(self, table): self.table, self.wheres, self.args, self.n = table, [], [], <span class="k">None</span>
+    <span class="k">def</span> where(self, condition, value): self.wheres.append(condition); self.args.append(value); <span class="k">return</span> self
+    <span class="k">def</span> limit(self, n): self.n = n; <span class="k">return</span> self
+    <span class="k">def</span> build(self):
+        sql = <span class="s">f&#34;SELECT * FROM {self.table}&#34;</span>
+        <span class="k">if</span> self.wheres: sql += <span class="s">&#34; WHERE &#34;</span> + <span class="s">&#34; AND &#34;</span>.join(self.wheres)
+        <span class="k">if</span> self.n: sql += <span class="s">f&#34; LIMIT {self.n}&#34;</span>
+        <span class="k">return</span> sql, self.args
+print(Query(<span class="s">&#34;orders&#34;</span>).where(<span class="s">&#34;cents &#62; ?&#34;</span>, <span class="n">1000</span>).where(<span class="s">&#34;status = ?&#34;</span>, <span class="s">&#34;open&#34;</span>).limit(<span class="n">5</span>).build())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A query, step by step">('SELECT * FROM orders WHERE cents &gt; ? AND status = ? LIMIT 5', [1000, 'open'])</pre></figure>
+<p>In Python and Kotlin, named parameters with default values often replace the builder. In Java, it’s everywhere.</p>
+<h2>Singleton</h2>
+<p>Exactly one object for the whole program. Convenient, and today often seen as an anti-pattern: a global variable in disguise. Tests influence each other, and nobody sees who uses it.</p>
+<p>The better way: create <strong>one</strong> at the start and <em>pass it in</em>. “Only one exists” is then a decision made at the top, not a property of the class.</p>
+<p>If you do need it: in Python, a module is already one. In Java, an <code>enum</code> with one value is safe with threads.</p>
+<h2>Prototype</h2>
+<p>Copy an existing object and change a little: <code>dataclasses.replace(order, status=&quot;paid&quot;)</code>, <code>{ ...order, status: &quot;paid&quot; }</code>. For unchangeable objects, this is everyday life.</p>
+<h2>Object pool</h2>
+<p>Reuse what is expensive to make, such as <a href="#database-access">database connections</a> and threads. For ordinary objects, no: the garbage collector is quicker.</p>
+<div class="remember"><p>A factory chooses, a builder assembles, a pool lends. Instead of a singleton, create one object and hand it on.</p></div>
+<quick-check><p>Why is a singleton often a problem in tests?</p><ul><li>It is slow</li><li right>State from one test remains for the next, and you can’t put in a fake</li><li>Tests can’t call it</li></ul><div>Hand the dependency in, and each test gets a fresh one.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://refactoring.guru/design-patterns/creational-patterns">Refactoring.Guru: Creational patterns</a></li><li><a href="https://python-patterns.guide/">Python Patterns Guide, Brandon Rhodes</a></li></ul>

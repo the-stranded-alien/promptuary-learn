@@ -1,0 +1,52 @@
+<h1>Quorums</h1>
+<p class="lead">Do you have to ask all copies? No. If enough of them answer that two groups must always overlap, a part will do.</p>
+<h2>R + W &gt; N</h2>
+<p><em>N</em> copies. A write waits for <em>W</em> confirmations, a read asks <em>R</em>. If <strong>R + W &gt; N</strong>, at least one of those asked has the newest value.</p>
+<step-diagram name="quorum" heading="Two groups that must overlap"></step-diagram>
+<figure class="example"><figcaption><b>Overlap, tested by trying everything</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Overlap, tested by trying everything"><span class="k">from</span> itertools <span class="k">import</span> combinations
+<span class="k">def</span> always_overlaps(n, w, r):
+    <span class="k">return</span> all(set(a) &#38; set(b) <span class="k">for</span> a <span class="k">in</span> combinations(range(n), w) <span class="k">for</span> b <span class="k">in</span> combinations(range(n), r))
+<span class="k">for</span> n, w, r <span class="k">in</span> [(<span class="n">3</span>, <span class="n">2</span>, <span class="n">2</span>), (<span class="n">3</span>, <span class="n">3</span>, <span class="n">1</span>), (<span class="n">3</span>, <span class="n">1</span>, <span class="n">1</span>), (<span class="n">5</span>, <span class="n">3</span>, <span class="n">3</span>), (<span class="n">5</span>, <span class="n">2</span>, <span class="n">3</span>)]:
+    print(<span class="s">f&#34;N={n} W={w} R={r}: {&#39;overlap&#39; if always_overlaps(n, w, r) else &#39;may miss it&#39;}, survives {n - max(w, r)} failures&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Overlap, tested by trying everything">N=3 W=2 R=2: overlap, survives 1 failures
+N=3 W=3 R=1: overlap, survives 0 failures
+N=3 W=1 R=1: may miss it, survives 2 failures
+N=5 W=3 R=3: overlap, survives 2 failures
+N=5 W=2 R=3: may miss it, survives 2 failures</pre></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th>N = 3</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W=2, R=2</td>
+<td>balance; one may fail</td>
+</tr>
+<tr>
+<td>W=3, R=1</td>
+<td>quick reading, but writing stops at any failure</td>
+</tr>
+<tr>
+<td>W=1, R=1</td>
+<td>fastest, but old values are possible</td>
+</tr>
+</tbody>
+</table></div>
+<live-chart name="quorum" heading="Copies, answers, safety"></live-chart>
+<h2>Majorities</h2>
+<p>With <em>W = R = majority</em>, 3 nodes survive one failure, 5 survive two. <strong>4 are no better than 3:</strong> the majority of 4 is 3, so also only one failure. Hence always odd numbers.</p>
+<p>A majority also prevents <strong>split brain</strong>. After a break, at most <em>one</em> side can have more than half.</p>
+<h2>Which value is right?</h2>
+<p>Answers differ, so each value carries a version. The reader takes the newest, and usually sends it back to those that lag (<strong>read repair</strong>). In addition, copies compare themselves in the background, with <a href="#modular-and-information">Merkle trees</a>, so that only differences are transferred.</p>
+<h2>R + W &gt; N is not linearizable</h2>
+<p>A write reaches one of three and then fails. A reader who happens to ask that one sees the new value. The next one, asking the other two, sees the old. First new, then old again. For real strictness, you need more, for example that the reader writes the value back to a majority first, or <a href="#raft">consensus</a>.</p>
+<h2>Hinted handoff and sloppy quorums</h2>
+<p>If a responsible node is down, a neighbour takes the write and hands it on later. More available, but then the overlap is no longer certain. Dynamo chose this for the shopping basket.</p>
+<h2>The slowest of the fast</h2>
+<p>With W=2 of 3, you wait only for the <em>second</em> fastest. A single slow machine no longer disturbs. Quorums don’t only make things safer, they also smooth out the slow tail.</p>
+<div class="remember"><p>R + W &gt; N makes readers and writers meet. Odd numbers, majorities against split brain, and versions to know what’s newest.</p></div>
+<quick-check><p>You have three nodes and add a fourth. How many failures does a majority system survive now?</p><ul><li>Two</li><li right>One, as before</li><li>Three</li></ul><div>The majority of four is three. So only one may be missing. Only five give you two.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf">Dynamo: Amazon's highly available key-value store</a></li><li><a href="https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html">Cassandra documentation: Dynamo</a></li></ul>

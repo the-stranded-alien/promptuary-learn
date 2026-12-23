@@ -1,0 +1,83 @@
+<h1>Refactoring and old code</h1>
+<p class="lead"><strong>Refactoring</strong> changes the structure without changing the behaviour. Most of your work will be in code that already exists, so this is your most important craft.</p>
+<h2>Small steps</h2>
+<p>Never “refactor everything for two weeks”. Instead: one small change, tests green, commit. And again. Each step can be undone, and you can stop at any time.</p>
+<p>Keep the two hats apart: <em>either</em> change behaviour <em>or</em> structure, never in the same commit. Then the reviewer knows what to look for.</p>
+<p>Kent Beck: <em>first make the change easy (this may be hard), then make the easy change.</em></p>
+<h2>Smells</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Smell</th>
+<th>Medicine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Long function</td>
+<td>extract, with a good name</td>
+</tr>
+<tr>
+<td>Same <code>switch</code> in many places</td>
+<td>polymorphism, or a table</td>
+</tr>
+<tr>
+<td>Long list of parameters</td>
+<td>an object</td>
+</tr>
+<tr>
+<td>One change touches ten files</td>
+<td>bring together what belongs together</td>
+</tr>
+<tr>
+<td>One file changes for ten reasons</td>
+<td>divide</td>
+</tr>
+<tr>
+<td><code>if type == …</code> everywhere</td>
+<td>a union with a complete <code>match</code></td>
+</tr>
+<tr>
+<td>Comment that explains a block</td>
+<td>a function with that name</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>From conditions to a table</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: From conditions to a table"><span class="k">def</span> price_before(kind, days):
+    <span class="k">if</span> kind == <span class="s">&#34;book&#34;</span>:
+        <span class="k">if</span> days &#62; <span class="n">14</span>: <span class="k">return</span> (days - <span class="n">14</span>) * <span class="n">20</span>
+        <span class="k">return</span> <span class="n">0</span>
+    <span class="k">elif</span> kind == <span class="s">&#34;film&#34;</span>:
+        <span class="k">if</span> days &#62; <span class="n">3</span>: <span class="k">return</span> (days - <span class="n">3</span>) * <span class="n">100</span>
+        <span class="k">return</span> <span class="n">0</span>
+    <span class="k">elif</span> kind == <span class="s">&#34;game&#34;</span>:
+        <span class="k">return</span> days * <span class="n">150</span>
+
+RULES = {<span class="s">&#34;book&#34;</span>: (<span class="n">14</span>, <span class="n">20</span>), <span class="s">&#34;film&#34;</span>: (<span class="n">3</span>, <span class="n">100</span>), <span class="s">&#34;game&#34;</span>: (<span class="n">0</span>, <span class="n">150</span>)}      <span class="m"># free days, cents a day</span>
+<span class="k">def</span> price(kind, days):
+    free, rate = RULES[kind]
+    <span class="k">return</span> max(<span class="n">0</span>, days - free) * rate
+
+assert all(price(k, d) == price_before(k, d) <span class="k">for</span> k <span class="k">in</span> RULES <span class="k">for</span> d <span class="k">in</span> range(<span class="n">60</span>))
+print(<span class="s">&#34;identical in&#34;</span>, <span class="n">3</span> * <span class="n">60</span>, <span class="s">&#34;cases&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: From conditions to a table">identical in 180 cases</pre></figure>
+<p>Look at the last lines: comparing old and new over many inputs is the quickest safety net.</p>
+<h2>Code without tests</h2>
+<p>Michael Feathers calls that <em>legacy code</em>. The way in:</p>
+<ol>
+<li><strong>Characterisation test:</strong> write down what it does <em>now</em>, right or wrong.</li>
+<li>Find a <strong>seam</strong>, a place where you can put in something else: a parameter for the clock, a fake for the mail service.</li>
+<li>Change in small steps.</li>
+<li>If something odd appears, ask before you repair it. Somebody may depend on it.</li>
+</ol>
+<p><strong>Chesterton’s fence:</strong> don’t take down a fence until you know why it was put up. <code>git log -S</code> and <code>git blame</code> often know.</p>
+<h2>Replacing something large</h2>
+<p>Rewriting from zero is tempting and usually goes wrong: for two years no new features, and the old one runs ahead. The better way is the <strong>strangler fig</strong>:</p>
+<step-diagram name="strangler" heading="The new grows around the old"></step-diagram>
+<p>Put a layer in front. Move one area after another. Run both in parallel and compare the results. At the end, switch off the old.</p>
+<h2>Technical debt</h2>
+<p>Taking a short cut <em>on purpose</em> to deliver on Tuesday can be right. It is a loan: you pay interest with each later change. Not every ugly corner is debt, though. Code that nobody touches costs no interest.</p>
+<p>So work where the changes are. Which files change most often <em>and</em> are complicated? <code>git log --format= --name-only | sort | uniq -c | sort -rn | head</code> gives a first answer. Explain it with numbers: “every change here takes three days instead of one”, not “it’s ugly”.</p>
+<div class="remember"><p>Small steps with green tests, structure and behaviour in separate commits, replace large things piece by piece.</p></div>
+<quick-check><p>You want to add a feature and tidy up the function on the way. How do you commit?</p><ul><li>All together</li><li right>First the tidying on its own, then the feature</li><li>Only the feature, and tidy up never</li></ul><div>The first commit changes no behaviour and is quickly checked. The second is small, because the ground is prepared.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://refactoring.com/catalog/">Martin Fowler: Refactoring catalogue</a></li><li><a href="https://www.oreilly.com/library/view/working-effectively-with/0131177052/">Michael Feathers: Working Effectively with Legacy Code</a></li><li><a href="https://martinfowler.com/bliki/StranglerFigApplication.html">Martin Fowler: Strangler fig application</a></li></ul>

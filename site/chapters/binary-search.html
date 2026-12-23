@@ -1,0 +1,44 @@
+<h1>Binary search</h1>
+<p class="lead">Guess a number between 1 and 100. You ask “is it larger than 50?” and throw half away. Binary search does the same, and it works on far more than sorted lists.</p>
+<h2>On a sorted list</h2>
+<figure class="example"><figcaption><b>Find the first position that is not smaller</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Find the first position that is not smaller"><span class="k">def</span> first_at_least(a, x):
+    low, high = <span class="n">0</span>, len(a)              <span class="m"># the answer lies in low..high</span>
+    <span class="k">while</span> low &#60; high:
+        mid = (low + high) // <span class="n">2</span>
+        <span class="k">if</span> a[mid] &#60; x: low = mid + <span class="n">1</span>   <span class="m"># mid and everything before it is too small</span>
+        <span class="k">else</span>: high = mid               <span class="m"># mid could be the answer</span>
+    <span class="k">return</span> low
+
+a = [<span class="n">2</span>, <span class="n">4</span>, <span class="n">4</span>, <span class="n">4</span>, <span class="n">7</span>, <span class="n">9</span>]
+<span class="k">for</span> x <span class="k">in</span> (<span class="n">4</span>, <span class="n">5</span>, <span class="n">1</span>, <span class="n">10</span>): print(x, <span class="s">&#34;→&#34;</span>, first_at_least(a, x))
+print(<span class="s">&#34;how many 4s:&#34;</span>, first_at_least(a, <span class="n">5</span>) - first_at_least(a, <span class="n">4</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Find the first position that is not smaller">4 → 1
+5 → 4
+1 → 0
+10 → 6
+how many 4s: 3</pre></figure>
+<p>This version returns a <em>position</em> even when the value is missing, which is what you usually need. It is Python’s <code>bisect_left</code>. A million items take 20 steps.</p>
+<p>Binary search is famous for small mistakes. Keep one invariant in mind, here “the answer lies in <code>low..high</code>”, and check that every step makes the range smaller.</p>
+<h2>Search for an answer</h2>
+<p>The real power: <strong>any yes-or-no question that switches once</strong> can be searched. <em>No, no, no, yes, yes, yes.</em> Find the first yes.</p>
+<p><em>Packages of given weights must be shipped in order within 3 days. What is the smallest lorry?</em> It is hard to calculate directly. But “is a lorry of size s enough?” is easy to check, and if s is enough, so is anything larger.</p>
+<figure class="example"><figcaption><b>The smallest lorry</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The smallest lorry"><span class="k">def</span> days_needed(weights, size):
+    days, load = <span class="n">1</span>, <span class="n">0</span>
+    <span class="k">for</span> w <span class="k">in</span> weights:
+        <span class="k">if</span> load + w &#62; size: days, load = days + <span class="n">1</span>, <span class="n">0</span>
+        load += w
+    <span class="k">return</span> days
+
+<span class="k">def</span> smallest_lorry(weights, days):
+    low, high = max(weights), sum(weights)
+    <span class="k">while</span> low &#60; high:
+        mid = (low + high) // <span class="n">2</span>
+        <span class="k">if</span> days_needed(weights, mid) &#60;= days: high = mid
+        <span class="k">else</span>: low = mid + <span class="n">1</span>
+    <span class="k">return</span> low
+
+print(smallest_lorry([<span class="n">3</span>, <span class="n">2</span>, <span class="n">2</span>, <span class="n">4</span>, <span class="n">1</span>, <span class="n">4</span>], <span class="n">3</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The smallest lorry">6</pre></figure>
+<p>The same shape finds the commit that broke the build (<code>git bisect</code>), the largest load a server can take, and the version in which a setting changed.</p>
+<div class="remember"><p>If the answers go from no to yes exactly once, you can find the switch in a logarithmic number of checks.</p></div>
+<quick-check><p>When does binary search fail?</p><ul><li>When the list is very long</li><li right>When the data isn’t sorted by the thing you search for</li><li>When values repeat</li></ul><div>Throwing half away is only allowed if you know that the answer can’t be there. Without order you don’t know.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-3-sets-and-sorting/">MIT 6.006: Binary search in sorted arrays</a></li><li><a href="https://docs.python.org/3/library/bisect.html">Python docs: bisect</a></li><li><a href="https://cp-algorithms.com/num_methods/binary_search.html">CP-Algorithms: Binary search</a></li></ul>

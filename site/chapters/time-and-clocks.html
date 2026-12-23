@@ -1,0 +1,50 @@
+<h1>Time and order</h1>
+<p class="lead">“Which happened first?” On one computer, a silly question. On two, there may be no answer.</p>
+<h2>Clocks lie</h2>
+<p>Every computer has its own clock, and they drift apart, by seconds per day without correction. <strong>NTP</strong> brings them to within a few milliseconds of each other, and sometimes sets them <em>back</em>.</p>
+<figure class="example"><figcaption><b>Last write wins, and the later one loses</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Last write wins, and the later one loses">writes = [(<span class="s">&#34;ada&#39;s laptop (clock 80 ms fast)&#34;</span>, <span class="n">1000</span> + <span class="n">80</span>, <span class="s">&#34;price 10&#34;</span>), (<span class="s">&#34;bo&#39;s laptop, really 50 ms later&#34;</span>, <span class="n">1050</span>, <span class="s">&#34;price 12&#34;</span>)]
+print(<span class="s">&#34;kept:&#34;</span>, max(writes, key=<span class="k">lambda</span> w: w[<span class="n">1</span>])[<span class="n">2</span>], <span class="s">&#34;| truly last: price 12&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Last write wins, and the later one loses">kept: price 10 | truly last: price 12</pre></figure>
+<p><em>Last write wins</em> by clock time silently loses data. For <strong>durations</strong>, always use the monotonic clock. The other can jump.</p>
+<h2>Happened before</h2>
+<p>Lamport’s insight (1978): for most purposes, you don’t need the time, only the <strong>order of cause and effect</strong>. A happened before B (A → B) if</p>
+<ul>
+<li>both are on the same computer and A came first, or</li>
+<li>A is the sending and B the receiving of the same message, or</li>
+<li>there’s a chain of such steps.</li>
+</ul>
+<p>If neither A → B nor B → A holds, they are <strong>concurrent</strong>: neither can have known of the other.</p>
+<step-diagram name="happened-before" heading="Three computers, no common clock"></step-diagram>
+<h2>Lamport clocks</h2>
+<p>A counter. Add one at each event. When a message arrives: <em>max(own, received) + 1</em>.</p>
+<p>If A → B, then the number of A is smaller. But the reverse doesn’t hold: from a smaller number, you can’t tell whether it was the cause.</p>
+<h2>Vector clocks</h2>
+<p>One counter <em>per computer</em>. With it, you recognise concurrency for certain.</p>
+<figure class="example"><figcaption><b>Cause or conflict?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Cause or conflict?"><span class="k">def</span> merge(a, b): <span class="k">return</span> {k: max(a.get(k, <span class="n">0</span>), b.get(k, <span class="n">0</span>)) <span class="k">for</span> k <span class="k">in</span> a.keys() | b.keys()}
+<span class="k">def</span> tick(v, who): <span class="k">return</span> {**v, who: v.get(who, <span class="n">0</span>) + <span class="n">1</span>}
+<span class="k">def</span> compare(a, b):
+    le = all(a.get(k, <span class="n">0</span>) &#60;= b.get(k, <span class="n">0</span>) <span class="k">for</span> k <span class="k">in</span> a.keys() | b.keys())
+    ge = all(a.get(k, <span class="n">0</span>) &#62;= b.get(k, <span class="n">0</span>) <span class="k">for</span> k <span class="k">in</span> a.keys() | b.keys())
+    <span class="k">return</span> <span class="s">&#34;same&#34;</span> <span class="k">if</span> le <span class="k">and</span> ge <span class="k">else</span> <span class="s">&#34;a before b&#34;</span> <span class="k">if</span> le <span class="k">else</span> <span class="s">&#34;b before a&#34;</span> <span class="k">if</span> ge <span class="k">else</span> <span class="s">&#34;concurrent: a conflict&#34;</span>
+v1 = tick({}, <span class="s">&#34;phone&#34;</span>)
+v2 = tick(v1, <span class="s">&#34;laptop&#34;</span>)                       <span class="m"># the laptop has seen v1</span>
+v3 = tick(v1, <span class="s">&#34;phone&#34;</span>)                        <span class="m"># the phone goes on without the laptop</span>
+print(compare(v1, v2)); print(compare(v2, v3))
+print(<span class="s">&#34;after merging:&#34;</span>, dict(sorted(tick(merge(v2, v3), <span class="s">&#34;laptop&#34;</span>).items())))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Cause or conflict?">a before b
+concurrent: a conflict
+after merging: {'laptop': 2, 'phone': 2}</pre></figure>
+<p>Dynamo and other systems use this to notice that two versions must be merged.</p>
+<h2>Hybrid clocks and TrueTime</h2>
+<ul>
+<li><strong>Hybrid logical clocks</strong> combine clock time with a counter: near real time, and still respecting cause. CockroachDB and MongoDB use them.</li>
+<li><strong>TrueTime</strong> at Google gives an <em>interval</em> instead of a time: “between 12:00:00.001 and .005”. With atomic clocks and GPS, it’s a few milliseconds wide. Spanner <strong>waits</strong> until the interval is over before it confirms. Then everyone agrees on the order.</li>
+</ul>
+<h2>In everyday life</h2>
+<ul>
+<li>Let <em>one</em> place assign the order: a database, a partition of a log. That’s the simplest solution of all.</li>
+<li>Store time with the server’s clock, not the client’s.</li>
+<li>Don’t sort by time if cause matters. “Reply to message 7” is better than “came later”.</li>
+</ul>
+<div class="remember"><p>Clocks differ, so don’t rely on them for order. Cause can be followed with counters. If neither knew of the other, it’s a conflict, not an order.</p></div>
+<quick-check><p>Two events have Lamport times 5 and 9. Did the first cause the second?</p><ul><li>Yes</li><li right>You can’t tell; they might be concurrent</li><li>No</li></ul><div>Cause gives smaller numbers, but smaller numbers don’t prove a cause. For that, you need vector clocks.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://lamport.azurewebsites.net/pubs/time-clocks.pdf">Lamport: Time, clocks, and the ordering of events</a></li><li><a href="https://research.google/pubs/spanner-googles-globally-distributed-database-2/">Spanner: Google's globally-distributed database</a></li><li><a href="https://cse.buffalo.edu/tech-reports/2014-04.pdf">Kulkarni and others: Logical physical clocks</a></li></ul>

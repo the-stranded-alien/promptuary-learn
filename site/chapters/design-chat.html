@@ -1,0 +1,62 @@
+<h1>Design a chat</h1>
+<p class="lead">Messages in under a second, on all devices, in the right order, and none may get lost, even if the phone is in a tunnel.</p>
+<h2>Requirements</h2>
+<ul>
+<li>Conversations between two and in groups (up to 1,000).</li>
+<li>Delivered and read. Online status.</li>
+<li>Offline: deliver when the device is back.</li>
+<li>500 million users per day, 40 messages each: 230,000 per second, 100 TB per year and more.</li>
+</ul>
+<h2>Design</h2>
+<step-diagram name="chat" heading="From phone to phone"></step-diagram>
+<ul>
+<li>Each device holds a <strong>WebSocket</strong> to one of many <em>connection servers</em>. A server holds 100,000 and more.</li>
+<li>A <strong>directory</strong> (Redis) knows: <em>Ada’s phone is on server 17</em>. With an expiry time, extended by heartbeats.</li>
+<li>The <strong>chat service</strong> stores and distributes.</li>
+</ul>
+<h2>A message on its way</h2>
+<ol>
+<li>The phone sends <code>{client_id: &quot;uuid&quot;, chat: 9, text}</code>.</li>
+<li>The service gives it the next <strong>number in this chat</strong> and stores it.</li>
+<li>Confirmation to the sender: ✓ (stored, not yet delivered).</li>
+<li>For each device of the receivers: online? To its server. Offline? A push notification.</li>
+<li>The receiver confirms: ✓✓.</li>
+</ol>
+<p><strong>Store first, then deliver.</strong> If delivery fails, the message is there and gets fetched.</p>
+<h2>Nothing twice, nothing missing</h2>
+<figure class="example"><figcaption><b>Numbers show the gaps</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Numbers show the gaps"><span class="k">class</span> Chat:
+    <span class="k">def</span> __init__(self): self.log, self.by_client = [], {}
+    <span class="k">def</span> send(self, client_id, text):
+        <span class="k">if</span> client_id <span class="k">not</span> <span class="k">in</span> self.by_client:                         <span class="m"># repeated after a lost confirmation</span>
+            self.log.append(text); self.by_client[client_id] = len(self.log)
+        <span class="k">return</span> self.by_client[client_id]
+    <span class="k">def</span> since(self, n): <span class="k">return</span> list(enumerate(self.log[n:], start=n + <span class="n">1</span>))
+<span class="k">class</span> Phone:
+    <span class="k">def</span> __init__(self, chat): self.chat, self.last, self.screen = chat, <span class="n">0</span>, []
+    <span class="k">def</span> push(self, n, text):
+        <span class="k">if</span> n == self.last + <span class="n">1</span>: self.last, self.screen = n, self.screen + [text]
+        <span class="k">elif</span> n &#62; self.last + <span class="n">1</span>: self.sync()                          <span class="m"># a gap: fetch what&#39;s missing</span>
+    <span class="k">def</span> sync(self):
+        <span class="k">for</span> n, text <span class="k">in</span> self.chat.since(self.last): self.last = n; self.screen.append(text)
+chat = Chat(); phone = Phone(chat)
+<span class="k">for</span> i, t <span class="k">in</span> enumerate([<span class="s">&#34;hi&#34;</span>, <span class="s">&#34;tea?&#34;</span>, <span class="s">&#34;at four&#34;</span>, <span class="s">&#34;ok&#34;</span>]):
+    n = chat.send(<span class="s">f&#34;id{i}&#34;</span>, t); chat.send(<span class="s">f&#34;id{i}&#34;</span>, t)              <span class="m"># the sender repeats every message</span>
+    <span class="k">if</span> t != <span class="s">&#34;tea?&#34;</span>: phone.push(n, t)                                <span class="m"># one push gets lost</span>
+print(phone.screen)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Numbers show the gaps">['hi', 'tea?', 'at four', 'ok']</pre></figure>
+<p>The device knows its last number. When it comes back, it asks: “everything after 1,204”. That one question solves offline, gaps and new devices.</p>
+<p>The order holds <strong>per chat</strong>, given by <em>one</em> place. A common order for all chats isn’t needed.</p>
+<h2>Storing</h2>
+<p>The question is always: <em>the last 50 of chat 9</em>. So a wide-column database (Cassandra, ScyllaDB): partition <code>(chat_id, month)</code>, sorted by number. Discord describes exactly this.</p>
+<h2>Groups</h2>
+<ul>
+<li>Small: one entry per receiver, as in the <a href="#design-news-feed">feed</a>.</li>
+<li>Large channels with 100,000 people: store the message <em>once</em>, and everyone fetches with their own reading position.</li>
+</ul>
+<h2>Online status</h2>
+<p>Surprisingly expensive: each change interests all your contacts. So only tell those who are <em>looking at the chat right now</em>, and wait 30 seconds before “offline”, or it flickers in the underground.</p>
+<h2>Encryption</h2>
+<p>With <strong>end-to-end encryption</strong> (Signal protocol), the server sees only sealed letters. Consequences: no search on the server, every device needs its own copy, and a new phone needs a way to get at the old messages.</p>
+<div class="remember"><p>Hold the connection, store first, number per chat, and the device asks for everything after its last number.</p></div>
+<quick-check><p>The confirmation to the sender gets lost, and the app sends again. Why does the message not appear twice?</p><ul><li>TCP prevents it</li><li right>It carries an id from the client, and the server recognises it</li><li>The receiver deletes it</li></ul><div>The app can’t know what happened. With the same id, repeating is harmless.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://discord.com/blog/how-discord-stores-trillions-of-messages">Discord: How Discord stores trillions of messages</a></li><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp">Hello Interview: Design WhatsApp</a></li><li><a href="https://signal.org/docs/">Signal: Technical documentation</a></li></ul>

@@ -1,0 +1,76 @@
+<h1>Failures and how to notice them</h1>
+<p class="lead">“Is the other one still alive?” Nobody can say for certain. But you have to decide, and both mistakes cost something.</p>
+<h2>Kinds of failure</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>What happens</th>
+<th>How bad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Crash</strong></td>
+<td>stops and stays gone</td>
+<td>easiest</td>
+</tr>
+<tr>
+<td><strong>Crash and recovery</strong></td>
+<td>comes back, remembers what is on disk</td>
+<td>the usual assumption</td>
+</tr>
+<tr>
+<td><strong>Omission</strong></td>
+<td>loses messages</td>
+<td>network</td>
+</tr>
+<tr>
+<td><strong>Timing</strong></td>
+<td>answers too late</td>
+<td><em>slow is the worst</em></td>
+</tr>
+<tr>
+<td><strong>Byzantine</strong></td>
+<td>says wrong things, by mistake or on purpose</td>
+<td><a href="#byzantine">very hard</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>And <strong>partitions:</strong> two groups run, but can’t hear each other. Each believes that the other is dead.</p>
+<p><strong>Grey failures</strong> are the nastiest: healthy by its own check, but useless for others. A network card that loses 1% of packets, a disk that sometimes takes two seconds.</p>
+<h2>Heartbeats</h2>
+<p>“I’m alive”, every second. No sign for <em>n</em> seconds: suspect.</p>
+<figure class="example"><figcaption><b>Too impatient or too slow</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Too impatient or too slow"><span class="k">import</span> random
+rng = random.Random(<span class="n">3</span>)
+gaps = [<span class="n">1</span> + max(<span class="n">0</span>, rng.gauss(<span class="n">0</span>, <span class="n">0.1</span>)) + (rng.uniform(<span class="n">1</span>, <span class="n">6</span>) <span class="k">if</span> rng.random() &#60; <span class="n">0.002</span> <span class="k">else</span> <span class="n">0</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">100_000</span>)]
+<span class="k">for</span> timeout <span class="k">in</span> (<span class="n">1.5</span>, <span class="n">3</span>, <span class="n">5</span>, <span class="n">10</span>):
+    print(<span class="s">f&#34;timeout {timeout:&#62;4} s: {sum(g &#62; timeout for g in gaps):&#62;4} false alarms in a day, a real failure noticed after {timeout} s&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Too impatient or too slow">timeout  1.5 s:  183 false alarms in a day, a real failure noticed after 1.5 s
+timeout    3 s:  145 false alarms in a day, a real failure noticed after 3 s
+timeout    5 s:   85 false alarms in a day, a real failure noticed after 5 s
+timeout   10 s:    0 false alarms in a day, a real failure noticed after 10 s</pre></figure>
+<p>Short: many false alarms, each with an expensive failover. Long: long outages. There’s no right value, only a trade. <strong>Phi accrual</strong> detectors (Cassandra, Akka) learn the usual gaps and give a <em>degree</em> of suspicion instead of yes or no.</p>
+<h2>The zombie</h2>
+<p>A node pauses for 20 seconds: garbage collection, a virtual machine being moved. The others choose a new leader. Then it wakes up, notices nothing and <em>goes on writing as leader</em>.</p>
+<step-diagram name="fencing" heading="The old leader is stopped at the door"></step-diagram>
+<p>The solution isn’t a better detector but a <strong>fencing token</strong>: every new leader gets a higher number. Whoever stores data refuses anything with a lower number than the highest seen so far.</p>
+<figure class="example"><figcaption><b>Fencing</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Fencing"><span class="k">class</span> Store:
+    <span class="k">def</span> __init__(self): self.highest, self.data = <span class="n">0</span>, []
+    <span class="k">def</span> write(self, token, value):
+        <span class="k">if</span> token &#60; self.highest: <span class="k">return</span> <span class="s">f&#34;refused: token {token} is old, {self.highest} is current&#34;</span>
+        self.highest = token; self.data.append(value); <span class="k">return</span> <span class="s">&#34;ok&#34;</span>
+s = Store()
+print(s.write(<span class="n">33</span>, <span class="s">&#34;from the old leader&#34;</span>)); print(s.write(<span class="n">34</span>, <span class="s">&#34;from the new leader&#34;</span>)); print(s.write(<span class="n">33</span>, <span class="s">&#34;from the zombie&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Fencing">ok
+ok
+refused: token 33 is old, 34 is current</pre></figure>
+<h2>Impossible, and still possible</h2>
+<p><strong>FLP</strong> (1985): in a network without any bounds on delay, no algorithm can <em>guarantee</em> agreement if even one node may fail. In practice, we help ourselves with timeouts: algorithms such as <a href="#raft">Raft</a> are <em>always correct</em>, and make progress as soon as the network is calm again.</p>
+<p>That’s a useful distinction for every design:</p>
+<ul>
+<li><strong>Safety:</strong> nothing bad ever happens. Must <em>always</em> hold.</li>
+<li><strong>Liveness:</strong> something good happens eventually. May wait.</li>
+</ul>
+<div class="remember"><p>You can’t tell slow from dead. Choose timeouts as a trade, and protect data against sleepers with increasing numbers.</p></div>
+<quick-check><p>A node was silent for 20 seconds and is replaced. Then it wakes up. What protects your data?</p><ul><li>A shorter timeout</li><li right>Fencing tokens that the storage checks</li><li>Asking the node to stop</li></ul><div>The node doesn’t know it has been replaced. The storage must refuse, since that’s the only place where it’s certain.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf">Fischer, Lynch, Paterson: Impossibility of distributed consensus</a></li><li><a href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html">Martin Kleppmann: How to do distributed locking</a></li><li><a href="https://www.microsoft.com/en-us/research/publication/gray-failure-achilles-heel-cloud-scale-systems/">Huang and others: Gray failure, the Achilles' heel of cloud-scale systems</a></li></ul>

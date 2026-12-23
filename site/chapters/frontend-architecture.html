@@ -1,0 +1,61 @@
+<h1>Structure for large frontends</h1>
+<p class="lead">A small application survives any structure. With fifty screens and five teams, structure decides whether a change takes an hour or a week.</p>
+<h2>Order by feature</h2>
+<figure class="example"><figcaption><b>Text</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Text">src/
+  features/
+    checkout/   components, hooks, api.ts, model.ts, index.ts   ← only index.ts is public
+    catalog/
+    account/
+  shared/       ui/ (design system), lib/ (dates, http)
+  app/          routes, providers, start</pre></figure>
+<p>Things that change together live together. Rules a linter can enforce:</p>
+<ul>
+<li><code>app</code> may use <code>features</code>, and those may use <code>shared</code>. Never the other way round.</li>
+<li>One feature uses another only through its <code>index.ts</code>.</li>
+</ul>
+<p>Folders named <code>components/</code>, <code>hooks/</code> and <code>utils/</code> for <em>everything</em> spread each change over the whole tree.</p>
+<h2>Three kinds of logic</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Example</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Domain</strong></td>
+<td>when is delivery free?</td>
+<td>pure functions, no React</td>
+</tr>
+<tr>
+<td><strong>Application</strong></td>
+<td>loading, saving, order of steps</td>
+<td>hooks, query library</td>
+</tr>
+<tr>
+<td><strong>Presentation</strong></td>
+<td>open, hover, animation</td>
+<td>components</td>
+</tr>
+</tbody>
+</table></div>
+<p>If the rules of your shop live in pure functions, you can test them in milliseconds and keep them when the framework changes.</p>
+<h2>An API layer</h2>
+<p>Components don’t call <code>fetch</code> directly. One place knows addresses, headers, errors and types, ideally generated from the server’s OpenAPI description. If the server renames a field, you translate it <em>there</em>, and not in thirty components.</p>
+<h2>Backend for frontend</h2>
+<p>A phone and a desktop page need different data. A <strong>BFF</strong> is a small server that belongs to the frontend team. It collects from several services and returns exactly what a screen needs. It is also the right place for session cookies, so that tokens never reach the browser.</p>
+<h2>Micro frontends</h2>
+<step-diagram name="micro-frontends" heading="One page, three teams"></step-diagram>
+<p>Several teams publish parts of one page independently. They pay with more JavaScript, versions that drift apart and harder tests. It is worth it with <em>many</em> teams that truly block each other. A well-divided application in a monorepo is enough for most. Cut along whole areas (<code>/checkout</code>, <code>/account</code>), not along pieces of one screen.</p>
+<h2>Shipping safely</h2>
+<ul>
+<li><strong>Feature flags:</strong> publish code switched off, then switch it on for 5%.</li>
+<li><strong>Error reports</strong> with source maps, so that you see real lines and not <code>a.b is not a function at x.js:1:48213</code>.</li>
+<li>After a deployment, old pages stay open for days. They ask for files that no longer exist. Keep old files for a while, and reload when a piece can’t be loaded.</li>
+</ul>
+<div class="remember"><p>Group by feature, keep rules out of components, talk to the server through one layer. Split into separate deployments only when teams block each other.</p></div>
+<quick-check><p>The API renames <code>total</code> to <code>totalCents</code>. How many files should change in the frontend?</p><ul><li>All that show a total</li><li right>One: the layer that talks to the API</li><li>None</li></ul><div>The rest works with your own model. That is what the layer is for.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://feature-sliced.design/">Feature-Sliced Design</a></li><li><a href="https://martinfowler.com/articles/micro-frontends.html">Cam Jackson: Micro frontends</a></li><li><a href="https://samnewman.io/patterns/architectural/bff/">Sam Newman: Backends for frontends</a></li></ul>

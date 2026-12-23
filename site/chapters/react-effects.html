@@ -1,0 +1,78 @@
+<h1>Effects, refs and your own hooks</h1>
+<p class="lead">A component draws. Sometimes it must also touch the world outside React: a map, a timer, a connection. That is what effects are for, and only that.</p>
+<h2>useEffect keeps something in step</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React"><span class="k">function</span> ChatRoom({ roomId }) {
+  useEffect(() =&#62; {
+    <span class="k">const</span> connection = connect(roomId);
+    <span class="k">return</span> () =&#62; connection.close();      <span class="m">// clean up</span>
+  }, [roomId]);                           <span class="m">// when this changes: clean up, then run again</span>
+  <span class="k">return</span> <span class="d">&#60;h1</span>&#62;Room {roomId}<span class="d">&#60;/h1</span>&#62;;
+}</pre></figure>
+<p>Read it as: <em>stay connected to this room</em>. Not as “do this once at the start”.</p>
+<step-diagram name="effect-life" heading="Draw, connect, clean up"></step-diagram>
+<p><strong>The list at the end isn’t a choice.</strong> Everything from the component that the effect uses belongs in it. If you leave something out, the effect goes on with an old photo. The linter warns you. Believe it.</p>
+<p><strong>Cleaning up is part of it.</strong> In development, React runs every effect twice on purpose. If that breaks something, the clean-up is missing.</p>
+<h2>You may not need an effect</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You want to</th>
+<th>Instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>work out something from props</td>
+<td>do it while drawing</td>
+</tr>
+<tr>
+<td>react to a click</td>
+<td>do it in the click handler</td>
+</tr>
+<tr>
+<td>reset state when an id changes</td>
+<td>give the component <code>key={id}</code></td>
+</tr>
+<tr>
+<td>load data</td>
+<td>a data library, or the server</td>
+</tr>
+<tr>
+<td>tell the parent</td>
+<td>call its function in the handler</td>
+</tr>
+</tbody>
+</table></div>
+<p>A chain of effects that set state, which starts other effects, is the most common way to an application nobody understands.</p>
+<h2>Refs: a drawer without drawing</h2>
+<p><code>useRef</code> keeps a value that doesn’t cause a new drawing when it changes. For DOM elements, timers, or the last value.</p>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 227"><span class="k">const</span> input = useRef(<span class="k">null</span>);
+<span class="d">&#60;input</span> ref={input} <span class="d">/&#62;</span>
+<span class="d">&#60;button</span> onClick={() =&#62; input.current.focus()}&#62;Search<span class="d">&#60;/button</span>&#62;</pre></figure>
+<h2>Your own hooks</h2>
+<p>A function whose name starts with <code>use</code>, and that uses other hooks. It shares <em>logic</em>, not state: each caller gets its own.</p>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 228"><span class="k">function</span> useOnline() {
+  <span class="k">return</span> useSyncExternalStore(
+    (tell) =&#62; { addEventListener(<span class="s">&#34;online&#34;</span>, tell); addEventListener(<span class="s">&#34;offline&#34;</span>, tell);
+                <span class="k">return</span> () =&#62; { removeEventListener(<span class="s">&#34;online&#34;</span>, tell); removeEventListener(<span class="s">&#34;offline&#34;</span>, tell); }; },
+    () =&#62; navigator.onLine,
+  );
+}</pre></figure>
+<h2>The rules of hooks</h2>
+<p>Call them only at the top level, never in an <code>if</code> or a loop. The reason is simple: React knows hooks only by their <strong>order</strong>.</p>
+<figure class="example"><figcaption><b>Hooks are a list with a counter</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Hooks are a list with a counter"><span class="k">const</span> slots = []; <span class="k">let</span> at = <span class="n">0</span>;
+<span class="k">const</span> useState = (first) =&#62; { <span class="k">const</span> i = at++; slots[i] ??= first; <span class="k">return</span> [slots[i], (v) =&#62; (slots[i] = v)]; };
+<span class="k">const</span> draw = (Component) =&#62; { at = <span class="n">0</span>; <span class="k">return</span> Component(); };
+
+<span class="k">function</span> Form({ withName }) {
+  <span class="k">if</span> (withName) useState(<span class="s">&#34;Ada&#34;</span>);            <span class="m">// forbidden: shifts everything behind it</span>
+  <span class="k">const</span> [age] = useState(<span class="n">36</span>);
+  <span class="k">return</span> <span class="s">`age is ${age}`</span>;
+}
+console.log(draw(() =&#62; Form({ withName: <span class="k">true</span> })));
+console.log(draw(() =&#62; Form({ withName: <span class="k">false</span> })));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Hooks are a list with a counter">age is 36
+age is Ada</pre></figure>
+<div class="remember"><p>Effects keep React in step with the outside world, and they clean up after themselves. For everything else there is a simpler way.</p></div>
+<quick-check><p>You want to show the full name, made of first and last name. What is right?</p><ul><li>An effect that sets <code>fullName</code> when one of them changes</li><li right><code>const fullName = first + &quot; &quot; + last</code> while drawing</li><li>A ref</li></ul><div>The effect would draw once with an old name and then again. Working it out is shorter and never wrong.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://react.dev/learn/you-might-not-need-an-effect">React docs: You might not need an effect</a></li><li><a href="https://react.dev/learn/reusing-logic-with-custom-hooks">React docs: Reusing logic with custom hooks</a></li><li><a href="https://overreacted.io/a-complete-guide-to-useeffect/">Dan Abramov: A complete guide to useEffect</a></li></ul>

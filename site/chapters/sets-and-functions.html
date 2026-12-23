@@ -1,0 +1,53 @@
+<h1>Sets, relations and functions</h1>
+<p class="lead">Databases, types and permissions are all sets in disguise. The words here return in many later modules.</p>
+<h2>Sets</h2>
+<p>A set is a collection without order or repetition. <span class="m"><math><mrow><mi>A</mi><mo>∪</mo><mi>B</mi></mrow></math></span> (union) has everything in either, <span class="m"><math><mrow><mi>A</mi><mo>∩</mo><mi>B</mi></mrow></math></span> (intersection) what is in both, <span class="m"><math><mrow><mi>A</mi><mo>∖</mo><mi>B</mi></mrow></math></span> (difference) what is in A only. <span class="m"><math><mrow><mi>A</mi><mo>⊆</mo><mi>B</mi></mrow></math></span> says that all of A is in B.</p>
+<figure class="example"><figcaption><b>Permissions as sets</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Permissions as sets">editor = {<span class="s">&#34;read&#34;</span>, <span class="s">&#34;write&#34;</span>}
+admin = editor | {<span class="s">&#34;delete&#34;</span>, <span class="s">&#34;invite&#34;</span>}
+needed = {<span class="s">&#34;read&#34;</span>, <span class="s">&#34;delete&#34;</span>}
+print(needed &#60;= editor, needed &#60;= admin)
+print(<span class="s">&#34;editor lacks:&#34;</span>, needed - editor)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Permissions as sets">False True
+editor lacks: {'delete'}</pre></figure>
+<p>A set with <span class="m"><math><mi>n</mi></math></span> items has <span class="m"><math><msup><mn>2</mn><mi>n</mi></msup></math></span> subsets, because each item is either in or out. That is why “try all combinations” stops working at around 25 items.</p>
+<h2>Relations</h2>
+<p>A <strong>relation</strong> is a set of pairs: who follows whom, which student takes which course. A table in a relational database is exactly this, with more columns. That is where the name comes from.</p>
+<p>Some properties are worth knowing by name:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reflexive</td>
+<td>everything is related to itself</td>
+<td>“is the same age as”</td>
+</tr>
+<tr>
+<td>Symmetric</td>
+<td>if a to b, then b to a</td>
+<td>“is married to”</td>
+</tr>
+<tr>
+<td>Transitive</td>
+<td>if a to b and b to c, then a to c</td>
+<td>“is older than”</td>
+</tr>
+</tbody>
+</table></div>
+<p>With all three you have an <strong>equivalence</strong>: it divides things into groups, such as “same customer” when you merge duplicates. A sort needs a transitive comparison. If yours says a &lt; b, b &lt; c and c &lt; a, the result is nonsense, and some libraries crash.</p>
+<h2>Functions</h2>
+<p>A mathematical function gives exactly one output for each input.</p>
+<ul>
+<li><strong>Injective</strong> (one to one): different inputs, different outputs. Ids should be like this.</li>
+<li><strong>Surjective</strong> (onto): every possible output is used.</li>
+<li><strong>Bijective</strong>: both. Then it can be undone, as in encryption or a lossless file format.</li>
+</ul>
+<p>A <strong>hash function</strong> takes endless possible inputs to a limited number of outputs. So it <em>can’t</em> be injective: two inputs must share an output somewhere. This is the <strong>pigeonhole principle</strong>: with 11 pigeons in 10 holes, some hole has two. It also shows that no program can make <em>every</em> file smaller.</p>
+<div class="remember"><p>Sets describe groups, relations describe pairs, functions map each input to one output. If there are more inputs than outputs, some must collide.</p></div>
+<quick-check><p>A service creates ids by taking the first 6 digits of a hash. It has 2 million users. What is certain?</p><ul><li right>At least two users share an id</li><li>Ids are unique, because hashes are unique</li><li>Nothing can be said</li></ul><div>Six decimal digits give one million values. Two million users can’t all have their own. That is the pigeonhole principle.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/pages/readings/">MIT 6.042J readings: Sets and relations</a></li><li><a href="https://discrete.openmathbooks.org/dmoi3/dmoi.html">Discrete Mathematics: An Open Introduction</a></li></ul>

@@ -1,0 +1,53 @@
+<h1>Search engines</h1>
+<p class="lead"><code>WHERE text LIKE '%teapot%'</code> reads everything, finds no “teapots”, and doesn’t know which hit is best. Search needs another structure and another question: not <em>whether</em>, but <em>how well</em>.</p>
+<h2>The inverted index</h2>
+<p>Like the index at the back of a book: for each word, the list of documents.</p>
+<step-diagram name="inverted-index" heading="From text to word lists"></step-diagram>
+<figure class="example"><figcaption><b>A search engine with ranking</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A search engine with ranking"><span class="k">import</span> math, re
+<span class="k">from</span> collections <span class="k">import</span> Counter, defaultdict
+docs = {<span class="n">1</span>: <span class="s">&#34;Brown teapot for two cups of tea&#34;</span>, <span class="n">2</span>: <span class="s">&#34;Green tea from Japan, tea for every day&#34;</span>, <span class="n">3</span>: <span class="s">&#34;How to clean a teapot&#34;</span>, <span class="n">4</span>: <span class="s">&#34;Coffee for two&#34;</span>}
+stop = {<span class="s">&#34;for&#34;</span>, <span class="s">&#34;of&#34;</span>, <span class="s">&#34;a&#34;</span>, <span class="s">&#34;to&#34;</span>, <span class="s">&#34;from&#34;</span>, <span class="s">&#34;the&#34;</span>}
+<span class="k">def</span> words(text): <span class="k">return</span> [re.sub(<span class="s">r&#34;s$&#34;</span>, <span class="s">&#34;&#34;</span>, w) <span class="k">for</span> w <span class="k">in</span> re.findall(<span class="s">r&#34;\w+&#34;</span>, text.lower()) <span class="k">if</span> w <span class="k">not</span> <span class="k">in</span> stop]
+
+index, length = defaultdict(dict), {}
+<span class="k">for</span> d, text <span class="k">in</span> docs.items():
+    ws = words(text); length[d] = len(ws)
+    <span class="k">for</span> w, n <span class="k">in</span> Counter(ws).items(): index[w][d] = n
+avg = sum(length.values()) / len(docs)
+
+<span class="k">def</span> search(q, k=<span class="n">1.2</span>, b=<span class="n">0.75</span>):                                   <span class="m"># BM25</span>
+    score = Counter()
+    <span class="k">for</span> w <span class="k">in</span> words(q):
+        hits = index.get(w, {})
+        idf = math.log(<span class="n">1</span> + (len(docs) - len(hits) + <span class="n">0.5</span>) / (len(hits) + <span class="n">0.5</span>))
+        <span class="k">for</span> d, n <span class="k">in</span> hits.items(): score[d] += idf * n * (k + <span class="n">1</span>) / (n + k * (<span class="n">1</span> - b + b * length[d] / avg))
+    <span class="k">return</span> [(d, round(s, <span class="n">2</span>), docs[d]) <span class="k">for</span> d, s <span class="k">in</span> score.most_common()]
+<span class="k">for</span> hit <span class="k">in</span> search(<span class="s">&#34;teapots for tea&#34;</span>): print(hit)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A search engine with ranking">(1, 1.26, 'Brown teapot for two cups of tea')
+(2, 0.84, 'Green tea from Japan, tea for every day')
+(3, 0.77, 'How to clean a teapot')</pre></figure>
+<h2>How it ranks: BM25</h2>
+<p>Three ideas:</p>
+<ul>
+<li><strong>Rare words count more.</strong> “Teapot” says more than “two”.</li>
+<li><strong>More often is better, but less and less.</strong> Ten times isn’t ten times as good.</li>
+<li><strong>Short texts count more.</strong> A word in a title says more than in a whole book.</li>
+</ul>
+<h2>From text to words</h2>
+<p>Before the index, text passes through an <strong>analyser</strong>: split, make small letters, remove accents, bring words to their stem (“running” to “run”), add synonyms. The question must go through <em>the same</em> one. Most “why isn’t it found?” problems lie here.</p>
+<h2>Which tool?</h2>
+<ul>
+<li><strong>PostgreSQL</strong> with <code>tsvector</code> and a GIN index: good enough for many products, with no second system.</li>
+<li><strong>Elasticsearch, OpenSearch:</strong> based on Lucene. Filters, counts per category (facets), highlighting, distribution over many machines.</li>
+<li><strong>Typesense, Meilisearch:</strong> small, quick, good at typing errors.</li>
+</ul>
+<h2>Search by meaning</h2>
+<p>“Something to brew in” contains no word of “teapot”. <strong>Embeddings</strong> turn texts into vectors, and similar meanings lie close together. To find neighbours among millions, an approximate index such as <strong>HNSW</strong> is used. PostgreSQL can do it with <code>pgvector</code>.</p>
+<p>The best results usually come from <em>both</em>: words for names and numbers, meaning for the rest. The lists are merged by rank (<strong>reciprocal rank fusion</strong>).</p>
+<h2>A second copy</h2>
+<p>The search engine is never the truth. It is a copy, usually a second behind. Fill it from the database through <a href="#wal-and-recovery">change data capture</a> or an outbox. And be able to rebuild it completely: build a new index beside the old, then switch the alias. You need this with every change to the analyser.</p>
+<h2>Is it good?</h2>
+<p>Collect 50 to 100 real questions and mark the good results. Measure how many good ones are in the top ten, <em>before</em> you change weights. Watch searches with zero results: they show what your customers want.</p>
+<div class="remember"><p>An inverted index finds, BM25 ranks, analysers decide what a word is. Treat the search engine as a copy that you can rebuild.</p></div>
+<quick-check><p>Why does “teapot” weigh more than “for” in a search?</p><ul><li>It is longer</li><li right>It appears in few documents, so it separates them better</li><li>It comes first</li></ul><div>A word found everywhere says nothing about which document fits.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://nlp.stanford.edu/IR-book/">Introduction to Information Retrieval, Stanford (free book)</a></li><li><a href="https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables">Elastic: Practical BM25</a></li><li><a href="https://www.postgresql.org/docs/current/textsearch.html">PostgreSQL docs: Full text search</a></li></ul>

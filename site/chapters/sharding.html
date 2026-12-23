@@ -1,0 +1,69 @@
+<h1>Sharding</h1>
+<p class="lead">Replicas help with reading. But every copy still takes every write and holds all data. If that is too much for one machine, you must divide the data. It is a large step, so first look at everything before it.</p>
+<h2>Before that</h2>
+<ol>
+<li>Indexes and better queries.</li>
+<li>A larger machine. A single server with 100 cores and terabytes of memory carries surprisingly far.</li>
+<li>Read replicas and a cache.</li>
+<li>Move out old data. <strong>Partitioning</strong> divides a table by month within <em>one</em> server. Old months can then be dropped in a moment.</li>
+<li>Move some areas into their own database.</li>
+</ol>
+<p>Many well-known companies ran on one main PostgreSQL or MySQL server for years.</p>
+<h2>Dividing</h2>
+<step-diagram name="sharding" heading="Which shard has customer 7?"></step-diagram>
+<div class="table"><table>
+<thead>
+<tr>
+<th>By</th>
+<th>Good</th>
+<th>Bad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Range</strong> (A–F, G–M…)</td>
+<td>range queries</td>
+<td>hot spots: all new entries land on the last shard</td>
+</tr>
+<tr>
+<td><strong>Hash</strong> of the key</td>
+<td>even</td>
+<td>no ranges</td>
+</tr>
+<tr>
+<td><strong>Directory</strong> (a table that says where)</td>
+<td>flexible, move single large customers</td>
+<td>one more thing that must always work</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>hash(key) % n</code> has a trap. With one more shard, nearly every key moves:</p>
+<figure class="example"><figcaption><b>How many keys move from 4 to 5 shards?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: How many keys move from 4 to 5 shards?"><span class="k">import</span> hashlib
+h = <span class="k">lambda</span> k: int(hashlib.md5(str(k).encode()).hexdigest(), <span class="n">16</span>)
+keys = range(<span class="n">100_000</span>)
+print(<span class="s">f&#34;modulo:            {sum(h(k) % 4 != h(k) % 5 for k in keys) / 1000:.0f}% move&#34;</span>)
+
+slots = <span class="n">1000</span>                                        <span class="m"># many small buckets, fixed forever</span>
+owner = {s: s % <span class="n">4</span> <span class="k">for</span> s <span class="k">in</span> range(slots)}
+new = {s: (<span class="n">4</span> <span class="k">if</span> s % <span class="n">5</span> == <span class="n">0</span> <span class="k">else</span> owner[s]) <span class="k">for</span> s <span class="k">in</span> range(slots)}   <span class="m"># give a fifth to the new one</span>
+print(<span class="s">f&#34;with fixed slots:  {sum(owner[h(k) % slots] != new[h(k) % slots] for k in keys) / 1000:.0f}% move&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: How many keys move from 4 to 5 shards?">modulo:            80% move
+with fixed slots:  20% move</pre></figure>
+<p>So: divide into many more <strong>slots</strong> than machines and assign slots to machines. Redis Cluster has 16,384 of them. The other method is <a href="#consistent-hashing">consistent hashing</a>.</p>
+<h2>The shard key decides everything</h2>
+<p>Most queries should need <strong>one</strong> shard. For a SaaS product, that is usually the customer (<code>tenant_id</code>): all their data lies together, with joins and transactions as before.</p>
+<p>Bad keys: the date (everything new goes to one), the country (very uneven), a status.</p>
+<p><strong>The celebrity problem:</strong> one customer is as large as a thousand others. Give them a shard of their own, or divide their key further (<code>user_7#0</code> to <code>user_7#9</code>).</p>
+<h2>What you lose</h2>
+<ul>
+<li>Joins and transactions across shards. <a href="#outbox-and-sagas">Sagas</a> replace them partly.</li>
+<li><code>UNIQUE</code> over everything.</li>
+<li>Growing numbers as ids. Use <a href="#unique-ids">UUIDv7 or Snowflake</a>.</li>
+<li>Reports over all data: ask everyone and combine (<strong>scatter-gather</strong>). The slowest shard decides the time.</li>
+<li>Simple operation: twenty databases to update, back up and watch.</li>
+</ul>
+<h2>Ready-made</h2>
+<p><strong>Citus</strong> for PostgreSQL, <strong>Vitess</strong> for MySQL (it comes from YouTube). Or databases that divide by themselves: <strong>CockroachDB, YugabyteDB, Spanner, TiDB</strong>. They speak SQL and give transactions over many machines, and pay with a few milliseconds at each write.</p>
+<div class="remember"><p>Shard late, and choose the key so that nearly every query stays on one shard. Use many slots, so that growing moves little.</p></div>
+<quick-check><p>You shard a chat application by the date of the message. What happens?</p><ul><li>All shards are used evenly</li><li right>Every new message goes to the same shard, which is overloaded while the others rest</li><li>Messages get lost</li></ul><div>Writes always happen “now”. Divide by chat, then each conversation lies together and the load spreads.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.notion.com/blog/sharding-postgres-at-notion">Notion: Lessons learned from sharding Postgres</a></li><li><a href="https://vitess.io/docs/reference/features/sharding/">Vitess documentation: Sharding</a></li><li><a href="https://www.figma.com/blog/how-figmas-databases-team-lived-to-tell-the-scale/">Figma: How Figma's databases team lived to tell the scale</a></li></ul>

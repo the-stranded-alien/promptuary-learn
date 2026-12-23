@@ -1,0 +1,46 @@
+<h1>JavaScript: values and surprises</h1>
+<p class="lead">JavaScript was made in ten days in 1995 and may never break old pages. So it has good parts, odd parts, and a safe path between them.</p>
+<h2>The basics</h2>
+<figure class="example"><figcaption><b>Names and values</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Names and values"><span class="k">const</span> price = <span class="n">29</span>;            <span class="m">// can&#39;t point to something else later</span>
+<span class="k">let</span> count = <span class="n">1</span>;               <span class="m">// can</span>
+count += <span class="n">1</span>;
+console.log(<span class="s">`${count} pots cost €${price * count}`</span>);
+console.log(<span class="k">typeof</span> <span class="s">&#34;a&#34;</span>, <span class="k">typeof</span> <span class="n">1</span>, <span class="k">typeof</span> <span class="k">true</span>, <span class="k">typeof</span> <span class="k">undefined</span>, <span class="k">typeof</span> <span class="k">null</span>, <span class="k">typeof</span> {}, <span class="k">typeof</span> (() =&#62; <span class="n">1</span>));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Names and values">2 pots cost €58
+string number boolean undefined object object function</pre></figure>
+<p>Use <code>const</code> by default, <code>let</code> when you must change it, and never <code>var</code>. Yes, <code>typeof null</code> says “object”. It is a mistake from the first version that can’t be corrected any more.</p>
+<p>There are two kinds of nothing. <code>undefined</code>: nobody has set it. <code>null</code>: somebody set it to nothing on purpose.</p>
+<h2>Equality</h2>
+<figure class="example"><figcaption><b>Use three signs</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Use three signs">console.log(<span class="n">1</span> == <span class="s">&#34;1&#34;</span>, <span class="n">0</span> == <span class="s">&#34;&#34;</span>, <span class="k">null</span> == <span class="k">undefined</span>, [] == <span class="k">false</span>);
+console.log(<span class="n">1</span> === <span class="s">&#34;1&#34;</span>, <span class="n">0</span> === <span class="s">&#34;&#34;</span>, <span class="k">null</span> === <span class="k">undefined</span>);
+console.log({ a: <span class="n">1</span> } === { a: <span class="n">1</span> }, NaN === NaN, Object.is(NaN, NaN));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Use three signs">true true true true
+false false false
+false false true</pre></figure>
+<p><code>==</code> converts first, by rules nobody remembers. <code>===</code> doesn’t. Always use <code>===</code>. Objects are only equal to themselves: it compares <em>which</em> object, not what is in it.</p>
+<h2>True and false</h2>
+<p>These count as false: <code>false</code>, <code>0</code>, <code>&quot;&quot;</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Everything else is true, even <code>[]</code>, <code>{}</code> and <code>&quot;0&quot;</code>.</p>
+<figure class="example"><figcaption><b>A default that is wrong for 0</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A default that is wrong for 0"><span class="k">const</span> settings = { volume: <span class="n">0</span>, name: <span class="s">&#34;&#34;</span> };
+console.log(settings.volume || <span class="n">50</span>, settings.volume ?? <span class="n">50</span>);
+console.log(settings.theme?.colour ?? <span class="s">&#34;no theme&#34;</span>);</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A default that is wrong for 0">50 0
+no theme</pre></figure>
+<p><code>??</code> takes the default only for <code>null</code> and <code>undefined</code>. <code>?.</code> stops quietly if something is missing.</p>
+<h2>Objects and arrays</h2>
+<figure class="example"><figcaption><b>Take apart, put together</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Take apart, put together"><span class="k">const</span> user = { name: <span class="s">&#34;Ada&#34;</span>, city: <span class="s">&#34;London&#34;</span>, age: <span class="n">36</span> };
+<span class="k">const</span> { name, ...rest } = user;
+<span class="k">const</span> older = { ...user, age: <span class="n">37</span> };             <span class="m">// a changed copy</span>
+console.log(name, rest, older.age, user.age);
+
+<span class="k">const</span> nums = [<span class="n">5</span>, <span class="n">1</span>, <span class="n">10</span>];
+console.log(nums.toSorted(), nums.toSorted((a, b) =&#62; a - b), nums);
+console.log(nums.filter((n) =&#62; n &#62; <span class="n">1</span>).map((n) =&#62; n * <span class="n">2</span>).reduce((a, b) =&#62; a + b, <span class="n">0</span>));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Take apart, put together">Ada { city: 'London', age: 36 } 37 36
+[ 1, 10, 5 ] [ 1, 5, 10 ] [ 5, 1, 10 ]
+30</pre></figure>
+<p><code>sort</code> compares as <em>text</em> unless you give it a function, so 10 comes before 5. And <code>sort</code> changes the array, while <code>toSorted</code> makes a new one.</p>
+<p>The copy with <code>...</code> is <strong>shallow</strong>: objects inside are still shared. <code>structuredClone(x)</code> copies everything.</p>
+<h2>Map and Set</h2>
+<p>For keys that aren’t fixed in advance, take <code>Map</code>. It accepts any kind of key, knows its <code>size</code> and keeps the order. <code>Object.groupBy(list, fn)</code> groups a list in one line.</p>
+<h2>Numbers</h2>
+<p>All numbers are <a href="#numbers-in-memory">floats</a>. <code>0.1 + 0.2 !== 0.3</code>, and whole numbers are safe only up to 2⁵³ − 1. For larger ones there is <code>123n</code>, a BigInt.</p>
+<div class="remember"><p><code>const</code>, <code>===</code>, <code>??</code>, <code>?.</code>, copies with <code>...</code>. With these habits, most surprises disappear.</p></div>
+<quick-check><p>What does <code>[10, 9, 1].sort()</code> give?</p><ul><li><code>[1, 9, 10]</code></li><li right><code>[1, 10, 9]</code></li><li>An error</li></ul><div>Without a function, values are compared as text, and “10” comes before “9”. Use <code>(a, b) =&gt; a - b</code>.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide">MDN: JavaScript guide</a></li><li><a href="https://javascript.info/">The Modern JavaScript Tutorial</a></li><li><a href="https://eloquentjavascript.net/">Eloquent JavaScript, 4th edition (free)</a></li></ul>

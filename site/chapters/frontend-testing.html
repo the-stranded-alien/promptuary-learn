@@ -1,0 +1,72 @@
+<h1>Testing interfaces</h1>
+<p class="lead">An interface has endless states. You can’t test all of them. Test what users do, at the level that gives the most confidence for the least effort.</p>
+<h2>Which level?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Tests</th>
+<th>Speed</th>
+<th>Tools</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Static</strong></td>
+<td>types, lint</td>
+<td>instant</td>
+<td>TypeScript, ESLint</td>
+</tr>
+<tr>
+<td><strong>Unit</strong></td>
+<td>pure logic: prices, dates, reducers</td>
+<td>ms</td>
+<td>Vitest</td>
+</tr>
+<tr>
+<td><strong>Component</strong></td>
+<td>a component as the user sees it</td>
+<td>10 to 100 ms</td>
+<td>Testing Library, Vitest browser mode</td>
+</tr>
+<tr>
+<td><strong>End to end</strong></td>
+<td>the whole application in a browser</td>
+<td>seconds</td>
+<td>Playwright</td>
+</tr>
+<tr>
+<td><strong>Visual</strong></td>
+<td>pictures compared with the last version</td>
+<td>seconds</td>
+<td>Playwright, Chromatic</td>
+</tr>
+</tbody>
+</table></div>
+<p>Many component tests, some end-to-end tests for the paths that earn money, units for tricky logic.</p>
+<h2>Test like a user</h2>
+<figure class="example"><figcaption><b>Find things as people do</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Find things as people do">test(<span class="s">&#34;adds a product to the basket&#34;</span>, <span class="k">async</span> () =&#62; {
+  render(<span class="d">&#60;Shop</span> products={[tea]} <span class="d">/&#62;</span>);
+  <span class="k">await</span> userEvent.click(screen.getByRole(<span class="s">&#34;button&#34;</span>, { name: <span class="s">&#34;Add tea to basket&#34;</span> }));
+  expect(screen.getByRole(<span class="s">&#34;status&#34;</span>)).toHaveTextContent(<span class="s">&#34;1 item in your basket&#34;</span>);
+});</pre></figure>
+<p>Look for <strong>role and name</strong>, not for <code>.btn-primary</code> or a test id. If the test can’t find the button by its name, neither can a screen reader. And you can rebuild the inside without touching the test.</p>
+<p>Don’t test the inside: which state a component has, which function was called. Such tests break with every change and find nothing.</p>
+<h2>Fake the network at the edge</h2>
+<p>Don’t replace your own functions. Answer at the level of HTTP, for instance with <strong>MSW</strong> (Mock Service Worker). Then your real code for requests, errors and parsing runs too. Also test the slow answer, the 500, and the empty list.</p>
+<h2>End to end</h2>
+<figure class="example"><figcaption><b>Playwright</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Playwright">test(<span class="s">&#34;buy a teapot&#34;</span>, <span class="k">async</span> ({ page }) =&#62; {
+  <span class="k">await</span> page.goto(<span class="s">&#34;/teapots&#34;</span>);
+  <span class="k">await</span> page.getByRole(<span class="s">&#34;link&#34;</span>, { name: <span class="s">&#34;Brown Betty&#34;</span> }).click();
+  <span class="k">await</span> page.getByRole(<span class="s">&#34;button&#34;</span>, { name: <span class="s">&#34;Add to basket&#34;</span> }).click();
+  <span class="k">await</span> page.getByRole(<span class="s">&#34;link&#34;</span>, { name: <span class="s">&#34;Checkout&#34;</span> }).click();
+  <span class="k">await</span> expect(page.getByRole(<span class="s">&#34;heading&#34;</span>, { name: <span class="s">&#34;Your order&#34;</span> })).toBeVisible();
+});</pre></figure>
+<p>Playwright waits by itself until the button is there and can be clicked. Never write <code>waitForTimeout(3000)</code>.</p>
+<p>A test that fails sometimes is worse than none: people learn to ignore red. Repair or remove it on the same day. The usual causes are fixed waiting times, tests that share data, and animations.</p>
+<h2>Accessibility along the way</h2>
+<p><code>@axe-core/playwright</code> checks each page in the same run. A few lines find missing labels and poor contrast before anyone sees them.</p>
+<div class="remember"><p>Test behaviour through roles and names, fake only the network, and keep a few complete journeys for what must never break.</p></div>
+<quick-check><p>You rename a CSS class and 40 tests fail. What does it say about the tests?</p><ul><li>They are thorough</li><li right>They look at the inside and not at what users see</li><li>CSS classes should never be renamed</li></ul><div>Nothing changed for the user, so no test should fail. Search by role and name.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://testing-library.com/docs/guiding-principles">Testing Library: Guiding principles</a></li><li><a href="https://playwright.dev/docs/best-practices">Playwright: Best practices</a></li><li><a href="https://web.dev/learn/testing">web.dev: Learn Testing</a></li></ul>

@@ -1,0 +1,140 @@
+<h1>HTTP</h1>
+<p class="lead">HTTP is the language of the web: a client asks, a server answers. It is plain enough to read, and nearly every API speaks it.</p>
+<h2>A question and an answer</h2>
+<figure class="example"><figcaption><b>Request</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Request">GET /products/42 HTTP/1.1
+Host: shop.example.com
+Accept: application/json
+Authorization: Bearer eyJhbGciOi…</pre></figure>
+<figure class="example"><figcaption><b>Response</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Response">HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: max-age=60
+ETag: &#34;a1b2c3&#34;
+
+{&#34;id&#34;: 42, &#34;name&#34;: &#34;Teapot&#34;, &#34;cents&#34;: 2900}</pre></figure>
+<p>A first line, headers, an empty line, a body. Try it: <code>curl -v https://example.com</code>.</p>
+<h2>Methods</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Meaning</th>
+<th>Safe</th>
+<th>Can be repeated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td>read</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>HEAD</td>
+<td>only the headers</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>create, or do something</td>
+<td>no</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td>PUT</td>
+<td>replace completely</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td>change a part</td>
+<td>no</td>
+<td>not by itself</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td>remove</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Safe</strong> means it changes nothing. A GET that deletes something will be triggered one day by a crawler or a preview. <strong>Idempotent</strong> means that doing it twice has the same effect as once. After a timeout, a client can repeat a PUT without worry, but not a POST. See <a href="#idempotency">idempotency</a>.</p>
+<h2>Status codes</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Meaning</th>
+<th>Know these</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2xx</td>
+<td>it worked</td>
+<td>200 OK, 201 Created, 204 No Content</td>
+</tr>
+<tr>
+<td>3xx</td>
+<td>look elsewhere</td>
+<td>301 for good, 302 and 307 for now, 304 Not Modified</td>
+</tr>
+<tr>
+<td>4xx</td>
+<td><strong>you</strong> did something wrong</td>
+<td>400, 401 who are you?, 403 not allowed, 404, 409 conflict, 422, 429 too many</td>
+</tr>
+<tr>
+<td>5xx</td>
+<td><strong>I</strong> did something wrong</td>
+<td>500, 502 bad gateway, 503 not available, 504 timeout</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first digit decides who has to act. Don’t answer 200 with <code>{&quot;error&quot;: …}</code> inside: caches, monitors and clients believe the number.</p>
+<h2>No memory</h2>
+<p>HTTP is <strong>stateless</strong>. Each request stands alone, so any server can answer it. To recognise a user, the server sends a <strong>cookie</strong>, and the browser sends it back each time.</p>
+<figure class="example"><figcaption><b>HTTP</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTTP">Set-Cookie: session=x7f…; HttpOnly; Secure; SameSite=Lax; Max-Age=86400</pre></figure>
+<p><code>HttpOnly</code> hides it from JavaScript, <code>Secure</code> sends it only over HTTPS, <code>SameSite</code> limits requests that start at other sites.</p>
+<h2>Caching</h2>
+<ul>
+<li><code>Cache-Control: max-age=31536000, immutable</code>: keep it for a year. For files with a fingerprint in the name.</li>
+<li><code>Cache-Control: no-cache</code>: you may keep it, but ask me before you use it.</li>
+<li><code>Cache-Control: no-store</code>: don’t keep it. For private data.</li>
+<li><code>ETag</code>: a fingerprint of the content. The browser asks “still a1b2c3?” and gets 304 without a body.</li>
+</ul>
+<h2>Versions</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>New</th>
+<th>Weakness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP/1.1 (1997)</td>
+<td>connections stay open</td>
+<td>one answer after another, so browsers open about 6 connections</td>
+</tr>
+<tr>
+<td>HTTP/2 (2015)</td>
+<td>many streams in one connection, small headers</td>
+<td>one lost packet stops all</td>
+</tr>
+<tr>
+<td>HTTP/3 (2022)</td>
+<td>runs on <a href="#udp-and-quic">QUIC</a></td>
+<td>newer, some networks block UDP</td>
+</tr>
+</tbody>
+</table></div>
+<p>The meaning, that is methods, codes and headers, is the same in all three.</p>
+<div class="remember"><p>Method, path, headers, body. 4xx is the client’s fault, 5xx the server’s. Safe and idempotent decide what may be repeated.</p></div>
+<quick-check><p>A payment request with POST ends in a timeout. What is true?</p><ul><li>The payment didn’t happen</li><li>The payment happened</li><li right>You can’t know, and sending it again could charge twice</li></ul><div>The request or the answer may have been lost. This is why payment APIs ask for an idempotency key.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP">MDN: HTTP</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9110">RFC 9110: HTTP semantics</a></li><li><a href="https://hpbn.co/brief-history-of-http/">High Performance Browser Networking: Brief history of HTTP</a></li></ul>

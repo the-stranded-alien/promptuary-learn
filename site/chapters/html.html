@@ -1,0 +1,85 @@
+<h1>HTML: structure and meaning</h1>
+<p class="lead">HTML says what things <em>are</em>: a heading, a list, a button. Not how they look. Get this right, and you get accessibility, search engines and keyboard control nearly for free.</p>
+<h2>A page</h2>
+<figure class="example"><figcaption><b>A small, complete page</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A small, complete page"><span class="d">&#60;!doctype</span> html<span class="d">&#62;</span>
+<span class="d">&#60;html</span> lang=<span class="s">&#34;en&#34;</span><span class="d">&#62;</span>
+  <span class="d">&#60;head</span><span class="d">&#62;</span>
+    <span class="d">&#60;meta</span> charset=<span class="s">&#34;utf-8&#34;</span><span class="d">&#62;</span>
+    <span class="d">&#60;meta</span> name=<span class="s">&#34;viewport&#34;</span> content=<span class="s">&#34;width=device-width, initial-scale=1&#34;</span><span class="d">&#62;</span>
+    <span class="d">&#60;title</span><span class="d">&#62;</span>Teapots · Little Shop<span class="d">&#60;/title</span><span class="d">&#62;</span>
+    <span class="d">&#60;link</span> rel=<span class="s">&#34;stylesheet&#34;</span> href=<span class="s">&#34;style.css&#34;</span><span class="d">&#62;</span>
+  <span class="d">&#60;/head</span><span class="d">&#62;</span>
+  <span class="d">&#60;body</span><span class="d">&#62;</span>
+    <span class="d">&#60;header</span><span class="d">&#62;</span><span class="d">&#60;nav</span> aria-label=<span class="s">&#34;Main&#34;</span><span class="d">&#62;</span><span class="d">&#60;a</span> href=<span class="s">&#34;/&#34;</span><span class="d">&#62;</span>Home<span class="d">&#60;/a</span><span class="d">&#62;</span> <span class="d">&#60;a</span> href=<span class="s">&#34;/teapots&#34;</span><span class="d">&#62;</span>Teapots<span class="d">&#60;/a</span><span class="d">&#62;</span><span class="d">&#60;/nav</span><span class="d">&#62;</span><span class="d">&#60;/header</span><span class="d">&#62;</span>
+    <span class="d">&#60;main</span><span class="d">&#62;</span>
+      <span class="d">&#60;h1</span><span class="d">&#62;</span>Teapots<span class="d">&#60;/h1</span><span class="d">&#62;</span>
+      <span class="d">&#60;article</span><span class="d">&#62;</span>
+        <span class="d">&#60;h2</span><span class="d">&#62;</span>Brown Betty<span class="d">&#60;/h2</span><span class="d">&#62;</span>
+        <span class="d">&#60;img</span> src=<span class="s">&#34;betty.webp&#34;</span> alt=<span class="s">&#34;A round, brown teapot&#34;</span> width=<span class="s">&#34;640&#34;</span> height=<span class="s">&#34;480&#34;</span><span class="d">&#62;</span>
+        <span class="d">&#60;p</span><span class="d">&#62;</span>Keeps tea warm for an hour.<span class="d">&#60;/p</span><span class="d">&#62;</span>
+        <span class="d">&#60;button</span> type=<span class="s">&#34;button&#34;</span><span class="d">&#62;</span>Add to basket<span class="d">&#60;/button</span><span class="d">&#62;</span>
+      <span class="d">&#60;/article</span><span class="d">&#62;</span>
+    <span class="d">&#60;/main</span><span class="d">&#62;</span>
+    <span class="d">&#60;footer</span><span class="d">&#62;</span><span class="d">&#60;p</span><span class="d">&#62;</span><span class="d">&#60;small</span><span class="d">&#62;</span>© Little Shop<span class="d">&#60;/small</span><span class="d">&#62;</span><span class="d">&#60;/p</span><span class="d">&#62;</span><span class="d">&#60;/footer</span><span class="d">&#62;</span>
+    <span class="d">&#60;script</span> type=<span class="s">&#34;module&#34;</span> src=<span class="s">&#34;app.js&#34;</span><span class="d">&#62;</span><span class="d">&#60;/script</span><span class="d">&#62;</span>
+  <span class="d">&#60;/body</span><span class="d">&#62;</span>
+<span class="d">&#60;/html</span><span class="d">&#62;</span></pre></figure>
+<p>An <strong>element</strong> has a start tag, content and an end tag. <strong>Attributes</strong> give details. Elements nest, so a page is a tree: the <strong>DOM</strong>, the document object model.</p>
+<h2>Choose the element by its meaning</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You need</th>
+<th>Use</th>
+<th>Not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Something that does an action</td>
+<td><code>&lt;button&gt;</code></td>
+<td><code>&lt;div onclick&gt;</code></td>
+</tr>
+<tr>
+<td>Something that goes somewhere</td>
+<td><code>&lt;a href&gt;</code></td>
+<td>a button with JavaScript</td>
+</tr>
+<tr>
+<td>Main content, navigation, section</td>
+<td><code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code></td>
+<td><code>&lt;div&gt;</code> for all</td>
+</tr>
+<tr>
+<td>Data in rows and columns</td>
+<td><code>&lt;table&gt;</code> with <code>&lt;th&gt;</code></td>
+<td>a grid of divs</td>
+</tr>
+<tr>
+<td>Opens and closes</td>
+<td><code>&lt;details&gt;</code></td>
+<td>a script</td>
+</tr>
+<tr>
+<td>A dialog</td>
+<td><code>&lt;dialog&gt;</code></td>
+<td>a div above everything</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <code>&lt;button&gt;</code> can be reached with Tab, reacts to Enter and Space, is announced as a button, and can be disabled. A <code>&lt;div&gt;</code> can do none of that until you rebuild it, and people always forget a part.</p>
+<h2>Headings are an outline</h2>
+<p>One <code>&lt;h1&gt;</code> for the topic, <code>&lt;h2&gt;</code> for its sections, <code>&lt;h3&gt;</code> inside them. Don’t choose a level for its size: that is the job of CSS. Many people who use screen readers jump from heading to heading.</p>
+<h2>Pictures</h2>
+<ul>
+<li><code>alt</code> describes the picture for those who can’t see it. If it is only decoration, write <code>alt=&quot;&quot;</code>.</li>
+<li><code>width</code> and <code>height</code> reserve the space, so that the text doesn’t jump when the picture arrives.</li>
+<li><code>loading=&quot;lazy&quot;</code> waits until it is near the screen. Not for the main picture at the top.</li>
+<li><code>srcset</code> offers several sizes, and the browser takes the best one.</li>
+</ul>
+<h2>Head matters</h2>
+<p>The <code>lang</code> attribute decides pronunciation and hyphenation. The <code>viewport</code> line makes the page fit on phones. The title is the name in tabs, bookmarks and search results. <code>&lt;script type=&quot;module&quot;&gt;</code> waits until the page has been read, so it doesn’t hold it up.</p>
+<div class="remember"><p>Choose elements for their meaning. A real button, link and heading bring behaviour that a div doesn’t have.</p></div>
+<quick-check><p>A card opens a product page when clicked. Which element is right?</p><ul><li><code>&lt;div&gt;</code> with a click handler</li><li><code>&lt;button&gt;</code></li><li right><code>&lt;a href=&quot;/products/42&quot;&gt;</code></li></ul><div>It goes somewhere. A link can be opened in a new tab, copied, and followed by search engines.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content">MDN: Structuring content with HTML</a></li><li><a href="https://web.dev/learn/html">web.dev: Learn HTML</a></li><li><a href="https://html.spec.whatwg.org/multipage/">HTML living standard</a></li></ul>

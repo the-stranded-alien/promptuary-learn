@@ -1,0 +1,43 @@
+<h1>Modules, npm and bundlers</h1>
+<p class="lead">A browser once needed twenty script tags in the right order. Now files import each other, and tools turn thousands of them into a few small ones.</p>
+<h2>Modules</h2>
+<figure class="example"><figcaption><b>JavaScript</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: JavaScript"><span class="m">// prices.js</span>
+<span class="k">export</span> <span class="k">const</span> TAX = <span class="n">0.2</span>;
+<span class="k">export</span> <span class="k">function</span> withTax(cents) { <span class="k">return</span> Math.round(cents * (<span class="n">1</span> + TAX)); }
+
+<span class="m">// shop.js</span>
+<span class="k">import</span> { withTax } <span class="k">from</span> <span class="s">&#34;./prices.js&#34;</span>;
+<span class="k">const</span> { drawChart } = <span class="k">await</span> <span class="k">import</span>(<span class="s">&#34;./chart.js&#34;</span>);   <span class="m">// only when needed</span></pre></figure>
+<p>A module runs once, has its own names, and is strict by default. Older Node.js code uses <code>require</code> and <code>module.exports</code> (<strong>CommonJS</strong>). New code uses <code>import</code> (<strong>ES modules</strong>).</p>
+<h2>package.json</h2>
+<figure class="example"><figcaption><b>JSON</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: JSON">{
+  <span class="s">&#34;name&#34;</span>: <span class="s">&#34;shop&#34;</span>,
+  <span class="s">&#34;type&#34;</span>: <span class="s">&#34;module&#34;</span>,
+  <span class="s">&#34;scripts&#34;</span>: { <span class="s">&#34;dev&#34;</span>: <span class="s">&#34;vite&#34;</span>, <span class="s">&#34;build&#34;</span>: <span class="s">&#34;vite build&#34;</span>, <span class="s">&#34;test&#34;</span>: <span class="s">&#34;vitest&#34;</span> },
+  <span class="s">&#34;dependencies&#34;</span>: { <span class="s">&#34;react&#34;</span>: <span class="s">&#34;^19.2.0&#34;</span> },
+  <span class="s">&#34;devDependencies&#34;</span>: { <span class="s">&#34;vite&#34;</span>: <span class="s">&#34;^8.0.0&#34;</span>, <span class="s">&#34;vitest&#34;</span>: <span class="s">&#34;^4.0.0&#34;</span> }
+}</pre></figure>
+<p><code>^19.2.0</code> allows everything below 20. <code>npm ci</code> installs exactly what the lockfile says: use it on servers. <code>npm install</code> may change it.</p>
+<p>npm packages may run scripts while they are installed. Attackers have used this more than once. Be careful with small, unknown packages, and see <a href="#supply-chain">the supply chain</a>.</p>
+<h2>What a bundler does</h2>
+<step-diagram name="bundler" heading="From many files to a few"></step-diagram>
+<ol>
+<li><strong>Follow the imports</strong> from the start file and draw a graph.</li>
+<li><strong>Translate</strong> TypeScript and JSX.</li>
+<li><strong>Drop what nobody uses</strong> (<em>tree shaking</em>). It works because <code>import</code> and <code>export</code> are fixed and can be read without running anything.</li>
+<li><strong>Split</strong> into pieces: one per page, one for libraries that change rarely.</li>
+<li><strong>Shrink</strong>, and put a fingerprint in the name (<code>shop.8f3a1c.js</code>), so that browsers may keep it forever.</li>
+</ol>
+<p><strong>Vite</strong> is the usual choice for new projects. During development, it serves files nearly as they are and replaces only what changed. <strong>esbuild</strong>, <strong>SWC</strong> and <strong>Rolldown</strong>, written in Go and Rust, made builds many times faster.</p>
+<h2>The size of things</h2>
+<p>Look at what is in your bundle from time to time (<code>npx vite-bundle-visualizer</code>). Typical finds:</p>
+<ul>
+<li>a date library with all languages of the world,</li>
+<li>a whole icon set for three icons,</li>
+<li>the same package in two versions.</li>
+</ul>
+<p>JavaScript costs more than a picture of the same size: it must be downloaded, parsed <em>and</em> run, on the phones of your users and not on your laptop.</p>
+<div class="remember"><p>Modules have clear borders. A bundler follows imports, removes what is unused, splits and fingerprints. Keep an eye on the size.</p></div>
+<quick-check><p>Why do bundlers put a fingerprint in file names?</p><ul><li>To hide the source</li><li right>Browsers can keep files forever, because changed content gets a new name</li><li>It makes them smaller</li></ul><div>A new version has a new address, so nobody ever sees an old copy, and nothing unchanged is loaded twice.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules">MDN: JavaScript modules</a></li><li><a href="https://vite.dev/guide/why">Vite: Why Vite</a></li><li><a href="https://docs.npmjs.com/cli/configuring-npm/package-lock-json">npm docs: package-lock.json</a></li></ul>

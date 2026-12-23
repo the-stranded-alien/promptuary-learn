@@ -1,0 +1,69 @@
+<h1>Containers</h1>
+<p class="lead">“It works on my machine” was the most expensive sentence in software. A container packs your program with everything it needs. Then it runs the same everywhere.</p>
+<h2>Image and container</h2>
+<ul>
+<li><strong>Image:</strong> a finished, unchangeable package: files plus “start this”.</li>
+<li><strong>Container:</strong> a running copy of it. You can start ten.</li>
+<li><strong>Registry:</strong> where images lie (Docker Hub, GHCR, ECR).</li>
+</ul>
+<p>How isolation works, with namespaces and cgroups, is in <a href="#containers-inside">Inside containers</a>.</p>
+<h2>A good Dockerfile</h2>
+<figure class="example"><figcaption><b>Two stages: build, then only what’s needed</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two stages: build, then only what's needed"><span class="k">FROM</span> node:<span class="n">24</span>-slim <span class="k">AS</span> build
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> package.json package-lock.json ./
+<span class="k">RUN</span> npm ci
+<span class="k">COPY</span> . .
+<span class="k">RUN</span> npm run build &#38;&#38; npm prune --omit=dev
+
+<span class="k">FROM</span> node:<span class="n">24</span>-slim
+<span class="k">WORKDIR</span> /app
+<span class="k">ENV</span> NODE_ENV=production
+<span class="k">COPY</span> --from=build /app/node_modules ./node_modules
+<span class="k">COPY</span> --from=build /app/dist ./dist
+<span class="k">USER</span> node
+<span class="k">EXPOSE</span> <span class="n">8080</span>
+<span class="k">CMD</span> [<span class="s">&#34;node&#34;</span>, <span class="s">&#34;dist/server.js&#34;</span>]</pre></figure>
+<step-diagram name="image-layers" heading="Layers, and which are built again"></step-diagram>
+<ul>
+<li><strong>Order:</strong> what changes rarely goes at the top. Each line is a layer. If only your code changes, <code>npm ci</code> is taken from the cache.</li>
+<li><strong>Several stages:</strong> compilers and tests stay out of the final image.</li>
+<li><strong>Not as root:</strong> <code>USER node</code>.</li>
+<li><strong><code>CMD</code> as a list,</strong> so that the program is process 1 and receives the stop signal. With the text form, a shell sits in between and swallows it.</li>
+<li><code>.dockerignore</code> with <code>node_modules</code>, <code>.git</code>, <code>.env</code>.</li>
+<li><strong>Never secrets</strong> in the image. Even if a later layer deletes them, they are in the earlier one.</li>
+<li>Fix the version, best by digest (<code>@sha256:…</code>). <code>latest</code> is something else tomorrow.</li>
+</ul>
+<h2>Several together</h2>
+<figure class="example"><figcaption><b>compose.yaml for development</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: compose.yaml for development"><span class="d">services</span>:
+<span class="d">  web</span>:
+<span class="d">    build</span>: .
+<span class="d">    ports</span>: [<span class="s">&#34;8080:8080&#34;</span>]
+<span class="d">    environment</span>: { DATABASE_URL: postgres://app:dev@db/app }
+<span class="d">    depends_on</span>: { db: { condition: service_healthy } }
+<span class="d">  db</span>:
+<span class="d">    image</span>: postgres:<span class="n">18</span>
+<span class="d">    environment</span>: { POSTGRES_USER: app, POSTGRES_PASSWORD: dev }
+<span class="d">    volumes</span>: [data:/var/lib/postgresql]
+<span class="d">    healthcheck</span>: { test: [<span class="s">&#34;CMD&#34;</span>, <span class="s">&#34;pg_isready&#34;</span>, <span class="s">&#34;-U&#34;</span>, <span class="s">&#34;app&#34;</span>], interval: 2s }
+<span class="d">volumes</span>: { data: {} }</pre></figure>
+<p><code>docker compose up</code>, and a new colleague has everything in two minutes. Containers find each other by name (<code>db</code>).</p>
+<h2>Behaving well</h2>
+<ul>
+<li><strong>Data</strong> doesn’t belong in the container. When it’s deleted, they’re gone. Volumes or a real database.</li>
+<li><strong>Logs</strong> to standard output, not to files.</li>
+<li><strong>Settings</strong> through environment variables: the same image for test and production.</li>
+<li><strong>Stopping:</strong> at SIGTERM, accept nothing new, finish what’s running, then exit. After some seconds, SIGKILL follows.</li>
+</ul>
+<figure class="example"><figcaption><b>Stop politely</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Stop politely"><span class="k">import</span> os, signal, threading, time
+stopping = threading.Event()
+signal.signal(signal.SIGTERM, <span class="k">lambda</span> *_: stopping.set())
+threading.Timer(<span class="n">0.03</span>, <span class="k">lambda</span>: os.kill(os.getpid(), signal.SIGTERM)).start()      <span class="m"># what the platform does</span>
+done = <span class="n">0</span>
+<span class="k">while</span> <span class="k">not</span> stopping.is_set(): time.sleep(<span class="n">0.01</span>); done += <span class="n">1</span>                          <span class="m"># one request after another</span>
+print(<span class="s">&#34;signal received, last request finished, connections closed&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Stop politely">signal received, last request finished, connections closed</pre></figure>
+<h2>Small images</h2>
+<p>Smaller images start faster and have fewer holes. <code>slim</code> variants or <em>distroless</em> contain almost nothing but your program. Scan them with Trivy or Grype, and build them again regularly, because the base gets security updates too.</p>
+<div class="remember"><p>An image is a package, a container a running copy. Rarely changed layers first, no root, no secrets, and react to SIGTERM.</p></div>
+<quick-check><p>Why is <code>package.json</code> copied before the rest of the code?</p><ul><li>npm needs it</li><li right>So that installing is taken from the cache as long as the dependencies don’t change</li><li>It is smaller</li></ul><div>When a layer changes, everything after it is built again. Your code changes daily, the dependencies seldom.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.docker.com/build/building/best-practices/">Docker docs: Building best practices</a></li><li><a href="https://docs.docker.com/reference/compose-file/">Compose file reference</a></li></ul>

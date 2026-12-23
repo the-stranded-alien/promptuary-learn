@@ -1,0 +1,82 @@
+<h1>Indexes</h1>
+<p class="lead">Without an index, the database reads the whole table. With the right one, it reads three pages. No other change makes so much difference for so little work.</p>
+<h2>A sorted copy</h2>
+<p>An index is a separate, sorted structure, nearly always a <a href="#balanced-trees">B-tree</a>. It holds the column’s values and says where the row is.</p>
+<figure class="example"><figcaption><b>Before and after</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Before and after"><span class="k">CREATE</span> <span class="k">TABLE</span> orders (id <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>, customer_id <span class="k">INTEGER</span>, status <span class="k">TEXT</span>, created <span class="k">TEXT</span>, cents <span class="k">INTEGER</span>);
+<span class="k">EXPLAIN</span> QUERY PLAN <span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> customer_id = <span class="n">7</span>;
+<span class="k">CREATE</span> <span class="k">INDEX</span> orders_customer <span class="k">ON</span> orders (customer_id, created);
+<span class="k">EXPLAIN</span> QUERY PLAN <span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> customer_id = <span class="n">7</span>;
+<span class="k">EXPLAIN</span> QUERY PLAN <span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> customer_id = <span class="n">7</span> <span class="k">ORDER</span> <span class="k">BY</span> created <span class="k">DESC</span> <span class="k">LIMIT</span> <span class="n">10</span>;
+<span class="k">EXPLAIN</span> QUERY PLAN <span class="k">SELECT</span> * <span class="k">FROM</span> orders <span class="k">WHERE</span> created &#62; <span class="s">&#39;2026-01-01&#39;</span>;</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Before and after">id  parent  notused  detail
+--  ------  -------  -----------
+2   0       216      SCAN orders
+
+id  parent  notused  detail
+--  ------  -------  ---------------------------------------------------------
+3   0       62       SEARCH orders USING INDEX orders_customer (customer_id=?)
+
+id  parent  notused  detail
+--  ------  -------  ---------------------------------------------------------
+5   0       62       SEARCH orders USING INDEX orders_customer (customer_id=?)
+
+id  parent  notused  detail
+--  ------  -------  -----------
+2   0       216      SCAN orders</pre></figure>
+<p><code>SCAN</code> reads everything, <code>SEARCH</code> jumps to the right place. Look at the third query: no sorting is needed, because the entries for customer 7 are already in order of time.</p>
+<live-chart name="index" heading="Rows read, with and without an index"></live-chart>
+<h2>The order of columns</h2>
+<p>An index on <code>(customer_id, created)</code> is like a phone book, sorted by last name, then first name. You can look for a last name. You can look for a last name and first name. You <em>can’t</em> look for a first name alone: see the fourth query.</p>
+<p>Rule: first the columns compared with <strong>=</strong>, then the one with a <strong>range</strong> or a <strong>sort</strong>.</p>
+<h2>When an index isn’t used</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Problem</th>
+<th>Instead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lower(email) = 'ada@…'</code></td>
+<td>the index holds <code>email</code></td>
+<td>index on <code>lower(email)</code></td>
+</tr>
+<tr>
+<td><code>created::date = '2026-01-01'</code></td>
+<td>calculation on the column</td>
+<td><code>created &gt;= '…' AND created &lt; '…'</code></td>
+</tr>
+<tr>
+<td><code>name LIKE '%pot'</code></td>
+<td>the beginning is unknown</td>
+<td>trigram or full-text index</td>
+</tr>
+<tr>
+<td><code>status = 'done'</code>, 95% of rows</td>
+<td>reading everything is quicker</td>
+<td>partial index for the rest</td>
+</tr>
+<tr>
+<td>small table</td>
+<td>not worth it</td>
+<td>fine as it is</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Special kinds</h2>
+<ul>
+<li><strong>Covering:</strong> the index holds all columns the query needs, so the table isn’t touched: <code>INCLUDE (cents)</code>.</li>
+<li><strong>Partial:</strong> only some rows: <code>CREATE INDEX … ON jobs (run_at) WHERE status = 'queued'</code>. Tiny and quick.</li>
+<li><strong>Unique:</strong> also a rule.</li>
+<li><strong>GIN:</strong> for lists, <code>jsonb</code> and words. <strong>GiST:</strong> for places and ranges. <strong>BRIN:</strong> for huge tables that are sorted by time anyway.</li>
+</ul>
+<h2>The price</h2>
+<p>Each index must be updated with <em>every</em> write, and it takes space. Ten indexes can make inserts several times slower. PostgreSQL counts how often each is used (<code>pg_stat_user_indexes</code>). Remove those that nobody uses.</p>
+<p>An index on <code>(a)</code> is unnecessary if there is one on <code>(a, b)</code>.</p>
+<p>Foreign keys: PostgreSQL does <strong>not</strong> create an index on the referring column by itself. Without one, deleting a customer reads the whole order table.</p>
+<p>In production, always <code>CREATE INDEX CONCURRENTLY</code>, or writing stops for as long as it takes.</p>
+<div class="remember"><p>An index is a sorted copy. Equality first, then range. Leave the column untouched in the query. Each one costs with every write.</p></div>
+<quick-check><p>There is an index on <code>(country, city)</code>. Which query can’t use it well?</p><ul><li><code>WHERE country = 'FR'</code></li><li><code>WHERE country = 'FR' AND city = 'Lyon'</code></li><li right><code>WHERE city = 'Lyon'</code></li></ul><div>The index is sorted by country first. Cities are spread over all of it.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://use-the-index-luke.com/">Use the index, Luke (free book)</a></li><li><a href="https://www.postgresql.org/docs/current/indexes.html">PostgreSQL docs: Indexes</a></li></ul>

@@ -1,0 +1,68 @@
+<h1>Design systems</h1>
+<p class="lead">Ten teams, ten kinds of buttons. A design system is the shared set of decisions, parts and rules that makes a product feel like one.</p>
+<h2>Three layers</h2>
+<step-diagram name="design-tokens" heading="From a colour to a button"></step-diagram>
+<ol>
+<li><strong>Tokens:</strong> named decisions. First raw values (<code>amber-500</code>), then <strong>meaning</strong> (<code>--surface</code>, <code>--text-muted</code>, <code>--accent</code>). Components use only the second kind. Then a dark theme is a new list of values, and nobody touches a component.</li>
+<li><strong>Components:</strong> button, field, dialog, table, with all states: hover, focus, disabled, loading, error.</li>
+<li><strong>Guidelines:</strong> when to use which, how to write texts, how to lay out a page.</li>
+</ol>
+<figure class="example"><figcaption><b>CSS</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: CSS">:root      { <span class="d">--pr-surface</span>: #fff;    <span class="d">--pr-text</span>: #1c1a27; <span class="d">--pr-accent</span>: #8a5a00; }
+:root.dark { <span class="d">--pr-surface</span>: #16141f; <span class="d">--pr-text</span>: #f3f1ff; <span class="d">--pr-accent</span>: #ffc04d; }
+.button    { background: <span class="k">var</span>(<span class="d">--pr-accent</span>); color: <span class="k">var</span>(<span class="d">--pr-surface</span>); }</pre></figure>
+<h2>Build on somebody’s shoulders</h2>
+<p>A good dialog, menu or combobox needs hundreds of details for keyboard and screen readers. Take <strong>headless</strong> components, which bring behaviour without a look: Radix, React Aria, Base UI, Headless UI. Add your style.</p>
+<p><strong>shadcn/ui</strong> goes a step further: it <em>copies</em> the source into your project. You own it, and you maintain it.</p>
+<h2>Good component interfaces</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React"><span class="d">&#60;Button</span> variant=<span class="s">&#34;primary&#34;</span> size=<span class="s">&#34;small&#34;</span> loading&#62;Save<span class="d">&#60;/Button</span>&#62;      <span class="m">// a few clear choices</span>
+
+<span class="d">&#60;Dialog</span>&#62;                                                           <span class="m">// parts to put together</span>
+  <span class="d">&#60;Dialog.Trigger</span>&#62;Delete…<span class="d">&#60;/Dialog.Trigger</span>&#62;
+  <span class="d">&#60;Dialog.Content</span>&#62;<span class="d">&#60;Dialog.Title</span>&#62;Delete <span class="k">this</span> order?<span class="d">&#60;/Dialog.Title</span>&#62;…<span class="d">&#60;/Dialog.Content</span>&#62;
+<span class="d">&#60;/Dialog</span>&#62;</pre></figure>
+<ul>
+<li>Few variants with names that say <em>when</em>, not <em>how</em>: <code>danger</code>, not <code>red</code>.</li>
+<li>Pass on HTML attributes and <code>className</code>.</li>
+<li>No impossible combinations. <code>isPrimary isDanger</code> should not exist.</li>
+</ul>
+<h2>Show and test</h2>
+<p><strong>Storybook</strong> shows every component in every state, outside the application. It is a catalogue, a workbench and a place for visual tests in one.</p>
+<h2>Styling methods</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Idea</th>
+<td></td>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSS Modules</td>
+<td>names are unique per file</td>
+<td>simple, plain CSS</td>
+</tr>
+<tr>
+<td>Tailwind</td>
+<td>small classes in the markup</td>
+<td>quick, uniform spacing</td>
+</tr>
+<tr>
+<td>CSS-in-JS</td>
+<td>styles in JavaScript</td>
+<td>flexible, costs time while running</td>
+</tr>
+<tr>
+<td>Zero-runtime</td>
+<td>written in JS, compiled to CSS</td>
+<td>vanilla-extract, StyleX</td>
+</tr>
+</tbody>
+</table></div>
+<p>All work. What hurts is three of them in one project.</p>
+<h2>A system is a product</h2>
+<p>It needs an owner, versions, release notes and an open ear. If a team needs something the system doesn’t have, there must be a quick way in. Otherwise they build their own, and you are back at ten buttons. Start with what already exists three times.</p>
+<div class="remember"><p>Tokens for decisions, components for parts, guidelines for use. Name things by meaning, and treat the system as a product with users.</p></div>
+<quick-check><p>A designer wants to change the brand colour. In a good system, how many files change?</p><ul><li right>One: the token</li><li>Every component</li><li>Every page</li></ul><div>Components refer to <code>--accent</code>. The value lives in one place.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.designtokens.org/">Design Tokens Community Group: format</a></li><li><a href="https://www.radix-ui.com/primitives">Radix Primitives</a></li><li><a href="https://storybook.js.org/docs">Storybook docs</a></li><li><a href="https://m3.material.io/">Material Design 3</a></li></ul>

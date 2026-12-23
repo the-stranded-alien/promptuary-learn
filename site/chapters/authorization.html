@@ -1,0 +1,66 @@
+<h1>What are you allowed to do?</h1>
+<p class="lead">You are logged in as Ada. May you open invoice 1043? The most common serious hole in web applications is that nobody asked.</p>
+<h2>The hole</h2>
+<figure class="example"><figcaption><b>Python</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Python"><span class="d">@app.get</span>(<span class="s">&#34;/invoices/{id}&#34;</span>)
+<span class="k">def</span> invoice(id: int, user = Depends(current_user)):
+    <span class="k">return</span> db.get_invoice(id)            <span class="m"># logged in, yes. But is it yours?</span></pre></figure>
+<p>Change 1042 to 1043 in the address, and you read a stranger’s invoice. It is called <strong>broken object level authorisation</strong> (or IDOR) and has been number one in the OWASP list for APIs for years. Random ids make guessing harder, but they are no protection.</p>
+<p>The most reliable fix is to put the question into the query:</p>
+<figure class="example"><figcaption><b>SQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: SQL"><span class="k">SELECT</span> * <span class="k">FROM</span> invoices <span class="k">WHERE</span> id = $<span class="n">1</span> <span class="k">AND</span> customer_id = $<span class="n">2</span>;   <span class="m">-- $2 comes from the session</span></pre></figure>
+<p>If nothing is found, answer 404. A 403 tells strangers that the invoice exists.</p>
+<h2>Models</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Rule</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RBAC</strong> roles</td>
+<td>role → permissions</td>
+<td>editors may publish</td>
+</tr>
+<tr>
+<td><strong>ABAC</strong> attributes</td>
+<td>conditions on user, thing and situation</td>
+<td>only your own department, only during working hours</td>
+</tr>
+<tr>
+<td><strong>ReBAC</strong> relations</td>
+<td>paths in a graph</td>
+<td>may read, because you are in the team that owns the folder</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>Permissions through relations</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Permissions through relations">members = {<span class="s">&#34;team:design&#34;</span>: {<span class="s">&#34;ada&#34;</span>}, <span class="s">&#34;folder:logos&#34;</span>: {<span class="s">&#34;team:design&#34;</span>}}      <span class="m"># who has access to what</span>
+inside = {<span class="s">&#34;doc:cube&#34;</span>: <span class="s">&#34;folder:logos&#34;</span>, <span class="s">&#34;doc:pay&#34;</span>: <span class="s">&#34;folder:hr&#34;</span>}
+
+<span class="k">def</span> can_read(user, thing):
+    allowed = members.get(thing, set())
+    <span class="k">if</span> user <span class="k">in</span> allowed <span class="k">or</span> any(user <span class="k">in</span> members.get(g, set()) <span class="k">for</span> g <span class="k">in</span> allowed): <span class="k">return</span> <span class="k">True</span>
+    <span class="k">return</span> can_read(user, inside[thing]) <span class="k">if</span> thing <span class="k">in</span> inside <span class="k">else</span> <span class="k">False</span>
+
+print(can_read(<span class="s">&#34;ada&#34;</span>, <span class="s">&#34;doc:cube&#34;</span>), can_read(<span class="s">&#34;ada&#34;</span>, <span class="s">&#34;doc:pay&#34;</span>), can_read(<span class="s">&#34;bo&#34;</span>, <span class="s">&#34;doc:cube&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Permissions through relations">True False False</pre></figure>
+<p>Google describes this idea for Drive and others in the <strong>Zanzibar</strong> paper. SpiceDB and OpenFGA are open versions.</p>
+<p>Start with roles. Check <strong>permissions</strong> in the code (<code>can(&quot;invoice:refund&quot;)</code>), not roles (<code>if role == &quot;manager&quot;</code>). Then you can change who may do what without searching the code.</p>
+<h2>Principles</h2>
+<ol>
+<li><strong>Closed by default.</strong> An endpoint without a rule must refuse, not allow. Best if the framework forces you to state one.</li>
+<li><strong>Least privilege:</strong> only what is needed, and only for as long as needed.</li>
+<li><strong>Check on the server,</strong> at each request. A hidden button isn’t protection.</li>
+<li><strong>In one place.</strong> Forty copies of <code>if user.id == …</code> contain one mistake.</li>
+<li><strong>Test the forbidden.</strong> For each endpoint: another customer, a lower role, nobody.</li>
+<li><strong>Write down</strong> who changed what, for sensitive actions.</li>
+</ol>
+<h2>Many customers, one database</h2>
+<p>In SaaS products, one mistake shows customer A’s data to customer B. A second line of defence is <strong>row-level security</strong> in PostgreSQL. The database itself adds the condition to every query:</p>
+<figure class="example"><figcaption><b>SQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: SQL, 265"><span class="k">ALTER</span> <span class="k">TABLE</span> invoices ENABLE <span class="k">ROW</span> <span class="k">LEVEL</span> SECURITY;
+<span class="k">CREATE</span> POLICY own_tenant <span class="k">ON</span> invoices <span class="k">USING</span> (tenant_id = current_setting(<span class="s">&#39;app.tenant&#39;</span>)::<span class="k">bigint</span>);</pre></figure>
+<p>Table owners bypass this, so the application should use its own database user.</p>
+<div class="remember"><p>Being logged in isn’t permission. Ask for each object, on the server, closed by default, and test that strangers are refused.</p></div>
+<quick-check><p>The API uses long random ids, so nobody can guess them. Do you still need to check the owner?</p><ul><li>No</li><li right>Yes: ids appear in links, logs and screenshots</li><li>Only for administrators</li></ul><div>An id is a name and not a key. Whoever learns it must still be refused if it isn’t theirs.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://owasp.org/API-Security/editions/2023/en/0x11-t10/">OWASP API Security Top 10</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP: Authorization cheat sheet</a></li><li><a href="https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/">Zanzibar: Google's consistent, global authorization system</a></li></ul>

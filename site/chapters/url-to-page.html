@@ -1,0 +1,64 @@
+<h1>From address to page, the whole story</h1>
+<p class="lead">“What happens when you type an address and press Enter?” is a famous interview question because the answer touches everything. Here is a complete, medium-sized one.</p>
+<step-diagram name="url-to-page" heading="The journey of a page"></step-diagram>
+<h2>The steps</h2>
+<ol>
+<li><strong>The browser reads the text.</strong> Is it an address or a search? It adds <code>https://</code>. If the site has asked for it earlier (<strong>HSTS</strong>), it never even tries plain HTTP.</li>
+<li><strong>Caches.</strong> Maybe a service worker or the browser’s cache has the page already.</li>
+<li><strong>DNS</strong> turns the name into an address, mostly from a cache.</li>
+<li><strong>The connection.</strong> TCP and TLS 1.3 take two round trips, QUIC one. The packets go from your device to the router, through your provider, across several networks, to the nearest CDN location.</li>
+<li><strong>The request.</strong> <code>GET /</code> with headers and cookies.</li>
+<li><strong>At the edge.</strong> The CDN looks for a copy. If it has none, it asks the origin.</li>
+<li><strong>At the origin.</strong> A load balancer picks a server. The application checks who you are, asks a cache, asks the database, and builds HTML or JSON.</li>
+<li><strong>The answer</strong> comes back, compressed, in packets. TCP starts slowly, so the first 14 KB matter most.</li>
+<li><strong>The browser builds the page.</strong> It reads HTML into a tree, finds stylesheets and scripts, fetches them, computes styles, works out positions, paints. <a href="#how-browsers-work">How browsers work</a> has the details.</li>
+<li><strong>JavaScript runs</strong>, and often fetches more.</li>
+</ol>
+<h2>Where the time goes</h2>
+<p>An example for a visitor 50 ms away, without any cache:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DNS</td>
+<td>20 ms</td>
+</tr>
+<tr>
+<td>TCP</td>
+<td>50 ms</td>
+</tr>
+<tr>
+<td>TLS</td>
+<td>50 ms</td>
+</tr>
+<tr>
+<td>Request, work on the server (80 ms), first byte</td>
+<td>130 ms</td>
+</tr>
+<tr>
+<td>HTML, CSS and fonts</td>
+<td>100 to 200 ms</td>
+</tr>
+<tr>
+<td><strong>Something to see</strong></td>
+<td><strong>about 400 ms</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Only 80 ms of it are “the server”. Someone who makes that code twice as fast wins 40 ms. A CDN at 10 ms distance wins more than 150.</p>
+<h2>Debug along the path</h2>
+<p>If a page doesn’t load, go along the same way and find the first step that fails:</p>
+<figure class="example"><figcaption><b>Terminal</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Terminal">dig +short shop.example.com                   <span class="m"> # is there an address?</span>
+nc -zv shop.example.com <span class="n">443</span>                   <span class="m"> # can I connect?</span>
+curl -vI https://shop.example.com             <span class="m"> # TLS, status, headers</span>
+curl -so /dev/null -w <span class="s">&#34;dns %{time_namelookup}  tcp %{time_connect}  tls %{time_appconnect}  first byte %{time_starttransfer}  all %{time_total}\n&#34;</span> https://shop.example.com</pre></figure>
+<p>“Connection refused” means that the machine is there but nobody listens on that port. A <strong>timeout</strong> means that nobody answers: a firewall, a wrong route, or a dead machine. A <strong>502</strong> means that the proxy works and the app behind it doesn’t.</p>
+<div class="remember"><p>Name, connection, encryption, request, work, answer, drawing. When something fails, find the first step that doesn’t work.</p></div>
+<quick-check><p><code>curl</code> says “connection timed out”, not “connection refused”. What does that suggest?</p><ul><li>The app has a bug</li><li right>Something on the way drops the packets, such as a firewall rule</li><li>The password is wrong</li></ul><div>“Refused” is an answer from the machine. Silence means that the packets didn’t arrive, or the reply didn’t come back.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_browsers_load_websites">MDN: How browsers load websites</a></li><li><a href="https://github.com/alex/what-happens-when">What happens when…: a long, collaborative answer</a></li><li><a href="https://hpbn.co/">High Performance Browser Networking (free)</a></li></ul>

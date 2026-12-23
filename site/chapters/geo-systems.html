@@ -1,0 +1,38 @@
+<h1>Places on a map</h1>
+<p class="lead">“Which cafés are nearby?” An ordinary index can sort by <em>one</em> number. A place has two. The trick is to turn two into one, so that neighbours stay neighbours.</p>
+<h2>Why not two indexes?</h2>
+<p><code>WHERE lat BETWEEN … AND lon BETWEEN …</code>: an index on <code>lat</code> finds a strip around the whole world, thousands of kilometres long, of which you need one per mille.</p>
+<h2>Geohash</h2>
+<p>Halve the world again and again: left or right, below or above. Each answer is a bit. Five bits become a letter.</p>
+<step-diagram name="geohash" heading="Halve, and halve again"></step-diagram>
+<figure class="example"><figcaption><b>Turn a place into a word</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Turn a place into a word"><span class="k">def</span> geohash(lat, lon, length=<span class="n">8</span>):
+    box, bits, out = [[-<span class="n">180.0</span>, <span class="n">180.0</span>], [-<span class="n">90.0</span>, <span class="n">90.0</span>]], [], <span class="s">&#34;&#34;</span>
+    <span class="k">while</span> len(out) &#60; length:
+        i = len(bits) % <span class="n">2</span>; v = (lon, lat)[i]; mid = sum(box[i]) / <span class="n">2</span>
+        bits.append(v &#62;= mid); box[i][<span class="n">0</span> <span class="k">if</span> v &#62;= mid <span class="k">else</span> <span class="n">1</span>] = mid
+        <span class="k">if</span> len(bits) % <span class="n">10</span> <span class="k">in</span> (<span class="n">0</span>, <span class="n">5</span>): out += <span class="s">&#34;0123456789bcdefghjkmnpqrstuvwxyz&#34;</span>[int(<span class="s">&#34;&#34;</span>.join(<span class="s">&#34;01&#34;</span>[b] <span class="k">for</span> b <span class="k">in</span> bits[-<span class="n">5</span>:]), <span class="n">2</span>)]
+    <span class="k">return</span> out
+<span class="k">for</span> name, p <span class="k">in</span> {<span class="s">&#34;Eiffel Tower&#34;</span>: (<span class="n">48.8584</span>, <span class="n">2.2945</span>), <span class="s">&#34;Trocadéro&#34;</span>: (<span class="n">48.8616</span>, <span class="n">2.2886</span>), <span class="s">&#34;Louvre&#34;</span>: (<span class="n">48.8606</span>, <span class="n">2.3376</span>), <span class="s">&#34;Tokyo Tower&#34;</span>: (<span class="n">35.6586</span>, <span class="n">139.7454</span>)}.items(): print(<span class="s">f&#34;{name:13} {geohash(*p)}&#34;</span>)
+print(<span class="s">&#34;just left and right of Greenwich:&#34;</span>, geohash(<span class="n">51.5</span>, -<span class="n">0.0001</span>), geohash(<span class="n">51.5</span>, <span class="n">0.0001</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Turn a place into a word">Eiffel Tower  u09tunqu
+Trocadéro     u09tunfx
+Louvre        u09tvny1
+Tokyo Tower   xn76ggrq
+just left and right of Greenwich: gcpuzzrc u10hbp21</pre></figure>
+<p>The <strong>longer the common beginning, the closer</strong> the places. A prefix search in an ordinary index finds a whole cell.</p>
+<p>The last line shows the trap: at borders, neighbours have quite different codes. So always look in the <strong>cell and its eight neighbours</strong>, then calculate the real distance and sort.</p>
+<h2>More methods</h2>
+<ul>
+<li><strong>Quadtree:</strong> divides only where there’s much. Small cells in the city, huge ones over the sea.</li>
+<li><strong>S2</strong> (Google): the globe on a cube, ordered along a curve that fills the plane.</li>
+<li><strong>H3</strong> (Uber): hexagons. All six neighbours are equally far away, which is pleasant for movement and prices.</li>
+<li><strong>R-tree:</strong> rectangles within rectangles. PostGIS uses it, for roads and areas as well.</li>
+</ul>
+<p>In practice: <strong>PostGIS</strong> with <code>ST_DWithin</code>, or Redis with <code>GEOSEARCH</code>. Both are good.</p>
+<h2>Moving things</h2>
+<p>A million drivers report their place every four seconds: 250,000 writes per second. Those don’t belong in the main database. In memory, divided by city or cell, with an expiry time: whoever hasn’t reported for 30 seconds disappears. The history goes to a log on the side.</p>
+<h2>Distance isn’t distance</h2>
+<p>A straight line says little if a river lies between. For arrival times, you need the road network: <a href="#graph-algorithms">shortest paths</a>, prepared (<em>contraction hierarchies</em>), plus current traffic. First choose 20 candidates by straight line, then calculate the real route only for them.</p>
+<div class="remember"><p>Turn two coordinates into a sortable value, search the cell and its neighbours, then calculate exactly. Moving things belong in memory.</p></div>
+<quick-check><p>You search all cafés whose geohash begins with the same six letters as yours. What can go wrong?</p><ul><li>Nothing</li><li right>A café 50 metres away, across the border of the cell, is missing</li><li>The café has moved</li></ul><div>At borders, the codes jump. Hence the eight neighbouring cells as well.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.uber.com/blog/h3/">Uber: H3, hexagonal hierarchical spatial index</a></li><li><a href="https://postgis.net/workshops/postgis-intro/">PostGIS: Introduction</a></li><li><a href="https://s2geometry.io/">S2 Geometry</a></li></ul>

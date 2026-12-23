@@ -1,0 +1,46 @@
+<h1>Design a notification system</h1>
+<p class="lead">“Your parcel is on its way”, by push, mail or SMS. A service that everybody in the company uses, and that must neither forget anybody nor annoy them.</p>
+<h2>Requirements</h2>
+<ul>
+<li>Channels: push, mail, SMS, in the app.</li>
+<li>10 million per day, with campaigns of a million within minutes.</li>
+<li>Important ones (codes for login) in seconds, whatever else is going on.</li>
+<li>Users choose what they want. Nothing twice.</li>
+</ul>
+<h2>Design</h2>
+<step-diagram name="notifications" heading="One entrance, many exits"></step-diagram>
+<ol>
+<li><strong>API:</strong> <code>POST /notifications {user, type, data, key}</code>. Services name a <em>type</em>, not a channel.</li>
+<li><strong>Decide:</strong> preferences, quiet hours, limits, language, template.</li>
+<li>A <strong>queue per channel and priority</strong>.</li>
+<li><strong>Workers</strong> per channel send through providers (APNs, FCM, a mail and an SMS service).</li>
+<li><strong>Status</strong> comes back through webhooks: delivered, opened, address doesn’t exist.</li>
+</ol>
+<h2>Why separate queues?</h2>
+<figure class="example"><figcaption><b>A login code behind a campaign</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A login code behind a campaign"><span class="k">def</span> wait(ahead, per_second): <span class="k">return</span> ahead / per_second
+print(<span class="s">f&#34;one queue:       the code waits {wait(1_000_000, 2000) / 60:.0f} minutes behind the campaign&#34;</span>)
+print(<span class="s">f&#34;its own queue:   {wait(20, 200):.1f} seconds&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A login code behind a campaign">one queue:       the code waits 8 minutes behind the campaign
+its own queue:   0.1 seconds</pre></figure>
+<p>And if the SMS provider is down, mail goes on.</p>
+<h2>Not twice</h2>
+<ul>
+<li>The caller sends a key: <code>order-42-shipped</code>. Unique in the table of notifications.</li>
+<li>The worker notes “sending” <em>before</em> and “sent” <em>after</em>. If it crashes in between, nobody knows. For a parcel, send again: rather twice than not at all. For a campaign: rather not. Decide per type.</li>
+<li>Providers often accept a key of their own.</li>
+</ul>
+<h2>Not too much</h2>
+<ul>
+<li><strong>Bundle:</strong> “Ada and 5 others like your picture” instead of six messages. Wait a minute and collect.</li>
+<li>An upper limit per person and day, except for important ones.</li>
+<li>Quiet hours in <em>their</em> time zone.</li>
+<li>Unsubscribing with one click. For bulk mail, Gmail and Yahoo require it.</li>
+<li>If somebody has read it in the app, the mail is no longer needed. So wait a little, then check again.</li>
+</ul>
+<h2>Campaigns</h2>
+<p>A million receivers in portions of 1,000 as jobs, with an adjustable speed. Mail providers slow down new senders, so warm up new addresses. And a <strong>stop button</strong> that takes effect at once, including for everything already in the queue: the worker asks right before sending whether the campaign still runs.</p>
+<h2>Clean up</h2>
+<p>If APNs says “this device doesn’t exist any more”, delete the token. Anyone who keeps mailing dead addresses ends up in spam.</p>
+<div class="remember"><p>Services report types, one place decides, each channel and priority has its own queue, and keys prevent repeats.</p></div>
+<quick-check><p>Why ask for the user’s preferences only just before sending, rather than at the entrance?</p><ul><li>It’s faster</li><li right>Something may have changed while the message waited, for example an unsubscribe</li><li>The queue needs it</li></ul><div>Checking at both places is best: at the entrance, to save work, and right before sending, to be correct.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://bytebytego.com/">System Design Interview, vol. 1, Alex Xu: notification system</a></li><li><a href="https://support.google.com/a/answer/81126">Google: Email sender guidelines</a></li><li><a href="https://firebase.google.com/docs/cloud-messaging/fcm-architecture">Firebase Cloud Messaging: Architectural overview</a></li></ul>

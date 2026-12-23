@@ -1,0 +1,71 @@
+<h1>Arrays and growing lists</h1>
+<p class="lead">An array is a row of equal boxes in memory. It is the simplest structure, the fastest in practice, and the base of most others.</p>
+<h2>Why reading is instant</h2>
+<p>All items have the same size and sit side by side. So the address of item <span class="m"><math><mi>i</mi></math></span> is <code>start + i × size</code>: one multiplication, one addition, no searching. That is <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, whether <span class="m"><math><mi>i</mi></math></span> is 3 or 3 million.</p>
+<p>The price: to insert at the front, everything must move one place. That is <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read or write at position i</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+<tr>
+<td>Add at the end</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, amortised</td>
+</tr>
+<tr>
+<td>Insert or remove at the front or middle</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+<tr>
+<td>Find a value, unsorted</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+<tr>
+<td>Find a value, sorted</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<h2>A list that grows</h2>
+<p>An array has a fixed size. Python’s <code>list</code>, Java’s <code>ArrayList</code> and Go’s slices hide this. When full, they make a <strong>larger</strong> array and copy everything.</p>
+<figure class="example"><figcaption><b>Build a dynamic array</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Build a dynamic array"><span class="k">class</span> DynamicArray:
+    <span class="k">def</span> __init__(self):
+        self.boxes, self.size, self.copies = [<span class="k">None</span>], <span class="n">0</span>, <span class="n">0</span>
+
+    <span class="k">def</span> append(self, value):
+        <span class="k">if</span> self.size == len(self.boxes):
+            bigger = [<span class="k">None</span>] * (<span class="n">2</span> * len(self.boxes))
+            <span class="k">for</span> i <span class="k">in</span> range(self.size):
+                bigger[i] = self.boxes[i]
+                self.copies += <span class="n">1</span>
+            self.boxes = bigger
+        self.boxes[self.size] = value
+        self.size += <span class="n">1</span>
+
+a = DynamicArray()
+<span class="k">for</span> n <span class="k">in</span> (<span class="n">10</span>, <span class="n">1000</span>, <span class="n">100_000</span>):
+    <span class="k">while</span> a.size &#60; n: a.append(a.size)
+    print(<span class="s">f&#34;{n:&#62;7} items, room for {len(a.boxes):&#62;7}, {a.copies / n:.2f} copies per item&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Build a dynamic array">     10 items, room for      16, 1.50 copies per item
+   1000 items, room for    1024, 1.02 copies per item
+ 100000 items, room for  131072, 1.31 copies per item</pre></figure>
+<p>Doubling is the trick. The copies add up to <span class="m"><math><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>4</mn><mo>+</mo><mi>⋯</mi><mo>+</mo><mi>n</mi></mrow></math></span>, which is less than <span class="m"><math><mrow><mn>2</mn><mi>n</mi></mrow></math></span>. So each append costs a constant amount <em>on average</em>: that is <strong>amortised</strong> <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>. If the array grew by ten boxes each time instead, the total would be quadratic.</p>
+<h2>Two dimensions</h2>
+<p>A picture of 1920 × 1080 points is one long array. The point at row <code>r</code>, column <code>c</code> is at <code>r * 1920 + c</code>. Walk along the rows, not down the columns: neighbours in a row share a cache line.</p>
+<h2>Practical notes</h2>
+<ul>
+<li>If you know the final size, reserve it at the start: <code>make([]int, 0, n)</code> in Go, <code>new ArrayList&lt;&gt;(n)</code> in Java.</li>
+<li>To take items from the front often, use a queue (<code>collections.deque</code>), not <code>list.pop(0)</code>.</li>
+<li>To remove many items, build a new list with the ones you keep.</li>
+<li>A Python list holds <em>references</em> to objects spread over the heap. <code>array</code> and NumPy hold the numbers themselves, and are many times smaller and faster.</li>
+</ul>
+<div class="remember"><p>Equal boxes side by side give instant access by position. Doubling makes growing cheap. Inserting in the middle moves everything behind it.</p></div>
+<quick-check><p>Why does a dynamic array double its size and not add 100 boxes?</p><ul><li>Doubling uses less memory</li><li right>With a fixed step, copying again and again makes n appends quadratic</li><li>Computers can only allocate powers of two</li></ul><div>With doubling, all copies together stay below 2n. With a fixed step, each growth copies everything, and there are n/100 of them.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-2-data-structures-and-dynamic-arrays/">MIT 6.006 Lecture 2: Data structures and dynamic arrays</a></li><li><a href="https://github.com/python/cpython/blob/main/Objects/listobject.c">CPython source: listobject.c, how lists grow</a></li></ul>

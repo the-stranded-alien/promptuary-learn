@@ -1,0 +1,388 @@
+@no-answer
+c 0 0 Client | hears nothing | you
+n 1 0 Network
+s 2 0 Server | | v
+- c>n "request" c=wait :: You send a request. Then: silence. What happened?
+- @n n=bad :: *Story 1:* the request got lost. Nothing was done.
+- @s fresh s=off c=wait :: *Story 2:* the server is dead. Nothing was done, probably.
+- @s fresh s=wait c=wait :: *Story 3:* the server is only slow. It will be done soon.
+- s>n "answer" fresh n=bad s=ok c=wait :: *Story 4:* it was done, and the answer got lost.
+- @c c=bad :: From where you stand, all four look the *same*. Every design must be right in all four.
+@happened-before
+a 0 0 A writes | computer 1 | v
+b 1 1 B reads it | computer 2 | c
+c 2 2 C replies | computer 3 | t
+x 2 0 X | computer 3 | a
+- @a :: Something happens on computer 1.
+- a>b "message" b=ok :: Computer 2 receives the message. So A came *before* B: sending comes before receiving.
+- b>c "message" c=ok :: And B before C. So A came before C as well.
+- @x x=wait :: X happens on computer 3, with no message to or from A.
+- @a,x :: Neither knew of the other. They are *concurrent*, and no clock can say which came first in any useful way.
+@fencing
+a 0 0 Old leader | token 33 | c
+b 0 1 New leader | token 34 | t
+s 1 0 Storage | highest: 34 | store
+- a>s "33: write" s=ok :: The leader has the number 33. Its writes are accepted.
+- @a a=off :: It stands still for 20 seconds.
+- b>s "34: write" b=ok :: The others have chosen a new one, with a *higher* number. The storage remembers 34.
+- a>s "33: write" a=wait :: The old one wakes up and suspects nothing.
+- @s,a a=bad :: 33 is lower than 34: *refused*. The data is safe, though the old one didn't know.
+@linearizable
+w 0 0 Writer | x = 1 | v
+x 1 0 x | one value | store
+a 2 0 Ada reads | | t
+b 2 1 Bo reads | a moment later | c
+- w>x "x = 1 …" x=wait :: Someone writes. It takes a while.
+- x>a "1" a=ok :: While it's still going on, Ada already sees the new value. That's allowed.
+- x>b "0" b=bad :: After that, Bo sees the *old* one. That isn't: time would run backwards.
+- x>b "1" b=ok @b x=ok :: *Linearizable* means that there's one moment at which it changes, for everyone.
+@cap
+a 0 0 Ada | buys the last one | you
+l 1 0 Copy left | 0 | v
+r 2 0 Copy right | 1 | c
+b 3 0 Bo | wants one too | you
+~ l-r
+- a>l "buy" l=ok :: Ada buys the last teapot on the left.
+- @l,r r=wait :: The line between the copies is broken. The right doesn't know.
+- b>r "still there?" :: Bo asks on the right.
+- r>b "I can't say" r=bad :: *Consistent:* it refuses. Never wrong, but unusable.
+- r>b "yes, 1" r=ok b=bad @b :: *Available:* it answers, and is wrong. You'll have to apologise later.
+@quorum
+c 0 0 Write | wants 2 of 3 | you
+a 1 0 Copy A | | store
+b 1 1 Copy B | | store
+d 1 2 Copy C | | store
+r 2 1 Read | asks 2 of 3 | t
+- c>a "v2" a=ok :: The write goes to all three.
+- c>b "v2" b=ok :: Two have confirmed: that's enough.
+- c>d "v2 (lost)" d=bad :: The third was unreachable and still has v1.
+- d>r "v1" :: A reader asks any two, here C …
+- b>r "v2" r=ok :: … and B. One of them *must* have the new value, because 2 + 2 > 3. The higher version wins.
+- r>d "v2, by the way" d=ok :: And it repairs the copy that lags behind.
+@raft-election
+a 0 0 Node A | leader, term 1 | t
+b 1 0 Node B | | v
+c 2 0 Node C
+d 1 1 Node D
+e 2 1 Node E
+- @a,b,c,d,e a=ok :: A is the leader. All others hear from it regularly.
+- @a a=off :: A falls silent.
+- @b b=wait :: Each waits for a *random* time. B's runs out first: term 2, "vote for me".
+- b>c "term 2?" c=ok :: C hasn't voted in term 2 yet: yes.
+- b>d "term 2?" d=ok :: D too. With its own vote, that's 3 of 5.
+- @b b=ok :: A majority: B is the leader of term 2.
+- @a a=wait :: When A comes back, it sees the higher number and steps down at once.
+@raft-log
+k 0 0 Client | | you
+l 1 0 Leader | log: x=5 | v
+a 2 0 Follower | | t
+b 2 1 Follower | | t
+- k>l "x = 5" l=wait :: The leader writes it at the end of its log. Not valid yet.
+- l>a "x = 5" a=ok :: It sends it to all.
+- @l,a l=ok :: Two of three have it: a majority. *Now* it's committed.
+- l>k "done" k=ok :: The client gets its answer.
+- l>b "x = 5" b=ok :: The slow one follows later. If the leader dies now, only someone who has this entry can win the election.
+@lease
+a 0 0 Server A | | v
+l 1 0 Lock | for 30 seconds | a
+b 2 0 Server B | | c
+d 1 1 Bill | for March | store
+- a>l "mine, 30 s" a=ok :: A gets the lock and starts to work.
+- @a a=off :: A stands still for 40 seconds. It doesn't notice.
+- b>l "free? mine" b=ok :: The time is up. B gets the lock, quite rightly.
+- b>d "create" d=ok :: B creates the bill.
+- a>d "create" a=bad d=bad :: A wakes up, thinks it still has the lock, and creates it *again*.
+- @d a=- d=ok :: What really helps: a rule on the data itself, such as "one bill per customer and month".
+@hash-ring
+a 1 0 Server A | at 12 o'clock | v
+b 2 1 Server B | at 4 o'clock | c
+c 0 1 Server C | at 8 o'clock | t
+k 2 0 key 1 | at 2 o'clock | a
+j 1 2 key 2 | at 6 o'clock | a
+~ a-b b-c c-a
+- @a,b,c :: Servers get a place on a circle by their hash.
+- k>b "clockwise" b=ok :: A key belongs to the next server clockwise. Key 1: B.
+- j>c "clockwise" c=ok :: Key 2: C.
+- @b b=off :: B fails.
+- k>c "further on" :: Only B's keys move on, to C.
+- @j,c :: Key 2 doesn't notice anything. With `% 3`, nearly all would have moved.
+@outbox
+a 0 0 Order service | | v
+o 1 0 orders | table | store
+x 1 1 outbox | table, same database | store
+r 2 1 Relay | reads, sends | a
+q 3 1 Warehouse | | t
+- a>o "order 42" o=wait :: The order is stored …
+- a>x "42 placed" x=wait :: … and the message about it, *in the same transaction*.
+- @o,x o=ok x=ok :: Both or neither. A crash can't separate them.
+- r>x "anything new?" :: A separate process looks for messages not yet sent.
+- r>q "42 placed" q=ok :: It sends them, and ticks them off. If it crashes in between, it sends again.
+- @q :: So the warehouse remembers which ones it has already had.
+@saga
+f 0 0 Book flight | | v
+p 1 0 Take payment | | a
+h 2 0 Book hotel | | c
+g 1 1 Refund | undo payment | a
+c 0 1 Cancel flight | undo flight | v
+- f>p "booked" f=ok :: Each step is its own small transaction.
+- p>h "paid" p=ok :: So far, so good.
+- @h h=bad :: No room free. There's no common `ROLLBACK`.
+- h>g "undo" g=ok p=off :: So backwards: refund the money. The payment *did* happen, and so did the refund.
+- g>c "undo" c=ok f=off :: Then cancel the flight. In the end, everything is even.
+@queue-buffer
+s 0 0 Orders | 500/s for a minute | you
+q 1 0 Queue | | store
+w 2 0 Workers | 200/s | t
+- s>q "500 per second" q=wait :: A flood of orders. All of them are accepted.
+- q>w "200 per second" w=ok :: The workers go on at their own pace.
+- @q :: After a minute, 18,000 are waiting. Nobody was turned away.
+- @s,q s=off :: The flood ends. In another 90 seconds, the queue is empty.
+- @q s=wait q=bad :: But if 500 came *all the time*, it would grow forever. A queue needs a limit.
+@kafka
+p 0 0 Producer | | you
+a 1 0 Partition 0 | ada, cy | store
+b 1 1 Partition 1 | bo, di | store
+m 2 0 Mail 1 | group mail | t
+n 2 1 Mail 2 | group mail | t
+s 3 0 Statistics | its own group | v
+- p>a "ada: paid" :: The key decides on the partition. Everything about Ada lies in one, in order.
+- p>b "bo: paid" :: Bo's in another.
+- a>m "0, 1, 2 …" m=ok :: In a group, each partition belongs to one member. It remembers how far it has got.
+- b>n "0, 1, 2 …" n=ok :: So they share the work.
+- a>s "from the start" s=ok :: Another group reads the same, at its own speed. Nothing is used up by reading.
+- @m m=bad :: If a member fails, another takes over its partition and continues at the last noted place.
+@mapreduce
+a 0 0 Part 1 | tea and milk | v
+b 0 1 Part 2 | milk, tea tea | v
+s 1 0 Shuffle | sort by word | a
+t 2 0 tea | 1, 1, 1 → 3 | t
+m 2 1 milk | 1, 1 → 2 | t
+- @a,b :: The text lies in pieces on many machines.
+- a>s "tea 1, milk 1" :: *Map:* each machine counts only its own piece.
+- b>s "milk 1, tea 1, tea 1" :: All at the same time, without talking to each other.
+- s>t "all of tea" t=ok :: *Shuffle:* the same word goes to the same machine. This is the expensive step.
+- s>m "all of milk" m=ok :: *Reduce:* each adds up its words.
+@crdt
+a 0 0 Ada, offline | milk, tea | v
+b 2 0 Bo, offline | milk, tea | c
+m 1 1 The same list | on both | t
+- @a,b :: Both have the same list, and no connection.
+- @a a=wait :: Ada removes "milk".
+- @b b=wait :: Bo adds "jam".
+- a>m "− milk" :: They meet again and exchange what has happened.
+- b>m "+ jam" m=ok :: The merge doesn't depend on who is first. Tea and jam, on both.
+- @m :: Even if a message arrives twice, nothing changes.
+@gossip
+a 1 1 Node 1 | knows it | v
+b 0 0 Node 2
+c 2 0 Node 3
+d 0 2 Node 4
+e 2 2 Node 5
+- @a a=ok :: One node learns something new.
+- a>c "have you heard?" c=ok :: It tells one at random.
+- a>b "have you heard?" b=ok :: In the next round, two do the telling …
+- c>e "have you heard?" e=ok :: … then four.
+- b>d "have you heard?" d=ok :: After a few rounds, all know. With 10,000 nodes, it takes hardly longer.
+@byzantine
+g 1 0 General 1 | a traitor | c
+a 0 1 General 2 | | v
+b 2 1 General 3 | | t
+- g>a "attack!" g=bad :: The traitor tells one "attack" …
+- g>b "retreat!" :: … and the other "retreat".
+- a>b "he said attack" :: They compare notes.
+- @b b=wait :: General 3 sees: one of the two is lying. But *which*?
+- @a,b a=wait :: With three, it can't be decided. Only with four can the honest ones outvote one traitor.
+@paper-map
+g 0 0 GFS | 2003, files | v
+m 0 1 MapReduce | 2004 | v
+b 1 0 Bigtable | 2006, table | c
+d 1 1 Dynamo | 2007, always writable | a
+c 2 0 Cassandra | from both | t
+s 2 1 Spanner | 2012, strict | c
+k 3 1 CockroachDB | | t
+- @g :: It begins with Google's file system: cheap machines that are allowed to fail.
+- g>m "data for" :: On it, MapReduce calculates.
+- g>b "stores in" :: And Bigtable builds a huge sorted table.
+- d>c "ring, quorum" :: Amazon's Dynamo wants to be always writable. Cassandra takes over its distribution …
+- b>c "storage" c=ok :: … and Bigtable's way of storing.
+- b>s "but strict" :: Google misses transactions and builds Spanner.
+- s>k "ideas" k=ok :: From it come today's distributed SQL databases.
+@architecture-forces
+c 0 0 Changeable | | v
+s 1 0 Scalable | | c
+q 2 0 Quick | | a
+a 0 1 Affordable | | t
+v 1 1 Available | | v
+p 2 1 Simple | | t
+- @c,s,q,a,v,p :: Everybody would like to have everything.
+- s>p "more parts" p=bad :: Those who scale by dividing get more parts. That's less simple.
+- v>a "more copies" a=bad :: Those who want never to fail pay for copies.
+- q>c "special cases" c=bad :: Those who tune for the last millisecond make changes harder.
+- @c,v,p fresh c=ok v=ok p=ok :: So choose three, say which, and accept the rest.
+@modular-monolith
+o 0 0 Orders | own tables | v
+b 1 0 Billing | own tables | c
+c 2 0 Catalogue | own tables | t
+d 1 1 One database | separate areas | store
+- @o,b,c :: One program, but divided by *domain*.
+- o>c "price_of(7)" :: Modules talk only through their public door …
+- o>b "order placed" :: … or by events, within the same program.
+- @d :: All in one database, so a transaction can span everything.
+- o>d "reads billing's tables" d=bad o=bad :: *Forbidden:* reaching into others' tables. A test in the pipeline prevents it.
+- @c fresh c=ok :: If the catalogue has to be on its own one day, the cut has been made already.
+@service-boundaries
+u 0 0 Interface service | all pages | c
+l 1 0 Logic service | all rules | c
+d 2 0 Data service | all tables | c
+o 0 1 Orders | page, rules, data | t
+p 1 1 Payments | page, rules, data | t
+s 2 1 Stock | page, rules, data | t
+- @u,l,d :: *Cut by layer:* it looks tidy.
+- u>l "new field" u=bad :: "One more field in the order" …
+- l>d "new field" l=bad d=bad :: … changes all three services. Three teams, three deployments, one appointment.
+- @o,p,s u=off l=off d=off :: *Cut by domain:* each has everything it needs.
+- @o o=ok :: The same field changes *one* service.
+@bounded-contexts
+c 1 0 "Customer" | one word | you
+s 0 1 Sales | wishes, chances | v
+b 1 1 Billing | tax no., address | c
+h 2 1 Support | open questions | t
+- @c :: Everybody says "customer". Do they mean the same?
+- c>s "someone to win" :: Sales means a person with interests.
+- c>b "who pays" :: Billing means a legal person with a tax number.
+- c>h "who needs help" :: Support means a history of problems.
+- @s,b,h s=ok b=ok h=ok :: So three models, each small and clear, connected by the customer *number*.
+@hexagon
+w 0 0 Web | calls in | v
+t 0 1 Tests | call in | v
+c 1 0 The core | your rules | a
+d 2 0 PostgreSQL | plugged in | store
+f 2 1 In memory | plugged in | t
+- @c :: In the middle are the rules. They know neither web nor database.
+- w>c "book room 7" :: Outside, something calls them: a web page …
+- t>c "book room 7" :: … or a test. The core sees no difference.
+- c>d "save" :: What the core needs, it describes as an interface. A database fulfils it …
+- c>f "save" f=ok :: … or, in a test, a simple dictionary.
+@cqrs
+u 0 0 User | | you
+w 1 0 Write side | rules, normal tables | v
+e 2 0 Event | order paid | a
+r 2 1 Read side | a page ready-made | t
+- u>w "pay order 42" :: Changes go to the write side. It checks the rules.
+- w>e "has happened" w=ok :: It announces what happened.
+- e>r "update the view" r=ok :: The read side has a finished table for this one page.
+- r>u "my orders" u=ok :: Reading is a simple lookup.
+- @r r=wait :: It's always a moment behind. The interface must be able to live with that.
+@discovery
+o 0 0 Orders | wants prices | v
+r 1 0 Registry | who is alive? | a
+a 2 0 Prices 1 | 10.0.3.7 | t
+b 2 1 Prices 2 | 10.0.5.2 | t
+- a>r "I'm here" :: Each copy registers and reports regularly.
+- b>r "I'm here" :: So the registry knows who is alive.
+- o>r "prices?" :: Whoever needs one asks for the *name*.
+- o>a "a request" a=ok :: And calls one of the addresses directly.
+- @a a=off :: If one stops reporting, it's taken off the list …
+- o>b "a request" b=ok :: … and the next request goes to another.
+@circuit-breaker
+c 0 0 Closed | requests go through | t
+o 1 0 Open | not even asked | c
+h 2 0 Half open | one may try | a
+- @c c=ok :: Normally everything goes through. Failures are counted.
+- c>o "5 failures" c=- o=bad :: Too many failures in a row: the breaker opens. For 30 seconds, the answer comes at once from the plan B.
+- o>h "after 30 s" o=- h=wait :: Then *one* request may try.
+- h>o "failed again" h=- o=bad :: If it fails: another 30 seconds.
+- h>c "it worked" o=- c=ok :: If it works: back to normal.
+@tenancy
+a 0 0 Customer A | small | v
+b 0 1 Customer B | small | v
+c 0 2 Customer C | a bank | c
+s 1 0 Shared | tenant_id in each row | store
+d 1 2 Own database | only for C | store
+- a>s "tenant a" :: Small customers share everything. That's cheap.
+- b>s "tenant b" s=ok :: Only the `tenant_id` separates them. Every query must have it.
+- @s s=bad :: One forgotten filter, and A sees B's data. So the *database* also checks (row-level security).
+- c>d "all by itself" d=ok s=- :: A bank asks for its own database, and pays for it.
+@migration-steps
+u 0 0 Requests | | you
+r 1 0 Switch | | a
+o 2 0 Monolith | search inside | c
+n 2 1 Search service | new | t
+- u>r "/search" :: A switch in front of everything.
+- r>o "answer" o=ok :: The old one still gives the answer …
+- r>n "just compare" n=wait :: … and the new one also gets the question. Its answer is only *compared*.
+- r>n "1%, 10%, 100%" @n n=ok :: If they agree for weeks, real traffic moves over step by step.
+- @o o=off :: Finally, the search in the monolith is deleted. Only then is it finished.
+@design-steps
+r 0 0 Requirements | what, how good? | you
+z 1 0 Arithmetic | how many zeros? | a
+i 2 0 Interface | 4 or 5 calls | v
+d 3 0 Data | which questions? | c
+s 3 1 Simple design | everything works | t
+b 2 1 Bottlenecks | at 10×, 100× | c
+f 1 1 What if … | something fails? | v
+- @r :: Three functions, the rest is out of scope. How fast, how strict, how many?
+- r>z "users" :: A minute of arithmetic: does it fit on one machine?
+- z>i "scale" :: The calls show whether you've understood the task.
+- i>d "calls" :: From the questions follows the database.
+- d>s "model" s=ok :: The smallest thing that does everything. Go through it with your finger.
+- s>b "more load" :: What breaks first? Solve this one, then the next.
+- b>f "in the end" f=ok :: And what happens when each of these boxes disappears?
+@scaling-steps
+a 0 0 One server | everything on it | v
+b 1 0 + own database | | c
+c 2 0 + more servers | load balancer | a
+d 3 0 + cache, CDN | reads | t
+e 3 1 + queue | slow things | v
+f 2 1 + replicas | even more reads | c
+g 1 1 + shards | writes | a
+- @a a=ok :: Start like this. It's enough for the first thousands of users.
+- a>b "they compete" :: Application and database get in each other's way.
+- b>c "processor full" :: Several application servers. They must be stateless.
+- c>d "database busy" :: Most of it is reading the same things.
+- d>e "slow pages" :: Mail and pictures are done afterwards.
+- e>f "still reading" :: Copies of the database for reading.
+- f>g "too many writes" g=wait :: Only now divide the data. Many products never get here.
+@load-balancer
+c 0 0 Requests | | you
+l 1 0 Load balancer | | v
+a 2 0 Server 1 | 3 running | t
+b 2 1 Server 2 | 9 running | t
+d 2 2 Server 3 | doesn't answer | t
+- c>l "a request" :: Everything arrives at one address.
+- l>d "are you well?" d=bad :: It keeps asking everyone. Server 3 doesn't answer: nothing more goes there.
+- @a,b a=ok b=wait :: Who has the least to do right now?
+- l>a "you" :: Server 1. In turn would have been worse, since server 2 is busy with long requests.
+- l>d "slowly again" d=ok :: When server 3 is back, it gets a little at first.
+@snowflake
+t 0 0 41 bits | milliseconds | v
+m 1 0 10 bits | which machine | c
+s 2 0 12 bits | counter | a
+i 1 1 One number | 64 bits | t
+- @t :: At the front is the time. So ids are sorted by when they were made.
+- @m :: Then the number of the machine. Two machines never make the same one.
+- @s :: Then a counter for the same millisecond: 4,096 of them.
+- t>i "" @t,m,s,i i=ok :: Together: a number that each machine makes by itself, without asking anyone.
+- @t t=bad :: But if the clock runs backwards, there could be repeats. So then: wait or refuse.
+@write-read-paths
+u 0 0 User | | you
+w 1 0 Write path | little, but safe | v
+t 2 0 The truth | database | store
+e 2 1 Events | | a
+v 1 1 Ready-made views | cache, search, feed | t
+- u>w "post something" :: The write path does only what's necessary.
+- w>t "store" t=ok :: Store it safely, then answer.
+- t>e "happened" :: Everything else comes afterwards.
+- e>v "prepare" v=ok :: Search index, counters and feeds are updated in the background.
+- v>u "read" u=ok :: Reading is only a lookup. The work has already been done.
+@geohash
+w 0 0 The world | | v
+a 1 0 Right half | bit 1 | c
+b 2 0 Upper half | bits 11 | a
+c 3 0 And so on | u09tunqu | t
+n 3 1 Neighbour cell | other code | c
+- @w :: Where is the Eiffel Tower? Divide the world in the middle.
+- w>a "right: 1" :: East of Greenwich: 1. West would be 0.
+- a>b "above: 1" :: Then across: north of the equator: 1.
+- b>c "40 halvings" c=ok :: After 40 halvings, the cell is about 20 to 40 metres wide. Five bits make one letter.
+- @c,n n=wait :: Just across the border, the code may be quite different. So always search the neighbouring cells as well.

@@ -1,0 +1,85 @@
+<h1>Event logs: Kafka</h1>
+<p class="lead">A queue forgets what is done. A <strong>log</strong> keeps everything, in order, and each reader remembers for itself how far it has got. This small difference makes it the backbone of many large companies.</p>
+<h2>The log</h2>
+<step-diagram name="kafka" heading="Partitions, offsets, reader groups"></step-diagram>
+<ul>
+<li>A <strong>topic</strong> is divided into <strong>partitions</strong>. Each is a file to which only the end is added.</li>
+<li>Every message has an <strong>offset</strong>: 0, 1, 2…</li>
+<li>A <strong>consumer group</strong> shares the partitions among its members. Another group reads the same, independently.</li>
+</ul>
+<figure class="example"><figcaption><b>Two groups, one log</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two groups, one log"><span class="k">import</span> zlib
+P = <span class="n">3</span>; log = [[] <span class="k">for</span> _ <span class="k">in</span> range(P)]
+<span class="k">def</span> send(key, value): log[zlib.crc32(key.encode()) % P].append((key, value))
+<span class="k">for</span> i, k <span class="k">in</span> enumerate([<span class="s">&#34;ada&#34;</span>, <span class="s">&#34;bo&#34;</span>, <span class="s">&#34;ada&#34;</span>, <span class="s">&#34;cy&#34;</span>, <span class="s">&#34;bo&#34;</span>, <span class="s">&#34;ada&#34;</span>]): send(k, <span class="s">f&#34;{k}-{i}&#34;</span>)
+<span class="k">for</span> p, msgs <span class="k">in</span> enumerate(log): print(<span class="s">&#34;partition&#34;</span>, p, [v <span class="k">for</span> _, v <span class="k">in</span> msgs])
+offsets = {}
+<span class="k">def</span> poll(group):
+    out = []
+    <span class="k">for</span> p <span class="k">in</span> range(P):
+        at = offsets.get((group, p), <span class="n">0</span>); out += [v <span class="k">for</span> _, v <span class="k">in</span> log[p][at:]]; offsets[group, p] = len(log[p])
+    <span class="k">return</span> out
+print(<span class="s">&#34;mail reads&#34;</span>, len(poll(<span class="s">&#34;mail&#34;</span>))); send(<span class="s">&#34;cy&#34;</span>, <span class="s">&#34;cy-6&#34;</span>)
+print(<span class="s">&#34;mail reads&#34;</span>, poll(<span class="s">&#34;mail&#34;</span>), <span class="s">&#34;| statistics starts and reads&#34;</span>, len(poll(<span class="s">&#34;statistics&#34;</span>)))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two groups, one log">partition 0 ['ada-0', 'ada-2', 'ada-5']
+partition 1 []
+partition 2 ['bo-1', 'cy-3', 'bo-4']
+mail reads 6
+mail reads ['cy-6'] | statistics starts and reads 7</pre></figure>
+<p>Everything of one key lies in <strong>one partition, in order</strong>. Between partitions, there’s no order.</p>
+<h2>Consequences</h2>
+<ul>
+<li>A new service can read <strong>everything from the beginning</strong>. Whoever had a bug sets the offset back and calculates again.</li>
+<li>At most as many members work in a group as there are partitions. Choose somewhat more partitions than you need today, since changing the number later puts keys elsewhere.</li>
+<li>One message that fails <strong>blocks</strong> its partition. Put it aside in a dead letter topic, or wait.</li>
+<li><strong>Lag</strong>, the distance between the end and the reader, is <em>the</em> number to watch.</li>
+</ul>
+<h2>Why so fast?</h2>
+<p>Appending to the end of a file is the quickest thing a disk can do. The operating system’s page cache holds the newest data. Messages travel in batches and compressed, and go from file to network without being copied into the program (<a href="#io-models">zero copy</a>).</p>
+<h2>Safety</h2>
+<p>Each partition has copies on several brokers. With <code>acks=all</code> and <code>min.insync.replicas=2</code>, a message counts only when at least two have it. The <em>default</em> settings may differ. Check them.</p>
+<p><strong>Exactly once:</strong> Kafka can write results and offsets in one transaction. That works <em>within</em> Kafka. As soon as you call an API or another database, it’s at least once again, plus <a href="#idempotency">idempotency</a>.</p>
+<h2>How long to keep?</h2>
+<p>By time (seven days), by size, or with <strong>compaction</strong>: only the <em>last</em> value per key stays. Then the topic is a table: read it completely, and you have the current state.</p>
+<h2>Schemas</h2>
+<p>Messages are an API with readers you don’t know. So use Avro or Protobuf with a <strong>schema registry</strong> that refuses incompatible changes. Only add fields, with default values.</p>
+<h2>Queue or log?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Queue</th>
+<th>Log</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Afterwards</td>
+<td>deleted</td>
+<td>stays</td>
+</tr>
+<tr>
+<td>Several receivers</td>
+<td>needs copies</td>
+<td>natural</td>
+</tr>
+<tr>
+<td>Read again</td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Slow single message</td>
+<td>others overtake</td>
+<td>holds up its partition</td>
+</tr>
+<tr>
+<td>Effort</td>
+<td>small</td>
+<td>considerable</td>
+</tr>
+</tbody>
+</table></div>
+<p>For “send these mails”, take a queue. For “everything that happens in the shop, for eight teams”, a log.</p>
+<div class="remember"><p>A log keeps events in order per key, and each reader has its own position. Keys decide on order, partitions on parallelism.</p></div>
+<quick-check><p>A topic has 6 partitions, and a group has 10 consumers. How many work?</p><ul><li>10</li><li right>6</li><li>1</li></ul><div>Each partition belongs to exactly one member. Four sit idle, but step in at a failure.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://kafka.apache.org/documentation/#design">Apache Kafka documentation: Design</a></li><li><a href="https://martin.kleppmann.com/2015/05/27/logs-for-data-infrastructure.html">Martin Kleppmann: Using logs to build a solid data infrastructure</a></li><li><a href="https://developer.confluent.io/courses/apache-kafka/events/">Confluent: Kafka 101 (free course)</a></li></ul>

@@ -1,0 +1,63 @@
+<h1>Working with AI</h1>
+<p class="lead">AI writes code in seconds that you’d need an hour for. It also makes convincing mistakes. Whoever knows the fundamentals gets much out of it. That is one reason to learn them.</p>
+<h2>What it’s good at, and what not</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Good</th>
+<th>Careful</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Explaining foreign code</td>
+<td>security, permissions, money</td>
+</tr>
+<tr>
+<td>First drafts, routine work, tests</td>
+<td>architecture for years to come</td>
+</tr>
+<tr>
+<td>Changing the same pattern in 80 places</td>
+<td>knowledge that isn’t written anywhere</td>
+</tr>
+<tr>
+<td>Finding a bug from an error message</td>
+<td>very new or rare libraries</td>
+</tr>
+<tr>
+<td>Another language that you half know</td>
+<td>“is this right?” without a way to check it</td>
+</tr>
+</tbody>
+</table></div>
+<h2>How agents work</h2>
+<p>A <strong>coding agent</strong> reads files, runs commands, sees the result and continues, in a loop. It’s as good as the <em>feedback</em> it gets. If tests, types and a linter say within seconds what is wrong, it corrects itself. If not, it guesses.</p>
+<p>So what helps people helps agents as well: quick tests, clear names, small modules, a README that is true.</p>
+<step-diagram name="agent-loop" heading="Plan, change, check"></step-diagram>
+<h2>A way of working</h2>
+<ol>
+<li><strong>Understand first.</strong> Let it explain the code and make a plan. Read the plan. Correct it now, not after 900 lines.</li>
+<li><strong>Say what you know:</strong> the goal, the limits, an example of the style, how to check it.</li>
+<li><strong>Small steps</strong> with a commit after each. Then going back is easy.</li>
+<li><strong>Let it prove it.</strong> “Write a failing test first” and “show me the output” are worth more than “make sure it works”.</li>
+<li><strong>Read everything</strong> before you submit it. You answer for it.</li>
+<li>If it’s going in circles, start again with a better description. Don’t argue.</li>
+</ol>
+<p>Rules that always hold go into a file in the repository, such as <code>AGENTS.md</code> or <code>CLAUDE.md</code>: how to build and test, conventions, what must never be touched.</p>
+<h2>Typical mistakes</h2>
+<ul>
+<li><strong>Invented</strong> functions, options and packages. Attackers register such names (<a href="#supply-chain">supply chain</a>).</li>
+<li>Tests that check only what the code does, not what it should do. Or a test that was weakened until it’s green.</li>
+<li>Too much: extra layers, unnecessary error handling, changes nobody asked for.</li>
+<li>Old habits: outdated versions of a library.</li>
+<li>Holes in permissions, because the example on the internet had none.</li>
+</ul>
+<h2>Safety</h2>
+<p>An agent that can run commands has <em>your</em> rights. Give it only what it needs, a container or a sandbox for risky things, no production keys. Texts from the internet may contain instructions to it. Check company rules about which code may go to which service.</p>
+<h2>Staying good</h2>
+<p>If you let it solve everything, you learn nothing. For learning, turn it round: <em>you</em> write, <em>it</em> asks and criticises. Explain a solution in your own words before you accept it. If you couldn’t have checked it, you’re not finished.</p>
+<div class="remember"><p>Give it a goal, limits and a way to check. Go in small steps, read everything, and keep the judgement for yourself.</p></div>
+<quick-check><p>What improves an agent’s results most?</p><ul><li>A longer, politer request</li><li right>Tests and types that it can run itself</li><li>A larger font</li></ul><div>With quick feedback, it notices its own mistakes and corrects them. Without it, you have to find them all.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://code.claude.com/docs/en/best-practices">Anthropic: Claude Code best practices</a></li><li><a href="https://simonwillison.net/2025/Mar/11/using-llms-for-code/">Simon Willison: Using LLMs to help me write code</a></li><li><a href="https://agents.md/">AGENTS.md</a></li></ul>

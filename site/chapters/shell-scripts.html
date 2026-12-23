@@ -1,0 +1,61 @@
+<h1>Shell scripts</h1>
+<p class="lead">A shell script is a file of commands. It is the right tool for gluing programs together, and the wrong one for anything with real logic.</p>
+<h2>A careful script</h2>
+<figure class="example"><figcaption><b>backup.sh</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: backup.sh"><span class="m">#!/usr/bin/env bash</span>
+<span class="k">set</span> -euo pipefail                      <span class="m"> # stop at the first problem</span>
+
+source_dir=<span class="s">&#34;${1:?usage: backup.sh FOLDER}&#34;</span>
+target=<span class="s">&#34;backup-$(date +%Y-%m-%d).tar.gz&#34;</span>
+
+<span class="k">if</span> [[ ! -d <span class="s">&#34;$source_dir&#34;</span> ]]; <span class="k">then</span>
+  echo <span class="s">&#34;No such folder: $source_dir&#34;</span> &#62;&#38;<span class="n">2</span>
+  <span class="k">exit</span> <span class="n">1</span>
+<span class="k">fi</span>
+
+tar -czf <span class="s">&#34;$target&#34;</span> <span class="s">&#34;$source_dir&#34;</span>
+echo <span class="s">&#34;Wrote $target ($(du -h &#34;</span>$target<span class="s">&#34; | cut -f1))&#34;</span>
+
+<span class="k">for</span> old <span class="k">in</span> $(ls -t backup-*.tar.gz | tail -n +<span class="n">8</span>); <span class="k">do</span>
+  rm -- <span class="s">&#34;$old&#34;</span>                         <span class="m"> # keep the newest seven</span>
+<span class="k">done</span></pre></figure>
+<p>Make it executable with <code>chmod +x backup.sh</code> and run <code>./backup.sh photos</code>.</p>
+<p>The line <code>set -euo pipefail</code> matters most. Without it, a script carries on after an error:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Stops when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-e</code></td>
+<td>a command fails</td>
+</tr>
+<tr>
+<td><code>-u</code></td>
+<td>a variable isn’t set, so <code>rm -rf &quot;$FOLDER/&quot;</code> can’t become <code>rm -rf /</code></td>
+</tr>
+<tr>
+<td><code>-o pipefail</code></td>
+<td>any part of a pipe fails, not only the last</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Quote your variables</h2>
+<p><code>rm $file</code> with a file called <code>my notes.txt</code> tries to delete <code>my</code> and <code>notes.txt</code>. <code>rm &quot;$file&quot;</code> does what you mean. When in doubt, quote. The tool <a href="https://www.shellcheck.net/">ShellCheck</a> finds these mistakes for you.</p>
+<h2>Common shapes</h2>
+<figure class="example"><figcaption><b>Terminal</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Terminal">name=<span class="s">&#34;${NAME:-guest}&#34;</span>                  <span class="m"> # a default when NAME isn&#39;t set</span>
+today=$(date +%F)                      <span class="m"> # the output of a command as a value</span>
+<span class="k">while</span> read -r line; <span class="k">do</span> echo <span class="s">&#34;&#62; $line&#34;</span>; <span class="k">done</span> &#60; input.txt
+trap <span class="s">&#39;rm -f &#34;$tmp&#34;&#39;</span> EXIT               <span class="m"> # clean up, whatever happens</span></pre></figure>
+<h2>Running things on a schedule</h2>
+<p><code>cron</code> starts commands at fixed times. Five fields: minute, hour, day of month, month, day of week.</p>
+<figure class="example"><figcaption><b>crontab -e</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: crontab -e">0 3 * * *   /home/ada/backup.sh /srv/data &#62;&#62; /var/log/backup.log 2&#62;&#38;1</pre></figure>
+<p>That is every day at three in the morning. Cron jobs run with almost no environment, so use full paths and write the output somewhere. A job that fails silently is worse than no job.</p>
+<h2>When to stop</h2>
+<p>Move to Python or another language when you need lists of things with several fields, arithmetic beyond counting, JSON, tests, or more than about a hundred lines.</p>
+<div class="remember"><p>Start scripts with <code>set -euo pipefail</code>, quote every variable, and change language when the logic grows.</p></div>
+<quick-check><p>A script runs <code>cd /tmp/build</code> and then <code>rm -rf *</code>. The folder doesn’t exist. What happens without <code>set -e</code>?</p><ul><li>Nothing, the script stops</li><li right>It deletes everything in the folder you were in</li><li>It creates the folder</li></ul><div><code>cd</code> fails, the script goes on, and <code>rm -rf *</code> runs where you started. <code>set -e</code> or <code>cd /tmp/build &amp;&amp; rm -rf *</code> prevents it.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.gnu.org/software/bash/manual/bash.html">Bash reference manual</a></li><li><a href="https://google.github.io/styleguide/shellguide.html">Google Shell Style Guide</a></li><li><a href="https://missing.csail.mit.edu/2020/shell-tools/">MIT Missing Semester: Shell tools and scripting</a></li></ul>

@@ -1,0 +1,99 @@
+<h1>Memory and caches</h1>
+<p class="lead">A processor can add two numbers in a fraction of a nanosecond. Fetching them from main memory takes about a hundred nanoseconds. Most of a processor’s design, and much of the art of fast code, is about hiding this gap.</p>
+<h2>Numbers to remember</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Size</th>
+<th>Time, about</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Register</td>
+<td>bytes</td>
+<td>0.3 ns</td>
+</tr>
+<tr>
+<td>L1 cache</td>
+<td>32 to 128 KB per core</td>
+<td>1 ns</td>
+</tr>
+<tr>
+<td>L2 cache</td>
+<td>about 1 MB</td>
+<td>4 ns</td>
+</tr>
+<tr>
+<td>L3 cache</td>
+<td>tens of MB, shared</td>
+<td>10 to 20 ns</td>
+</tr>
+<tr>
+<td>Main memory</td>
+<td>gigabytes</td>
+<td>100 ns</td>
+</tr>
+<tr>
+<td>SSD, read 4 KB</td>
+<td>terabytes</td>
+<td>50 to 100 µs</td>
+</tr>
+<tr>
+<td>Same data centre, there and back</td>
+<td></td>
+<td>500 µs</td>
+</tr>
+<tr>
+<td>Hard disk, seek</td>
+<td>terabytes</td>
+<td>5 to 10 ms</td>
+</tr>
+<tr>
+<td>Across an ocean, there and back</td>
+<td></td>
+<td>100 to 150 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>If a register were a page on your desk (one second), main memory would be five minutes away, an SSD more than two days, and a round trip to another continent over ten years. The exact values change with each generation, the ratios much less.</p>
+<live-chart name="latency-map" heading="How long things take, on a scale that jumps by tens"></live-chart>
+<h2>How a cache decides</h2>
+<p>A cache keeps what was used recently and what lies next to it. This works because programs have <strong>locality</strong>:</p>
+<ul>
+<li><strong>In time:</strong> what you used just now, you will probably use again.</li>
+<li><strong>In space:</strong> if you read one address, you will probably read the next.</li>
+</ul>
+<p>Memory moves in <strong>cache lines</strong> of 64 bytes (128 on Apple’s chips). Read one byte, and its neighbours come along for free.</p>
+<h2>What it means for your code</h2>
+<figure class="example"><figcaption><b>The same sum, two walks</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The same sum, two walks">SIZE, LINE, CACHE_LINES = <span class="n">256</span>, <span class="n">16</span>, <span class="n">64</span>          <span class="m"># numbers per row, per line, lines that fit</span>
+
+<span class="k">def</span> misses(order):
+    cache, count = {}, <span class="n">0</span>
+    <span class="k">for</span> row, col <span class="k">in</span> order:
+        line = (row * SIZE + col) // LINE
+        <span class="k">if</span> line <span class="k">in</span> cache: <span class="k">del</span> cache[line]      <span class="m"># used again: now the newest</span>
+        <span class="k">else</span>:
+            count += <span class="n">1</span>
+            <span class="k">if</span> len(cache) == CACHE_LINES: <span class="k">del</span> cache[next(iter(cache))]   <span class="m"># drop the oldest</span>
+        cache[line] = <span class="k">True</span>
+    <span class="k">return</span> count
+
+n = range(SIZE)
+print(<span class="s">&#34;row by row:      &#34;</span>, misses((r, c) <span class="k">for</span> r <span class="k">in</span> n <span class="k">for</span> c <span class="k">in</span> n), <span class="s">&#34;slow reads&#34;</span>)
+print(<span class="s">&#34;column by column:&#34;</span>, misses((r, c) <span class="k">for</span> c <span class="k">in</span> n <span class="k">for</span> r <span class="k">in</span> n), <span class="s">&#34;slow reads&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The same sum, two walks">row by row:       4096 slow reads
+column by column: 65536 slow reads</pre></figure>
+<p>Both visit the same 65,536 numbers. Walking along the rows loads each line once. Walking down the columns throws every line away before its second use, and causes 16 times as many trips to memory.</p>
+<p>Practical consequences:</p>
+<ul>
+<li><strong>Arrays beat linked lists</strong> in practice, because neighbours in the array are neighbours in memory.</li>
+<li>Put data that is used together next to each other. Databases for analytics store <a href="#olap-and-columns">columns, not rows</a>, for exactly this reason.</li>
+<li>Smaller data is faster data.</li>
+</ul>
+<h2>The same idea everywhere</h2>
+<p>A cache in front of something slow: the processor’s cache, the operating system’s page cache, Redis in front of a database, a CDN in front of a server, your browser. They share the same questions: <em>what do I keep, what do I throw out, and when is my copy out of date?</em></p>
+<div class="remember"><p>Memory is a staircase from tiny and fast to huge and slow. Fast programs reuse what they just touched and walk through memory in order.</p></div>
+<quick-check><p>Two programs do the same number of additions. One is five times slower. What is a likely reason?</p><ul><li>Additions take longer for large numbers</li><li right>It jumps around in memory and waits for data</li><li>It has more comments</li></ul><div>A cache miss costs as much as hundreds of additions. The pattern of access often matters more than the number of operations.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://people.freebsd.org/~lstewart/articles/cpumemory.pdf">Ulrich Drepper: What every programmer should know about memory</a></li><li><a href="https://colin-scott.github.io/personal_website/research/interactive_latency.html">Latency numbers every programmer should know, by year</a></li><li><a href="https://csapp.cs.cmu.edu/">Computer Systems: A Programmer's Perspective</a></li></ul>

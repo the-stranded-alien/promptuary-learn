@@ -1,0 +1,79 @@
+<h1>B-trees and LSM trees</h1>
+<p class="lead">There are two great ways to store sorted data on disk. One changes in place, the other only ever appends. Nearly every database is built on one of them.</p>
+<h2>B-tree: change in place</h2>
+<p>Read the page, change it, write it back. To find a key takes three or four steps. PostgreSQL, MySQL, SQLite and Oracle work like this.</p>
+<p>The cost: if you change 100 bytes, a whole 8 KB page is written, plus the log. And pages are scattered, so writes are random.</p>
+<h2>LSM tree: only append</h2>
+<p><strong>Log-structured merge tree.</strong> Used by RocksDB, Cassandra, ScyllaDB and many others.</p>
+<step-diagram name="lsm" heading="From memory to sorted files"></step-diagram>
+<ol>
+<li>Write to a log (for safety) and to a sorted table in memory (<strong>memtable</strong>). Done, very quick.</li>
+<li>When it is full, write it to disk as a sorted file (<strong>SSTable</strong>) that never changes again.</li>
+<li>In the background, <strong>compaction</strong> merges files, keeps the newest version and drops the deleted.</li>
+</ol>
+<figure class="example"><figcaption><b>An LSM tree in miniature</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: An LSM tree in miniature"><span class="k">class</span> LSM:
+    <span class="k">def</span> __init__(self, limit=<span class="n">3</span>): self.mem, self.files, self.limit = {}, [], limit
+    <span class="k">def</span> put(self, k, v):
+        self.mem[k] = v
+        <span class="k">if</span> len(self.mem) &#62;= self.limit: self.files.insert(<span class="n">0</span>, dict(sorted(self.mem.items()))); self.mem = {}
+    <span class="k">def</span> delete(self, k): self.put(k, <span class="k">None</span>)                         <span class="m"># a tombstone, not a removal</span>
+    <span class="k">def</span> get(self, k):
+        <span class="k">for</span> n, table <span class="k">in</span> enumerate([self.mem, *self.files]):         <span class="m"># newest first</span>
+            <span class="k">if</span> k <span class="k">in</span> table: <span class="k">return</span> table[k], <span class="s">f&#34;looked in {n + 1}&#34;</span>
+        <span class="k">return</span> <span class="k">None</span>, <span class="s">f&#34;looked in {len(self.files) + 1}&#34;</span>
+    <span class="k">def</span> compact(self):
+        merged = {}
+        <span class="k">for</span> f <span class="k">in</span> reversed(self.files): merged.update(f)
+        self.files = [{k: v <span class="k">for</span> k, v <span class="k">in</span> sorted(merged.items()) <span class="k">if</span> v <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>}]
+
+db = LSM()
+<span class="k">for</span> i, k <span class="k">in</span> enumerate(<span class="s">&#34;abcabdaef&#34;</span>): db.put(k, i)
+db.delete(<span class="s">&#34;b&#34;</span>)
+print(db.get(<span class="s">&#34;a&#34;</span>), db.get(<span class="s">&#34;c&#34;</span>), db.get(<span class="s">&#34;zzz&#34;</span>), <span class="s">&#34;files:&#34;</span>, len(db.files))
+db.put(<span class="s">&#34;x&#34;</span>, <span class="n">1</span>); db.put(<span class="s">&#34;y&#34;</span>, <span class="n">2</span>); db.compact()
+print(db.files)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: An LSM tree in miniature">(6, 'looked in 2') (2, 'looked in 4') (None, 'looked in 4') files: 3
+[{'a': 6, 'c': 2, 'd': 5, 'e': 7, 'f': 8, 'x': 1, 'y': 2}]</pre></figure>
+<p>Reading may have to look in many files. Each has a <a href="#probabilistic-structures">Bloom filter</a> that says “certainly not here”, so most are skipped.</p>
+<h2>The three amplifications</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Meaning</th>
+<th>B-tree</th>
+<th>LSM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Read</strong></td>
+<td>pages read per question</td>
+<td>low</td>
+<td>higher</td>
+</tr>
+<tr>
+<td><strong>Write</strong></td>
+<td>bytes written per byte changed</td>
+<td>page for a row</td>
+<td>the same data merged several times</td>
+</tr>
+<tr>
+<td><strong>Space</strong></td>
+<td>disk used per byte of data</td>
+<td>half-empty pages</td>
+<td>old versions until compaction</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can make two of them small, never all three.</p>
+<h2>What follows for you</h2>
+<ul>
+<li>Many reads, ranges, transactions: B-tree. The default.</li>
+<li>Very many writes, such as events and measurements: LSM.</li>
+<li>Deletes in an LSM <strong>write</strong> something (a tombstone). A table used as a queue in Cassandra gets slow because reads wade through millions of tombstones.</li>
+<li>Compaction takes disk and processor time at moments you don’t choose. If it falls behind, reads get slower and slower. Watch it.</li>
+</ul>
+<div class="remember"><p>B-trees change in place and read well. LSM trees append and write well, and pay with work in the background.</p></div>
+<quick-check><p>What does an LSM database do when you delete a row?</p><ul><li>It removes it from the file</li><li right>It writes a marker, and compaction removes the row later</li><li>It rewrites the whole file at once</li></ul><div>Files never change. The marker is newer than the row, so reads see “deleted”.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.cs.umb.edu/~poneil/lsmtree.pdf">O'Neil and others: The log-structured merge-tree</a></li><li><a href="https://github.com/facebook/rocksdb/wiki/Compaction">RocksDB wiki: Compaction</a></li><li><a href="https://skyzh.github.io/mini-lsm/">Build an LSM storage engine in a week</a></li></ul>

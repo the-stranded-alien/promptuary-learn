@@ -1,0 +1,72 @@
+<h1>Choosing a database</h1>
+<p class="lead">There is no best database. There is a sensible default and a handful of good reasons to depart from it.</p>
+<h2>Start with PostgreSQL</h2>
+<p>It can do tables, JSON, full text, vectors, maps (PostGIS), queues and time series, each <em>well enough</em>. One system means one backup, one login, one thing to learn, and <strong>transactions across all of it</strong>.</p>
+<p>Each further database costs: operation, copies that drift apart, knowledge in the team. It must bring clearly more than that.</p>
+<h2>Six questions</h2>
+<ol>
+<li><strong>What are the questions?</strong> Single things by key, ranges, free combinations, whole-table analysis?</li>
+<li><strong>How much?</strong> Gigabytes, terabytes, petabytes? Per second 10 or 100,000?</li>
+<li><strong>How strict?</strong> Is a value from two seconds ago all right? May the last second be lost?</li>
+<li><strong>What does it look like?</strong> Fixed or varying, nested, highly connected?</li>
+<li><strong>Who runs it?</strong> Is it available as a managed service? Does anybody know it?</li>
+<li><strong>How do we get out again?</strong></li>
+</ol>
+<step-diagram name="choose-database" heading="A short way to an answer"></step-diagram>
+<h2>Reasons to depart</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Then</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cache, sessions, counters</td>
+<td>Redis or Valkey</td>
+</tr>
+<tr>
+<td>Analysis over billions of rows</td>
+<td>ClickHouse, BigQuery, DuckDB</td>
+</tr>
+<tr>
+<td>Serious search with ranking and facets</td>
+<td>OpenSearch, Typesense</td>
+</tr>
+<tr>
+<td>Very many writes, simple questions by key</td>
+<td>Cassandra, DynamoDB</td>
+</tr>
+<tr>
+<td>More than one machine, still SQL</td>
+<td>CockroachDB, Spanner, Citus</td>
+</tr>
+<tr>
+<td>Inside an app, on a device</td>
+<td>SQLite</td>
+</tr>
+<tr>
+<td>Files, pictures, videos</td>
+<td>object storage, not a database</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Calculate before you choose</h2>
+<figure class="example"><figcaption><b>A chat: do we need something special?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A chat: do we need something special?">users, per_day, size = <span class="n">2_000_000</span>, <span class="n">40</span>, <span class="n">300</span>                    <span class="m"># active users, messages each, bytes</span>
+writes = users * per_day / <span class="n">86_400</span>
+print(<span class="s">f&#34;{writes:,.0f} writes per second on average, about {writes * 4:,.0f} at the peak&#34;</span>)
+print(<span class="s">f&#34;{users * per_day * size * 365 / 1e12:.1f} TB of text per year&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A chat: do we need something special?">926 writes per second on average, about 3,704 at the peak
+8.8 TB of text per year</pre></figure>
+<p>About 900 on average and 3,700 at the peak: a good PostgreSQL server manages that. In a few years, the amount of data will ask for partitioning. With a hundred times as many users, the answer would be different.</p>
+<h2>Traps</h2>
+<ul>
+<li>“MongoDB because we don’t know the schema yet.” You’ll need one soon, and <code>jsonb</code> exists.</li>
+<li>“Cassandra because Netflix uses it.” You don’t have the problems of Netflix.</li>
+<li><strong>Benchmarks by the maker.</strong> Measure with your data and your questions.</li>
+<li>Choosing something new for a company’s most important data. Dan McKinley’s advice is to <em>choose boring technology</em>: each team has only a few innovation tokens, and it should spend them where they make the product better.</li>
+</ul>
+<div class="remember"><p>Default to PostgreSQL. Depart for a reason that you can put in numbers, and count what one more system costs.</p></div>
+<quick-check><p>A start-up with 5,000 users plans PostgreSQL, Redis, Elasticsearch, MongoDB and Kafka. What do you say?</p><ul><li>Good, ready for growth</li><li right>Start with PostgreSQL and add something when a number shows that it’s needed</li><li>Leave out PostgreSQL</li></ul><div>Five systems need care from the first day. At this size, one does everything easily.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://boringtechnology.club/">Dan McKinley: Choose boring technology</a></li><li><a href="https://db-engines.com/en/">DB-Engines ranking and encyclopedia</a></li><li><a href="https://jepsen.io/analyses">Jepsen: Analyses of database safety</a></li></ul>

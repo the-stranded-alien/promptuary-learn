@@ -1,0 +1,39 @@
+From zero to your first web app
+For complete beginners. About three months at an hour a day.
+how-programs-run values-and-names decisions-and-loops functions collections text-and-files errors-and-debugging terminal git-basics html css-basics layout js-values dom-and-events http what-is-a-backend why-databases sql-basics sql-joins react-components react-state
+
+Frontend engineer
+HTML, CSS, JavaScript and React, then everything that makes a page fast, safe and usable for all.
+html css-basics layout responsive-design accessibility forms js-values js-functions js-async dom-and-events js-modules typescript-basics why-frameworks react-components react-state react-effects data-fetching server-rendering how-browsers-work web-performance frontend-testing xss-and-csrf design-systems frontend-architecture frontend-system-design
+
+Backend engineer
+APIs, databases, caches, queues and safety, from the first endpoint to a system that survives failures.
+http what-is-a-backend rest-apis validation-and-errors sql-basics sql-joins database-design indexes transactions database-access authentication authorization caching background-jobs idempotency rate-limiting testing containers ci-cd observability message-queues resilience isolation-levels replication
+
+Computer science, without the degree
+What a good university teaches in the first two years, in a sensible order.
+logic sets-and-functions proof-and-invariants counting-and-chance numbers-in-memory gates-to-cpu machine-code memory-hierarchy stack-and-heap big-o arrays linked-lists hash-tables search-trees heaps graphs binary-search sorting greedy dynamic-programming graph-algorithms hard-problems what-an-os-does processes scheduling virtual-memory threads-and-locks file-systems network-layers ip-and-routing tcp how-languages-run build-a-language
+
+Coding interviews
+The structures and patterns that come up most, then practice.
+big-o arrays hash-tables linked-lists search-trees heaps graphs two-pointers binary-search sorting backtracking dynamic-programming graph-algorithms tries-and-union-find bit-tricks coding-interviews practice
+
+System design interviews
+First the building blocks, then the classic questions.
+design-method estimation scaling load-balancing caching indexes replication sharding consistent-hashing message-queues idempotency unique-ids read-and-write-paths design-url-shortener design-rate-limiter design-news-feed design-chat design-ticketing design-payments design-ride-hailing
+
+Low-level design interviews
+Objects, patterns, a method, and ten worked problems.
+oop-basics solid uml creational-patterns structural-patterns behavioural-patterns lld-method lld-parking-lot lld-lru-cache lld-vending-machine lld-splitwise lld-elevator lld-booking lld-file-system lld-logger lld-chess lld-task-scheduler
+
+Cloud and DevOps
+Run what others write: servers, containers, networks, pipelines, and calm nights.
+terminal linux-servers processes ip-and-routing dns what-is-cloud cloud-compute cloud-storage cloud-networking cloud-iam containers kubernetes ci-cd infrastructure-as-code deployment-strategies observability slos incidents high-availability cloud-cost kubernetes-deeper gitops-and-platforms chaos-engineering
+
+Distributed systems, in depth
+For those who want to know how the large systems really work.
+why-distributed time-and-clocks failures-and-detection replication consistency-models cap quorums raft leases-and-locks consistent-hashing outbox-and-sagas message-queues event-streams stream-processing crdts gossip byzantine great-papers design-key-value-store
+
+From senior to staff
+Fewer lines, larger effect: architecture, writing, migrations and people.
+what-is-architecture monolith microservices domain-driven-design hexagonal events-and-cqrs resilience evolving-systems writing-docs code-review planning refactoring ai-coding-tools slos threat-modeling career

@@ -1,0 +1,49 @@
+<h1>Locks, leases and leaders</h1>
+<p class="lead">“Only one of our twenty servers should send the monthly bills.” It sounds like a simple lock. Across machines, locks are treacherous.</p>
+<h2>Why it’s harder</h2>
+<p>On one computer, the system frees the lock when a program dies. In a network, nobody knows whether the owner is dead or slow. So a lock needs an <strong>expiry</strong>: a <strong>lease</strong>, “yours for 30 seconds, extend it if you need more”.</p>
+<p>And then this:</p>
+<step-diagram name="lease" heading="It ran out while you were asleep"></step-diagram>
+<ol>
+<li>A gets the lease for 30 s.</li>
+<li>A stands still for 40 s (garbage collection, slow disk).</li>
+<li>The lease runs out, and B gets it.</li>
+<li>A wakes up and <em>believes it still has the lock</em>. Both write.</li>
+</ol>
+<p>No checking by A helps, because the pause can come between the check and the write.</p>
+<h2>Fencing</h2>
+<p>The lock service hands out an increasing number. The <strong>target</strong> refuses lower ones, as in <a href="#failures-and-detection">Failures</a>. Only this makes it safe. A lock without fencing is an <em>optimisation</em>: “usually only one”.</p>
+<p>So ask first: <em>what happens if two do it?</em></p>
+<ul>
+<li><strong>Wasted work</strong> (two warm up the same cache): a simple Redis lock is fine.</li>
+<li><strong>Wrong data</strong> (two charge money): fencing, or better, no lock but <a href="#idempotency">idempotency</a> or a unique index.</li>
+</ul>
+<h2>With tools</h2>
+<figure class="example"><figcaption><b>PostgreSQL: a table is enough</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: PostgreSQL: a table is enough"><span class="k">INSERT</span> <span class="k">INTO</span> leases (name, owner, until, token) <span class="k">VALUES</span> (<span class="s">&#39;billing&#39;</span>, $<span class="n">1</span>, now() + interval <span class="s">&#39;30 s&#39;</span>, <span class="n">1</span>)
+<span class="k">ON</span> <span class="k">CONFLICT</span> (name) <span class="k">DO</span> <span class="k">UPDATE</span>
+  <span class="k">SET</span> owner = $<span class="n">1</span>, until = now() + interval <span class="s">&#39;30 s&#39;</span>, token = leases.token + <span class="n">1</span>
+  <span class="k">WHERE</span> leases.until &#60; now()
+<span class="k">RETURNING</span> token;                      <span class="m">-- no row: someone else has it</span></pre></figure>
+<p>It uses the <em>database’s</em> clock, not that of the callers.</p>
+<ul>
+<li><strong>Redis:</strong> <code>SET lock:x &lt;random&gt; NX PX 30000</code>. Delete only if the value is still your own, in a Lua script.</li>
+<li><strong>etcd, ZooKeeper, Consul:</strong> based on consensus, with an increasing number built in and a message when it becomes free.</li>
+</ul>
+<h2>Leader election</h2>
+<p>The same with a longer view: whoever has the lease is the leader and extends it regularly. When it can’t extend, it must <strong>stop at once</strong>, <em>before</em> the time is up for the others. Allow a margin for drifting clocks.</p>
+<figure class="example"><figcaption><b>Stop earlier than the others start</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Stop earlier than the others start">lease, renew_every, margin = <span class="n">30</span>, <span class="n">10</span>, <span class="n">5</span>
+<span class="k">def</span> leader_may_work(last_renewal, now): <span class="k">return</span> now - last_renewal &#60; lease - margin
+<span class="k">def</span> others_may_start(last_renewal, now): <span class="k">return</span> now - last_renewal &#62;= lease
+print([(t, leader_may_work(<span class="n">0</span>, t), others_may_start(<span class="n">0</span>, t)) <span class="k">for</span> t <span class="k">in</span> (<span class="n">10</span>, <span class="n">24</span>, <span class="n">26</span>, <span class="n">30</span>)])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Stop earlier than the others start">[(10, True, False), (24, True, False), (26, False, False), (30, False, True)]</pre></figure>
+<p>Between 25 and 30 seconds, nobody works. This gap is the price of safety.</p>
+<h2>Can you do without?</h2>
+<p>Often you don’t need a lock:</p>
+<ul>
+<li><strong>Divide the work:</strong> each worker takes different jobs (<code>SKIP LOCKED</code>), or partitions with one reader each.</li>
+<li><strong>Compare and set:</strong> write only if the version is still the same.</li>
+<li><strong>Unique index:</strong> “one bill per customer and month”. Two try, one wins, and nothing can go wrong.</li>
+</ul>
+<div class="remember"><p>A lock across machines is a loan with an expiry date. If mistakes hurt, the target must check a number. Better still, no lock.</p></div>
+<quick-check><p>Twenty servers should create at most one bill per customer and month. What’s the most robust?</p><ul><li>A Redis lock</li><li right><code>UNIQUE (customer, month)</code> in the database</li><li>Only one server creates bills</li></ul><div>The rule sits where the data lies. Pauses, repeats and restarts can’t break it.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html">Martin Kleppmann: How to do distributed locking</a></li><li><a href="https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/">Google: The Chubby lock service</a></li><li><a href="https://aws.amazon.com/builders-library/leader-election-in-distributed-systems/">AWS Builders' Library: Leader election in distributed systems</a></li></ul>

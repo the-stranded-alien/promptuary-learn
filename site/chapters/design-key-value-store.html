@@ -1,0 +1,104 @@
+<h1>Design a distributed key-value store</h1>
+<p class="lead"><code>get(key)</code> and <code>put(key, value)</code> over a hundred machines, some of which are always broken. This design brings together the whole module on distributed systems.</p>
+<h2>Requirements</h2>
+<ul>
+<li>Values up to 1 MB, petabytes altogether.</li>
+<li>Always writable, even during failures. (So AP. For a CP store, you’d choose <a href="#raft">Raft</a> per section.)</li>
+<li>Consistency adjustable per request.</li>
+<li>Add machines during operation.</li>
+</ul>
+<h2>The building blocks</h2>
+<step-diagram name="kv-store" heading="Where each idea fits"></step-diagram>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who has which key?</td>
+<td><a href="#consistent-hashing">consistent hashing</a> with virtual nodes</td>
+</tr>
+<tr>
+<td>What if one fails?</td>
+<td>N = 3 copies in three zones</td>
+</tr>
+<tr>
+<td>How many must answer?</td>
+<td><a href="#quorums">quorum</a>, R and W per request</td>
+</tr>
+<tr>
+<td>Which version is newer?</td>
+<td><a href="#time-and-clocks">vector clocks</a> or time stamps</td>
+</tr>
+<tr>
+<td>Who’s alive?</td>
+<td><a href="#gossip">gossip</a></td>
+</tr>
+<tr>
+<td>A copy was away for a short time?</td>
+<td>hinted handoff</td>
+</tr>
+<tr>
+<td>It was away for long?</td>
+<td>Merkle trees</td>
+</tr>
+<tr>
+<td>How is it stored on the disk?</td>
+<td><a href="#btree-and-lsm">LSM tree</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2>All together</h2>
+<figure class="example"><figcaption><b>A small Dynamo</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A small Dynamo"><span class="k">import</span> hashlib
+h = <span class="k">lambda</span> s: int(hashlib.md5(s.encode()).hexdigest(), <span class="n">16</span>)
+<span class="k">class</span> Node:
+    <span class="k">def</span> __init__(self, name): self.name, self.data, self.hints, self.up = name, {}, [], <span class="k">True</span>
+<span class="k">class</span> Store:
+    <span class="k">def</span> __init__(self, names, n=<span class="n">3</span>): self.nodes, self.n, self.clock = [Node(x) <span class="k">for</span> x <span class="k">in</span> names], n, <span class="n">0</span>
+    <span class="k">def</span> order(self, key): <span class="k">return</span> sorted(self.nodes, key=<span class="k">lambda</span> x: h(<span class="s">f&#34;{x.name}|{key}&#34;</span>))      <span class="m"># rendezvous</span>
+    <span class="k">def</span> put(self, key, value, w=<span class="n">2</span>):
+        self.clock += <span class="n">1</span>; order = self.order(key); home, spare = order[:self.n], iter(order[self.n:]); acks = <span class="n">0</span>
+        <span class="k">for</span> node <span class="k">in</span> home:
+            <span class="k">if</span> node.up: node.data[key] = (self.clock, value); acks += <span class="n">1</span>
+            <span class="k">elif</span> helper := next((s <span class="k">for</span> s <span class="k">in</span> spare <span class="k">if</span> s.up), <span class="k">None</span>):
+                helper.hints.append((node, key, (self.clock, value))); acks += <span class="n">1</span>                 <span class="m"># keep it for the neighbour</span>
+        <span class="k">return</span> acks &#62;= w
+    <span class="k">def</span> get(self, key, r=<span class="n">2</span>):
+        found = [(node.data.get(key, (<span class="n">0</span>, <span class="k">None</span>)), node) <span class="k">for</span> node <span class="k">in</span> self.order(key)[:self.n] <span class="k">if</span> node.up]
+        <span class="k">if</span> len(found) &#60; r: <span class="k">return</span> <span class="s">&#34;not enough answers&#34;</span>
+        newest = max(v <span class="k">for</span> v, _ <span class="k">in</span> found)
+        stale = [node.name <span class="k">for</span> v, node <span class="k">in</span> found <span class="k">if</span> v &#60; newest]
+        <span class="k">for</span> v, node <span class="k">in</span> found: node.data[key] = newest                                            <span class="m"># read repair</span>
+        <span class="k">return</span> newest[<span class="n">1</span>], <span class="s">f&#34;repaired {stale}&#34;</span> <span class="k">if</span> stale <span class="k">else</span> <span class="s">&#34;all agree&#34;</span>
+    <span class="k">def</span> recover(self, node):
+        node.up = <span class="k">True</span>
+        <span class="k">for</span> other <span class="k">in</span> self.nodes:
+            <span class="k">for</span> target, key, v <span class="k">in</span> [x <span class="k">for</span> x <span class="k">in</span> other.hints <span class="k">if</span> x[<span class="n">0</span>] <span class="k">is</span> node]: node.data[key] = max(v, node.data.get(key, (<span class="n">0</span>, <span class="k">None</span>)))
+            other.hints = [x <span class="k">for</span> x <span class="k">in</span> other.hints <span class="k">if</span> x[<span class="n">0</span>] <span class="k">is</span> <span class="k">not</span> node]
+s = Store(<span class="s">&#34;ABCDE&#34;</span>); s.put(<span class="s">&#34;cart:7&#34;</span>, [<span class="s">&#34;tea&#34;</span>])
+gone = s.order(<span class="s">&#34;cart:7&#34;</span>)[<span class="n">0</span>]; gone.up = <span class="k">False</span>
+print(<span class="s">&#34;write with one down:&#34;</span>, s.put(<span class="s">&#34;cart:7&#34;</span>, [<span class="s">&#34;tea&#34;</span>, <span class="s">&#34;pot&#34;</span>]), <span class="s">&#34;| read:&#34;</span>, s.get(<span class="s">&#34;cart:7&#34;</span>))
+s.recover(gone); print(<span class="s">&#34;after its return:   &#34;</span>, s.get(<span class="s">&#34;cart:7&#34;</span>))
+gone.data[<span class="s">&#34;cart:7&#34;</span>] = (<span class="n">1</span>, [<span class="s">&#34;tea&#34;</span>]); print(<span class="s">&#34;an old copy:        &#34;</span>, s.get(<span class="s">&#34;cart:7&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A small Dynamo">write with one down: True | read: (['tea', 'pot'], 'all agree')
+after its return:    (['tea', 'pot'], 'all agree')
+an old copy:         (['tea', 'pot'], &quot;repaired ['D']&quot;)</pre></figure>
+<h2>Two writes at the same moment</h2>
+<ul>
+<li><strong>Last one wins:</strong> simple, loses one of them. Cassandra does this.</li>
+<li><strong>Keep both</strong> and let the reader merge: Dynamo in the original.</li>
+<li><strong>CRDTs:</strong> merged automatically, for suitable types.</li>
+</ul>
+<p>Ask what <em>losing</em> costs. For a view count nothing, for a basket a sale.</p>
+<h2>Hot keys</h2>
+<p>One key with 100,000 requests per second hits three machines. Help: a cache in front, more copies for exactly this key, or divide the value.</p>
+<h2>Deleting</h2>
+<p>You can’t simply remove it: a copy that was away would bring it back. So write a <strong>tombstone</strong> and clear it away only when every copy has certainly seen it (Cassandra waits ten days by default). If a node is away for longer than that, deleted data rises from the dead. So replace it, don’t bring it back.</p>
+<h2>Compare with a strict one</h2>
+<p>If a user name must exist only once, this store is the wrong choice. Then a Raft group per section, as in etcd, TiKV or CockroachDB. For the same number of machines, you get strictness, and lose writability if the majority is missing.</p>
+<div class="remember"><p>Hash decides the place, quorums the safety, versions the order, gossip the membership, and hints and repairs heal it.</p></div>
+<quick-check><p>A node returns after a month. Why shouldn’t you simply put it back?</p><ul><li>It’s too slow</li><li right>Tombstones have been cleared away, so its old data would bring deleted things back</li><li>Its address has changed</li></ul><div>For the others, the deletion is long forgotten. They’d take the old value for a new one.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf">Dynamo: Amazon's highly available key-value store</a></li><li><a href="https://www.usenix.org/conference/atc22/presentation/elhemali">Amazon DynamoDB: A scalable, predictably performant, and fully managed NoSQL database service</a></li></ul>

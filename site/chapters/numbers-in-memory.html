@@ -1,0 +1,49 @@
+<h1>Numbers in a computer</h1>
+<p class="lead">Memory holds only bits: on or off. Everything else, including numbers, text, pictures and programs, is an agreement about what the bits mean.</p>
+<h2>Binary and hexadecimal</h2>
+<p>In 13, the digits count tens and ones. In binary, they count powers of two: <code>1101</code> is 8 + 4 + 0 + 1 = 13. Eight bits are a <strong>byte</strong>, 0 to 255. Long rows of bits are hard to read, so people write <strong>hexadecimal</strong>: one digit, 0 to f, for four bits.</p>
+<figure class="example"><figcaption><b>Three ways to write a number</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Three ways to write a number">n = 0b1101
+print(n, bin(<span class="n">200</span>), hex(<span class="n">200</span>), int(<span class="s">&#34;ff&#34;</span>, <span class="n">16</span>))
+print(<span class="s">f&#34;{0x2F:08b}&#34;</span>, <span class="s">&#34;is 2 = 0010 and F = 1111&#34;</span>)
+r, g, b = bytes.fromhex(<span class="s">&#34;FEAA02&#34;</span>)
+print(<span class="s">&#34;the colour #FEAA02 is&#34;</span>, r, g, b)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Three ways to write a number">13 0b11001000 0xc8 255
+00101111 is 2 = 0010 and F = 1111
+the colour #FEAA02 is 254 170 2</pre></figure>
+<h2>Negative numbers</h2>
+<p>Nearly every computer uses <strong>two’s complement</strong>: with 8 bits, 255 stands for −1, 254 for −2. The highest bit tells the sign. The beauty is that the same adding circuit works for both.</p>
+<p>Fixed size means a limit. A 32-bit integer ends at 2,147,483,647. Add one, and it wraps around to a large negative number. This is <strong>integer overflow</strong>.</p>
+<figure class="example"><figcaption><b>What C or Java would do</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: What C or Java would do"><span class="k">def</span> int32(n):
+    n &#38;= 0xFFFFFFFF
+    <span class="k">return</span> n - <span class="n">2</span>**<span class="n">32</span> <span class="k">if</span> n &#62;= <span class="n">2</span>**<span class="n">31</span> <span class="k">else</span> n
+
+print(int32(<span class="n">2_147_483_647</span> + <span class="n">1</span>))
+low, high = <span class="n">1_500_000_000</span>, <span class="n">2_000_000_000</span>
+print(<span class="s">&#34;the middle, done carelessly:&#34;</span>, int32(low + high) // <span class="n">2</span>)
+print(<span class="s">&#34;the middle, done well:&#34;</span>, low + (high - low) // <span class="n">2</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: What C or Java would do">-2147483648
+the middle, done carelessly: -397483648
+the middle, done well: 1750000000</pre></figure>
+<p>That second line was a real bug in the binary search of Java’s library for years. In January 2038, systems that still count seconds since 1970 in 32 bits will overflow. Python’s integers grow as needed, which is slower but safe.</p>
+<h2>Floating point</h2>
+<p>A <code>float</code> is scientific notation in binary: a sign, 53 significant bits and an exponent, in 64 bits. It covers a huge range with about 16 digits of precision.</p>
+<figure class="example"><figcaption><b>Limits of a float</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Limits of a float"><span class="k">from</span> decimal <span class="k">import</span> Decimal
+print(Decimal(<span class="n">0.1</span>))                       <span class="m"># what is really stored</span>
+print(<span class="n">2.0</span>**<span class="n">53</span> == <span class="n">2.0</span>**<span class="n">53</span> + <span class="n">1</span>)             <span class="m"># the gaps grow with the number</span>
+print((<span class="n">0.1</span> + <span class="n">0.2</span>) + <span class="n">0.3</span> == <span class="n">0.1</span> + (<span class="n">0.2</span> + <span class="n">0.3</span>))
+print(float(<span class="s">&#34;nan&#34;</span>) == float(<span class="s">&#34;nan&#34;</span>), 1e308 * <span class="n">10</span>)
+print(sum([<span class="n">0.1</span>] * <span class="n">10</span>), <span class="s">&#34;but&#34;</span>, __import__(<span class="s">&#34;math&#34;</span>).fsum([<span class="n">0.1</span>] * <span class="n">10</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Limits of a float">0.1000000000000000055511151231257827021181583404541015625
+True
+False
+False inf
+1.0 but 1.0</pre></figure>
+<ul>
+<li>0.1 can’t be stored exactly.</li>
+<li>Above 2⁵³, not every whole number exists. JavaScript numbers are floats, so large ids from a database must travel as text.</li>
+<li>The order of additions changes the result.</li>
+<li><code>NaN</code>, “not a number”, isn’t equal to itself.</li>
+</ul>
+<h2>Byte order</h2>
+<p>The number 1 in 32 bits can be stored as <code>00 00 00 01</code> (<strong>big-endian</strong>, used in network protocols) or <code>01 00 00 00</code> (<strong>little-endian</strong>, used by nearly every processor today). It matters when you read raw data that another machine wrote.</p>
+<div class="remember"><p>Bits have no meaning of their own. Integers have limits, floats have gaps. Know which one you use.</p></div>
+<quick-check><p>Your API sends the id 9007199254740993 as a JSON number to a browser. What may happen?</p><ul><li right>JavaScript shows a slightly different number</li><li>The browser refuses the JSON</li><li>Nothing, numbers are exact</li></ul><div>It is above 2 to the power of 53. JavaScript rounds to the nearest float, 9007199254740992. Send ids as strings.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html">What every computer scientist should know about floating-point arithmetic</a></li><li><a href="https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/">Joshua Bloch: Nearly all binary searches and mergesorts are broken</a></li><li><a href="https://csapp.cs.cmu.edu/">Computer Systems: A Programmer's Perspective</a></li></ul>

@@ -1,0 +1,49 @@
+<h1>Atomics and memory order</h1>
+<p class="lead">Two threads, two variables, no lock, and the result is “impossible”. Processors and compilers change the order of reads and writes. This lesson explains the rules that let you predict what happens.</p>
+<h2>A result that shouldn’t exist</h2>
+<figure class="example"><figcaption><b>Both start at 0</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Both start at 0">Thread 1:  x = 1;  a = y
+Thread 2:  y = 1;  b = x</pre></figure>
+<p>Try every order in which these four steps can be mixed. In each, at least one of a and b is 1. On a real machine, you will sometimes see <strong>a = 0 and b = 0</strong>. Each core puts its write in a <strong>store buffer</strong> and reads ahead before the write is visible to the others.</p>
+<figure class="example"><figcaption><b>All orders, if nothing were moved</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: All orders, if nothing were moved"><span class="k">from</span> itertools <span class="k">import</span> permutations
+steps = {<span class="s">&#34;x=1&#34;</span>: <span class="n">1</span>, <span class="s">&#34;a=y&#34;</span>: <span class="n">1</span>, <span class="s">&#34;y=1&#34;</span>: <span class="n">2</span>, <span class="s">&#34;b=x&#34;</span>: <span class="n">2</span>}
+results = set()
+<span class="k">for</span> order <span class="k">in</span> permutations(steps):
+    <span class="k">if</span> order.index(<span class="s">&#34;x=1&#34;</span>) &#60; order.index(<span class="s">&#34;a=y&#34;</span>) <span class="k">and</span> order.index(<span class="s">&#34;y=1&#34;</span>) &#60; order.index(<span class="s">&#34;b=x&#34;</span>):
+        m = {<span class="s">&#34;x&#34;</span>: <span class="n">0</span>, <span class="s">&#34;y&#34;</span>: <span class="n">0</span>}
+        <span class="k">for</span> s <span class="k">in</span> order:
+            left, right = s.split(<span class="s">&#34;=&#34;</span>)
+            m[left] = <span class="n">1</span> <span class="k">if</span> right == <span class="s">&#34;1&#34;</span> <span class="k">else</span> m[right]
+        results.add((m[<span class="s">&#34;a&#34;</span>], m[<span class="s">&#34;b&#34;</span>]))
+print(sorted(results), <span class="s">&#34;so (0, 0) can&#39;t happen, in theory&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: All orders, if nothing were moved">[(0, 1), (1, 0), (1, 1)] so (0, 0) can't happen, in theory</pre></figure>
+<h2>Happens-before</h2>
+<p>A <strong>memory model</strong> is a contract: if you follow the rules, the machine behaves as if steps happened one after another. The central idea is <strong>happens-before</strong>:</p>
+<ul>
+<li>Within one thread, earlier comes before later.</li>
+<li><em>Releasing</em> a lock happens before the next <em>taking</em> of the same lock.</li>
+<li>Writing a <em>volatile</em> or <em>atomic</em> value happens before a read that sees it.</li>
+<li>Starting a thread happens before its first step; its last step happens before <code>join</code> returns.</li>
+</ul>
+<p>If two threads touch the same data, at least one writes, and nothing orders them, you have a <strong>data race</strong>. In C and C++, then <em>anything</em> may happen.</p>
+<p><strong>Locks do two jobs:</strong> they keep others out, and they make your writes visible to the next holder.</p>
+<h2>Atomics</h2>
+<p>An atomic value can be read, written and changed in one step that can’t be divided.</p>
+<figure class="example"><figcaption><b>A counter without a lock</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A counter without a lock">AtomicLong hits = <span class="k">new</span> AtomicLong();
+hits.incrementAndGet();
+
+<span class="m">// The pattern behind all of them: read, work out, swap if nobody was faster</span>
+<span class="k">long</span> old;
+<span class="k">do</span> { old = hits.get(); } <span class="k">while</span> (!hits.compareAndSet(old, Math.max(old, candidate)));</pre></figure>
+<p>This <strong>compare-and-swap</strong> loop is the base of lock-free structures. Somebody always gets ahead, even if a thread is put to sleep in the middle. But under heavy use, all threads try again and again on the same cache line. Java’s <code>LongAdder</code> therefore keeps several counters and adds them up when asked.</p>
+<h2>The ABA problem</h2>
+<p>You read A. Someone changes it to B and back to A. Your compare-and-swap succeeds, though the world has changed. Fix it with a version number next to the value. The same thing happens with <a href="#isolation-levels">optimistic locking</a> in databases.</p>
+<h2>Advice</h2>
+<ol>
+<li>Use a lock. It is correct, and without competition it costs about 20 ns.</li>
+<li>If you have measured that it’s too slow, use the ready-made concurrent collections.</li>
+<li>Write lock-free code yourself only with an expert at your side, and tools such as ThreadSanitizer.</li>
+</ol>
+<p>“Double-checked locking” was in textbooks for years before people noticed that it was broken without <code>volatile</code>.</p>
+<div class="remember"><p>Without rules, other threads can see your steps in another order. Locks, atomics and joins create the order. Everything else is a data race.</p></div>
+<quick-check><p>Thread A sets <code>data = 42</code> and then <code>ready = true</code>, both plain variables. Thread B waits for <code>ready</code> and reads <code>data</code>. Is it safe?</p><ul><li>Yes, A writes data first</li><li right>No, B may see <code>ready</code> before it sees <code>data</code></li><li>Only on one core</li></ul><div>Nothing orders them for B. If <code>ready</code> is atomic or volatile, everything before the write to it becomes visible too.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://research.swtch.com/hwmm">Russ Cox: Hardware memory models</a></li><li><a href="https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html">Java Language Specification: Threads and locks</a></li><li><a href="https://preshing.com/20120913/acquire-and-release-semantics/">Jeff Preshing: Acquire and release semantics</a></li></ul>

@@ -1,0 +1,49 @@
+<h1>Batch and streams</h1>
+<p class="lead">“How many orders in the last five minutes?” sounds simple, until you realise that events arrive late, and that five minutes is never finished.</p>
+<h2>MapReduce: the great simplification</h2>
+<p>Google, 2004: you write two functions, and the system takes care of thousands of machines, failures and distribution.</p>
+<step-diagram name="mapreduce" heading="Map, shuffle, reduce"></step-diagram>
+<figure class="example"><figcaption><b>Word count, the way a cluster does it</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Word count, the way a cluster does it"><span class="k">from</span> collections <span class="k">import</span> defaultdict
+chunks = [<span class="s">&#34;tea and milk&#34;</span>, <span class="s">&#34;milk and honey&#34;</span>, <span class="s">&#34;tea tea&#34;</span>]                    <span class="m"># on three machines</span>
+mapped = [[(w, <span class="n">1</span>) <span class="k">for</span> w <span class="k">in</span> c.split()] <span class="k">for</span> c <span class="k">in</span> chunks]                    <span class="m"># map: each on its own</span>
+groups = defaultdict(list)
+<span class="k">for</span> part <span class="k">in</span> mapped:
+    <span class="k">for</span> w, n <span class="k">in</span> part: groups[w].append(n)                                <span class="m"># shuffle: same word, same machine</span>
+print({w: sum(ns) <span class="k">for</span> w, ns <span class="k">in</span> sorted(groups.items())})                  <span class="m"># reduce</span></pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Word count, the way a cluster does it">{'and': 2, 'honey': 1, 'milk': 2, 'tea': 3}</pre></figure>
+<p>If a machine fails, only its part is calculated again. The <strong>shuffle</strong> is the expensive step, because all data travels over the network.</p>
+<p><strong>Spark</strong> keeps intermediate results in memory and offers SQL and tables. The idea remains.</p>
+<h2>Streams</h2>
+<p><strong>Flink</strong>, Kafka Streams, Spark Structured Streaming process events as they come, and keep state such as counters.</p>
+<h2>Two times</h2>
+<ul>
+<li><strong>Event time:</strong> when it happened.</li>
+<li><strong>Processing time:</strong> when it reached you.</li>
+</ul>
+<p>A phone in a tunnel sends its events ten minutes later. If you count by arrival, your chart shows a dip and then a peak, neither of which ever existed. Count by <strong>event time</strong>.</p>
+<h2>Windows and watermarks</h2>
+<ul>
+<li><strong>Tumbling:</strong> 12:00 to 12:05, 12:05 to 12:10.</li>
+<li><strong>Sliding:</strong> the last five minutes, every minute.</li>
+<li><strong>Session:</strong> until 30 minutes of quiet.</li>
+</ul>
+<p>When is the window 12:00 to 12:05 complete? You never know. A <strong>watermark</strong> is a guess: “nothing older than 12:05 will come any more”.</p>
+<figure class="example"><figcaption><b>Late events</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Late events"><span class="k">from</span> collections <span class="k">import</span> Counter
+SIZE, WAIT = <span class="n">5</span>, <span class="n">3</span>                                                   <span class="m"># minutes: window, patience</span>
+events = [(<span class="n">1</span>, <span class="s">&#34;a&#34;</span>), (<span class="n">3</span>, <span class="s">&#34;b&#34;</span>), (<span class="n">6</span>, <span class="s">&#34;c&#34;</span>), (<span class="n">4</span>, <span class="s">&#34;d, a bit late&#34;</span>), (<span class="n">9</span>, <span class="s">&#34;e&#34;</span>), (<span class="n">2</span>, <span class="s">&#34;f, far too late&#34;</span>), (<span class="n">13</span>, <span class="s">&#34;g&#34;</span>)]
+open_, closed, newest = Counter(), {}, <span class="n">0</span>
+<span class="k">for</span> t, name <span class="k">in</span> events:
+    newest = max(newest, t); mark = newest - WAIT; w = t // SIZE * SIZE
+    <span class="k">if</span> w + SIZE &#60;= mark: print(<span class="s">f&#34;  {name}: window {w} is already closed → correct it or drop it&#34;</span>)
+    <span class="k">else</span>: open_[w] += <span class="n">1</span>
+    <span class="k">for</span> done <span class="k">in</span> sorted(x <span class="k">for</span> x <span class="k">in</span> open_ <span class="k">if</span> x + SIZE &#60;= mark): closed[done] = open_.pop(done); print(<span class="s">f&#34;window {done}-{done + SIZE}: {closed[done]}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Late events">window 0-5: 3
+  f, far too late: window 0 is already closed → correct it or drop it
+window 5-10: 2</pre></figure>
+<p>Patience is again a trade: a longer wait is more complete, a shorter one more current. What comes later still is dropped, or the result is <em>corrected</em> afterwards. For the latter, the receiver must allow replacing.</p>
+<h2>Failure without counting twice</h2>
+<p>Flink regularly saves a consistent <strong>snapshot</strong> of all states together with the positions in the log. After a crash, everything goes back there and continues. Inside, each event then counts exactly once.</p>
+<h2>Do you need it?</h2>
+<p>Many “real-time” wishes are satisfied with a query every minute. Streams are worth it when seconds count: fraud detection, monitoring, prices. Ask: <em>what do you do differently if you know it in one second instead of in five minutes?</em></p>
+<div class="remember"><p>Batch divides, sorts and gathers. Streams calculate by event time, with windows and a limit to patience for late arrivals.</p></div>
+<quick-check><p>You count clicks per minute by arrival time. A mobile network fails for ten minutes. What does the chart show?</p><ul><li>The true course</li><li right>A gap and then a peak that never happened</li><li>Nothing</li></ul><div>The clicks happened evenly but arrived together. Counting by event time puts them where they belong.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/">Dean and Ghemawat: MapReduce</a></li><li><a href="https://www.oreilly.com/radar/the-world-beyond-batch-streaming-101/">Tyler Akidau: Streaming 101</a></li><li><a href="https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/stateful-stream-processing/">Apache Flink: Stateful stream processing</a></li></ul>

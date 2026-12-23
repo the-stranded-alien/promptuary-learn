@@ -1,0 +1,74 @@
+<h1>Testing for failure</h1>
+<p class="lead">You have built in retries, a standby and a fallback. Do they work? You’ll find out either on a Tuesday at eleven, with coffee and colleagues, or on a Sunday at three.</p>
+<h2>An experiment, not mischief</h2>
+<ol>
+<li><strong>Steady state:</strong> which number shows that all is well? <em>Orders per minute.</em></li>
+<li><strong>Hypothesis:</strong> “if a cache node fails, orders stay the same”.</li>
+<li><strong>Smallest attempt:</strong> one node, in test, then 1% in production.</li>
+<li><strong>Stop condition</strong> and an off switch, tested beforehand.</li>
+<li>Compare. If you were wrong, you’ve found a hole cheaply.</li>
+</ol>
+<step-diagram name="chaos" heading="Guess, break, compare"></step-diagram>
+<p>If you already <em>know</em> that it’ll break, repair it first. That isn’t an experiment.</p>
+<h2>What to try</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Fault</th>
+<th>What it often reveals</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>End a process</td>
+<td>long start, lost jobs</td>
+</tr>
+<tr>
+<td><strong>Slow</strong> dependency (+3 s)</td>
+<td>missing timeouts, full thread pools</td>
+</tr>
+<tr>
+<td>Dependency answers 500</td>
+<td>no fallback, retry storms</td>
+</tr>
+<tr>
+<td>Zone gone</td>
+<td>everything lay in one after all</td>
+</tr>
+<tr>
+<td>Disk full</td>
+<td>logs stop everything</td>
+</tr>
+<tr>
+<td>Clock off by minutes</td>
+<td>tokens invalid, certificates</td>
+</tr>
+<tr>
+<td>DNS doesn’t answer</td>
+<td>everything is affected</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Slow is worse than dead.</strong> A dead service refuses at once. A slow one holds on to connections until everybody is stuck. So start with that.</p>
+<figure class="example"><figcaption><b>Why a timeout saves the rest</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Why a timeout saves the rest"><span class="k">def</span> capacity(threads, slow_share, slow_s, fast_s=<span class="n">0.05</span>): <span class="k">return</span> threads / (slow_share * slow_s + (<span class="n">1</span> - slow_share) * fast_s)
+print(<span class="s">f&#34;healthy:                    {capacity(50, 0, 0):&#62;5.0f} requests/s&#34;</span>)
+print(<span class="s">f&#34;10% hang for 30 s:          {capacity(50, 0.1, 30):&#62;5.0f} requests/s&#34;</span>)
+print(<span class="s">f&#34;10% hang, timeout after 1 s:{capacity(50, 0.1, 1):&#62;5.0f} requests/s&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Why a timeout saves the rest">healthy:                     1000 requests/s
+10% hang for 30 s:             16 requests/s
+10% hang, timeout after 1 s:  345 requests/s</pre></figure>
+<p>One part in ten being slow takes away 98% of your capacity. With a timeout of one second, the system handles about twenty times as much again. Not healthy, but alive.</p>
+<h2>Load tests</h2>
+<p>The other half: what happens with <em>more</em>?</p>
+<ul>
+<li><strong>Load:</strong> the expected peak. Do the targets hold?</li>
+<li><strong>Stress:</strong> beyond it, until something breaks. <em>What</em> breaks first, and does it recover by itself afterwards?</li>
+<li><strong>Soak:</strong> hours at normal load. Finds leaks.</li>
+<li><strong>Spike:</strong> ten times as much within a minute.</li>
+</ul>
+<p>Tools: k6, Gatling, Locust. Use realistic data: if all test users look at the same product, you only test the cache. And send at a <em>fixed rate</em>. A tool that waits for each answer before sending the next goes easy on a slow system without your noticing (<strong>coordinated omission</strong>).</p>
+<h2>Tabletop exercise</h2>
+<p>It costs nothing: an hour, all at one table. “It’s Friday, 17:00. The database answers with <em>read-only</em>. What do you do?” Within ten minutes you’ll find that nobody knows who has the access.</p>
+<div class="remember"><p>State a hypothesis, break something small, compare. Slow is worse than dead. And first practise at a table.</p></div>
+<quick-check><p>Which fault should you simulate first?</p><ul><li>An earthquake</li><li right>A dependency that becomes slow</li><li>Two regions failing at once</li></ul><div>It happens most often, hurts most, and quickly shows missing timeouts.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://principlesofchaos.org/">Principles of chaos engineering</a></li><li><a href="https://www.youtube.com/watch?v=lJ8ydIuPFeU">Gil Tene: How not to measure latency</a></li><li><a href="https://grafana.com/docs/k6/latest/testing-guides/test-types/">Grafana k6 documentation</a></li></ul>

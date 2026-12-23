@@ -1,0 +1,80 @@
+<h1>Thinking like an attacker</h1>
+<p class="lead">Security isn’t a feature you add at the end. It begins with four questions that a team can answer in an hour at a whiteboard.</p>
+<h2>Four questions</h2>
+<ol>
+<li><strong>What are we building?</strong> Draw the parts and what flows between them.</li>
+<li><strong>What can go wrong?</strong></li>
+<li><strong>What do we do about it?</strong></li>
+<li><strong>Did we do a good job?</strong></li>
+</ol>
+<h2>Trust boundaries</h2>
+<p>Mark every place where data passes from less trusted to more trusted: browser to server, partner to API, user’s text to database. Nearly every hole lies on such a line.</p>
+<step-diagram name="trust-boundaries" heading="Where must something be checked?"></step-diagram>
+<h2>STRIDE: a list for question 2</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Threat</th>
+<th>Example</th>
+<th>Counter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>S</strong></td>
+<td>Spoofing</td>
+<td>someone pretends to be Ada</td>
+<td>authentication</td>
+</tr>
+<tr>
+<td><strong>T</strong></td>
+<td>Tampering</td>
+<td>changes the price in the request</td>
+<td>signatures, checks on the server</td>
+</tr>
+<tr>
+<td><strong>R</strong></td>
+<td>Repudiation</td>
+<td>“I never ordered that”</td>
+<td>audit log</td>
+</tr>
+<tr>
+<td><strong>I</strong></td>
+<td>Information disclosure</td>
+<td>reads others’ invoices</td>
+<td>authorisation, encryption</td>
+</tr>
+<tr>
+<td><strong>D</strong></td>
+<td>Denial of service</td>
+<td>10 GB in a form</td>
+<td>limits</td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td>Elevation of privilege</td>
+<td>customer becomes admin</td>
+<td>least privilege</td>
+</tr>
+</tbody>
+</table></div>
+<p>Go along each arrow in your drawing and ask all six.</p>
+<h2>What matters most?</h2>
+<p>Risk = how likely × how bad. A list of 80 threats without an order helps nobody. Take the top five and decide for each: <strong>reduce</strong> it, <strong>avoid</strong> it (don’t store what you don’t need), <strong>pass it on</strong> (let a provider handle cards), or <strong>accept</strong> it, in writing.</p>
+<h2>Principles that hold</h2>
+<ul>
+<li><strong>Defence in depth:</strong> several layers. If one fails, the next one holds.</li>
+<li><strong>Least privilege:</strong> the report service may read, not delete.</li>
+<li><strong>Secure by default:</strong> forgetting something should lead to a closed door.</li>
+<li><strong>Keep it simple:</strong> what nobody understands, nobody can protect.</li>
+<li><strong>No security by secrecy:</strong> assume the attacker has your source code. Only keys are secret.</li>
+<li><strong>Assume it will happen:</strong> can you notice it, limit it, recover?</li>
+</ul>
+<h2>Attackers are people with budgets</h2>
+<p>Most aren’t after <em>you</em>. They scan the whole internet for known holes, leaked passwords and open databases. If you do the basics well, that is updates, second factors, backups and no public databases, you are out of reach of the great majority.</p>
+<p>And the easiest way in is often a person: a convincing mail, a call to support. Processes must hold even when somebody is friendly and in a hurry.</p>
+<div class="remember"><p>Draw it, mark the trust boundaries, ask STRIDE at each arrow, and treat the five worst things.</p></div>
+<quick-check><p>A form sends the price of the product along with the order. What is the threat?</p><ul><li right>Tampering: the customer changes the price</li><li>Denial of service</li><li>None, the page shows the right price</li></ul><div>The browser belongs to the user. The server must look up the price itself.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://owasp.org/www-community/Threat_Modeling">OWASP: Threat modeling</a></li><li><a href="https://www.threatmodelingmanifesto.org/">Threat Modeling Manifesto</a></li><li><a href="https://owasp.org/www-project-top-ten/">OWASP Top 10</a></li></ul>

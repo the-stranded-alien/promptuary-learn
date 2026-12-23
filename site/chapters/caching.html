@@ -1,0 +1,81 @@
+<h1>Caching</h1>
+<p class="lead">A cache keeps an answer you have already worked out. It is the cheapest way to become fast, and one of the easiest ways to be wrong.</p>
+<h2>Cache-aside</h2>
+<p>The usual pattern: look in the cache; if it isn’t there, ask the database and put it in.</p>
+<step-diagram name="cache-aside" heading="Hit and miss"></step-diagram>
+<figure class="example"><figcaption><b>With a time limit</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: With a time limit"><span class="k">import</span> time
+<span class="k">class</span> Cache:
+    <span class="k">def</span> __init__(self, clock=time.time): self.data, self.clock, self.hits, self.misses = {}, clock, <span class="n">0</span>, <span class="n">0</span>
+    <span class="k">def</span> get(self, key, load, ttl):
+        value, until = self.data.get(key, (<span class="k">None</span>, <span class="n">0</span>))
+        <span class="k">if</span> until &#62; self.clock(): self.hits += <span class="n">1</span>; <span class="k">return</span> value
+        self.misses += <span class="n">1</span>
+        value = load(); self.data[key] = (value, self.clock() + ttl)
+        <span class="k">return</span> value
+
+now = <span class="n">0</span>
+cache = Cache(clock=<span class="k">lambda</span>: now)
+<span class="k">for</span> now <span class="k">in</span> range(<span class="n">0</span>, <span class="n">100</span>, <span class="n">3</span>): cache.get(<span class="s">&#34;product:7&#34;</span>, <span class="k">lambda</span>: <span class="s">&#34;from the database&#34;</span>, ttl=<span class="n">30</span>)
+print(<span class="s">f&#34;{cache.hits} hits, {cache.misses} misses: {cache.hits / (cache.hits + cache.misses):.0%} fewer queries&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: With a time limit">30 hits, 4 misses: 88% fewer queries</pre></figure>
+<h2>What it brings</h2>
+<p>With hit rate <span class="m"><math><mi>h</mi></math></span>: <em>average time = h × cache + (1 − h) × (cache + database)</em>.</p>
+<live-chart name="cache" heading="Hit rate, speed and load"></live-chart>
+<p>Look at the load: going from 90% to 99% hits doesn’t make pages much faster, but the database gets <strong>ten times</strong> fewer requests. The reverse is the danger. If the cache is emptied, the database suddenly gets everything.</p>
+<h2>When is it out of date?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Way</th>
+<th>Freshness</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Time limit</strong> (TTL)</td>
+<td>up to TTL old</td>
+<td>simple, always add one</td>
+</tr>
+<tr>
+<td><strong>Delete on change</strong></td>
+<td>fresh</td>
+<td>one place forgets it</td>
+</tr>
+<tr>
+<td><strong>Write through</strong></td>
+<td>fresh</td>
+<td>slower writes</td>
+</tr>
+<tr>
+<td><strong>Key with a version</strong></td>
+<td>exact</td>
+<td>old ones must expire</td>
+</tr>
+</tbody>
+</table></div>
+<p>After a change, <strong>delete</strong> the entry, don’t update it. Two updates at the same time can arrive in the wrong order. Delete <em>after</em> the database has committed. Even then a small gap remains, so set a TTL as well.</p>
+<h2>Three accidents</h2>
+<p><strong>Stampede.</strong> A popular entry expires, and a thousand requests go to the database together. Help: let one load while the others wait, refresh a little <em>before</em> it expires, and add a random amount to each TTL.</p>
+<figure class="example"><figcaption><b>Let only one load</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Let only one load"><span class="k">import</span> threading
+lock, loads, box = threading.Lock(), <span class="n">0</span>, {}
+<span class="k">def</span> get():
+    <span class="k">global</span> loads
+    <span class="k">if</span> <span class="s">&#34;x&#34;</span> <span class="k">not</span> <span class="k">in</span> box:
+        <span class="k">with</span> lock:
+            <span class="k">if</span> <span class="s">&#34;x&#34;</span> <span class="k">not</span> <span class="k">in</span> box: loads += <span class="n">1</span>; box[<span class="s">&#34;x&#34;</span>] = <span class="s">&#34;value&#34;</span>
+    <span class="k">return</span> box[<span class="s">&#34;x&#34;</span>]
+ts = [threading.Thread(target=get) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">50</span>)]
+[t.start() <span class="k">for</span> t <span class="k">in</span> ts]; [t.join() <span class="k">for</span> t <span class="k">in</span> ts]
+print(loads, <span class="s">&#34;load for 50 requests&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Let only one load">1 load for 50 requests</pre></figure>
+<p><strong>Penetration.</strong> Someone asks for things that don’t exist, so nothing is ever cached. Cache “not there” for a short time as well.</p>
+<p><strong>Avalanche.</strong> Thousands of entries expire in the same second. Spread the TTLs.</p>
+<h2>Where?</h2>
+<p>Browser → CDN → memory of the server → Redis or Valkey → the database’s own memory. The closer to the user, the faster, and the harder to delete.</p>
+<h2>When memory is full</h2>
+<p><strong>LRU</strong> throws out what hasn’t been used for the longest time. <strong>LFU</strong> throws out what is used rarely. You build an <a href="#lld-lru-cache">LRU cache</a> later.</p>
+<h2>Before you cache</h2>
+<p>Could an <a href="#indexes">index</a> make the query fast? Then you don’t need a cache. And ask: <em>what happens if someone sees this value 60 seconds late?</em> For a product description nothing, for a bank balance a lot.</p>
+<div class="remember"><p>Read through the cache, always with a time limit, delete on change, and plan for the moment when it is empty.</p></div>
+<quick-check><p>The hit rate falls from 99% to 98%. What does the database notice?</p><ul><li>1% more load</li><li right>Twice the load</li><li>Nothing</li></ul><div>Before, 1 in 100 requests reached it, now 2 in 100. Small changes in the hit rate are large changes in load.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://aws.amazon.com/builders-library/caching-challenges-and-strategies/">AWS Builders' Library: Caching challenges and strategies</a></li><li><a href="https://redis.io/docs/latest/develop/reference/client-side-caching/">Redis docs: Client-side caching and patterns</a></li><li><a href="https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala">Scaling Memcache at Facebook</a></li></ul>

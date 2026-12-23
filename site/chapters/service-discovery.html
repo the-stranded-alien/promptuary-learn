@@ -1,0 +1,36 @@
+<h1>Gateways, discovery and meshes</h1>
+<p class="lead">Fifty services, each with several copies that appear and disappear. How does one find the other, and who looks after login, limits and encryption?</p>
+<h2>Finding each other</h2>
+<step-diagram name="discovery" heading="Ask, then call"></step-diagram>
+<ul>
+<li><strong>DNS:</strong> a name, the address behind it changes. Simple, works everywhere. Pay attention to how long programs remember answers.</li>
+<li><strong>Registry:</strong> services register and send heartbeats (Consul, Eureka). The caller fetches the list.</li>
+<li><strong>Platform:</strong> in <a href="#kubernetes">Kubernetes</a>, a service has a fixed name, and the rest happens underneath.</li>
+</ul>
+<p>Choosing the copy: in turn, at random, or <strong>the least busy</strong>. A good, simple trick is <em>two at random, take the freer one</em>:</p>
+<figure class="example"><figcaption><b>The power of two choices</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The power of two choices"><span class="k">import</span> random
+<span class="k">def</span> fullest(choose, n=<span class="n">100</span>, jobs=<span class="n">10_000</span>, seed=<span class="n">1</span>):
+    rng = random.Random(seed); load = [<span class="n">0</span>] * n
+    <span class="k">for</span> _ <span class="k">in</span> range(jobs): load[choose(load, rng)] += <span class="n">1</span>
+    <span class="k">return</span> max(load)
+one = <span class="k">lambda</span> l, r: r.randrange(len(l))
+<span class="k">def</span> two(l, r): a, b = r.randrange(len(l)), r.randrange(len(l)); <span class="k">return</span> a <span class="k">if</span> l[a] &#60;= l[b] <span class="k">else</span> b
+print(<span class="s">&#34;average 100 per server; fullest at random:&#34;</span>, fullest(one), <span class="s">&#34;| best of two:&#34;</span>, fullest(two))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The power of two choices">average 100 per server; fullest at random: 129 | best of two: 101</pre></figure>
+<h2>API gateway</h2>
+<p>One door for the outside world: routing, login, limits, TLS, logs, sometimes combining several answers.</p>
+<p>Keep it <strong>stupid</strong>. If business rules move in there, a new monolith arises, one that belongs to all and that nobody dares to touch.</p>
+<h2>Service mesh</h2>
+<p>Every service needs timeouts, repeats, encryption, metrics. Building this into each in five languages is tiresome. A <strong>mesh</strong> puts a small proxy next to each service (<strong>sidecar</strong>) or on each machine, and it takes care of it: Istio, Linkerd, Cilium.</p>
+<ul>
+<li><strong>mTLS</strong> everywhere: every service proves who it is.</li>
+<li>Distribute traffic: 5% to the new version.</li>
+<li>The same metrics for all.</li>
+</ul>
+<p>The price: another layer that can fail, more delay, more memory, a great deal of knowledge. With ten services, a common library is enough. With two hundred in five languages, a mesh is worth it.</p>
+<p>Careful: if application, mesh <em>and</em> gateway each try three times, one request becomes 27. Repeat in <strong>one</strong> layer.</p>
+<h2>Contracts</h2>
+<p>How do you notice that a change breaks others, <em>before</em> deploying? With <strong>consumer-driven contracts</strong> (Pact), each caller writes down what it needs. The provider tests against all of them in its pipeline.</p>
+<div class="remember"><p>A name instead of an address, a stupid gateway, a mesh only with many services, and repeats in one layer only.</p></div>
+<quick-check><p>Application, mesh and gateway each make up to 3 attempts. How many requests can hit a service that’s already overloaded?</p><ul><li>3</li><li>9</li><li right>27</li></ul><div>3 × 3 × 3. That is how a small disturbance becomes a storm. Repeat in one layer, and limit it by a budget.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://microservices.io/patterns/client-side-discovery.html">microservices.io: Service discovery</a></li><li><a href="https://istio.io/latest/docs/overview/what-is-istio/">Istio: What is Istio?</a></li><li><a href="https://www.eecs.harvard.edu/~michaelm/postscripts/tpds2001.pdf">Mitzenmacher: The power of two choices in randomized load balancing</a></li></ul>

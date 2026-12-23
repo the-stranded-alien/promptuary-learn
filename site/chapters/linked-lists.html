@@ -1,0 +1,91 @@
+<h1>Linked lists, stacks and queues</h1>
+<p class="lead">A linked list gives up instant access to make inserting cheap. Stacks and queues are not about storage but about a promise: who comes out first.</p>
+<h2>Linked lists</h2>
+<p>Each <strong>node</strong> holds a value and the address of the next node. They can be anywhere in memory.</p>
+<figure class="example"><figcaption><b>Reverse a linked list</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Reverse a linked list"><span class="k">class</span> Node:
+    <span class="k">def</span> __init__(self, value, next=<span class="k">None</span>): self.value, self.next = value, next
+
+<span class="k">def</span> show(node):
+    out = []
+    <span class="k">while</span> node: out.append(str(node.value)); node = node.next
+    <span class="k">return</span> <span class="s">&#34; → &#34;</span>.join(out)
+
+<span class="k">def</span> reverse(node):
+    before = <span class="k">None</span>
+    <span class="k">while</span> node:
+        node.next, before, node = before, node, node.next
+    <span class="k">return</span> before
+
+head = Node(<span class="n">1</span>, Node(<span class="n">2</span>, Node(<span class="n">3</span>)))
+print(show(head))
+print(show(reverse(head)))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Reverse a linked list">1 → 2 → 3
+3 → 2 → 1</pre></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Array</th>
+<th>Linked list</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read item i</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+<tr>
+<td>Insert, if you are already there</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>only the values</td>
+<td>a pointer or two for each</td>
+</tr>
+<tr>
+<td>Cache</td>
+<td>friendly</td>
+<td>unfriendly</td>
+</tr>
+</tbody>
+</table></div>
+<p>In everyday code, arrays win nearly always. Linked lists shine inside other structures: a hash table with a <strong>doubly linked list</strong> makes an <a href="#lld-lru-cache">LRU cache</a>, and operating systems use them for things that move between queues.</p>
+<p>The classic check for a loop in a list uses two pointers, one twice as fast as the other. If there is a loop, they meet. That is Floyd’s tortoise and hare, with no extra memory.</p>
+<h2>Stack: last in, first out</h2>
+<p>A pile of plates. <code>push</code> puts one on top, <code>pop</code> takes the top one. Uses: function calls, undo, going back, and anything nested.</p>
+<figure class="example"><figcaption><b>Do the brackets match?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Do the brackets match?"><span class="k">def</span> balanced(text):
+    pairs, stack = {<span class="s">&#34;)&#34;</span>: <span class="s">&#34;(&#34;</span>, <span class="s">&#34;]&#34;</span>: <span class="s">&#34;[&#34;</span>, <span class="s">&#34;}&#34;</span>: <span class="s">&#34;{&#34;</span>}, []
+    <span class="k">for</span> ch <span class="k">in</span> text:
+        <span class="k">if</span> ch <span class="k">in</span> <span class="s">&#34;([{&#34;</span>: stack.append(ch)
+        <span class="k">elif</span> ch <span class="k">in</span> pairs <span class="k">and</span> (<span class="k">not</span> stack <span class="k">or</span> stack.pop() != pairs[ch]): <span class="k">return</span> <span class="k">False</span>
+    <span class="k">return</span> <span class="k">not</span> stack
+
+<span class="k">for</span> t <span class="k">in</span> (<span class="s">&#34;f(a[1], {b})&#34;</span>, <span class="s">&#34;(]&#34;</span>, <span class="s">&#34;((&#34;</span>): print(<span class="s">f&#34;{t:14}&#34;</span>, balanced(t))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Do the brackets match?">f(a[1], {b})   True
+(]             False
+((             False</pre></figure>
+<h2>Queue: first in, first out</h2>
+<p>People waiting in line. Uses: jobs, messages, visiting a graph level by level.</p>
+<p>A queue on an array uses a <strong>ring buffer</strong>: when it reaches the end, it goes on at the start, with <code>position % size</code>. Python’s <code>deque</code> adds and removes at both ends in <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</p>
+<figure class="example"><figcaption><b>A fixed-size queue that wraps around</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A fixed-size queue that wraps around"><span class="k">class</span> Ring:
+    <span class="k">def</span> __init__(self, size): self.box, self.start, self.count = [<span class="k">None</span>] * size, <span class="n">0</span>, <span class="n">0</span>
+    <span class="k">def</span> put(self, x):
+        <span class="k">if</span> self.count == len(self.box): <span class="k">raise</span> OverflowError(<span class="s">&#34;full&#34;</span>)
+        self.box[(self.start + self.count) % len(self.box)] = x
+        self.count += <span class="n">1</span>
+    <span class="k">def</span> get(self):
+        x = self.box[self.start]
+        self.start, self.count = (self.start + <span class="n">1</span>) % len(self.box), self.count - <span class="n">1</span>
+        <span class="k">return</span> x
+
+q = Ring(<span class="n">3</span>)
+<span class="k">for</span> x <span class="k">in</span> <span class="s">&#34;abc&#34;</span>: q.put(x)
+print(q.get(), q.get()); q.put(<span class="s">&#34;d&#34;</span>); q.put(<span class="s">&#34;e&#34;</span>)
+print(q.box, <span class="s">&#34;next out:&#34;</span>, q.get())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A fixed-size queue that wraps around">a b
+['d', 'e', 'c'] next out: c</pre></figure>
+<p>A queue with a limit is a healthy queue. It says “full” and makes the sender slow down. A queue without a limit hides the problem until the memory is gone. This idea, <strong>backpressure</strong>, returns in <a href="#message-queues">streams and messaging</a>.</p>
+<div class="remember"><p>Linked lists insert cheaply and find slowly. A stack returns the newest, a queue the oldest. Give queues a limit.</p></div>
+<quick-check><p>The undo function of an editor needs which structure?</p><ul><li right>A stack</li><li>A queue</li><li>A sorted array</li></ul><div>Undo reverses the most recent action first. Redo is a second stack.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/">MIT 6.006 lecture notes</a></li><li><a href="https://docs.python.org/3/library/collections.html#collections.deque">Python docs: collections.deque</a></li><li><a href="https://visualgo.net/en/list">VisuAlgo: Linked list, stack and queue</a></li></ul>

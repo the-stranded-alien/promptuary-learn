@@ -1,0 +1,69 @@
+<h1>SQL: asking questions</h1>
+<p class="lead">SQL is over fifty years old and still the most useful language you can learn in a week. You describe the result, and the database finds it.</p>
+<h2>Choose, filter, sort</h2>
+<figure class="example"><figcaption><b>The first queries</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The first queries"><span class="k">CREATE</span> <span class="k">TABLE</span> product (id <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>, name <span class="k">TEXT</span>, kind <span class="k">TEXT</span>, cents <span class="k">INTEGER</span>, stock <span class="k">INTEGER</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> product <span class="k">VALUES</span> (<span class="n">1</span>,<span class="s">&#39;Brown Betty&#39;</span>,<span class="s">&#39;pot&#39;</span>,<span class="n">2900</span>,<span class="n">4</span>),(<span class="n">2</span>,<span class="s">&#39;Glass pot&#39;</span>,<span class="s">&#39;pot&#39;</span>,<span class="n">3900</span>,<span class="n">0</span>),(<span class="n">3</span>,<span class="s">&#39;Assam&#39;</span>,<span class="s">&#39;tea&#39;</span>,<span class="n">650</span>,<span class="n">40</span>),(<span class="n">4</span>,<span class="s">&#39;Sencha&#39;</span>,<span class="s">&#39;tea&#39;</span>,<span class="n">890</span>,<span class="n">12</span>),(<span class="n">5</span>,<span class="s">&#39;Strainer&#39;</span>,<span class="s">&#39;tool&#39;</span>,<span class="n">500</span>,<span class="k">NULL</span>);
+
+<span class="k">SELECT</span> name, cents / <span class="n">100.0</span> <span class="k">AS</span> euros <span class="k">FROM</span> product <span class="k">WHERE</span> kind = <span class="s">&#39;tea&#39;</span> <span class="k">ORDER</span> <span class="k">BY</span> cents <span class="k">DESC</span>;
+<span class="k">SELECT</span> name <span class="k">FROM</span> product <span class="k">WHERE</span> cents <span class="k">BETWEEN</span> <span class="n">500</span> <span class="k">AND</span> <span class="n">3000</span> <span class="k">AND</span> name <span class="k">LIKE</span> <span class="s">&#39;%n%&#39;</span> <span class="k">LIMIT</span> <span class="n">2</span>;
+<span class="k">SELECT</span> <span class="k">DISTINCT</span> kind <span class="k">FROM</span> product;</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The first queries">name    euros
+------  -----
+Sencha  8.9
+Assam   6.5
+
+name
+-----------
+Brown Betty
+Sencha
+
+kind
+----
+pot
+tea
+tool</pre></figure>
+<h2>Group and count</h2>
+<figure class="example"><figcaption><b>One row for each group</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: One row for each group"><span class="k">CREATE</span> <span class="k">TABLE</span> product (name <span class="k">TEXT</span>, kind <span class="k">TEXT</span>, cents <span class="k">INTEGER</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> product <span class="k">VALUES</span> (<span class="s">&#39;Brown Betty&#39;</span>,<span class="s">&#39;pot&#39;</span>,<span class="n">2900</span>),(<span class="s">&#39;Glass pot&#39;</span>,<span class="s">&#39;pot&#39;</span>,<span class="n">3900</span>),(<span class="s">&#39;Assam&#39;</span>,<span class="s">&#39;tea&#39;</span>,<span class="n">650</span>),(<span class="s">&#39;Sencha&#39;</span>,<span class="s">&#39;tea&#39;</span>,<span class="n">890</span>),(<span class="s">&#39;Oolong&#39;</span>,<span class="s">&#39;tea&#39;</span>,<span class="n">1200</span>),(<span class="s">&#39;Strainer&#39;</span>,<span class="s">&#39;tool&#39;</span>,<span class="n">500</span>);
+
+<span class="k">SELECT</span> kind, COUNT(*) <span class="k">AS</span> n, MIN(cents) <span class="k">AS</span> cheapest, ROUND(AVG(cents)) <span class="k">AS</span> average
+<span class="k">FROM</span> product <span class="k">GROUP</span> <span class="k">BY</span> kind <span class="k">HAVING</span> COUNT(*) &#62;= <span class="n">2</span> <span class="k">ORDER</span> <span class="k">BY</span> n <span class="k">DESC</span>;</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: One row for each group">kind  n  cheapest  average
+----  -  --------  -------
+tea   3  650       913
+pot   2  2900      3400</pre></figure>
+<p><code>WHERE</code> filters rows <strong>before</strong> grouping, <code>HAVING</code> filters groups <strong>after</strong>.</p>
+<h2>The order in which it works</h2>
+<p>You write <code>SELECT</code> first, but it happens almost last:</p>
+<p><code>FROM</code> and <code>JOIN</code> → <code>WHERE</code> → <code>GROUP BY</code> → <code>HAVING</code> → <code>SELECT</code> → <code>DISTINCT</code> → <code>ORDER BY</code> → <code>LIMIT</code></p>
+<p>That is why a name you invent in <code>SELECT</code> can’t be used in <code>WHERE</code> in most databases, but can in <code>ORDER BY</code>.</p>
+<step-diagram name="sql-order" heading="The order of a query"></step-diagram>
+<h2>NULL: unknown</h2>
+<p><code>NULL</code> isn’t 0 and isn’t an empty text. It means <em>we don’t know</em>. And “is unknown equal to unknown?” is … unknown.</p>
+<figure class="example"><figcaption><b>Three answers, not two</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Three answers, not two"><span class="k">CREATE</span> <span class="k">TABLE</span> t (name <span class="k">TEXT</span>, stock <span class="k">INTEGER</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> t <span class="k">VALUES</span> (<span class="s">&#39;pot&#39;</span>, <span class="n">4</span>), (<span class="s">&#39;glass&#39;</span>, <span class="n">0</span>), (<span class="s">&#39;strainer&#39;</span>, <span class="k">NULL</span>);
+<span class="k">SELECT</span> name <span class="k">FROM</span> t <span class="k">WHERE</span> stock &#60;&#62; <span class="n">4</span>;
+<span class="k">SELECT</span> name <span class="k">FROM</span> t <span class="k">WHERE</span> stock <span class="k">IS</span> <span class="k">NULL</span>;
+<span class="k">SELECT</span> COUNT(*) <span class="k">AS</span> every_row, COUNT(stock) <span class="k">AS</span> known, SUM(stock) <span class="k">AS</span> total, COALESCE(<span class="k">NULL</span>, <span class="n">0</span>) <span class="k">AS</span> replaced <span class="k">FROM</span> t;
+<span class="k">SELECT</span> <span class="s">&#39;nothing found&#39;</span> <span class="k">AS</span> trap <span class="k">WHERE</span> <span class="n">5</span> <span class="k">NOT</span> <span class="k">IN</span> (<span class="n">1</span>, <span class="n">2</span>, <span class="k">NULL</span>);</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Three answers, not two">name
+-----
+glass
+
+name
+--------
+strainer
+
+every_row  known  total  replaced
+---------  -----  -----  --------
+3          2      4      0
+
+trap
+----</pre></figure>
+<p>The strainer appears neither under “= 4” nor under “&lt;&gt; 4”. The last query returns nothing at all, since 5 <em>might</em> equal the unknown value. So prefer <code>NOT EXISTS</code> to <code>NOT IN</code>, and forbid <code>NULL</code> where a value must be present.</p>
+<h2>Change data</h2>
+<figure class="example"><figcaption><b>SQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: SQL"><span class="k">INSERT</span> <span class="k">INTO</span> product (name, kind, cents) <span class="k">VALUES</span> (<span class="s">&#39;Rooibos&#39;</span>, <span class="s">&#39;tea&#39;</span>, <span class="n">700</span>);
+<span class="k">UPDATE</span> product <span class="k">SET</span> cents = cents + <span class="n">50</span> <span class="k">WHERE</span> kind = <span class="s">&#39;tea&#39;</span>;
+<span class="k">DELETE</span> <span class="k">FROM</span> product <span class="k">WHERE</span> id = <span class="n">5</span>;</pre></figure>
+<p>Forget <code>WHERE</code>, and <em>every</em> row is changed. First write it as a <code>SELECT</code> and look at what comes. In production, start with <code>BEGIN</code>, look at the number of rows, then <code>COMMIT</code> or <code>ROLLBACK</code>.</p>
+<div class="remember"><p>Describe the result. Filter before grouping with <code>WHERE</code>, after it with <code>HAVING</code>. <code>NULL</code> means unknown and infects comparisons.</p></div>
+<quick-check><p>Which rows does <code>WHERE city &lt;&gt; 'Paris'</code> leave out, apart from Paris?</p><ul><li>None</li><li right>The rows where the city is NULL</li><li>The rows with an empty text</li></ul><div>Unknown compared with Paris is unknown, and only true rows pass. Add <code>OR city IS NULL</code> if you want them.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.postgresql.org/docs/current/tutorial.html">PostgreSQL tutorial</a></li><li><a href="https://sqlbolt.com/">SQLBolt: interactive lessons</a></li><li><a href="https://pgexercises.com/">PostgreSQL exercises</a></li></ul>

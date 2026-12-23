@@ -1,0 +1,58 @@
+<h1>Tries and union-find</h1>
+<p class="lead">Two specialists. A trie answers questions about beginnings of words. Union-find answers “are these two connected?”, nearly for free.</p>
+<h2>Trie: a tree of letters</h2>
+<p>Each step down is one letter. Words with the same beginning share the path. Finding a word takes as many steps as it has letters, no matter how many words there are.</p>
+<figure class="example"><figcaption><b>Autocomplete</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Autocomplete"><span class="k">class</span> Trie:
+    <span class="k">def</span> __init__(self): self.root = {}
+
+    <span class="k">def</span> add(self, word):
+        node = self.root
+        <span class="k">for</span> ch <span class="k">in</span> word: node = node.setdefault(ch, {})
+        node[<span class="s">&#34;$&#34;</span>] = <span class="k">True</span>                        <span class="m"># a word ends here</span>
+
+    <span class="k">def</span> starting_with(self, prefix):
+        node = self.root
+        <span class="k">for</span> ch <span class="k">in</span> prefix:
+            <span class="k">if</span> ch <span class="k">not</span> <span class="k">in</span> node: <span class="k">return</span> []
+            node = node[ch]
+        found, stack = [], [(prefix, node)]
+        <span class="k">while</span> stack:
+            text, n = stack.pop()
+            <span class="k">for</span> ch, child <span class="k">in</span> n.items():
+                <span class="k">if</span> ch == <span class="s">&#34;$&#34;</span>: found.append(text)
+                <span class="k">else</span>: stack.append((text + ch, child))
+        <span class="k">return</span> sorted(found)
+
+t = Trie()
+<span class="k">for</span> w <span class="k">in</span> <span class="s">&#34;car card care cart cat dog&#34;</span>.split(): t.add(w)
+print(t.starting_with(<span class="s">&#34;car&#34;</span>), t.starting_with(<span class="s">&#34;x&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Autocomplete">['car', 'card', 'care', 'cart'] []</pre></figure>
+<p>Used for search suggestions, spell checking, and routers, which look for the <strong>longest matching beginning</strong> of an address. A trie with single paths squeezed together is a <strong>radix tree</strong>. The Linux kernel uses one for routes, and many web frameworks match URLs with one.</p>
+<h2>Union-find</h2>
+<p>You learn facts one by one: a is connected to b, c to d, b to c. In between somebody asks: is a connected to d? Union-find keeps groups. Each group is a tree, and its root is the group’s name.</p>
+<figure class="example"><figcaption><b>Merging accounts that share an email</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Merging accounts that share an email"><span class="k">class</span> UnionFind:
+    <span class="k">def</span> __init__(self): self.parent, self.size = {}, {}
+
+    <span class="k">def</span> find(self, x):
+        self.parent.setdefault(x, x); self.size.setdefault(x, <span class="n">1</span>)
+        <span class="k">while</span> self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]   <span class="m"># shorten the path on the way</span>
+            x = self.parent[x]
+        <span class="k">return</span> x
+
+    <span class="k">def</span> union(self, a, b):
+        a, b = self.find(a), self.find(b)
+        <span class="k">if</span> a == b: <span class="k">return</span> <span class="k">False</span>
+        <span class="k">if</span> self.size[a] &#60; self.size[b]: a, b = b, a        <span class="m"># small under large</span>
+        self.parent[b] = a; self.size[a] += self.size[b]
+        <span class="k">return</span> <span class="k">True</span>
+
+u = UnionFind()
+<span class="k">for</span> a, b <span class="k">in</span> [(<span class="s">&#34;ann1&#34;</span>, <span class="s">&#34;ann@x.com&#34;</span>), (<span class="s">&#34;ann2&#34;</span>, <span class="s">&#34;ann@x.com&#34;</span>), (<span class="s">&#34;bob&#34;</span>, <span class="s">&#34;bob@y.com&#34;</span>), (<span class="s">&#34;ann2&#34;</span>, <span class="s">&#34;+44 1&#34;</span>), (<span class="s">&#34;ann3&#34;</span>, <span class="s">&#34;+44 1&#34;</span>)]:
+    u.union(a, b)
+print(u.find(<span class="s">&#34;ann1&#34;</span>) == u.find(<span class="s">&#34;ann3&#34;</span>), u.find(<span class="s">&#34;ann1&#34;</span>) == u.find(<span class="s">&#34;bob&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Merging accounts that share an email">True False</pre></figure>
+<p>With both tricks, hanging small under large and shortening paths, each operation costs practically constant time. The exact bound is the inverse Ackermann function, which stays below 5 for any number that fits in the universe.</p>
+<p>It finds connected parts of a network, areas of the same colour in a picture, and loops in a graph while <a href="#graph-algorithms">Kruskal’s algorithm</a> builds a tree. It can’t <em>separate</em> groups again.</p>
+<div class="remember"><p>A trie shares common beginnings. Union-find merges groups and compares them in nearly constant time.</p></div>
+<quick-check><p>Which structure finds all words that start with “pre” quickest?</p><ul><li>A hash set</li><li right>A trie</li><li>A heap</li></ul><div>Walk three letters down and collect everything below. A hash set would have to look at every word.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://algs4.cs.princeton.edu/52trie/">Algorithms, 4th edition: Tries</a></li><li><a href="https://algs4.cs.princeton.edu/15uf/">Algorithms, 4th edition: Union-find</a></li></ul>

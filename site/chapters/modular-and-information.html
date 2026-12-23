@@ -1,0 +1,62 @@
+<h1>Remainders, logarithms and information</h1>
+<p class="lead">Three small tools from maths that appear in nearly every system: clocks, halving, and the size of a message.</p>
+<h2>Clock arithmetic</h2>
+<p><code>a mod n</code> is the rest after dividing by <span class="m"><math><mi>n</mi></math></span>. It is a clock with <span class="m"><math><mi>n</mi></math></span> hours. You can add and multiply along the way and take the rest at any time, with the same result.</p>
+<ul>
+<li><code>hash(key) % servers</code> spreads keys over servers.</li>
+<li>A ring buffer writes at <code>position % size</code>.</li>
+<li>Check digits on credit cards and books find typing mistakes.</li>
+<li>Cryptography lives here: RSA and Diffie–Hellman are powers on a very large clock.</li>
+</ul>
+<figure class="example"><figcaption><b>Two people agree on a secret in public</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two people agree on a secret in public">p, g = <span class="n">2_147_483_647</span>, <span class="n">16807</span>          <span class="m"># known to everybody</span>
+alice, bob = <span class="n">987_654_321</span>, <span class="n">123_456_789</span>  <span class="m"># each keeps one secret</span>
+A, B = pow(g, alice, p), pow(g, bob, p)  <span class="m"># sent in the open</span>
+print(pow(B, alice, p) == pow(A, bob, p))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two people agree on a secret in public">True</pre></figure>
+<p>That is the Diffie–Hellman key exchange. Going forward is quick. Finding <code>alice</code> from <code>A</code> is believed to be infeasible when the numbers are hundreds of digits long. Every secure web page starts with a relative of this.</p>
+<p>A warning about languages: <code>-7 % 3</code> is 2 in Python and <code>-1</code> in C, Java and JavaScript. An index worked out with a negative number can fall out of the array.</p>
+<h2>Logarithms</h2>
+<p><span class="m"><math><mrow><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>n</mi></mrow></math></span> is how many times you can halve <span class="m"><math><mi>n</mi></math></span> until you reach 1.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>n</th>
+<th>log₂ n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1,000</td>
+<td>about 10</td>
+</tr>
+<tr>
+<td>1,000,000</td>
+<td>about 20</td>
+</tr>
+<tr>
+<td>1,000,000,000</td>
+<td>about 30</td>
+</tr>
+</tbody>
+</table></div>
+<p>Whenever an algorithm throws away half at each step, its cost is a logarithm. Thirty steps to find one among a billion. This is why indexes in databases feel instant.</p>
+<h2>Information</h2>
+<p>A message that you expected tells you little. A surprise tells you much. Shannon measured it: something with probability <span class="m"><math><mi>p</mi></math></span> carries <span class="m"><math><mrow><mo form="prefix" stretchy="false">−</mo><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>p</mi></mrow></math></span> bits. The average over all messages is the <strong>entropy</strong>:</p>
+<div class="maths" tabindex="0" role="region" aria-label="Formula 1"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>H</mi><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mrow><munder><mo movablelimits="false">∑</mo><mi>i</mi></munder></mrow><msub><mi>p</mi><mi>i</mi></msub><mspace width="0.1667em"></mspace><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><msub><mi>p</mi><mi>i</mi></msub></mrow></math></div>
+<p>No lossless compression can get below it on average.</p>
+<figure class="example"><figcaption><b>Why some files shrink and others don’t</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Why some files shrink and others don't"><span class="k">import</span> os, zlib
+<span class="k">from</span> collections <span class="k">import</span> Counter
+<span class="k">from</span> math <span class="k">import</span> log2
+
+<span class="k">def</span> entropy(data):
+    <span class="k">return</span> -sum(c / len(data) * log2(c / len(data)) <span class="k">for</span> c <span class="k">in</span> Counter(data).values())
+
+<span class="k">for</span> name, data <span class="k">in</span> [(<span class="s">&#34;one letter&#34;</span>, <span class="s">b&#34;a&#34;</span> * <span class="n">10000</span>), (<span class="s">&#34;text&#34;</span>, <span class="s">b&#34;the quick brown fox jumps over the lazy dog. &#34;</span> * <span class="n">222</span>), (<span class="s">&#34;random&#34;</span>, os.urandom(<span class="n">10000</span>))]:
+    size = len(zlib.compress(data))
+    print(<span class="s">f&#34;{name:10} {round(entropy(data), 1)} bits per byte, compressed to {&#39;less than 2%&#39; if size &#60; 200 else &#39;about 100%&#39;}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Why some files shrink and others don't">one letter -0.0 bits per byte, compressed to less than 2%
+text       4.4 bits per byte, compressed to less than 2%
+random     8.0 bits per byte, compressed to about 100%</pre></figure>
+<p>Random or already compressed or encrypted data doesn’t shrink. So compress <em>before</em> you encrypt, and don’t zip JPEG files.</p>
+<div class="remember"><p>Modulo wraps around, logarithms count halvings, entropy says how small a message can get.</p></div>
+<quick-check><p>A sorted phone book has 1 million names. How many looks does it take, halving each time?</p><ul><li>1,000</li><li right>About 20</li><li>500,000</li></ul><div>2 to the power of 20 is a little more than a million.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.khanacademy.org/computing/computer-science/cryptography/modarithmetic/a/what-is-modular-arithmetic">Khan Academy: Modular arithmetic</a></li><li><a href="https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf">Shannon: A mathematical theory of communication</a></li><li><a href="https://www.inference.org.uk/itprnn/book.html">MacKay: Information Theory, Inference, and Learning Algorithms (free)</a></li></ul>

@@ -1,0 +1,65 @@
+<h1>The software supply chain</h1>
+<p class="lead">Nine tenths of the code in your product was written by strangers. An attacker who gets into one popular package gets into thousands of companies at once.</p>
+<h2>It has happened</h2>
+<ul>
+<li><strong>SolarWinds</strong> (2020): attackers changed the <em>build</em> of a management tool. About 18,000 customers installed the signed update.</li>
+<li><strong>Log4Shell</strong> (2021): a hole in a logging library that sat, often unnoticed, in a large part of all Java software.</li>
+<li><strong>xz</strong> (2024): someone helped a project for over two years, became a maintainer, and hid a back door. It was found by chance, because logins took half a second longer.</li>
+<li><strong>npm</strong> (2025): stolen maintainer accounts and a self-spreading worm that published infected versions of hundreds of packages.</li>
+</ul>
+<h2>Ways in</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Way</th>
+<th>Defence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name with a typing error</td>
+<td>check the name, few dependencies</td>
+</tr>
+<tr>
+<td>Your private package’s name, published publicly with a higher version</td>
+<td>reserve names, fix the source</td>
+</tr>
+<tr>
+<td>Stolen account of a maintainer</td>
+<td>lockfile, wait some days before you take new versions</td>
+</tr>
+<tr>
+<td>Scripts that run during installation</td>
+<td>switch them off, allow only known ones</td>
+</tr>
+<tr>
+<td>Build server</td>
+<td>short-lived access, signed results</td>
+</tr>
+<tr>
+<td>Known holes, not updated</td>
+<td>automatic updates</td>
+</tr>
+</tbody>
+</table></div>
+<h2>What to do</h2>
+<ol>
+<li><strong>Lock</strong> versions and check fingerprints. <code>npm ci</code>, not <code>npm install</code>, on servers.</li>
+<li><strong>Update regularly</strong>, in small steps, with Dependabot or Renovate. Who is three years behind can’t react quickly in an emergency.</li>
+<li><strong>Wait</strong> a few days before taking brand-new versions, except for security fixes. Most bad packages are discovered within hours or days.</li>
+<li><strong>Scan</strong> for known holes. But judge: do you use the affected function at all?</li>
+<li><strong>SBOM:</strong> a list of all parts. When the next Log4Shell comes, the question is “where do we use it?”, and you want the answer in minutes.</li>
+<li><strong>Protect the build</strong> as you protect production. It can publish code and often has all the keys. Pin CI actions to a full commit hash, not to a tag that can be moved.</li>
+<li><strong>Sign</strong> what you build and record how it was built (<strong>provenance</strong>). SLSA describes levels, and Sigstore makes signing simple.</li>
+</ol>
+<figure class="example"><figcaption><b>Pin by hash, few rights</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Pin by hash, few rights"><span class="d">permissions</span>:
+<span class="d">  contents</span>: read
+<span class="d">steps</span>:
+<span class="d">  - uses</span>: actions/checkout@&#60;full commit hash&#62; <span class="m"> # v7.0.0</span>
+<span class="d">  - run</span>: npm ci --ignore-scripts</pre></figure>
+<h2>Fewer is safer</h2>
+<p>Each package you don’t have can’t be attacked. Before you add one, look at <a href="#modules-and-packages">what it costs</a>. Ten lines of your own are sometimes the better dependency. For a cryptography library, they never are.</p>
+<div class="remember"><p>Lock, update in small steps, wait a little, limit the build’s rights, and know what you ship.</p></div>
+<quick-check><p>A new version of a small library was published 20 minutes ago. Your bot offers the update. What is wise?</p><ul><li>Take it at once, new is safe</li><li right>Wait a few days unless it closes a security hole</li><li>Never update</li></ul><div>Infected versions are usually found and removed quickly. A short delay avoids most of them, and never updating is worse than both.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://slsa.dev/">SLSA: Supply-chain levels for software artifacts</a></li><li><a href="https://best.openssf.org/Concise-Guide-for-Evaluating-Open-Source-Software">OpenSSF: Concise guide for evaluating open source software</a></li><li><a href="https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem">CISA: Widespread supply chain compromise impacting npm ecosystem</a></li></ul>

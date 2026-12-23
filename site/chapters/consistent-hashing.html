@@ -1,0 +1,46 @@
+<h1>Consistent hashing</h1>
+<p class="lead">Ten cache servers, each with its own keys. One fails. With <code>hash(key) % 10</code>, nearly <em>all</em> keys now belong somewhere else, every cache is worthless, and the database gets everything at once. Consistent hashing moves only a tenth.</p>
+<h2>The ring</h2>
+<step-diagram name="hash-ring" heading="Clockwise to the next server"></step-diagram>
+<p>Put servers and keys on a circle by their hash. A key belongs to the <strong>next server clockwise</strong>. If a server disappears, only its section goes to the next one. All others stay.</p>
+<figure class="example"><figcaption><b>The ring, with virtual nodes</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The ring, with virtual nodes"><span class="k">import</span> bisect, hashlib
+<span class="k">from</span> collections <span class="k">import</span> Counter
+h = <span class="k">lambda</span> s: int.from_bytes(hashlib.md5(s.encode()).digest()[:<span class="n">8</span>])
+
+<span class="k">class</span> Ring:
+    <span class="k">def</span> __init__(self, servers, copies): self.copies = copies; self.build(servers)
+    <span class="k">def</span> build(self, servers):
+        self.points = sorted((h(<span class="s">f&#34;{s}#{i}&#34;</span>), s) <span class="k">for</span> s <span class="k">in</span> servers <span class="k">for</span> i <span class="k">in</span> range(self.copies))
+        self.hashes = [p <span class="k">for</span> p, _ <span class="k">in</span> self.points]
+    <span class="k">def</span> owner(self, key): <span class="k">return</span> self.points[bisect.bisect(self.hashes, h(key)) % len(self.points)][<span class="n">1</span>]
+
+keys, servers = [<span class="s">f&#34;key{i}&#34;</span> <span class="k">for</span> i <span class="k">in</span> range(<span class="n">50_000</span>)], [<span class="s">f&#34;s{i}&#34;</span> <span class="k">for</span> i <span class="k">in</span> range(<span class="n">10</span>)]
+<span class="k">for</span> copies <span class="k">in</span> (<span class="n">1</span>, <span class="n">200</span>):
+    r = Ring(servers, copies); before = {k: r.owner(k) <span class="k">for</span> k <span class="k">in</span> keys}; load = Counter(before.values())
+    gone = max(load, key=load.get); r.build([s <span class="k">for</span> s <span class="k">in</span> servers <span class="k">if</span> s != gone])      <span class="m"># the fullest one fails</span>
+    moved = sum(before[k] != r.owner(k) <span class="k">for</span> k <span class="k">in</span> keys) / len(keys)
+    print(<span class="s">f&#34;{copies:&#62;3} points per server: fullest {max(load.values()) / 5000:.1f}×, emptiest {min(load[s] for s in servers) / 5000:.1f}× the average; {moved:.0%} moved after a failure&#34;</span>)
+moved = sum(h(k) % <span class="n">10</span> != h(k) % <span class="n">9</span> <span class="k">for</span> k <span class="k">in</span> keys) / len(keys)
+print(<span class="s">f&#34;modulo: {moved:.0%} moved&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The ring, with virtual nodes">  1 points per server: fullest 2.7×, emptiest 0.0× the average; 27% moved after a failure
+200 points per server: fullest 1.2×, emptiest 0.9× the average; 12% moved after a failure
+modulo: 90% moved</pre></figure>
+<h2>Virtual nodes</h2>
+<p>With one point each, the sections vary greatly. So each server gets a hundred or more points. Then the load is even, a failed server’s keys go to <em>all</em> the others and not only to the neighbour, and a stronger server simply gets more points.</p>
+<h2>Copies</h2>
+<p>With three copies, the key goes to the next three <em>different</em> servers, ideally in different zones. This list is the <strong>preference list</strong>.</p>
+<h2>Alternatives</h2>
+<ul>
+<li><strong>Rendezvous hashing:</strong> for each server, calculate <code>hash(key, server)</code>; the highest wins. No ring, three lines of code, excellent for a small number of servers.</li>
+<li><strong>Jump hash:</strong> without memory, very even, but servers can only be added or removed at the end.</li>
+<li><strong>Fixed slots:</strong> as in <a href="#sharding">sharding</a>. Easier to understand and control, and preferred by many databases.</li>
+</ul>
+<figure class="example"><figcaption><b>Rendezvous hashing</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Rendezvous hashing"><span class="k">import</span> hashlib
+<span class="k">def</span> owner(key, servers): <span class="k">return</span> max(servers, key=<span class="k">lambda</span> s: hashlib.md5(<span class="s">f&#34;{key}|{s}&#34;</span>.encode()).digest())
+keys = range(<span class="n">10_000</span>); a = {k: owner(k, <span class="s">&#34;ABCDE&#34;</span>) <span class="k">for</span> k <span class="k">in</span> keys}; b = {k: owner(k, <span class="s">&#34;ABCD&#34;</span>) <span class="k">for</span> k <span class="k">in</span> keys}
+print(<span class="s">f&#34;{sum(a[k] != b[k] for k in keys) / 100:.0f}% moved, all of them from E:&#34;</span>, {a[k] <span class="k">for</span> k <span class="k">in</span> keys <span class="k">if</span> a[k] != b[k]})</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Rendezvous hashing">21% moved, all of them from E: {'E'}</pre></figure>
+<h2>It doesn’t help against hot keys</h2>
+<p>One key that everybody wants lands on <em>one</em> server, however well you hash. Help: copy it to several, or keep it briefly in each application server’s memory.</p>
+<div class="remember"><p>On a ring, only the failed server’s keys move. Many virtual points make it even. Hot keys need another remedy.</p></div>
+<quick-check><p>What are virtual nodes good for?</p><ul><li>They save memory</li><li right>They spread load evenly, and that of a failed server over all the others</li><li>They make the hash safer</li></ul><div>With one point per server, sections are of very different sizes, and the neighbour would have to take over everything.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf">Karger and others: Consistent hashing and random trees</a></li><li><a href="https://dgryski.medium.com/consistent-hashing-algorithmic-tradeoffs-ef6b8e2fcae8">Damian Gryski: Consistent hashing, algorithmic tradeoffs</a></li></ul>

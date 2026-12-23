@@ -1,0 +1,41 @@
+<h1>OAuth and &quot;Sign in with…&quot;</h1>
+<p class="lead">You want an app to print photos from your cloud. You could give it your password. OAuth is how you give it only what it needs, for as long as you like.</p>
+<h2>Four roles</h2>
+<ul>
+<li><strong>You</strong>, the owner.</li>
+<li>The <strong>app</strong> that wants access (client).</li>
+<li>The <strong>authorisation server</strong>, where you log in.</li>
+<li>The <strong>API</strong> with your data (resource server).</li>
+</ul>
+<h2>The authorisation code flow with PKCE</h2>
+<step-diagram name="oauth-flow" heading="Access without a password"></step-diagram>
+<ol>
+<li>The app invents a secret (<strong>verifier</strong>) and sends you to the login page with its fingerprint (<strong>challenge</strong>).</li>
+<li>You log in <em>there</em> and agree to “read photos”.</li>
+<li>You come back with a short-lived <strong>code</strong> in the address.</li>
+<li>The app exchanges the code <em>and the verifier</em> for tokens.</li>
+<li>It calls the API with the access token.</li>
+</ol>
+<figure class="example"><figcaption><b>Why a stolen code is useless</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Why a stolen code is useless"><span class="k">import</span> base64, hashlib, secrets
+verifier = secrets.token_urlsafe(<span class="n">32</span>)                         <span class="m"># stays in the app</span>
+fingerprint = <span class="k">lambda</span> v: base64.urlsafe_b64encode(hashlib.sha256(v.encode()).digest()).rstrip(<span class="s">b&#34;=&#34;</span>).decode()
+challenge = fingerprint(verifier)                            <span class="m"># travels through the browser</span>
+
+<span class="k">def</span> exchange(code, v): <span class="k">return</span> <span class="s">&#34;tokens&#34;</span> <span class="k">if</span> fingerprint(v) == challenge <span class="k">else</span> <span class="s">&#34;refused&#34;</span>
+print(<span class="s">&#34;the app:  &#34;</span>, exchange(<span class="s">&#34;code123&#34;</span>, verifier))
+print(<span class="s">&#34;the thief:&#34;</span>, exchange(<span class="s">&#34;code123&#34;</span>, <span class="s">&#34;a guess&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Why a stolen code is useless">the app:   tokens
+the thief: refused</pre></figure>
+<p>The code travels through the browser, where it can be seen in logs or by other apps. Without the verifier, nobody can use it.</p>
+<p>Also check the <code>state</code> value on return (it proves that <em>you</em> started this), and allow only exact return addresses.</p>
+<h2>OAuth isn’t login. OpenID Connect is</h2>
+<p>OAuth says “whoever has this token may read photos”. It doesn’t say <em>who</em> is there. <strong>OpenID Connect</strong> (OIDC) adds an <strong>ID token</strong>: a signed statement “this is Ada, she logged in at 9:30, <em>for your app</em>”. “Sign in with Google” is OIDC. Check the signature, the issuer, the audience and the <code>nonce</code>.</p>
+<h2>Machine to machine</h2>
+<p>With no person involved: the <strong>client credentials</strong> flow. A service proves itself and gets a token. In the cloud, use the identity the platform gives you instead of a secret in a file. That also works between clouds and CI systems (<strong>workload identity federation</strong>).</p>
+<h2>Old ways, not any more</h2>
+<p>The <em>implicit</em> flow and the <em>password</em> flow are dropped in OAuth 2.1. PKCE is for all clients.</p>
+<h2>Should you build it?</h2>
+<p>Building your own authorisation server is a project for experts. Use a proven product (Keycloak, Ory, Auth0, Cognito, Entra ID) or a good library. On your side, keep sessions as usual: the login at Google ends with <em>your</em> session cookie.</p>
+<div class="remember"><p>OAuth gives limited access without a password, OIDC tells who logged in. Use the code flow with PKCE, and don’t write the server yourself.</p></div>
+<quick-check><p>An app uses the access token from Google as proof of who the user is. What is wrong with that?</p><ul><li>Nothing</li><li right>The token may have been issued to another app; only an ID token names your app as its audience</li><li>Tokens are too long</li></ul><div>A bad app could take a token it received and present it to yours. The audience check prevents this.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.oauth.com/">OAuth 2.0 simplified</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9700">RFC 9700: Best current practice for OAuth 2.0 security</a></li><li><a href="https://openid.net/developers/how-connect-works/">OpenID: How OpenID Connect works</a></li></ul>

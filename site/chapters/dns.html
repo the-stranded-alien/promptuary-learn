@@ -1,0 +1,73 @@
+<h1>DNS: names to addresses</h1>
+<p class="lead">People remember names, machines need addresses. DNS is the phone book of the internet: spread over the world, cached everywhere, and involved in a surprising number of outages.</p>
+<h2>The journey of a question</h2>
+<step-diagram name="dns-lookup" heading="Who knows www.example.com?"></step-diagram>
+<ol>
+<li>The browser and the system look in their own caches.</li>
+<li>They ask a <strong>resolver</strong>: your provider’s, or a public one such as <code>1.1.1.1</code> or <code>8.8.8.8</code>.</li>
+<li>The resolver asks a <strong>root server</strong>, which knows who is responsible for <code>.com</code>.</li>
+<li>That server knows who is responsible for <code>example.com</code>.</li>
+<li>The <strong>authoritative server</strong> there gives the answer.</li>
+<li>Everybody on the way back keeps it for a while.</li>
+</ol>
+<h2>Records</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Says</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A, AAAA</td>
+<td>the IPv4 or IPv6 address</td>
+<td><code>93.184.215.14</code></td>
+</tr>
+<tr>
+<td>CNAME</td>
+<td>this name is another name</td>
+<td><code>shop</code> → <code>shops.provider.com</code></td>
+</tr>
+<tr>
+<td>MX</td>
+<td>who takes mail for this domain</td>
+<td></td>
+</tr>
+<tr>
+<td>TXT</td>
+<td>free text: proof of ownership, mail rules</td>
+<td>SPF, DKIM</td>
+</tr>
+<tr>
+<td>NS</td>
+<td>which servers are responsible</td>
+<td></td>
+</tr>
+<tr>
+<td>CAA</td>
+<td>who may issue certificates</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>Ask yourself</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Ask yourself">dig +short example.com
+dig example.com MX
+dig +trace example.com      <span class="m"> # the whole journey, from the root</span></pre></figure>
+<h2>Time to live</h2>
+<p>Each answer has a <strong>TTL</strong>, the number of seconds it may be kept. That is why a change isn’t seen everywhere at once. To move a service, lower the TTL to 60 a day <em>before</em>, change the address, and keep the old server running for a while. Some programs ignore the TTL and keep the address until they are restarted.</p>
+<h2>More than a phone book</h2>
+<ul>
+<li><strong>Sharing load:</strong> several addresses for one name.</li>
+<li><strong>Nearness:</strong> different answers in different parts of the world. <a href="#cdn-and-proxies">CDNs</a> use this.</li>
+<li><strong>Failover:</strong> give out only addresses of healthy servers. It is only as quick as the TTL.</li>
+<li><strong>Inside a cluster:</strong> Kubernetes finds services by DNS names.</li>
+</ul>
+<p>Classic DNS is neither encrypted nor signed. <strong>DNS over HTTPS</strong> hides your questions from the network. <strong>DNSSEC</strong> signs answers, so that nobody can forge them.</p>
+<h2>“It’s always DNS”</h2>
+<p>If a site is gone for some and works for others, think of DNS caches. If a service “can’t connect”, first see whether the name can be resolved. If DNS is slow, everything is.</p>
+<div class="remember"><p>A chain of servers, each responsible for one part, and caches everywhere. TTL decides how quickly changes arrive.</p></div>
+<quick-check><p>You changed the address of your site an hour ago. Some visitors still land on the old server. Why?</p><ul><li>They have to clear their cookies</li><li right>Resolvers and devices still keep the old answer until its TTL ends</li><li>The change was not saved</li></ul><div>Wait for the TTL and keep the old server alive that long. Next time, lower the TTL the day before.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.cloudflare.com/learning/dns/what-is-dns/">Cloudflare Learning: What is DNS?</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1034">RFC 1034: Domain names, concepts and facilities</a></li><li><a href="https://messwithdns.net/">Julia Evans: Mess with DNS, a playground</a></li></ul>

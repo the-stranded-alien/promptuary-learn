@@ -1,0 +1,92 @@
+<h1>Message queues</h1>
+<p class="lead">A queue separates those who want something from those who do it: in time, in number and in failure. It’s the simplest remedy for “everything depends on everything”.</p>
+<h2>What it gives you</h2>
+<step-diagram name="queue-buffer" heading="A flood in, a steady flow out"></step-diagram>
+<ul>
+<li><strong>Decoupling:</strong> the sender needn’t know who works, or whether anybody is awake.</li>
+<li><strong>Buffer:</strong> a flood is worked off calmly.</li>
+<li><strong>Safety:</strong> if a worker dies, the message returns.</li>
+<li><strong>Growth:</strong> more messages, more workers.</li>
+</ul>
+<live-chart name="queue" heading="Load and waiting time"></live-chart>
+<p>Mind the curve: at 50% load, waiting is negligible, at 90% it’s nine times the working time, at 99% it’s endless. A queue helps against <em>peaks</em>. If more comes in than goes out all the time, it only makes the problem longer.</p>
+<h2>How a message lives</h2>
+<ol>
+<li>A worker fetches it. It becomes <strong>invisible</strong> to others for, say, 30 seconds.</li>
+<li>Done? Confirm (<strong>ack</strong>). It is deleted.</li>
+<li>No confirmation in time? It becomes visible again.</li>
+<li>After <em>n</em> failures: <strong>dead letter queue</strong>.</li>
+</ol>
+<figure class="example"><figcaption><b>Visibility timeout</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Visibility timeout"><span class="k">class</span> Queue:
+    <span class="k">def</span> __init__(self, visible_after=<span class="n">30</span>, max_tries=<span class="n">3</span>): self.m, self.dead, self.t, self.max = [], [], visible_after, max_tries
+    <span class="k">def</span> send(self, body): self.m.append({<span class="s">&#34;body&#34;</span>: body, <span class="s">&#34;at&#34;</span>: <span class="n">0</span>, <span class="s">&#34;tries&#34;</span>: <span class="n">0</span>})
+    <span class="k">def</span> receive(self, now):
+        <span class="k">for</span> x <span class="k">in</span> list(self.m):
+            <span class="k">if</span> x[<span class="s">&#34;at&#34;</span>] &#60;= now:
+                <span class="k">if</span> x[<span class="s">&#34;tries&#34;</span>] == self.max: self.m.remove(x); self.dead.append(x[<span class="s">&#34;body&#34;</span>]); <span class="k">continue</span>
+                x[<span class="s">&#34;at&#34;</span>], x[<span class="s">&#34;tries&#34;</span>] = now + self.t, x[<span class="s">&#34;tries&#34;</span>] + <span class="n">1</span>
+                <span class="k">return</span> x
+    <span class="k">def</span> ack(self, x): self.m.remove(x)
+q = Queue(); q.send(<span class="s">&#34;resize cat.jpg&#34;</span>); q.send(<span class="s">&#34;broken&#34;</span>)
+a = q.receive(<span class="n">0</span>); print(<span class="s">&#34;worker 1:&#34;</span>, a[<span class="s">&#34;body&#34;</span>]); q.ack(a)
+<span class="k">for</span> now <span class="k">in</span> (<span class="n">1</span>, <span class="n">10</span>, <span class="n">31</span>, <span class="n">62</span>, <span class="n">93</span>): r = q.receive(now); print(<span class="s">f&#34;{now:&#62;3}s:&#34;</span>, r[<span class="s">&#34;body&#34;</span>] <span class="k">if</span> r <span class="k">else</span> <span class="s">&#34;nothing visible&#34;</span>)
+print(<span class="s">&#34;dead letters:&#34;</span>, q.dead)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Visibility timeout">worker 1: resize cat.jpg
+  1s: broken
+ 10s: nothing visible
+ 31s: broken
+ 62s: broken
+ 93s: nothing visible
+dead letters: ['broken']</pre></figure>
+<p>If the work takes longer than the timeout, a second worker begins the same. Extend it as you work, and make the work <a href="#idempotency">idempotent</a>.</p>
+<h2>Order</h2>
+<p>Strict order and many workers exclude each other. If message 1 fails and is repeated, 2 has long been done. The way out: order only <em>per key</em>. All messages for order 42 go one after the other, different orders in parallel. SQS FIFO calls that a <em>message group</em>.</p>
+<p>Or: don’t need order. Put a version in the message, and ignore older ones.</p>
+<h2>Which system?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Kind</th>
+<th>Strong at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SQS, Pub/Sub, Service Bus</strong></td>
+<td>managed</td>
+<td>no care needed</td>
+</tr>
+<tr>
+<td><strong>RabbitMQ</strong></td>
+<td>flexible routing, priorities</td>
+<td>many patterns</td>
+</tr>
+<tr>
+<td><strong>PostgreSQL</strong> with <code>SKIP LOCKED</code></td>
+<td>table</td>
+<td>one system less, transactions</td>
+</tr>
+<tr>
+<td><strong>Redis</strong></td>
+<td>list, streams</td>
+<td>fast, less safe</td>
+</tr>
+<tr>
+<td><strong>Kafka</strong></td>
+<td><a href="#event-streams">log</a></td>
+<td>something else: many readers, history</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Backpressure</h2>
+<p>What if the queue grows and grows? Memory is finite. Decide <em>beforehand</em>:</p>
+<ul>
+<li>refuse new ones (429),</li>
+<li>throw away the least important or the oldest,</li>
+<li>slow the sender down.</li>
+</ul>
+<p>The worst answer is an unlimited queue in memory. It hides the problem until everything collapses.</p>
+<div class="remember"><p>A queue absorbs peaks and failures. Everything can come twice, order only per key, and it must have a limit.</p></div>
+<quick-check><p>The queue gets longer every day, even at night. What helps?</p><ul><li>A larger queue</li><li right>More workers or faster work, since more comes in than goes out</li><li>A shorter timeout</li></ul><div>A queue balances out fluctuations, not a permanent lack of capacity.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html">AWS: SQS visibility timeout</a></li><li><a href="https://www.rabbitmq.com/tutorials">RabbitMQ tutorials</a></li><li><a href="https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/">AWS Builders' Library: Avoiding insurmountable queue backlogs</a></li></ul>

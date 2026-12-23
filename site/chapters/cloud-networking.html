@@ -1,0 +1,72 @@
+<h1>Networks in the cloud</h1>
+<p class="lead">By default, whatever isn’t meant to be public shouldn’t be reachable. The network is the first wall.</p>
+<h2>VPC</h2>
+<p>A <strong>virtual private cloud</strong> is your own network with private addresses, such as <code>10.0.0.0/16</code>. You divide it into <strong>subnets</strong>, one per zone and purpose.</p>
+<step-diagram name="vpc" heading="Public in front, private behind"></step-diagram>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Subnet</th>
+<th>Has</th>
+<th>Reachable from the internet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Public</strong></td>
+<td>load balancer</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><strong>Private</strong></td>
+<td>application</td>
+<td>no, but may go out through NAT</td>
+</tr>
+<tr>
+<td><strong>Data</strong></td>
+<td>database</td>
+<td>neither in nor out</td>
+</tr>
+</tbody>
+</table></div>
+<p>What makes a subnet public is only its <strong>route</strong> to the internet gateway.</p>
+<h2>Security groups</h2>
+<p>A firewall around each resource. Rules can name other <strong>groups</strong> instead of addresses:</p>
+<ul>
+<li>Load balancer: 443 from everywhere.</li>
+<li>Application: 8080 only from the <em>load balancer group</em>.</li>
+<li>Database: 5432 only from the <em>application group</em>.</li>
+</ul>
+<p>If a new application server is added, it belongs to the group and needs no new rule. Security groups are <em>stateful</em>: the answer to an allowed request may always return.</p>
+<p>If something doesn’t connect: timeout means “the firewall swallowed it”, “connection refused” means “arrived, but nobody is listening”. That saves an hour of searching.</p>
+<h2>Out and across</h2>
+<ul>
+<li><strong>NAT gateway:</strong> lets private machines out, nobody in. It costs per hour <em>and</em> per gigabyte, and is a well-known surprise on the bill.</li>
+<li><strong>Private endpoints:</strong> reach S3 and other services without going over the internet. Cheaper and safer.</li>
+<li><strong>Peering, transit gateway:</strong> connect networks. So plan address ranges that <strong>don’t overlap</strong>.</li>
+<li><strong>VPN, direct line:</strong> to your own offices and data centres.</li>
+</ul>
+<figure class="example"><figcaption><b>Plan subnets</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Plan subnets"><span class="k">import</span> ipaddress
+vpc = ipaddress.ip_network(<span class="s">&#34;10.0.0.0/16&#34;</span>)
+subnets = vpc.subnets(new_prefix=<span class="n">20</span>)
+<span class="k">for</span> name <span class="k">in</span> (<span class="s">&#34;public-a&#34;</span>, <span class="s">&#34;public-b&#34;</span>, <span class="s">&#34;private-a&#34;</span>, <span class="s">&#34;private-b&#34;</span>, <span class="s">&#34;data-a&#34;</span>, <span class="s">&#34;data-b&#34;</span>):
+    n = next(subnets); print(<span class="s">f&#34;{name:10} {str(n):15} {n.num_addresses:,} addresses&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Plan subnets">public-a   10.0.0.0/20     4,096 addresses
+public-b   10.0.16.0/20    4,096 addresses
+private-a  10.0.32.0/20    4,096 addresses
+private-b  10.0.48.0/20    4,096 addresses
+data-a     10.0.64.0/20    4,096 addresses
+data-b     10.0.80.0/20    4,096 addresses</pre></figure>
+<h2>Load balancers</h2>
+<ul>
+<li><strong>Layer 7</strong> (HTTP): sees path and header, ends TLS, can send <code>/api</code> elsewhere.</li>
+<li><strong>Layer 4</strong> (TCP): only forwards connections, very fast, for everything that isn’t HTTP.</li>
+</ul>
+<p>They ask each server for its <strong>health</strong> and leave out the sick ones.</p>
+<h2>Getting to the machines</h2>
+<p>No open SSH port to the world. Use the provider’s access, such as Session Manager, which checks identities and records everything. No bastion, no key files.</p>
+<h2>Don’t rely on the wall</h2>
+<p><strong>Zero trust:</strong> being inside doesn’t prove anything. Services authenticate to each other as well (mTLS), and each request is checked. The network is one layer among several.</p>
+<div class="remember"><p>Only the load balancer is public. Rules name groups, not addresses. Watch the cost of NAT, and plan ranges without overlap.</p></div>
+<quick-check><p>The application can’t reach the database. The connection hangs until the timeout. What do you check first?</p><ul><li>The password</li><li right>The security group: a silent timeout usually means that packets are dropped</li><li>The SQL query</li></ul><div>With a wrong password, you’d get an answer. Silence means that nothing arrives.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html">AWS: What is Amazon VPC?</a></li><li><a href="https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/">Google: BeyondCorp, a new approach to enterprise security</a></li></ul>

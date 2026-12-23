@@ -1,0 +1,86 @@
+<h1>State</h1>
+<p class="lead">State is what a component remembers. Changing it makes React draw again. Most React bugs come from three misunderstandings about it.</p>
+<h2>useState</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React"><span class="k">function</span> Counter() {
+  <span class="k">const</span> [count, setCount] = useState(<span class="n">0</span>);
+  <span class="k">return</span> <span class="d">&#60;button</span> onClick={() =&#62; setCount(count + <span class="n">1</span>)}&#62;Clicked {count} times<span class="d">&#60;/button</span>&#62;;
+}</pre></figure>
+<h2>1. State is a photo, not a live value</h2>
+<p>In each drawing, <code>count</code> is a constant. <code>setCount</code> doesn’t change it. It orders a <em>new</em> drawing.</p>
+<figure class="example"><figcaption><b>Why three clicks can count as one</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Why three clicks can count as one"><span class="k">let</span> state = <span class="n">0</span>;
+<span class="k">const</span> queue = [], setCount = (x) =&#62; queue.push(x);
+<span class="k">const</span> flush = () =&#62; { <span class="k">for</span> (<span class="k">const</span> x <span class="k">of</span> queue.splice(<span class="n">0</span>)) state = <span class="k">typeof</span> x === <span class="s">&#34;function&#34;</span> ? x(state) : x; <span class="k">return</span> state; };
+
+<span class="k">const</span> count = state;                       <span class="m">// the photo in this drawing</span>
+setCount(count + <span class="n">1</span>); setCount(count + <span class="n">1</span>); setCount(count + <span class="n">1</span>);
+console.log(<span class="s">&#34;with the value:   &#34;</span>, flush());
+setCount((c) =&#62; c + <span class="n">1</span>); setCount((c) =&#62; c + <span class="n">1</span>); setCount((c) =&#62; c + <span class="n">1</span>);
+console.log(<span class="s">&#34;with a function:  &#34;</span>, flush());</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Why three clicks can count as one">with the value:    1
+with a function:   4</pre></figure>
+<p>If the new value depends on the old, pass a function: <code>setCount((c) =&gt; c + 1)</code>.</p>
+<h2>2. Make a new object, don’t change the old one</h2>
+<p>React compares with <code>Object.is</code>. The same array with one more item is still <em>the same array</em>, and nothing happens.</p>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 223">setItems([...items, item]);                                        <span class="m">// add</span>
+setItems(items.filter((i) =&#62; i.id !== id));                        <span class="m">// remove</span>
+setItems(items.map((i) =&#62; (i.id === id ? { ...i, done: <span class="k">true</span> } : i))); <span class="m">// change</span></pre></figure>
+<h2>3. Don’t store what you can work out</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 224"><span class="k">const</span> [items, setItems] = useState([]);
+<span class="k">const</span> total = items.reduce((s, i) =&#62; s + i.cents, <span class="n">0</span>);              <span class="m">// no state!</span></pre></figure>
+<p>A <code>total</code> in state would have to be kept in step. Everything that can be worked out from props and state should be. If it is slow, <code>useMemo</code> remembers it (or the compiler does).</p>
+<h2>Where does state belong?</h2>
+<p>In the closest common parent of all who need it. <strong>Lift it up</strong> when a second component needs it. Move it <em>down</em> when only one does.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is the menu open?</td>
+<td>in the component</td>
+</tr>
+<tr>
+<td>Used by a few neighbours</td>
+<td>in the common parent</td>
+</tr>
+<tr>
+<td>Filter, page, tab</td>
+<td>in the <strong>address</strong>, so that it can be shared and Back works</td>
+</tr>
+<tr>
+<td>Theme, language, user</td>
+<td>context</td>
+</tr>
+<tr>
+<td>Data from the server</td>
+<td>a <a href="#data-fetching">data library</a>, not state</td>
+</tr>
+<tr>
+<td>Complex state shared by many</td>
+<td>a store such as Zustand or Redux Toolkit</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Several values that belong together</h2>
+<p><code>isLoading</code>, <code>isError</code> and <code>data</code> allow eight combinations, and only three make sense. Use one state with a <a href="#type-systems">union</a>: <code>{ status: &quot;loading&quot; }</code>, <code>{ status: &quot;error&quot;, message }</code>, <code>{ status: &quot;done&quot;, data }</code>. For more steps, <code>useReducer</code> puts all changes in one pure function that you can test:</p>
+<figure class="example"><figcaption><b>A reducer</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A reducer"><span class="k">type</span> State = { step: <span class="s">&#34;cart&#34;</span> | <span class="s">&#34;address&#34;</span> | <span class="s">&#34;paid&#34;</span>; items: number };
+<span class="k">type</span> Action = { <span class="k">type</span>: <span class="s">&#34;add&#34;</span> } | { <span class="k">type</span>: <span class="s">&#34;next&#34;</span> } | { <span class="k">type</span>: <span class="s">&#34;pay&#34;</span> };
+<span class="k">function</span> reduce(s: State, a: Action): State {
+  <span class="k">if</span> (a.<span class="k">type</span> === <span class="s">&#34;add&#34;</span> &#38;&#38; s.step === <span class="s">&#34;cart&#34;</span>) <span class="k">return</span> { ...s, items: s.items + <span class="n">1</span> };
+  <span class="k">if</span> (a.<span class="k">type</span> === <span class="s">&#34;next&#34;</span> &#38;&#38; s.items &#62; <span class="n">0</span>) <span class="k">return</span> { ...s, step: <span class="s">&#34;address&#34;</span> };
+  <span class="k">if</span> (a.<span class="k">type</span> === <span class="s">&#34;pay&#34;</span> &#38;&#38; s.step === <span class="s">&#34;address&#34;</span>) <span class="k">return</span> { ...s, step: <span class="s">&#34;paid&#34;</span> };
+  <span class="k">return</span> s;                                  <span class="m">// not allowed here: nothing happens</span>
+}
+<span class="k">const</span> actions: Action[] = [{ <span class="k">type</span>: <span class="s">&#34;pay&#34;</span> }, { <span class="k">type</span>: <span class="s">&#34;add&#34;</span> }, { <span class="k">type</span>: <span class="s">&#34;next&#34;</span> }, { <span class="k">type</span>: <span class="s">&#34;add&#34;</span> }, { <span class="k">type</span>: <span class="s">&#34;pay&#34;</span> }];
+<span class="k">let</span> s: State = { step: <span class="s">&#34;cart&#34;</span>, items: <span class="n">0</span> };
+<span class="k">for</span> (<span class="k">const</span> a <span class="k">of</span> actions) { s = reduce(s, a); console.log(a.<span class="k">type</span>.padEnd(<span class="n">5</span>), JSON.stringify(s)); }</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A reducer">pay   {&quot;step&quot;:&quot;cart&quot;,&quot;items&quot;:0}
+add   {&quot;step&quot;:&quot;cart&quot;,&quot;items&quot;:1}
+next  {&quot;step&quot;:&quot;address&quot;,&quot;items&quot;:1}
+add   {&quot;step&quot;:&quot;address&quot;,&quot;items&quot;:1}
+pay   {&quot;step&quot;:&quot;paid&quot;,&quot;items&quot;:1}</pre></figure>
+<div class="remember"><p>State is a photo of one moment. Replace, don’t change. Store as little as possible, as close as possible to where it is used.</p></div>
+<quick-check><p><code>items.push(x); setItems(items)</code> shows nothing new. Why?</p><ul><li><code>push</code> is asynchronous</li><li right>It is the same array as before, so React sees no change</li><li><code>setItems</code> needs a function</li></ul><div>React compares the reference. Make a new array: <code>setItems([...items, x])</code>.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://react.dev/learn/managing-state">React docs: Managing state</a></li><li><a href="https://react.dev/learn/state-as-a-snapshot">React docs: State as a snapshot</a></li></ul>

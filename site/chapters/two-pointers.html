@@ -1,0 +1,73 @@
+<h1>Two pointers and sliding windows</h1>
+<p class="lead">Many problems on lists and text look as if they need two nested loops. Often one careful pass is enough.</p>
+<h2>Two pointers from both ends</h2>
+<p>In a sorted list, find two numbers with a given sum. Start at both ends. Too small? Move the left one up. Too large? Move the right one down.</p>
+<figure class="example"><figcaption><b>One pass instead of all pairs</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: One pass instead of all pairs"><span class="k">def</span> pair_with_sum(a, target):
+    i, j = <span class="n">0</span>, len(a) - <span class="n">1</span>
+    <span class="k">while</span> i &#60; j:
+        s = a[i] + a[j]
+        <span class="k">if</span> s == target: <span class="k">return</span> a[i], a[j]
+        <span class="k">if</span> s &#60; target: i += <span class="n">1</span>
+        <span class="k">else</span>: j -= <span class="n">1</span>
+
+print(pair_with_sum([<span class="n">1</span>, <span class="n">3</span>, <span class="n">4</span>, <span class="n">6</span>, <span class="n">8</span>, <span class="n">11</span>], <span class="n">14</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: One pass instead of all pairs">(3, 11)</pre></figure>
+<p>Why may we skip so many pairs? If <code>a[i] + a[j]</code> is too small, then <code>a[i]</code> is too small with <em>every</em> remaining partner, because <code>a[j]</code> is the largest left. Each step rules out one number for good. That is the argument to look for.</p>
+<h2>A reader and a writer</h2>
+<p>Two pointers in the same direction can filter a list in place: one reads everything, the other marks where the next good item goes.</p>
+<figure class="example"><figcaption><b>Remove duplicates from a sorted list, in place</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Remove duplicates from a sorted list, in place"><span class="k">def</span> dedupe(a):
+    write = <span class="n">0</span>
+    <span class="k">for</span> x <span class="k">in</span> a:
+        <span class="k">if</span> write == <span class="n">0</span> <span class="k">or</span> a[write - <span class="n">1</span>] != x:
+            a[write] = x; write += <span class="n">1</span>
+    <span class="k">del</span> a[write:]
+    <span class="k">return</span> a
+
+print(dedupe([<span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">3</span>, <span class="n">3</span>, <span class="n">8</span>]))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Remove duplicates from a sorted list, in place">[1, 2, 3, 8]</pre></figure>
+<h2>The sliding window</h2>
+<p>For questions about a <em>continuous</em> piece: the longest, the shortest, the largest sum. Keep a window. Let the right edge take in one item at a time. When a rule is broken, move the left edge until it holds again.</p>
+<figure class="example"><figcaption><b>The longest piece without a repeated letter</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The longest piece without a repeated letter"><span class="k">def</span> longest_unique(text):
+    last_seen, start, best = {}, <span class="n">0</span>, <span class="s">&#34;&#34;</span>
+    <span class="k">for</span> i, ch <span class="k">in</span> enumerate(text):
+        <span class="k">if</span> last_seen.get(ch, -<span class="n">1</span>) &#62;= start: start = last_seen[ch] + <span class="n">1</span>
+        last_seen[ch] = i
+        <span class="k">if</span> i + <span class="n">1</span> - start &#62; len(best): best = text[start:i + <span class="n">1</span>]
+    <span class="k">return</span> best
+
+print(longest_unique(<span class="s">&#34;abcabcbb&#34;</span>), longest_unique(<span class="s">&#34;pwwkew&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The longest piece without a repeated letter">abc wke</pre></figure>
+<p>Both edges only move forward, so together they take at most <span class="m"><math><mrow><mn>2</mn><mi>n</mi></mrow></math></span> steps: <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, though it may look like a loop in a loop.</p>
+<p>You find the same idea in engineering: a rate limiter counts requests in a sliding window, and TCP keeps a window of data that is on its way.</p>
+<h2>Which one?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>The problem says</th>
+<th>Try</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sorted, a pair or three</td>
+<td>two pointers from both ends</td>
+</tr>
+<tr>
+<td>in place, remove or partition</td>
+<td>reader and writer</td>
+</tr>
+<tr>
+<td>longest or shortest continuous piece</td>
+<td>sliding window</td>
+</tr>
+<tr>
+<td>sum of many ranges</td>
+<td><a href="#range-structures">prefix sums</a></td>
+</tr>
+<tr>
+<td>next larger item to the right</td>
+<td>a stack</td>
+</tr>
+</tbody>
+</table></div>
+<div class="remember"><p>Ask what you can rule out for good after each step. If each pointer only moves one way, the cost is linear.</p></div>
+<quick-check><p>Why does the sliding window cost <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, even with a loop inside a loop?</p><ul><li>The inner loop always runs once</li><li right>Each item enters the window once and leaves it at most once</li><li>It doesn’t, it is <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></li></ul><div>Count the total movement, not the nesting. The left edge can’t move more than n steps altogether.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/assignments/">MIT 6.006 problem sets</a></li><li><a href="https://neetcode.io/roadmap">NeetCode roadmap: practise by pattern</a></li></ul>

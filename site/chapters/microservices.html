@@ -1,0 +1,72 @@
+<h1>Microservices</h1>
+<p class="lead">Many small programs, each with its own database, its own team and its own deployment. It solves a problem of <em>organisations</em>, and you pay with the problems of distributed systems.</p>
+<h2>What you get, what you pay</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Get</th>
+<th>Pay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Teams deploy independently</td>
+<td>network between everything</td>
+</tr>
+<tr>
+<td>A failure stays in one part, if you build it so</td>
+<td>new kinds of failure: timeouts, partial outages</td>
+</tr>
+<tr>
+<td>Every part scales by itself</td>
+<td>no transactions across borders</td>
+</tr>
+<tr>
+<td>Another language where it helps</td>
+<td>tracing, versions, contracts</td>
+</tr>
+<tr>
+<td></td>
+<td>N pipelines, N alarms, N databases</td>
+</tr>
+</tbody>
+</table></div>
+<p>The test is simple: <em>can one team change and deploy its service on a Tuesday without asking anybody?</em> If not, you have a <strong>distributed monolith</strong>: all the costs, none of the benefits.</p>
+<step-diagram name="service-boundaries" heading="Cut by domain, or by layer"></step-diagram>
+<h2>Where to cut?</h2>
+<ul>
+<li>Along the <strong>domain</strong>, not the technology. “Payments”, not “the database service”. See <a href="#domain-driven-design">domain-driven design</a>.</li>
+<li>What changes together stays together.</li>
+<li>What <em>must</em> be consistent together stays together.</li>
+<li>Rather too large at first. Dividing is easier than joining.</li>
+<li>A size of “one team can look after it” fits better than “100 lines”.</li>
+</ul>
+<p><strong>Each service owns its data.</strong> Nobody else reads its tables. Otherwise they’re tied together again.</p>
+<h2>How do they talk?</h2>
+<ul>
+<li><strong>Directly</strong> (HTTP, gRPC): simple, but both must be up. Chains multiply <a href="#high-availability">failure probabilities</a> and add up waiting times.</li>
+<li><strong>Events:</strong> “order placed”, and whoever is interested reacts. Loosely coupled, but later and harder to follow.</li>
+</ul>
+<figure class="example"><figcaption><b>A chain of calls</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A chain of calls"><span class="k">import</span> random
+rng = random.Random(<span class="n">3</span>)
+call = <span class="k">lambda</span>: <span class="n">10</span> <span class="k">if</span> rng.random() &#60; <span class="n">0.99</span> <span class="k">else</span> <span class="n">500</span>
+<span class="k">def</span> slow(n): <span class="k">return</span> sum(sum(call() <span class="k">for</span> _ <span class="k">in</span> range(n)) &#62;= <span class="n">500</span> <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">20_000</span>)) / <span class="n">20_000</span>
+<span class="k">for</span> n <span class="k">in</span> (<span class="n">1</span>, <span class="n">3</span>, <span class="n">10</span>): print(<span class="s">f&#34;{n:&#62;2} in a row: {slow(n):5.1%} hit a slow one, and with four nines each → {0.9999 ** n:.3%} available&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A chain of calls"> 1 in a row:  1.0% hit a slow one, and with four nines each → 99.990% available
+ 3 in a row:  2.8% hit a slow one, and with four nines each → 99.970% available
+10 in a row:  9.7% hit a slow one, and with four nines each → 99.900% available</pre></figure>
+<p>Rule of thumb: ask for what you need <em>right now</em>, and keep what you need often as a copy, updated through events. An order service may store product name and price itself.</p>
+<h2>Without this, don’t start</h2>
+<ol>
+<li>Automatic deployment, for every service in the same way.</li>
+<li>Central logs and <a href="#observability">traces</a>.</li>
+<li>Timeouts, repeats, circuit breakers as a standard.</li>
+<li>Clear ownership and on-call duty.</li>
+<li>Contracts between services, tested automatically.</li>
+</ol>
+<h2>When?</h2>
+<p>With three developers: no. With thirty in one area: probably not. With several teams that block each other, or parts with truly different needs: yes, step by step, from the monolith.</p>
+<p>In 2023, a team at Amazon Prime Video moved a monitoring tool from many functions back into one process and saved 90% of the infrastructure cost. The point isn’t that microservices are bad. It’s that the cut was in the wrong place, in the middle of a tight data flow.</p>
+<div class="remember"><p>Microservices buy independence for teams and cost distribution. Cut by domain, each with its own data, and only when the pain is really there.</p></div>
+<quick-check><p>Three services always have to be deployed together. What does that show?</p><ul><li>Good teamwork</li><li right>The borders are wrong; it’s a distributed monolith</li><li>A pipeline is missing</li></ul><div>Independence was the whole purpose. Without it, putting them together is the honest solution.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://martinfowler.com/microservices/">Martin Fowler: Microservices guide</a></li><li><a href="https://samnewman.io/books/building_microservices_2nd_edition/">Sam Newman: Building Microservices, 2nd edition</a></li><li><a href="https://microservices.io/patterns/">microservices.io: Patterns</a></li></ul>

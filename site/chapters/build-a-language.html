@@ -1,0 +1,69 @@
+<h1>Build a small language</h1>
+<p class="lead">The best way to understand compilers is to write a tiny one. Ours will understand <code>price * (1 + rate)</code> in about fifty lines.</p>
+<h2>Step 1: text to tokens</h2>
+<p>The <strong>lexer</strong> cuts the text into words: names, numbers, signs. It drops the spaces.</p>
+<h2>Step 2: tokens to a tree</h2>
+<p>The <strong>parser</strong> finds the structure. <code>2 + 3 * 4</code> must become <em>add 2 to (3 times 4)</em>. The result is an <strong>abstract syntax tree</strong>.</p>
+<step-diagram name="compiler" heading="From text to a result"></step-diagram>
+<p>The rules of a language are written as a <strong>grammar</strong>:</p>
+<figure class="example"><figcaption><b>Text</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Text">sum     = product  { (&#34;+&#34; | &#34;-&#34;) product }
+product = atom     { (&#34;*&#34; | &#34;/&#34;) atom }
+atom    = NUMBER | NAME | &#34;(&#34; sum &#34;)&#34;</pre></figure>
+<p>Each rule becomes a function. This is <strong>recursive descent</strong>, and real compilers, among them GCC, Clang and Go, are written this way. <code>product</code> sits below <code>sum</code>, so multiplication binds more tightly.</p>
+<figure class="example"><figcaption><b>Lexer, parser, interpreter, compiler</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Lexer, parser, interpreter, compiler"><span class="k">import</span> re
+
+<span class="k">def</span> lex(text): <span class="k">return</span> re.findall(<span class="s">r&#34;\d+\.?\d*|\w+|[-+*/()]&#34;</span>, text) + [<span class="s">&#34;end&#34;</span>]
+
+<span class="k">class</span> Parser:
+    <span class="k">def</span> __init__(self, text): self.t, self.i = lex(text), <span class="n">0</span>
+    <span class="k">def</span> next(self): self.i += <span class="n">1</span>; <span class="k">return</span> self.t[self.i - <span class="n">1</span>]
+    <span class="k">def</span> chain(self, part, signs):
+        node = part()
+        <span class="k">while</span> self.t[self.i] <span class="k">in</span> signs: node = (self.next(), node, part())
+        <span class="k">return</span> node
+    <span class="k">def</span> sum(self): <span class="k">return</span> self.chain(self.product, <span class="s">&#34;+-&#34;</span>)
+    <span class="k">def</span> product(self): <span class="k">return</span> self.chain(self.atom, <span class="s">&#34;*/&#34;</span>)
+    <span class="k">def</span> atom(self):
+        x = self.next()
+        <span class="k">if</span> x == <span class="s">&#34;(&#34;</span>:
+            node = self.sum()
+            <span class="k">if</span> self.next() != <span class="s">&#34;)&#34;</span>: <span class="k">raise</span> SyntaxError(<span class="s">&#34;missing )&#34;</span>)
+            <span class="k">return</span> node
+        <span class="k">if</span> x <span class="k">in</span> <span class="s">&#34;)+-*/&#34;</span> <span class="k">or</span> x == <span class="s">&#34;end&#34;</span>: <span class="k">raise</span> SyntaxError(<span class="s">f&#34;unexpected {x}&#34;</span>)
+        <span class="k">return</span> float(x) <span class="k">if</span> x[<span class="n">0</span>].isdigit() <span class="k">else</span> x
+
+OPS = {<span class="s">&#34;+&#34;</span>: <span class="k">lambda</span> a, b: a + b, <span class="s">&#34;-&#34;</span>: <span class="k">lambda</span> a, b: a - b, <span class="s">&#34;*&#34;</span>: <span class="k">lambda</span> a, b: a * b, <span class="s">&#34;/&#34;</span>: <span class="k">lambda</span> a, b: a / b}
+
+<span class="k">def</span> run(node, names):                              <span class="m"># walk the tree</span>
+    <span class="k">if</span> isinstance(node, tuple): <span class="k">return</span> OPS[node[<span class="n">0</span>]](run(node[<span class="n">1</span>], names), run(node[<span class="n">2</span>], names))
+    <span class="k">return</span> names[node] <span class="k">if</span> isinstance(node, str) <span class="k">else</span> node
+
+<span class="k">def</span> compile_(node):                                <span class="m"># or: turn it into steps for a stack machine</span>
+    <span class="k">if</span> isinstance(node, tuple): <span class="k">return</span> compile_(node[<span class="n">1</span>]) + compile_(node[<span class="n">2</span>]) + [node[<span class="n">0</span>]]
+    <span class="k">return</span> [<span class="s">f&#34;push {node}&#34;</span>]
+
+tree = Parser(<span class="s">&#34;price * (1 + rate)&#34;</span>).sum()
+print(tree)
+print(run(tree, {<span class="s">&#34;price&#34;</span>: <span class="n">200</span>, <span class="s">&#34;rate&#34;</span>: <span class="n">0.5</span>}))
+print(compile_(tree))
+<span class="k">try</span>: Parser(<span class="s">&#34;2 + * 3&#34;</span>).sum()
+<span class="k">except</span> SyntaxError <span class="k">as</span> e: print(<span class="s">&#34;error:&#34;</span>, e)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Lexer, parser, interpreter, compiler">('*', 'price', ('+', 1.0, 'rate'))
+300.0
+['push price', 'push 1.0', 'push rate', '+', '*']
+error: unexpected *</pre></figure>
+<h2>Step 3: check and improve</h2>
+<p>A real compiler now checks names and types, and translates to an <strong>intermediate form</strong> where it can optimise:</p>
+<ul>
+<li><strong>Constant folding:</strong> <code>60 * 60 * 24</code> becomes <code>86400</code>.</li>
+<li><strong>Inlining:</strong> put a small function’s body in the place of the call. This opens the way for more.</li>
+<li><strong>Dead code:</strong> remove what can never run.</li>
+<li><strong>Loop-invariant code motion:</strong> move what doesn’t change out of the loop.</li>
+</ul>
+<h2>Step 4: produce code</h2>
+<p>Choose instructions and decide which values live in registers. There are few registers, and assigning them is <a href="#hard-problems">graph colouring</a>, so compilers use good approximations.</p>
+<h2>Where you use this without writing a compiler</h2>
+<p>Search boxes with <code>author:ada after:2024</code>, rules engines, template languages, linters, formatters, code changes over a thousand files (<strong>codemods</strong>). Work on the <em>tree</em>, not on the text with regular expressions. Python has <code>ast</code>, JavaScript has Babel, and <strong>tree-sitter</strong> parses dozens of languages.</p>
+<div class="remember"><p>Text to tokens, tokens to a tree, tree to steps. A grammar rule is a function, and depth in the grammar is precedence.</p></div>
+<quick-check><p>How does the parser know that <code>*</code> comes before <code>+</code>?</p><ul><li>It reads from right to left</li><li right>The rule for sums is built from products, so products are grouped first</li><li>It counts the brackets</li></ul><div>A product is a single part of a sum. The structure of the grammar expresses the priority.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://craftinginterpreters.com/">Crafting Interpreters (free online)</a></li><li><a href="https://web.stanford.edu/class/cs143/">Stanford CS143: Compilers</a></li><li><a href="https://llvm.org/docs/tutorial/">LLVM tutorial: Kaleidoscope, implementing a language</a></li></ul>

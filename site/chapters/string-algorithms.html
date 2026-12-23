@@ -1,0 +1,45 @@
+<h1>Searching in text</h1>
+<p class="lead">Finding a word in a text looks easy. Doing it over gigabytes, or for thousands of words at once, needs better ideas.</p>
+<h2>The simple way and its weakness</h2>
+<p>Try every position. Usually quick, because most positions fail at the first letter. But searching <code>aaaab</code> in a long row of <code>a</code> compares nearly everything: <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>⋅</mo><mi>m</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</p>
+<h2>Rolling hash: Rabin–Karp</h2>
+<p>Compare fingerprints instead of texts. When the window moves by one letter, the fingerprint can be <em>updated</em> rather than calculated again.</p>
+<figure class="example"><figcaption><b>Rabin–Karp</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Rabin–Karp"><span class="k">def</span> find_all(text, word, base=<span class="n">257</span>, mod=<span class="n">2</span>**<span class="n">61</span> - <span class="n">1</span>):
+    m, target, h = len(word), <span class="n">0</span>, <span class="n">0</span>
+    top = pow(base, m - <span class="n">1</span>, mod)
+    <span class="k">for</span> a, b <span class="k">in</span> zip(word, text): target, h = (target * base + ord(a)) % mod, (h * base + ord(b)) % mod
+    found = []
+    <span class="k">for</span> i <span class="k">in</span> range(len(text) - m + <span class="n">1</span>):
+        <span class="k">if</span> h == target <span class="k">and</span> text[i:i + m] == word: found.append(i)   <span class="m"># check, in case of a collision</span>
+        <span class="k">if</span> i + m &#60; len(text):
+            h = ((h - ord(text[i]) * top) * base + ord(text[i + m])) % mod
+    <span class="k">return</span> found
+
+print(find_all(<span class="s">&#34;abracadabra&#34;</span>, <span class="s">&#34;abra&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Rabin–Karp">[0, 7]</pre></figure>
+<p>Rolling hashes do more than find words. <code>rsync</code> and backup tools use them to cut files into pieces at places decided by the <em>content</em>. If you insert one byte at the start, only the first piece changes, not all of them.</p>
+<h2>Never go back: KMP</h2>
+<p>Knuth, Morris and Pratt noticed: after a partial match, you already know the letters you have just read. A small table says how far the word matches <em>itself</em>, so the text pointer never moves back. The cost is always <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</p>
+<figure class="example"><figcaption><b>KMP</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: KMP"><span class="k">def</span> kmp(text, word):
+    fall, k = [<span class="n">0</span>] * len(word), <span class="n">0</span>
+    <span class="k">for</span> i <span class="k">in</span> range(<span class="n">1</span>, len(word)):
+        <span class="k">while</span> k <span class="k">and</span> word[i] != word[k]: k = fall[k - <span class="n">1</span>]
+        k += word[i] == word[k]; fall[i] = k
+    k, found = <span class="n">0</span>, []
+    <span class="k">for</span> i, ch <span class="k">in</span> enumerate(text):
+        <span class="k">while</span> k <span class="k">and</span> ch != word[k]: k = fall[k - <span class="n">1</span>]
+        k += ch == word[k]
+        <span class="k">if</span> k == len(word): found.append(i - k + <span class="n">1</span>); k = fall[k - <span class="n">1</span>]
+    <span class="k">return</span> fall, found
+
+print(kmp(<span class="s">&#34;ababcababab&#34;</span>, <span class="s">&#34;abab&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: KMP">([0, 0, 1, 2], [0, 5, 7])</pre></figure>
+<p>In practice, <code>grep</code> is even faster: <strong>Boyer–Moore</strong> compares from the <em>end</em> of the word and often jumps by its whole length.</p>
+<h2>Many words at once</h2>
+<p><strong>Aho–Corasick</strong> is a <a href="#tries-and-union-find">trie</a> of all words with fallback links as in KMP. One pass finds them all. Virus scanners and content filters work like this.</p>
+<h2>Search the same text many times</h2>
+<p>Prepare the <em>text</em>: a <strong>suffix array</strong> lists all endings of the text in sorted order, so any piece is found by binary search. For documents, an <strong>inverted index</strong> maps each word to the documents that contain it. That is how <a href="#search-engines">search engines</a> work.</p>
+<h2>Regular expressions can explode</h2>
+<p>Many engines try possibilities by backtracking. Some patterns need exponential time on unlucky input: <code>(a+)+$</code> on a long row of <code>a</code> followed by <code>b</code>. Attackers use this to freeze servers. It is called <strong>ReDoS</strong>. Engines such as RE2 (used by Go) and Rust’s <code>regex</code> guarantee linear time. Don’t run patterns from users on the others.</p>
+<div class="remember"><p>Compare fingerprints, never re-read letters, or prepare the text. And treat regular expressions on foreign input with care.</p></div>
+<quick-check><p>Why do backup tools cut files by a rolling hash and not every 4 MB?</p><ul><li>It makes the pieces smaller</li><li right>Inserting something early in the file moves only one boundary, so the other pieces stay the same</li><li>Hashes compress the data</li></ul><div>With fixed sizes, one new byte moves every later boundary and every piece looks new.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://swtch.com/~rsc/regexp/regexp1.html">Russ Cox: Regular expression matching can be simple and fast</a></li><li><a href="https://owasp.org/www-community/attacks/Regular_expression_Denial_of_Service_-_ReDoS">OWASP: Regular expression denial of service</a></li><li><a href="https://cp-algorithms.com/string/prefix-function.html">CP-Algorithms: Prefix function, KMP</a></li></ul>

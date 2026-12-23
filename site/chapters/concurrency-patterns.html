@@ -1,0 +1,55 @@
+<h1>Patterns that keep you safe</h1>
+<p class="lead">Nearly every concurrent program is made of the same few parts. Use these and you will rarely touch a bare lock.</p>
+<h2>Thread pool</h2>
+<p>Starting a thread for every task is wasteful and has no limit. A <strong>pool</strong> has a fixed number of workers and a queue.</p>
+<figure class="example"><figcaption><b>A pool, and results as they come</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A pool, and results as they come"><span class="k">from</span> concurrent.futures <span class="k">import</span> ThreadPoolExecutor, as_completed
+<span class="k">import</span> time
+
+<span class="k">def</span> fetch(n): time.sleep(n / <span class="n">50</span>); <span class="k">return</span> <span class="s">f&#34;page {n}&#34;</span>
+
+<span class="k">with</span> ThreadPoolExecutor(max_workers=<span class="n">3</span>) <span class="k">as</span> pool:
+    waiting = [pool.submit(fetch, n) <span class="k">for</span> n <span class="k">in</span> (<span class="n">3</span>, <span class="n">1</span>, <span class="n">2</span>)]
+    print([f.result() <span class="k">for</span> f <span class="k">in</span> as_completed(waiting)])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A pool, and results as they come">['page 1', 'page 2', 'page 3']</pre></figure>
+<p>How large? For computing, as many as cores. For waiting, roughly <em>cores × (1 + waiting time ÷ computing time)</em>. Then measure. <strong>Little’s law</strong> helps: <em>things in progress = arrivals per second × time for each</em>. With 200 requests a second that take 0.1 s each, 20 are in progress at any moment.</p>
+<h2>Fan-out, fan-in, with a limit</h2>
+<p>Start many calls, collect all results. Always with an upper limit, or you attack your own database.</p>
+<figure class="example"><figcaption><b>At most two at a time</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: At most two at a time"><span class="k">import</span> asyncio
+running = most = <span class="n">0</span>
+
+<span class="k">async</span> <span class="k">def</span> call(n, gate):
+    <span class="k">global</span> running, most
+    <span class="k">async</span> <span class="k">with</span> gate:
+        running += <span class="n">1</span>; most = max(most, running)
+        <span class="k">await</span> asyncio.sleep(<span class="n">0.01</span>); running -= <span class="n">1</span>
+        <span class="k">return</span> n * <span class="n">10</span>
+
+<span class="k">async</span> <span class="k">def</span> main():
+    gate = asyncio.Semaphore(<span class="n">2</span>)
+    print(<span class="k">await</span> asyncio.gather(*(call(n, gate) <span class="k">for</span> n <span class="k">in</span> range(<span class="n">6</span>))), <span class="s">&#34;most at once:&#34;</span>, most)
+asyncio.run(main())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: At most two at a time">[0, 10, 20, 30, 40, 50] most at once: 2</pre></figure>
+<h2>Structured concurrency</h2>
+<p>Tasks started in a block must end before the block does. If one fails, the others are cancelled. Nothing keeps running unnoticed in the background.</p>
+<figure class="example"><figcaption><b>One fails, the rest are stopped</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: One fails, the rest are stopped"><span class="k">import</span> asyncio
+<span class="k">async</span> <span class="k">def</span> ok(): 
+    <span class="k">try</span>: <span class="k">await</span> asyncio.sleep(<span class="n">1</span>)
+    <span class="k">except</span> asyncio.CancelledError: print(<span class="s">&#34;cancelled in time&#34;</span>); <span class="k">raise</span>
+<span class="k">async</span> <span class="k">def</span> broken(): <span class="k">raise</span> ValueError(<span class="s">&#34;no route&#34;</span>)
+
+<span class="k">async</span> <span class="k">def</span> main():
+    <span class="k">try</span>:
+        <span class="k">async</span> <span class="k">with</span> asyncio.TaskGroup() <span class="k">as</span> g:
+            g.create_task(ok()); <span class="k">await</span> asyncio.sleep(<span class="n">0</span>); g.create_task(broken())
+    <span class="k">except</span>* ValueError <span class="k">as</span> e: print(<span class="s">&#34;the group failed:&#34;</span>, e.exceptions[<span class="n">0</span>])
+asyncio.run(main())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: One fails, the rest are stopped">cancelled in time
+the group failed: no route</pre></figure>
+<p>Kotlin, Swift, Python and newer Java have this. In Go, a <code>Context</code> is passed along for the same purpose. Pass a <strong>deadline</strong> too: if the user is gone after 2 seconds, work for them should stop.</p>
+<h2>Data that never changes</h2>
+<p>What can’t change can be shared freely. Build a new configuration, then switch a single reference to it. Readers see the old or the new, never a mixture.</p>
+<h2>Partition</h2>
+<p>Split the work so that every piece belongs to one worker: customer 1 to 1000 here, 1001 to 2000 there. Kafka does this with partitions, and <a href="#sharding">sharding</a> does it with whole databases.</p>
+<h2>Once only</h2>
+<p>If a thousand requests need the same missing value, let one fetch it while the others wait for its result. It is called <strong>single flight</strong>, and it protects against a <a href="#caching">cache stampede</a>.</p>
+<div class="remember"><p>Pools, limits, groups that end together, unchangeable data and clear ownership replace most locks.</p></div>
+<quick-check><p>500 requests per second arrive, and each needs 40 ms of a database connection. How many connections are busy on average?</p><ul><li>500</li><li right>20</li><li>12,500</li></ul><div>Little’s law: 500 × 0.04 = 20. Plan for some more, because arrivals come in bursts.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.python.org/3/library/concurrent.futures.html">Python docs: concurrent.futures</a></li><li><a href="https://vorpus.org/blog/notes-on-structured-concurrency-or-go-statement-considered-harmful/">Nathaniel J. Smith: Notes on structured concurrency</a></li><li><a href="https://go.dev/blog/pipelines">Go blog: Go concurrency patterns, pipelines and cancellation</a></li></ul>

@@ -1,0 +1,50 @@
+<h1>What a backend does</h1>
+<p class="lead">The frontend is what people see. The backend is what remembers, decides and protects. It is a program that waits for requests and answers them, thousands of times a second.</p>
+<h2>A server from nothing</h2>
+<figure class="example"><figcaption><b>A web server with the standard library</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A web server with the standard library"><span class="k">import</span> json, threading, urllib.request
+<span class="k">from</span> http.server <span class="k">import</span> BaseHTTPRequestHandler, HTTPServer
+
+PRODUCTS = {<span class="n">1</span>: {<span class="s">&#34;id&#34;</span>: <span class="n">1</span>, <span class="s">&#34;name&#34;</span>: <span class="s">&#34;Teapot&#34;</span>, <span class="s">&#34;cents&#34;</span>: <span class="n">2900</span>}}
+
+<span class="k">class</span> Handler(BaseHTTPRequestHandler):
+    <span class="k">def</span> do_GET(self):
+        id_ = self.path.removeprefix(<span class="s">&#34;/products/&#34;</span>)
+        product = PRODUCTS.get(int(id_)) <span class="k">if</span> id_.isdigit() <span class="k">else</span> <span class="k">None</span>
+        self.send_response(<span class="n">200</span> <span class="k">if</span> product <span class="k">else</span> <span class="n">404</span>)
+        self.send_header(<span class="s">&#34;Content-Type&#34;</span>, <span class="s">&#34;application/json&#34;</span>); self.end_headers()
+        self.wfile.write(json.dumps(product <span class="k">or</span> {<span class="s">&#34;error&#34;</span>: <span class="s">&#34;not found&#34;</span>}).encode())
+    <span class="k">def</span> log_message(self, *a): <span class="k">pass</span>
+
+server = HTTPServer((<span class="s">&#34;127.0.0.1&#34;</span>, <span class="n">0</span>), Handler)
+threading.Thread(target=server.serve_forever, daemon=<span class="k">True</span>).start()
+base = <span class="s">f&#34;http://127.0.0.1:{server.server_port}&#34;</span>
+print(urllib.request.urlopen(<span class="s">f&#34;{base}/products/1&#34;</span>).read().decode())
+<span class="k">try</span>: urllib.request.urlopen(<span class="s">f&#34;{base}/products/99&#34;</span>)
+<span class="k">except</span> urllib.error.HTTPError <span class="k">as</span> e: print(e.code, e.read().decode())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A web server with the standard library">{&quot;id&quot;: 1, &quot;name&quot;: &quot;Teapot&quot;, &quot;cents&quot;: 2900}
+404 {&quot;error&quot;: &quot;not found&quot;}</pre></figure>
+<p>A framework such as FastAPI, Express, Spring, Rails, Django or Go’s <code>net/http</code> does the same and adds: finding the right function for an address, reading and checking input, turning results into JSON, and handling errors.</p>
+<h2>The way of a request</h2>
+<step-diagram name="request-life" heading="Through a backend"></step-diagram>
+<ol>
+<li><strong>Router:</strong> which function is responsible?</li>
+<li><strong>Middleware:</strong> things for every request: logging, login, limits.</li>
+<li><strong>Handler:</strong> reads the input and turns it into a call.</li>
+<li><strong>Domain logic:</strong> the rules of the business.</li>
+<li><strong>Data access:</strong> database, cache, other services.</li>
+<li><strong>Answer:</strong> status, headers, body.</li>
+</ol>
+<h2>Three layers</h2>
+<figure class="example"><figcaption><b>Text</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Text">HTTP layer      knows about requests and status codes, not about rules
+   ↓
+Service layer   knows the rules, not about HTTP or SQL
+   ↓
+Data layer      knows about SQL, not about rules</pre></figure>
+<p>If the rule “no more than ten per order” is in the handler, it is missing when orders also arrive from a file or a queue. In the service layer, it holds for all.</p>
+<h2>Keep servers stateless</h2>
+<p>If a server keeps the basket in its own memory, the user must always come back to the same one, and a restart loses it. Keep state in a database or cache. Then any server can answer any request, and you can add or remove some at any time. This one decision makes <a href="#scaling">scaling</a> simple.</p>
+<h2>What makes it hard</h2>
+<p>Not the first endpoint. But: two people buy the last teapot at the same moment. The payment provider doesn’t answer. A request arrives twice. Someone sends 5 GB. An attacker changes the id in the address. The database moves while the code is running. The next lessons take these one by one.</p>
+<div class="remember"><p>Router, middleware, handler, rules, data. Keep the rules away from HTTP, and keep state out of the server.</p></div>
+<quick-check><p>Why shouldn’t a web server keep login sessions in its own memory?</p><ul><li>Memory is too slow</li><li right>Another server wouldn’t know them, and a restart would log everybody out</li><li>It isn’t allowed by HTTP</li></ul><div>Behind a load balancer, the next request may reach another machine. Shared state belongs in a shared store.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://roadmap.sh/backend">roadmap.sh: Backend developer</a></li><li><a href="https://12factor.net/">The Twelve-Factor App</a></li><li><a href="https://fastapi.tiangolo.com/tutorial/">FastAPI tutorial</a></li></ul>

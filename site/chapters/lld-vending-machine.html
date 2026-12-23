@@ -1,0 +1,78 @@
+<h1>Design a vending machine</h1>
+<p class="lead">Put in coins, choose, receive the goods and change. The appeal lies in the <em>phases</em>: in each, other things are allowed. This is a task for a state machine.</p>
+<h2>The questions</h2>
+<ul>
+<li>Coins only? <em>Yes. Cards later.</em></li>
+<li>Change? <em>Yes, from the coins inside. If it can’t give change, it refuses.</em></li>
+<li>Cancel? <em>At any time before the goods are given out.</em></li>
+</ul>
+<h2>States</h2>
+<step-diagram name="vending" heading="What is allowed when"></step-diagram>
+<h2>The code</h2>
+<figure class="example"><figcaption><b>States as objects</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: States as objects"><span class="k">from</span> collections <span class="k">import</span> Counter
+
+<span class="k">class</span> Refused(Exception): <span class="k">pass</span>
+
+<span class="k">class</span> Idle:
+    <span class="k">def</span> insert(self, m, coin): m.paid.append(coin); m.state = HasMoney()
+    <span class="k">def</span> choose(self, m, code): <span class="k">raise</span> Refused(<span class="s">&#34;insert money first&#34;</span>)
+    <span class="k">def</span> cancel(self, m): <span class="k">return</span> []
+<span class="k">class</span> HasMoney:
+    <span class="k">def</span> insert(self, m, coin): m.paid.append(coin)
+    <span class="k">def</span> cancel(self, m):
+        back, m.paid, m.state = m.paid, [], Idle()
+        <span class="k">return</span> back
+    <span class="k">def</span> choose(self, m, code):
+        name, price, left = m.shelf.get(code) <span class="k">or</span> (<span class="k">None</span>, <span class="n">0</span>, <span class="n">0</span>)
+        <span class="k">if</span> <span class="k">not</span> left: <span class="k">raise</span> Refused(<span class="s">f&#34;{code} is sold out&#34;</span>)
+        <span class="k">if</span> sum(m.paid) &#60; price: <span class="k">raise</span> Refused(<span class="s">f&#34;{price - sum(m.paid)} cents missing&#34;</span>)
+        coins = m.coins + Counter(m.paid)
+        change = make_change(sum(m.paid) - price, coins)
+        <span class="k">if</span> change <span class="k">is</span> <span class="k">None</span>: <span class="k">raise</span> Refused(<span class="s">&#34;can&#39;t give change&#34;</span>)
+        m.coins = coins - Counter(change)                     <span class="m"># only now does anything change</span>
+        m.shelf[code] = (name, price, left - <span class="n">1</span>)
+        m.paid, m.state = [], Idle()
+        <span class="k">return</span> name, change
+
+<span class="k">def</span> make_change(amount, coins):
+    best = {<span class="n">0</span>: []}                                            <span class="m"># amount → fewest coins, with a limited supply</span>
+    <span class="k">for</span> value <span class="k">in</span> sorted(coins, reverse=<span class="k">True</span>):
+        <span class="k">for</span> _ <span class="k">in</span> range(coins[value]):
+            <span class="k">for</span> a <span class="k">in</span> sorted(best, reverse=<span class="k">True</span>):
+                b = a + value
+                <span class="k">if</span> b &#60;= amount <span class="k">and</span> (b <span class="k">not</span> <span class="k">in</span> best <span class="k">or</span> len(best[a]) + <span class="n">1</span> &#60; len(best[b])): best[b] = best[a] + [value]
+    <span class="k">return</span> best.get(amount)
+
+<span class="k">class</span> Machine:
+    <span class="k">def</span> __init__(self, shelf, coins): self.shelf, self.coins, self.paid, self.state = shelf, Counter(coins), [], Idle()
+    <span class="k">def</span> insert(self, coin):
+        <span class="k">if</span> coin <span class="k">not</span> <span class="k">in</span> (<span class="n">5</span>, <span class="n">10</span>, <span class="n">20</span>, <span class="n">50</span>, <span class="n">100</span>, <span class="n">200</span>): <span class="k">raise</span> Refused(<span class="s">&#34;unknown coin&#34;</span>)
+        self.state.insert(self, coin)
+    <span class="k">def</span> choose(self, code): <span class="k">return</span> self.state.choose(self, code)
+    <span class="k">def</span> cancel(self): <span class="k">return</span> self.state.cancel(self)
+
+m = Machine({<span class="s">&#34;A1&#34;</span>: (<span class="s">&#34;Tea&#34;</span>, <span class="n">130</span>, <span class="n">1</span>), <span class="s">&#34;A2&#34;</span>: (<span class="s">&#34;Water&#34;</span>, <span class="n">90</span>, <span class="n">5</span>)}, {<span class="n">20</span>: <span class="n">3</span>, <span class="n">50</span>: <span class="n">1</span>})
+<span class="k">def</span> attempt(f, *a):
+    <span class="k">try</span>: print(f(*a))
+    <span class="k">except</span> Refused <span class="k">as</span> e: print(<span class="s">&#34;refused:&#34;</span>, e)
+attempt(m.choose, <span class="s">&#34;A1&#34;</span>)
+m.insert(<span class="n">100</span>); attempt(m.choose, <span class="s">&#34;A1&#34;</span>)
+m.insert(<span class="n">100</span>); attempt(m.choose, <span class="s">&#34;A1&#34;</span>)
+m.insert(<span class="n">100</span>); attempt(m.choose, <span class="s">&#34;A1&#34;</span>); attempt(m.cancel)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: States as objects">refused: insert money first
+refused: 30 cents missing
+('Tea', [50, 20])
+refused: A1 is sold out
+[100]</pre></figure>
+<p>The third attempt had 200 cents, and 70 were given back as 50 + 20.</p>
+<h2>Why like this?</h2>
+<ul>
+<li><strong>Check everything, then change everything.</strong> If change isn’t possible, nothing has happened yet. It’s a small transaction.</li>
+<li>Change with <strong>limited</strong> coins is a real little algorithm. The greedy way, “always the largest”, fails: for 60 with coins 50, 20, 20, 20, it takes 50 and gets stuck. Three twenties would have worked.</li>
+<li>Each state contains only what is possible in it. A new state such as “maintenance” is a new class.</li>
+</ul>
+<h2>Is it too much?</h2>
+<p>With two states, <code>if self.paid:</code> would do as well. The state pattern pays off from three or four states with different behaviour. In an interview, say that you know both, and why you choose one.</p>
+<div class="remember"><p>Give each phase its own object. Check first, change afterwards. Change with limited coins needs more than greedy.</p></div>
+<quick-check><p>The machine can’t give change. When must it notice?</p><ul><li>After giving out the goods</li><li right>Before anything is changed</li><li>It doesn’t matter</li></ul><div>Otherwise the drink is gone and the customer’s money too, and it would have to undo everything.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://refactoring.guru/design-patterns/state">Refactoring.Guru: State</a></li><li><a href="https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/vending-machine.md">Awesome Low Level Design: Vending machine</a></li></ul>

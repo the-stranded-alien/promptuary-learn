@@ -1,0 +1,70 @@
+<h1>Privacy and data protection</h1>
+<p class="lead">Data about people isn’t yours. Laws such as the GDPR say so, and people expect it. Good engineering makes it simple. This lesson explains the ideas and isn’t legal advice.</p>
+<h2>The best data is none</h2>
+<p>Before each field ask: <em>what do we need this for, and until when?</em> What you don’t collect can’t leak, needn’t be deleted, and needn’t be explained. An age limit needs “over 18”, not a date of birth.</p>
+<h2>Principles</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>For you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Purpose</strong></td>
+<td>an address for delivery isn’t for advertising</td>
+</tr>
+<tr>
+<td><strong>Minimise</strong></td>
+<td>only the fields needed</td>
+</tr>
+<tr>
+<td><strong>Limit in time</strong></td>
+<td>delete automatically</td>
+</tr>
+<tr>
+<td><strong>Accuracy</strong></td>
+<td>people can correct their data</td>
+</tr>
+<tr>
+<td><strong>Security</strong></td>
+<td>encryption, access control, records</td>
+</tr>
+<tr>
+<td><strong>Accountability</strong></td>
+<td>you can show all this</td>
+</tr>
+</tbody>
+</table></div>
+<p>People have rights: to see their data, take it with them, correct it, have it deleted. If personal data is spread over 14 services, 3 logs and a data warehouse, each request takes days. So keep a <strong>map</strong>: which data, where, why, for how long, who gets it.</p>
+<h2>Deleting is hard</h2>
+<ul>
+<li>Backups: note who was deleted, and delete again after restoring.</li>
+<li>Logs: keep them short, and without personal data.</li>
+<li>Search indexes, caches, partners, exports in someone’s downloads folder.</li>
+<li>Event logs that can’t be changed: encrypt personal parts with a key per person, and delete the key (<strong>crypto-shredding</strong>).</li>
+</ul>
+<p>Invoices must often be kept for years by law. Then the <em>right to be deleted</em> gives way, but only for these data.</p>
+<h2>Anonymous isn’t easy</h2>
+<figure class="example"><figcaption><b>Three harmless fields</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Three harmless fields"><span class="k">from</span> collections <span class="k">import</span> Counter
+people = [(<span class="s">&#34;1987-03-02&#34;</span>, <span class="s">&#34;F&#34;</span>, <span class="s">&#34;80331&#34;</span>), (<span class="s">&#34;1987-03-02&#34;</span>, <span class="s">&#34;M&#34;</span>, <span class="s">&#34;80331&#34;</span>), (<span class="s">&#34;1990-07-14&#34;</span>, <span class="s">&#34;F&#34;</span>, <span class="s">&#34;10115&#34;</span>), (<span class="s">&#34;1955-11-30&#34;</span>, <span class="s">&#34;M&#34;</span>, <span class="s">&#34;20095&#34;</span>)]
+print(<span class="s">&#34;unique by birthday, sex and postcode:&#34;</span>, sum(n == <span class="n">1</span> <span class="k">for</span> n <span class="k">in</span> Counter(people).values()), <span class="s">&#34;of&#34;</span>, len(people))
+rough = [(d[:<span class="n">3</span>] + <span class="s">&#34;0s&#34;</span>, p[:<span class="n">1</span>]) <span class="k">for</span> d, _, p <span class="k">in</span> people]
+print(<span class="s">&#34;by decade and region:                &#34;</span>, sum(n == <span class="n">1</span> <span class="k">for</span> n <span class="k">in</span> Counter(rough).values()), <span class="s">&#34;of&#34;</span>, len(people))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Three harmless fields">unique by birthday, sex and postcode: 4 of 4
+by decade and region:                 2 of 4</pre></figure>
+<p>Latanya Sweeney estimated that birthday, sex and postcode identify most people in the United States. Replacing the name with a number is only <strong>pseudonymous</strong>: with the table, you get the name back. Real anonymity means coarser values, groups of a minimum size, or <strong>differential privacy</strong>, which adds noise in a controlled way.</p>
+<h2>In code</h2>
+<ul>
+<li>Mark personal fields in the schema, so that tools can find them.</li>
+<li>Remove them from logs automatically.</li>
+<li>Test with invented data, not with a copy of production.</li>
+<li>Separate access: support sees the order, not the payment data.</li>
+<li>Get consent for tracking <em>before</em> it starts. “No” must be as easy as “yes”.</li>
+</ul>
+<h2>When something happens</h2>
+<p>Under the GDPR, a breach must usually be reported to the authority within <strong>72 hours</strong> after you notice it. That only works if you know beforehand who decides, who writes, and where the data is.</p>
+<div class="remember"><p>Collect less, keep it shorter, know where it is, and be able to delete it. Pseudonymous isn’t anonymous.</p></div>
+<quick-check><p>You replace names with random numbers and keep the table in another database. Is the data anonymous?</p><ul><li>Yes</li><li right>No, it is pseudonymous and still personal data</li><li>Only if the numbers are long</li></ul><div>With the table, or by combining other fields, the person can be found again.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://commission.europa.eu/law/law-topic/data-protection/data-protection-explained_en">European Commission: Data protection explained</a></li><li><a href="https://dataprivacylab.org/projects/identifiability/paper1.pdf">Latanya Sweeney: Simple demographics often identify people uniquely</a></li><li><a href="https://web.dev/learn/privacy">web.dev: Learn Privacy</a></li></ul>

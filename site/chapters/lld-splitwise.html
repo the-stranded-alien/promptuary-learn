@@ -1,0 +1,70 @@
+<h1>Design a bill-splitting app</h1>
+<p class="lead">Friends travel together. One pays the hotel, one the meal, one the train. In the end: who gives how much to whom, with as few payments as possible?</p>
+<h2>The questions</h2>
+<ul>
+<li>How is it split? <em>Equally, by exact amounts, by per cent.</em></li>
+<li>What about 10 euros for three people? <em>Nothing may be lost.</em></li>
+<li>Several currencies? <em>Not now.</em></li>
+</ul>
+<h2>The heart: balances</h2>
+<p>You needn’t store who owes whom. One number per person is enough: <em>paid minus used</em>. The sum over all is always zero. That’s the invariant.</p>
+<h2>The code</h2>
+<figure class="example"><figcaption><b>Split, add up, settle</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Split, add up, settle"><span class="k">import</span> heapq
+<span class="k">from</span> collections <span class="k">import</span> Counter
+
+<span class="k">def</span> equally(cents, people):
+    base, rest = divmod(cents, len(people))
+    <span class="k">return</span> {p: base + (i &#60; rest) <span class="k">for</span> i, p <span class="k">in</span> enumerate(people)}          <span class="m"># the odd cents go to the first</span>
+<span class="k">def</span> by_percent(cents, percent):
+    assert sum(percent.values()) == <span class="n">100</span>
+    out = {p: cents * x // <span class="n">100</span> <span class="k">for</span> p, x <span class="k">in</span> percent.items()}
+    <span class="k">for</span> p <span class="k">in</span> list(out)[:cents - sum(out.values())]: out[p] += <span class="n">1</span>
+    <span class="k">return</span> out
+
+<span class="k">class</span> Group:
+    <span class="k">def</span> __init__(self): self.balance, self.history = Counter(), []
+    <span class="k">def</span> expense(self, payer, cents, shares, what):
+        <span class="k">if</span> sum(shares.values()) != cents: <span class="k">raise</span> ValueError(<span class="s">&#34;the shares don&#39;t add up&#34;</span>)
+        self.balance[payer] += cents
+        <span class="k">for</span> p, s <span class="k">in</span> shares.items(): self.balance[p] -= s
+        self.history.append((what, payer, cents, shares))
+        assert sum(self.balance.values()) == <span class="n">0</span>
+    <span class="k">def</span> settle(self):
+        <span class="m">&#34;&#34;&#34;largest debtor pays largest creditor&#34;&#34;&#34;</span>
+        owed = [(-b, p) <span class="k">for</span> p, b <span class="k">in</span> self.balance.items() <span class="k">if</span> b &#62; <span class="n">0</span>]
+        owes = [(b, p) <span class="k">for</span> p, b <span class="k">in</span> self.balance.items() <span class="k">if</span> b &#60; <span class="n">0</span>]
+        heapq.heapify(owed); heapq.heapify(owes); out = []
+        <span class="k">while</span> owed <span class="k">and</span> owes:
+            (c, creditor), (d, debtor) = heapq.heappop(owed), heapq.heappop(owes)
+            x = min(-c, -d); out.append(<span class="s">f&#34;{debtor} → {creditor}: {x / 100:.2f}&#34;</span>)
+            <span class="k">if</span> -c &#62; x: heapq.heappush(owed, (c + x, creditor))
+            <span class="k">if</span> -d &#62; x: heapq.heappush(owes, (d + x, debtor))
+        <span class="k">return</span> out
+
+print(equally(<span class="n">1000</span>, [<span class="s">&#34;ada&#34;</span>, <span class="s">&#34;bo&#34;</span>, <span class="s">&#34;cy&#34;</span>]))
+g = Group()
+g.expense(<span class="s">&#34;ada&#34;</span>, <span class="n">30000</span>, equally(<span class="n">30000</span>, [<span class="s">&#34;ada&#34;</span>, <span class="s">&#34;bo&#34;</span>, <span class="s">&#34;cy&#34;</span>, <span class="s">&#34;di&#34;</span>]), <span class="s">&#34;hotel&#34;</span>)
+g.expense(<span class="s">&#34;bo&#34;</span>, <span class="n">8000</span>, equally(<span class="n">8000</span>, [<span class="s">&#34;ada&#34;</span>, <span class="s">&#34;bo&#34;</span>, <span class="s">&#34;cy&#34;</span>, <span class="s">&#34;di&#34;</span>]), <span class="s">&#34;dinner&#34;</span>)
+g.expense(<span class="s">&#34;cy&#34;</span>, <span class="n">5000</span>, by_percent(<span class="n">5000</span>, {<span class="s">&#34;cy&#34;</span>: <span class="n">50</span>, <span class="s">&#34;di&#34;</span>: <span class="n">50</span>}), <span class="s">&#34;train&#34;</span>)
+print(dict(g.balance)); print(*g.settle(), sep=<span class="s">&#34;\n&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Split, add up, settle">{'ada': 334, 'bo': 333, 'cy': 333}
+{'ada': 20500, 'bo': -1500, 'cy': -7000, 'di': -12000}
+di → ada: 120.00
+cy → ada: 70.00
+bo → ada: 15.00</pre></figure>
+<h2>Why like this?</h2>
+<ul>
+<li><strong>Whole cents</strong>, and the rest of a division is distributed. 1,000 cents for three gives 334, 333, 333.</li>
+<li>The kind of splitting is a <strong>function</strong>. A new kind doesn’t change the group.</li>
+<li>At most <em>n</em> − 1 payments: each payment brings at least one person to zero.</li>
+<li>Is it always the <em>smallest</em> number? No. The real minimum is <a href="#hard-problems">NP-hard</a>: you’d have to find groups that cancel out among themselves. For ten friends, the greedy way is excellent. Saying this is worth a lot.</li>
+</ul>
+<h2>Going further</h2>
+<ul>
+<li><strong>History:</strong> never change an expense; add a correction. That’s how bookkeeping has worked for 500 years. You can work the balances out again from the history at any time (<a href="#events-and-cqrs">event sourcing</a>).</li>
+<li><strong>At the same time:</strong> two add an expense together. In the database: insert the expense and change the balances in one transaction.</li>
+<li><strong>Currencies:</strong> one balance per currency, and convert only when settling.</li>
+</ul>
+<div class="remember"><p>One number per person, a sum that is always zero, whole cents with a distributed rest.</p></div>
+<quick-check><p>Why is one balance per person enough, instead of a table of who owes whom?</p><ul><li right>To settle, only the total difference matters, not which expense it came from</li><li>To save memory</li><li>Because friends don’t argue</li></ul><div>If Bo owes Ada 5 and Cy owes Bo 5, Cy can pay Ada directly. The balances show it at once.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/splitwise.md">Awesome Low Level Design: Splitwise</a></li><li><a href="https://blog.splitwise.com/2012/09/14/debts-made-simple/">Splitwise: Simplify debts</a></li></ul>

@@ -1,0 +1,80 @@
+<h1>Choosing a language</h1>
+<p class="lead">“What is the best language?” is the wrong question. Ask: for which job, which team, for how many years?</p>
+<h2>A map</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Strong at</th>
+<th>Think twice when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Python</strong></td>
+<td>data, AI, scripts, quick services</td>
+<td>you compute in tight loops</td>
+</tr>
+<tr>
+<td><strong>JavaScript, TypeScript</strong></td>
+<td>everything in the browser, full-stack teams</td>
+<td>heavy computing</td>
+</tr>
+<tr>
+<td><strong>Java, Kotlin, C#</strong></td>
+<td>large business systems, huge ecosystems</td>
+<td>tiny tools, very little memory</td>
+</tr>
+<tr>
+<td><strong>Go</strong></td>
+<td>network services, infrastructure, simple deployment</td>
+<td>rich domain models</td>
+</tr>
+<tr>
+<td><strong>Rust</strong></td>
+<td>speed and safety, systems, embedded</td>
+<td>the team is in a hurry and new to it</td>
+</tr>
+<tr>
+<td><strong>C, C++</strong></td>
+<td>kernels, games, devices, existing code</td>
+<td>it faces the internet and you have a choice</td>
+</tr>
+<tr>
+<td><strong>Swift, Kotlin</strong></td>
+<td>iOS, Android</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>SQL</strong></td>
+<td>questions about data</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Elixir, Erlang</strong></td>
+<td>many connections, long uptimes</td>
+<td>you need to hire quickly</td>
+</tr>
+</tbody>
+</table></div>
+<h2>What counts more than the language</h2>
+<ol>
+<li><strong>What the team knows well.</strong> A known language with weaknesses beats a perfect one nobody has used in production.</li>
+<li><strong>Libraries</strong> for your field.</li>
+<li><strong>Who will maintain it</strong> in five years? Can you hire?</li>
+<li><strong>Tools:</strong> debugger, profiler, formatter, deployment.</li>
+<li><strong>Requirements</strong> that really decide: real-time, memory, platform.</li>
+</ol>
+<p>Speed is seldom the reason. Most services wait for a database. When speed matters, it usually matters in one small part, which can be written in another language.</p>
+<p>Every additional language in a company needs its own build, libraries, on-call knowledge and security updates. Two or three are plenty.</p>
+<h2>Learning a second one</h2>
+<p>The second is much easier than the first, and the third easier still. Choose one that is <em>different</em> and stretches your thinking: after Python, try Rust (memory), Haskell or Elixir (functional), or Go (simplicity).</p>
+<p>A method for a week: read the official tour, port a program you know, read the standard library, then ask someone experienced to review it. Don’t write Java in Python.</p>
+<figure class="example"><figcaption><b>The same loop in the local dialect</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The same loop in the local dialect">Java:    for (var o : orders) if (o.paid()) total += o.cents();
+Python:  total = sum(o.cents for o in orders if o.paid)
+Rust:    let total: u64 = orders.iter().filter(|o| o.paid).map(|o| o.cents).sum();
+Go:      for _, o := range orders { if o.Paid { total += o.Cents } }</pre></figure>
+<div class="remember"><p>Team, libraries and maintenance decide more often than speed. Know one language deeply, and learn others for the ideas.</p></div>
+<quick-check><p>A Python team must build an ordinary web service. Somebody proposes Rust “because it’s faster”. What is the best reply?</p><ul><li>Rust is always better</li><li>Python is always better</li><li right>What must be fast, how fast, and what would learning Rust cost us?</li></ul><div>Ask for the requirement first. An ordinary service mostly waits for its database, and the team’s knowledge is worth a lot.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://learnxinyminutes.com/">Learn X in Y minutes</a></li><li><a href="https://exercism.org/">Exercism: practice in many languages with mentors</a></li><li><a href="https://go.dev/tour/">A Tour of Go</a></li></ul>

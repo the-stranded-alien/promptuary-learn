@@ -1,0 +1,41 @@
+<h1>Virtual memory</h1>
+<p class="lead">Every process believes it has all addresses for itself, starting near zero. None of these addresses is real. The hardware translates each one, and this trick solves several problems at once.</p>
+<h2>Pages</h2>
+<p>Memory is divided into <strong>pages</strong> of 4 KB (16 KB on Apple’s chips). Each process has a <strong>page table</strong>: virtual page 5 is in physical frame 912, and so on. The processor looks it up for every access.</p>
+<step-diagram name="virtual-memory" heading="From a virtual address to a real one"></step-diagram>
+<figure class="example"><figcaption><b>Translate an address</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Translate an address">PAGE = <span class="n">4096</span>
+table = {<span class="n">0</span>: <span class="n">912</span>, <span class="n">1</span>: <span class="n">37</span>, <span class="n">5</span>: <span class="n">400</span>}          <span class="m"># virtual page → physical frame</span>
+
+<span class="k">def</span> translate(address):
+    page, offset = divmod(address, PAGE)
+    <span class="k">if</span> page <span class="k">not</span> <span class="k">in</span> table: <span class="k">return</span> <span class="s">f&#34;{address:&#62;6}: page fault, page {page} isn&#39;t there&#34;</span>
+    <span class="k">return</span> <span class="s">f&#34;{address:&#62;6}: page {page}, offset {offset} → {table[page] * PAGE + offset}&#34;</span>
+
+<span class="k">for</span> a <span class="k">in</span> (<span class="n">10</span>, <span class="n">5000</span>, <span class="n">20500</span>, <span class="n">9000</span>): print(translate(a))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Translate an address">    10: page 0, offset 10 → 3735562
+  5000: page 1, offset 904 → 152456
+ 20500: page 5, offset 20 → 1638420
+  9000: page fault, page 2 isn't there</pre></figure>
+<h2>What it gives us</h2>
+<ul>
+<li><strong>Isolation:</strong> a process can’t even name another’s memory.</li>
+<li><strong>Sharing:</strong> the same library is in memory once and appears in many processes.</li>
+<li><strong>More than there is:</strong> pages that nobody uses can be on the disk (<strong>swap</strong>).</li>
+<li><strong>Laziness:</strong> ask for 10 GB, and get real memory only when you touch it.</li>
+<li><strong>Files as memory:</strong> <code>mmap</code> makes a file look like an array. Pages are loaded when you read them.</li>
+</ul>
+<h2>The TLB</h2>
+<p>Looking up a table for every access would double the work. So the processor remembers recent translations in a small, fast cache: the <strong>TLB</strong>. Programs that jump over a large area miss it often. <strong>Huge pages</strong> (2 MB or 1 GB) help databases and virtual machines, because one entry covers more.</p>
+<h2>Page faults</h2>
+<p>If a page isn’t in memory, the processor calls the kernel. That is a <strong>page fault</strong>, and usually nothing bad:</p>
+<ul>
+<li>first use of fresh memory: give a page of zeros,</li>
+<li>on disk: load it, which takes about 100 µs or more,</li>
+<li>not allowed at all: a <strong>segmentation fault</strong>, and the program ends.</li>
+</ul>
+<h2>Running out</h2>
+<p>When memory gets tight, the kernel throws out pages. If it must throw out what will be needed a moment later, the machine does nothing but move pages. That is <strong>thrashing</strong>: the disk is busy, and everything stands still.</p>
+<p>Linux promises more memory than it has (<strong>overcommit</strong>), because programs rarely use all they ask for. When the promise breaks, the <strong>OOM killer</strong> ends a process, usually the largest. In containers, the limit is enforced in the same way. If your service disappears with exit code 137 and no message in the log, it was killed for using too much memory.</p>
+<div class="remember"><p>Virtual addresses give isolation, sharing and lazy loading. The TLB makes it fast. Page faults are normal, thrashing isn’t.</p></div>
+<quick-check><p>Two processes both print the address 0x5000 of a variable, with different values. How?</p><ul><li>One of them is wrong</li><li right>Each has its own page table, so the same address leads to different places</li><li>They share the variable</li></ul><div>Addresses are private to a process. The hardware sends them to different physical frames.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf">OSTEP: Paging and faster translations</a></li><li><a href="https://jvns.ca/blog/2014/12/14/fun-with-threads/">Julia Evans: What is a page fault? (memory posts)</a></li><li><a href="https://docs.kernel.org/admin-guide/mm/concepts.html">Linux kernel docs: Memory management concepts</a></li></ul>

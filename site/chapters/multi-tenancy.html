@@ -1,0 +1,67 @@
+<h1>Many customers, one system</h1>
+<p class="lead">SaaS means: a thousand companies use the same software. How strictly do you separate them? This decision affects price, safety and every table.</p>
+<h2>Three models</h2>
+<step-diagram name="tenancy" heading="Shared, divided, separate"></step-diagram>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Separation</th>
+<th>Cost per customer</th>
+<th>Effort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Everything shared,</strong> <code>tenant_id</code> in every table</td>
+<td>through code</td>
+<td>tiny</td>
+<td>low</td>
+</tr>
+<tr>
+<td><strong>Own schema or database</strong></td>
+<td>through the database</td>
+<td>medium</td>
+<td>migrations × N</td>
+</tr>
+<tr>
+<td><strong>Own installation</strong></td>
+<td>complete</td>
+<td>high</td>
+<td>high</td>
+</tr>
+</tbody>
+</table></div>
+<p>Usual: small customers share, and large ones or those with special requirements get their own. Build it so that a customer can <strong>move</strong> from one to the other.</p>
+<h2>Never mix</h2>
+<p>The worst mistake of a SaaS company: customer A sees customer B’s data. So don’t rely on everybody thinking of <code>WHERE tenant_id = …</code>:</p>
+<ol>
+<li>The tenant comes from the <strong>session</strong>, never from the request.</li>
+<li>A layer adds the filter automatically.</li>
+<li><strong>Row-level security</strong> in the database as a second line of defence.</li>
+<li>Foreign keys that include <code>tenant_id</code>, so that no row can refer to another customer.</li>
+<li>Caches, search indexes, files, queues, logs: the tenant is part of the key everywhere.</li>
+<li>An automatic test: create two customers, call <em>every</em> endpoint as A with ids from B, expect 404.</li>
+</ol>
+<figure class="example"><figcaption><b>A repository that can’t forget</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A repository that can't forget"><span class="k">import</span> sqlite3
+db = sqlite3.connect(<span class="s">&#34;:memory:&#34;</span>)
+db.executescript(<span class="s">&#34;CREATE TABLE doc(id INTEGER PRIMARY KEY, tenant TEXT, title TEXT); INSERT INTO doc VALUES(1,&#39;acme&#39;,&#39;plan&#39;),(2,&#39;globex&#39;,&#39;secret&#39;);&#34;</span>)
+<span class="k">class</span> Docs:
+    <span class="k">def</span> __init__(self, tenant): self.tenant = tenant                      <span class="m"># from the session, once</span>
+    <span class="k">def</span> get(self, id_): <span class="k">return</span> db.execute(<span class="s">&#34;SELECT title FROM doc WHERE tenant = ? AND id = ?&#34;</span>, (self.tenant, id_)).fetchone()
+print(Docs(<span class="s">&#34;acme&#34;</span>).get(<span class="n">1</span>), Docs(<span class="s">&#34;acme&#34;</span>).get(<span class="n">2</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A repository that can't forget">('plan',) None</pre></figure>
+<h2>Noisy neighbours</h2>
+<p>One customer imports ten million rows, and it gets slow for everybody. Against it:</p>
+<ul>
+<li><a href="#rate-limiting">Limits</a> per customer: requests, jobs, storage.</li>
+<li><strong>Fair queues:</strong> not one queue for all, but take from each customer in turn.</li>
+<li>Heavy work into its own pool.</li>
+<li>Measure per customer, or you won’t find the cause.</li>
+</ul>
+<p><strong>Shuffle sharding:</strong> give each customer a random <em>pair</em> out of eight servers. If a customer brings down their two, only those customers with exactly the same pair lose everything. There are 28 pairs. With 100 servers and five each, there are 75 million.</p>
+<h2>What customers ask for</h2>
+<p>Single sign-on (SAML, OIDC), automatic user management (SCIM), roles, an audit log, data in a certain country, exporting everything, deleting everything. Plan for the first four early.</p>
+<div class="remember"><p>Share to keep it cheap, separate where it’s required. The tenant comes from the session, gets into every key, and is tested with foreign ids.</p></div>
+<quick-check><p>Where may the tenant’s id come from when handling a request?</p><ul><li>From the address, such as <code>?tenant=acme</code></li><li right>From the logged-in session</li><li>From the body</li></ul><div>Everything in the request can be changed by the user. Only the session has been checked by you.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.aws.amazon.com/whitepapers/latest/saas-tenant-isolation-strategies/saas-tenant-isolation-strategies.html">AWS: SaaS tenant isolation strategies</a></li><li><a href="https://aws.amazon.com/builders-library/workload-isolation-using-shuffle-sharding/">AWS Builders' Library: Workload isolation using shuffle sharding</a></li><li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">PostgreSQL docs: Row security policies</a></li></ul>

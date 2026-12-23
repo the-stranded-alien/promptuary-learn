@@ -1,0 +1,50 @@
+<h1>Machine code and assembly</h1>
+<p class="lead">You will hardly ever write assembly. Being able to read a little explains what a compiler does, what a crash means, and why some code is fast.</p>
+<h2>One line of C, a few instructions</h2>
+<figure class="example"><figcaption><b>A function</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A function"><span class="k">int</span> sum(<span class="k">int</span> *a, <span class="k">int</span> n) {
+    <span class="k">int</span> total = <span class="n">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &#60; n; i++)
+        total += a[i];
+    <span class="k">return</span> total;
+}</pre></figure>
+<p>A compiler turns it into something like this for a 64-bit ARM processor:</p>
+<figure class="example"><figcaption><b>The loop, simplified</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The loop, simplified">      <span class="k">mov</span>   w2, <span class="n">0</span>            <span class="m">; total = 0</span>
+      <span class="k">mov</span>   w3, <span class="n">0</span>            <span class="m">; i = 0</span>
+<span class="d">loop:</span>
+      <span class="k">cmp</span>   w3, w1           <span class="m">; compare i with n</span>
+      b.ge  done             <span class="m">; if i &#62;= n, jump to done</span>
+      <span class="k">ldr</span>   w4, [x0, w3, sxtw <span class="n">2</span>]  <span class="m">; load a[i]: address + 4 * i</span>
+      <span class="k">add</span>   w2, w2, w4       <span class="m">; total += a[i]</span>
+      <span class="k">add</span>   w3, w3, <span class="n">1</span>        <span class="m">; i++</span>
+      b     loop
+<span class="d">done:</span>
+      <span class="k">mov</span>   w0, w2           <span class="m">; the result goes back in w0</span>
+      <span class="k">ret</span></pre></figure>
+<p>Every line is one instruction: move, compare, jump, load, add. An array is just an address, and <code>a[i]</code> is “address plus i times the size of an item”. Nothing checks that <code>i</code> is inside the array.</p>
+<p>Paste any code into <a href="https://godbolt.org/">Compiler Explorer</a> and watch the instructions change as you edit it.</p>
+<h2>A machine of our own</h2>
+<figure class="example"><figcaption><b>A processor in 20 lines</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A processor in 20 lines"><span class="k">def</span> run(program, memory):
+    regs, pc, steps = [<span class="n">0</span>] * <span class="n">4</span>, <span class="n">0</span>, <span class="n">0</span>
+    <span class="k">while</span> <span class="k">True</span>:
+        op, *x = program[pc]; pc += <span class="n">1</span>; steps += <span class="n">1</span>
+        <span class="k">if</span> op == <span class="s">&#34;set&#34;</span>:    regs[x[<span class="n">0</span>]] = x[<span class="n">1</span>]
+        <span class="k">elif</span> op == <span class="s">&#34;load&#34;</span>: regs[x[<span class="n">0</span>]] = memory[regs[x[<span class="n">1</span>]]]
+        <span class="k">elif</span> op == <span class="s">&#34;add&#34;</span>:  regs[x[<span class="n">0</span>]] += regs[x[<span class="n">1</span>]]
+        <span class="k">elif</span> op == <span class="s">&#34;inc&#34;</span>:  regs[x[<span class="n">0</span>]] += <span class="n">1</span>
+        <span class="k">elif</span> op == <span class="s">&#34;jge&#34;</span>:  pc = x[<span class="n">2</span>] <span class="k">if</span> regs[x[<span class="n">0</span>]] &#62;= regs[x[<span class="n">1</span>]] <span class="k">else</span> pc
+        <span class="k">elif</span> op == <span class="s">&#34;jmp&#34;</span>:  pc = x[<span class="n">0</span>]
+        <span class="k">elif</span> op == <span class="s">&#34;halt&#34;</span>: <span class="k">return</span> regs[<span class="n">0</span>], steps
+
+total = [(<span class="s">&#34;set&#34;</span>, <span class="n">0</span>, <span class="n">0</span>), (<span class="s">&#34;set&#34;</span>, <span class="n">1</span>, <span class="n">0</span>), (<span class="s">&#34;set&#34;</span>, <span class="n">2</span>, <span class="n">5</span>),        <span class="m"># total, i, n</span>
+         (<span class="s">&#34;jge&#34;</span>, <span class="n">1</span>, <span class="n">2</span>, <span class="n">8</span>), (<span class="s">&#34;load&#34;</span>, <span class="n">3</span>, <span class="n">1</span>), (<span class="s">&#34;add&#34;</span>, <span class="n">0</span>, <span class="n">3</span>), (<span class="s">&#34;inc&#34;</span>, <span class="n">1</span>), (<span class="s">&#34;jmp&#34;</span>, <span class="n">3</span>),
+         (<span class="s">&#34;halt&#34;</span>,)]
+print(run(total, memory=[<span class="n">10</span>, <span class="n">20</span>, <span class="n">30</span>, <span class="n">40</span>, <span class="n">50</span>]))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A processor in 20 lines">(150, 30)</pre></figure>
+<p>The Python interpreter and the Java virtual machine have the same shape: a big loop that reads small instructions.</p>
+<h2>The stack in memory</h2>
+<p>Each call gets a <strong>frame</strong> on the stack: the address to return to, saved registers, local variables. Returning removes it. If a program writes past the end of a local array, it can overwrite the return address, and the function “returns” to code an attacker chose. This <strong>buffer overflow</strong> has been behind famous worms and countless break-ins. Languages that check the bounds, such as Java, Go, Python and Rust, prevent it.</p>
+<h2>Instruction sets</h2>
+<p><strong>x86-64</strong> (Intel, AMD) and <strong>ARM64</strong> (phones, Apple computers, many cloud servers) are two different languages. A program compiled for one doesn’t run on the other without translation. <strong>RISC-V</strong> is an open one that anybody may build.</p>
+<div class="remember"><p>Compiled code is a list of tiny steps on registers and addresses. An array is an address, and a call is a frame on the stack.</p></div>
+<quick-check><p>Why can a missing bounds check in C be a security problem?</p><ul><li>The program becomes slower</li><li right>Writing past an array can overwrite other data, even the address to return to</li><li>The compiler refuses to build it</li></ul><div>C writes wherever the address points. If the attacker controls what is written there, they control what the program does next.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://godbolt.org/">Compiler Explorer</a></li><li><a href="https://phrack.org/issues/49/14">Aleph One: Smashing the stack for fun and profit</a></li><li><a href="https://csapp.cs.cmu.edu/">Computer Systems: A Programmer's Perspective</a></li></ul>

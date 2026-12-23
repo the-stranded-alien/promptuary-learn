@@ -1,0 +1,53 @@
+<h1>Design a distributed rate limiter</h1>
+<p class="lead">The algorithms are in <a href="#rate-limiting">Limits</a>. Here the question is how 200 servers count together without slowing everything down.</p>
+<h2>Requirements</h2>
+<ul>
+<li>“100 requests per minute and API key”, different per plan.</li>
+<li>1 million requests per second altogether.</li>
+<li>At most 1 to 2 ms of additional time.</li>
+<li>If the limiter fails, the API must go on working.</li>
+<li>Slight inaccuracy is all right. (Ask! It decides the design.)</li>
+</ul>
+<h2>Where?</h2>
+<p>At the <a href="#service-discovery">gateway</a>, before a request costs anything.</p>
+<h2>Design</h2>
+<step-diagram name="rate-limiter" heading="Decide at the gateway, count together"></step-diagram>
+<p>Per key two numbers in Redis: tokens and time. Reading, calculating and writing must be <strong>one</strong> step, hence a Lua script:</p>
+<figure class="example"><figcaption><b>Text</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Text">-- KEYS[1] the bucket, ARGV: rate per second, size, cost
+local t   = redis.call(&#39;TIME&#39;);  local now = t[1] + t[2] / 1e6
+local b   = redis.call(&#39;HMGET&#39;, KEYS[1], &#39;n&#39;, &#39;at&#39;)
+local n   = math.min(ARGV[2], (tonumber(b[1]) or ARGV[2]) + (now - (tonumber(b[2]) or now)) * ARGV[1])
+local ok  = n &#62;= tonumber(ARGV[3]);  if ok then n = n - ARGV[3] end
+redis.call(&#39;HSET&#39;, KEYS[1], &#39;n&#39;, n, &#39;at&#39;, now)
+redis.call(&#39;EXPIRE&#39;, KEYS[1], math.ceil(ARGV[2] / ARGV[1]) * 2)
+return { ok and 1 or 0, tostring(n) }</pre></figure>
+<p>It uses the clock of <em>Redis</em>, so the clocks of the gateways don’t matter. <code>EXPIRE</code> clears away keys that nobody uses.</p>
+<h2>Growing</h2>
+<p>One Redis manages about 100,000 per second. So divide by key over ten or twenty: all requests of one API key go to the same one, so it’s still exact.</p>
+<h2>Faster: count locally</h2>
+<p>If each gateway asks for each request, that’s a million network calls per second. Instead, fetch tokens <strong>in advance</strong>:</p>
+<figure class="example"><figcaption><b>Exact or fast</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Exact or fast"><span class="k">import</span> random
+<span class="k">def</span> simulate(batch, limit=<span class="n">1000</span>, gateways=<span class="n">20</span>, requests=<span class="n">5000</span>, seed=<span class="n">1</span>):
+    rng = random.Random(seed); left, local, calls, ok = limit, [<span class="n">0</span>] * gateways, <span class="n">0</span>, <span class="n">0</span>
+    <span class="k">for</span> _ <span class="k">in</span> range(requests):
+        g = rng.randrange(gateways)
+        <span class="k">if</span> local[g] == <span class="n">0</span> <span class="k">and</span> left &#62; <span class="n">0</span>: take = min(batch, left); left -= take; local[g] = take; calls += <span class="n">1</span>
+        <span class="k">elif</span> local[g] == <span class="n">0</span>: calls += <span class="n">1</span>
+        <span class="k">if</span> local[g] &#62; <span class="n">0</span>: local[g] -= <span class="n">1</span>; ok += <span class="n">1</span>
+    <span class="k">return</span> ok, calls
+<span class="k">for</span> b <span class="k">in</span> (<span class="n">1</span>, <span class="n">10</span>, <span class="n">50</span>): ok, calls = simulate(b); print(<span class="s">f&#34;batch of {b:&#62;2}: {ok} allowed (limit 1000), {calls:&#62;5,} calls to Redis for the 5,000 requests&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Exact or fast">batch of  1: 1000 allowed (limit 1000), 5,000 calls to Redis for the 5,000 requests
+batch of 10: 1000 allowed (limit 1000), 4,100 calls to Redis for the 5,000 requests
+batch of 50: 1000 allowed (limit 1000), 4,020 calls to Redis for the 5,000 requests</pre></figure>
+<p>After the limit, the gateway should also remember “this key is blocked until…” and answer by itself. Exactly the clients that send too much then cost the least.</p>
+<h2>When Redis fails</h2>
+<ul>
+<li><strong>Fail open:</strong> let requests through, with a rough local limit as an emergency brake. Usual for APIs.</li>
+<li><strong>Fail closed:</strong> refuse. For login attempts and expensive actions.</li>
+<li>And a timeout of a few milliseconds: a <em>slow</em> Redis is worse than a dead one.</li>
+</ul>
+<h2>Answers</h2>
+<p><code>429</code> with <code>Retry-After</code>. In addition, <code>RateLimit</code> headers with what is left, so that good clients slow down by themselves.</p>
+<div class="remember"><p>One atomic step per key, divided by key, tokens in advance for speed, and decide beforehand what happens on failure.</p></div>
+<quick-check><p>Reading and writing are two separate Redis commands. What happens under load?</p><ul><li>Nothing</li><li right>Two gateways read the same number, and both allow the last request</li><li>Redis refuses</li></ul><div>Check and change must be one step. In a Lua script, nothing else runs in between.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter">Hello Interview: Design a distributed rate limiter</a></li><li><a href="https://redis.io/docs/latest/develop/programmability/eval-intro/">Redis: Scripting with Lua</a></li></ul>

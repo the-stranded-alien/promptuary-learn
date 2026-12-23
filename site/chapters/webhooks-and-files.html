@@ -1,0 +1,52 @@
+<h1>Webhooks and file uploads</h1>
+<p class="lead">Two everyday tasks that look simple and hide traps: being told by others that something has happened, and taking large files.</p>
+<h2>Webhooks: “we’ll call you”</h2>
+<p>Instead of asking the payment provider each minute “paid yet?”, you give it an address, and it sends a request when something happens.</p>
+<p><strong>When you receive them:</strong></p>
+<ol>
+<li><strong>Check the signature.</strong> Anyone can call your address.</li>
+<li><strong>Answer quickly</strong> with 200, and do the work in a <a href="#background-jobs">job</a>. Senders give up after a few seconds.</li>
+<li><strong>Expect repeats</strong> and store the event id.</li>
+<li><strong>Expect the wrong order.</strong> “Refunded” may arrive before “paid”. Take the message as a hint, and ask the API for the current state.</li>
+</ol>
+<figure class="example"><figcaption><b>Check a signature</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Check a signature"><span class="k">import</span> hashlib, hmac
+SECRET = <span class="s">b&#34;whsec_demo&#34;</span>
+<span class="k">def</span> sign(body, at): <span class="k">return</span> hmac.new(SECRET, <span class="s">f&#34;{at}.&#34;</span>.encode() + body, hashlib.sha256).hexdigest()
+
+<span class="k">def</span> accept(body, at, signature, now):
+    <span class="k">if</span> abs(now - at) &#62; <span class="n">300</span>: <span class="k">return</span> <span class="s">&#34;refused: too old, maybe recorded and replayed&#34;</span>
+    <span class="k">if</span> <span class="k">not</span> hmac.compare_digest(sign(body, at), signature): <span class="k">return</span> <span class="s">&#34;refused: wrong signature&#34;</span>
+    <span class="k">return</span> <span class="s">&#34;accepted&#34;</span>
+
+body = <span class="s">b&#39;{&#34;type&#34;:&#34;paid&#34;,&#34;order&#34;:42}&#39;</span>
+sig = sign(body, <span class="n">1000</span>)
+print(accept(body, <span class="n">1000</span>, sig, now=<span class="n">1010</span>))
+print(accept(<span class="s">b&#39;{&#34;type&#34;:&#34;paid&#34;,&#34;order&#34;:43}&#39;</span>, <span class="n">1000</span>, sig, now=<span class="n">1010</span>))
+print(accept(body, <span class="n">1000</span>, sig, now=<span class="n">9000</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Check a signature">accepted
+refused: wrong signature
+refused: too old, maybe recorded and replayed</pre></figure>
+<p>Calculate over the <strong>raw bytes</strong>, not over JSON that you have read and written again. <code>compare_digest</code> always takes the same time, so nobody can learn the signature letter by letter.</p>
+<p><strong>When you send them:</strong> repeat for hours with growing pauses, show your customers a log, and take care with addresses. If a customer enters <code>http://169.254.169.254/</code>, your server may read its own cloud’s secrets. This is <strong>SSRF</strong>; see <a href="#common-attacks">common attacks</a>.</p>
+<h2>Uploads</h2>
+<p>A video of 2 GB shouldn’t flow through your application server. Let the browser send it <strong>directly to object storage</strong> such as S3:</p>
+<step-diagram name="presigned-upload" heading="Around the server"></step-diagram>
+<ol>
+<li>The browser asks: “I’d like to upload <code>cat.mp4</code>, 2 GB, video/mp4.”</li>
+<li>Your server checks permission, size and type, and returns a <strong>presigned URL</strong>, valid for ten minutes and for exactly this object.</li>
+<li>The browser sends the file there, in parts, so that a break doesn’t mean starting over.</li>
+<li>The storage tells you that it’s complete. A worker checks and converts it.</li>
+</ol>
+<h2>Never trust a file</h2>
+<ul>
+<li>The name may be <code>../../etc/passwd</code>. Invent your own.</li>
+<li>The type is a claim. Look at the content.</li>
+<li>Small archives can unpack to terabytes.</li>
+<li>An SVG or HTML file can contain scripts. Serve uploads from <strong>another domain</strong>.</li>
+<li>Scan for malware if others download them.</li>
+<li>Re-create pictures: that removes hidden data and the place where they were taken.</li>
+</ul>
+<p>Files belong in object storage, and the database keeps only the key, size, type and owner.</p>
+<div class="remember"><p>Check webhooks by signature, answer at once, expect repeats. Send files straight to storage, and trust nothing about them.</p></div>
+<quick-check><p>A webhook “payment succeeded” arrives twice. What should happen?</p><ul><li>The order is shipped twice</li><li right>The second one is recognised by its event id and answered with 200</li><li>You answer with an error</li></ul><div>An error would make the sender repeat it again. Store the id, do the work once, and say yes.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.standardwebhooks.com/">Standard Webhooks</a></li><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html">Amazon S3: Uploading objects with presigned URLs</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html">OWASP: File upload cheat sheet</a></li></ul>

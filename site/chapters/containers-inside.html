@@ -1,0 +1,81 @@
+<h1>What a container really is</h1>
+<p class="lead">There is no “container” in the Linux kernel. There are ordinary processes with a restricted view. Three features together make the illusion.</p>
+<h2>Namespaces: what you can see</h2>
+<p>Each kind hides one part of the system:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Namespace</th>
+<th>The process sees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pid</td>
+<td>only its own processes; it is number 1</td>
+</tr>
+<tr>
+<td>net</td>
+<td>its own network cards and ports</td>
+</tr>
+<tr>
+<td>mount</td>
+<td>its own file tree</td>
+</tr>
+<tr>
+<td>user</td>
+<td>its own user ids; root inside, nobody outside</td>
+</tr>
+<tr>
+<td>uts, ipc</td>
+<td>its own host name, its own shared memory</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>A container by hand (Linux)</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A container by hand (Linux)">sudo unshare --pid --fork --mount-proc --uts --net bash
+hostname box; ps aux         <span class="m"> # two processes. The rest of the machine is gone</span></pre></figure>
+<h2>Cgroups: how much you can use</h2>
+<p><strong>Control groups</strong> limit and measure: at most 512 MB of memory, at most one and a half cores. Above the memory limit, the process is killed. Above the processor limit, it is <em>paused</em> for the rest of each 100 ms period. This <strong>throttling</strong> causes strange slow requests in services that look idle on average.</p>
+<h2>A layered file system</h2>
+<p>An image is a stack of read-only layers. <strong>OverlayFS</strong> shows them as one tree, with a thin writable layer on top. Ten containers from one image share its files on disk and in memory. What a container writes is gone when it is deleted, unless it goes to a <strong>volume</strong>.</p>
+<step-diagram name="container-parts" heading="A process in a box"></step-diagram>
+<h2>Not a virtual machine</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Container</th>
+<th>Virtual machine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kernel</td>
+<td>shared with the host</td>
+<td>its own</td>
+</tr>
+<tr>
+<td>Start</td>
+<td>tens of milliseconds</td>
+<td>seconds, or about 0.1 s for tiny ones</td>
+</tr>
+<tr>
+<td>Overhead</td>
+<td>almost none</td>
+<td>memory for a whole system</td>
+</tr>
+<tr>
+<td>Isolation</td>
+<td>a kernel bug can break it</td>
+<td>much stronger</td>
+</tr>
+</tbody>
+</table></div>
+<p>Because all containers share a kernel, running code from strangers needs more. <strong>gVisor</strong> puts a second kernel, written in Go, in between. <strong>Firecracker</strong> starts tiny virtual machines in about an eighth of a second, and AWS Lambda runs on it.</p>
+<h2>Process number 1</h2>
+<p>The first process in a container has special duties. It must pass on signals and clean up zombies. If you start your app through a shell, SIGTERM may never reach it, and every stop takes ten seconds until it is killed. Start the app directly, or use a small init such as <code>tini</code>.</p>
+<p>How to use them day to day is in <a href="#containers">Containers and Docker</a>.</p>
+<div class="remember"><p>A container is a process with namespaces, cgroups and a layered file system. It shares the kernel, so it isolates less than a virtual machine.</p></div>
+<quick-check><p>Average processor use is 20%, but some requests are very slow, and the container has a limit of one core. What do you check?</p><ul><li>The hard disk</li><li right>Whether it is being throttled in short bursts</li><li>The number of images</li></ul><div>Several threads can use up the allowance in the first few milliseconds of a period. Then all of them are paused until the next.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://man7.org/linux/man-pages/man7/namespaces.7.html">Linux man pages: namespaces(7)</a></li><li><a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">Linux kernel docs: Control group v2</a></li><li><a href="https://www.usenix.org/conference/nsdi20/presentation/agache">Firecracker: Lightweight virtualization for serverless applications</a></li></ul>

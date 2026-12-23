@@ -1,0 +1,56 @@
+<h1>What a program is</h1>
+<p class="lead">A program is a list of instructions that a computer follows exactly, one after another. The skill of programming is breaking a problem into steps so small that a machine can do them.</p>
+<h2>Instructions, in order</h2>
+<p>The computer never guesses what you mean. It does what the text says, from top to bottom.</p>
+<figure class="example"><figcaption><b>A complete program</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A complete program">price = <span class="n">40</span>
+people = <span class="n">3</span>
+total = price * people
+print(<span class="s">&#34;The tickets cost&#34;</span>, total)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A complete program">The tickets cost 120</pre></figure>
+<p>Read it line by line. <code>price = 40</code> stores a number under a name. <code>total = price * people</code> works something out and stores the result. <code>print</code> shows it. That is most of programming: <strong>store, compute, decide, repeat, show</strong>.</p>
+<h2>From text to electricity</h2>
+<p>A processor understands only numbers that stand for tiny operations: <em>add these</em>, <em>copy that</em>, <em>jump there</em>. People write in a <strong>programming language</strong>, and another program translates.</p>
+<ul>
+<li>A <strong>compiler</strong> translates everything before the program starts. C, Go and Rust work like this.</li>
+<li>An <strong>interpreter</strong> reads and carries out the program as it goes. Python works roughly like this.</li>
+<li>Many languages mix both. Java and JavaScript translate the busiest parts while the program runs. The lesson <a href="#how-languages-run">How languages run</a> explains it.</li>
+</ul>
+<step-diagram name="program-runs" heading="What happens when you run a program"></step-diagram>
+<h2>Order matters</h2>
+<figure class="example"><figcaption><b>The same lines, another order</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The same lines, another order">x = <span class="n">5</span>
+y = x + <span class="n">1</span>
+x = <span class="n">10</span>
+print(x, y)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The same lines, another order">10 6</pre></figure>
+<p><code>y</code> is still 6. The line <code>y = x + 1</code> was carried out once, when <code>x</code> was 5. It is not a rule that stays true, as in maths. It is an action that happened.</p>
+<h2>Errors are normal</h2>
+<p>Programs fail in three ways:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Example</th>
+<th>When you notice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Syntax error</strong></td>
+<td>a missing bracket</td>
+<td>Before it starts</td>
+</tr>
+<tr>
+<td><strong>Runtime error</strong></td>
+<td>dividing by zero</td>
+<td>While it runs, at that line</td>
+</tr>
+<tr>
+<td><strong>Logic error</strong></td>
+<td>adding where you should multiply</td>
+<td>Nothing crashes. The answer is wrong</td>
+</tr>
+</tbody>
+</table></div>
+<p>The third is the dangerous one. Most of the methods in this course, such as tests, types and reviews, exist to catch it.</p>
+<div class="remember"><p>A program is a list of exact steps. Each line happens once, in order, with the values of that moment.</p></div>
+<quick-check><p>What does this print: <code>a = 2</code>, <code>b = a * 3</code>, <code>a = 100</code>, <code>print(b)</code>?</p><ul><li right>6</li><li>300</li><li>An error</li></ul><div><code>b</code> was worked out when <code>a</code> was 2. Changing <code>a</code> later doesn’t go back and change <code>b</code>.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.python.org/3/tutorial/introduction.html">Python tutorial: An informal introduction</a></li><li><a href="https://cs50.harvard.edu/x/">Harvard CS50x: Introduction to Computer Science</a></li><li><a href="https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/">MIT 6.100L: Introduction to CS and Programming Using Python</a></li></ul>

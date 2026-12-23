@@ -1,0 +1,69 @@
+<h1>Git: saving your work</h1>
+<p class="lead">Git records snapshots of your project. You can go back to any of them, see who changed what and why, and work with others without sending files around.</p>
+<h2>Three places</h2>
+<p>A change moves through three places on your computer:</p>
+<ol>
+<li>The <strong>working folder</strong>: the files you edit.</li>
+<li>The <strong>staging area</strong>: what will go into the next snapshot.</li>
+<li>The <strong>repository</strong>: the history of snapshots, called <strong>commits</strong>.</li>
+</ol>
+<step-diagram name="git-places" heading="From an edit to your team"></step-diagram>
+<figure class="example"><figcaption><b>The daily loop</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The daily loop">git status                    <span class="m"> # what did I change?</span>
+git diff                      <span class="m"> # show me the changes</span>
+git add src/prices.py         <span class="m"> # this goes into the next commit</span>
+git commit -m <span class="s">&#34;Round tax to whole cents&#34;</span>
+git log --oneline -<span class="n">5</span>          <span class="m"> # the last five commits</span></pre></figure>
+<p>Staging looks like an extra step. It lets you make two clean commits out of an afternoon in which you did two things. <code>git add -p</code> even picks single parts of a file.</p>
+<h2>A good commit</h2>
+<ul>
+<li><strong>One idea.</strong> You can undo it without losing something else.</li>
+<li><strong>A message that says why.</strong> The change itself shows <em>what</em>. The first line is short, in the form of an order: “Add”, “Fix”, “Remove”. Explain the reason below, after an empty line.</li>
+<li><strong>Works by itself.</strong> Every commit should pass the tests, so you can later search for the one that broke something.</li>
+</ul>
+<figure class="example"><figcaption><b>Text</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Text">Retry the payment call twice before giving up
+
+The provider answers 503 for a second or two during its deploys.
+Users saw &#34;payment failed&#34; although a second try worked.</pre></figure>
+<h2>Sharing</h2>
+<p>A <strong>remote</strong> is a copy on another computer, usually called <code>origin</code>.</p>
+<figure class="example"><figcaption><b>Terminal</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Terminal">git clone https://github.com/you/shop.git  <span class="m"> # get a copy</span>
+git pull                                    <span class="m"> # get what others did</span>
+git push                                    <span class="m"> # send your commits</span></pre></figure>
+<h2>Undoing</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>I want to</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>throw away edits in a file</td>
+<td><code>git restore file.py</code></td>
+</tr>
+<tr>
+<td>take a file out of staging</td>
+<td><code>git restore --staged file.py</code></td>
+</tr>
+<tr>
+<td>correct the last commit, not pushed yet</td>
+<td><code>git commit --amend</code></td>
+</tr>
+<tr>
+<td>undo a commit that others already have</td>
+<td><code>git revert abc123</code></td>
+</tr>
+<tr>
+<td>go back one commit and keep the edits</td>
+<td><code>git reset --soft HEAD~1</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>git restore file.py</code> deletes your edits for good, because they were never in a commit. Nearly everything that <em>was</em> committed can be found again with <code>git reflog</code>. So commit early and often.</p>
+<h2>What stays out</h2>
+<p>A <code>.gitignore</code> file lists what Git should not see: installed packages, build results, logs and, above all, <strong>passwords and keys</strong>. A secret that was pushed once must be treated as stolen. Deleting it in the next commit doesn’t help, because the history keeps it. Change the secret.</p>
+<div class="remember"><p>Edit, stage, commit, push. One idea in each commit, and a message that says why.</p></div>
+<quick-check><p>You pushed a commit with an API key, then deleted the key in a second commit. What now?</p><ul><li>Nothing, it is gone</li><li>Make the repository private</li><li right>Cancel the key and create a new one</li></ul><div>The first commit still holds it, and bots scan public pushes within seconds. Only a new key makes the old one useless.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://git-scm.com/book/en/v2">Pro Git, the free book</a></li><li><a href="https://git-scm.com/docs">Git reference</a></li><li><a href="https://www.conventionalcommits.org/en/v1.0.0/">Conventional Commits</a></li></ul>

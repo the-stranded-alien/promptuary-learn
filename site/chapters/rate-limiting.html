@@ -1,0 +1,37 @@
+<h1>Limits</h1>
+<p class="lead">One client with a bug in a loop can take down a service for everybody. Limits keep a system fair and alive.</p>
+<h2>Four algorithms</h2>
+<p><strong>Fixed window:</strong> 100 per minute, and the counter starts at zero with each new minute. Simple, but someone can send 100 at 11:59:59 and another 100 at 12:00:00.</p>
+<p><strong>Sliding window log:</strong> keep the time of every request. Exact, but needs memory.</p>
+<p><strong>Sliding window counter:</strong> weigh the last window with the current one. Almost exact with two numbers.</p>
+<p><strong>Token bucket:</strong> a bucket fills steadily, and each request takes one token. It allows short bursts and limits the average. This is the usual choice.</p>
+<figure class="example"><figcaption><b>A token bucket</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A token bucket"><span class="k">class</span> TokenBucket:
+    <span class="k">def</span> __init__(self, rate, size): self.rate, self.size, self.tokens, self.last = rate, size, size, <span class="n">0.0</span>
+    <span class="k">def</span> allow(self, now, cost=<span class="n">1</span>):
+        self.tokens = min(self.size, self.tokens + (now - self.last) * self.rate)
+        self.last = now
+        <span class="k">if</span> self.tokens &#60; cost: <span class="k">return</span> <span class="k">False</span>
+        self.tokens -= cost; <span class="k">return</span> <span class="k">True</span>
+
+b = TokenBucket(rate=<span class="n">2</span>, size=<span class="n">5</span>)                     <span class="m"># 2 per second, up to 5 at once</span>
+print([b.allow(<span class="n">0</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">7</span>)])
+print([b.allow(<span class="n">1.0</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">3</span>)], b.allow(<span class="n">10.0</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A token bucket">[True, True, True, True, True, False, False]
+[True, True, False] True</pre></figure>
+<live-chart name="bucket" heading="A burst meets a token bucket"></live-chart>
+<p>You need no clock that ticks. The tokens are worked out when somebody asks.</p>
+<h2>Many servers</h2>
+<p>If each of ten servers counts for itself, the real limit is ten times as high. So count in one place, usually Redis. Reading and writing must be <strong>one</strong> step, or two servers read the same value. A small Lua script in Redis does this.</p>
+<p>What if Redis is down? Then <em>let requests through</em> (fail open) for normal limits, and refuse for things such as login attempts.</p>
+<h2>A clear answer</h2>
+<figure class="example"><figcaption><b>HTTP</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTTP">HTTP/1.1 429 Too Many Requests
+Retry-After: 12</pre></figure>
+<p>A good client waits that long. A bad one repeats at once and makes it worse.</p>
+<h2>Limit by what?</h2>
+<p>By user or API key, by address (careful: a whole company may share one), by endpoint, and by <strong>cost</strong>: a search may cost 10, a simple read 1. For logins, count per account <em>and</em> per address, or an attacker tries one password on a million accounts.</p>
+<h2>Overload is something else</h2>
+<p>Rate limits say: <em>you</em> are asking too much. <strong>Load shedding</strong> says: <em>we</em> have too much. When a server is full, it should refuse some requests at once, cheaply, and the unimportant ones first. Otherwise it takes on everything, everything takes 30 seconds, all clients have given up by then, and it does only useless work.</p>
+<p>How many can it take at once? The limit on <strong>concurrent</strong> requests protects better than one on requests per second, because it adapts when things get slow.</p>
+<div class="remember"><p>A token bucket for fairness, a shared counter for many servers, 429 with <code>Retry-After</code>, and refusing early when full.</p></div>
+<quick-check><p>Why does a token bucket allow bursts?</p><ul><li right>Unused tokens collect up to the size of the bucket</li><li>It ignores the limit for a moment</li><li>It counts per hour</li></ul><div>Someone who was quiet has a full bucket and may use it at once. After that, only the steady rate remains.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://blog.cloudflare.com/counting-things-a-lot-of-different-things/">Cloudflare: Counting things, a lot of different things</a></li><li><a href="https://stripe.com/blog/rate-limiters">Stripe: Scaling your API with rate limiters</a></li><li><a href="https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/">AWS Builders' Library: Using load shedding to avoid overload</a></li></ul>

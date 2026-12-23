@@ -1,0 +1,82 @@
+<h1>Promises, async and the event loop</h1>
+<p class="lead">JavaScript has one thread and never waits. It starts something, goes on, and comes back when the result is there. Knowing the order in which it comes back saves hours.</p>
+<h2>Promises</h2>
+<p>A <strong>promise</strong> stands for a value that will come. It is pending, then either fulfilled or rejected, once and for good. <code>await</code> pauses the function, not the program.</p>
+<figure class="example"><figcaption><b>Write it like normal code</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Write it like normal code"><span class="k">const</span> wait = (ms, value, fail) =&#62; <span class="k">new</span> Promise((ok, no) =&#62; setTimeout(() =&#62; (fail ? no(<span class="k">new</span> Error(value)) : ok(value)), ms));
+
+<span class="k">async</span> <span class="k">function</span> load() {
+  <span class="k">try</span> {
+    <span class="k">const</span> user = <span class="k">await</span> wait(<span class="n">10</span>, <span class="s">&#34;Ada&#34;</span>);
+    <span class="k">const</span> orders = <span class="k">await</span> wait(<span class="n">10</span>, <span class="s">&#34;server is down&#34;</span>, <span class="k">true</span>);
+    console.log(user, orders);
+  } <span class="k">catch</span> (e) { console.log(<span class="s">&#34;failed:&#34;</span>, e.message); }
+  <span class="k">finally</span> { console.log(<span class="s">&#34;spinner off&#34;</span>); }
+}
+<span class="k">await</span> load();</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Write it like normal code">failed: server is down
+spinner off</pre></figure>
+<p>An <code>async</code> function always returns a promise. Forget <code>await</code> in front of it, and errors get lost and the order changes.</p>
+<h2>In a row or together</h2>
+<figure class="example"><figcaption><b>Three requests</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Three requests"><span class="k">const</span> wait = (ms, v) =&#62; <span class="k">new</span> Promise((ok) =&#62; setTimeout(() =&#62; ok(v), ms));
+<span class="k">const</span> time = <span class="k">async</span> (fn) =&#62; { <span class="k">const</span> t = performance.now(); <span class="k">await</span> fn(); <span class="k">return</span> Math.round((performance.now() - t) / <span class="n">100</span>) * <span class="n">100</span>; };
+
+console.log(<span class="s">&#34;one after another:&#34;</span>, <span class="k">await</span> time(<span class="k">async</span> () =&#62; { <span class="k">await</span> wait(<span class="n">100</span>); <span class="k">await</span> wait(<span class="n">100</span>); <span class="k">await</span> wait(<span class="n">100</span>); }), <span class="s">&#34;ms&#34;</span>);
+console.log(<span class="s">&#34;together:         &#34;</span>, <span class="k">await</span> time(() =&#62; Promise.all([wait(<span class="n">100</span>), wait(<span class="n">100</span>), wait(<span class="n">100</span>)])), <span class="s">&#34;ms&#34;</span>);</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Three requests">one after another: 300 ms
+together:          100 ms</pre></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Promise.all</code></td>
+<td>all values, or the first error</td>
+</tr>
+<tr>
+<td><code>Promise.allSettled</code></td>
+<td>every result, good or bad</td>
+</tr>
+<tr>
+<td><code>Promise.race</code></td>
+<td>whoever is first, good or bad</td>
+</tr>
+<tr>
+<td><code>Promise.any</code></td>
+<td>the first good one</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>await</code> in a loop is the most common speed mistake in JavaScript. It is right only when a step needs the one before.</p>
+<h2>The event loop</h2>
+<step-diagram name="js-loop" heading="Stack, microtasks, tasks"></step-diagram>
+<ol>
+<li>Run the current code to its end.</li>
+<li>Do <strong>all microtasks</strong>: continuations of promises.</li>
+<li>Maybe draw the page.</li>
+<li>Take <strong>one task</strong>: a timer, a click, a network answer. Back to 1.</li>
+</ol>
+<figure class="example"><figcaption><b>Guess the order</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Guess the order">console.log(<span class="s">&#34;1&#34;</span>);
+setTimeout(() =&#62; console.log(<span class="s">&#34;5 timer&#34;</span>), <span class="n">0</span>);
+Promise.resolve().then(() =&#62; console.log(<span class="s">&#34;3 promise&#34;</span>)).then(() =&#62; console.log(<span class="s">&#34;4 next promise&#34;</span>));
+console.log(<span class="s">&#34;2&#34;</span>);</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Guess the order">1
+2
+3 promise
+4 next promise
+5 timer</pre></figure>
+<p><code>setTimeout(…, 0)</code> means “as soon as you are free”, not “now”.</p>
+<h2>Stopping</h2>
+<p>If someone types “tea”, the answer for “t” may arrive <em>last</em> and overwrite the right one. This is a race, even with one thread. Cancel the old request:</p>
+<figure class="example"><figcaption><b>JavaScript</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: JavaScript"><span class="k">let</span> running;
+<span class="k">async</span> <span class="k">function</span> search(text) {
+  running?.abort();
+  running = <span class="k">new</span> AbortController();
+  <span class="k">const</span> answer = <span class="k">await</span> fetch(<span class="s">`/search?q=${encodeURIComponent(text)}`</span>, { signal: running.signal });
+  show(<span class="k">await</span> answer.json());
+}</pre></figure>
+<p><code>AbortSignal.timeout(5000)</code> gives up after five seconds. Note that <code>fetch</code> <em>doesn’t</em> fail for a 404 or 500. Look at <code>answer.ok</code>.</p>
+<div class="remember"><p><code>await</code> pauses the function, not the page. Promises run before timers. Start independent work together, and cancel what is out of date.</p></div>
+<quick-check><p>What is printed: <code>setTimeout(() =&gt; log(&quot;A&quot;), 0); Promise.resolve().then(() =&gt; log(&quot;B&quot;)); log(&quot;C&quot;)</code>?</p><ul><li>A B C</li><li>C A B</li><li right>C B A</li></ul><div>First the running code (C), then all microtasks (B), then the next task (A).</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.youtube.com/watch?v=8aGhZQkoFbQ">Philip Roberts: What the heck is the event loop anyway?</a></li><li><a href="https://jakearchibald.com/2015/tasks-microtasks-queues-and-schedules/">Jake Archibald: Tasks, microtasks, queues and schedules</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises">MDN: Using promises</a></li></ul>

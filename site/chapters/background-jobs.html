@@ -1,0 +1,45 @@
+<h1>Background jobs</h1>
+<p class="lead">Nobody should wait for a mail to be sent, a video to be converted or a report to be built. Say “accepted”, and do it afterwards.</p>
+<h2>The shape</h2>
+<step-diagram name="job-queue" heading="Accept, queue, work"></step-diagram>
+<figure class="example"><figcaption><b>HTTP</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTTP">POST /exports            → 202 Accepted   { &#34;id&#34;: &#34;exp_9&#34;, &#34;status&#34;: &#34;queued&#34; }
+GET  /exports/exp_9      → 200 OK         { &#34;status&#34;: &#34;running&#34;, &#34;progress&#34;: 0.4 }
+GET  /exports/exp_9      → 200 OK         { &#34;status&#34;: &#34;done&#34;, &#34;url&#34;: &#34;…&#34; }</pre></figure>
+<p>A queue between web servers and workers separates them. A flood of orders fills the queue, and workers process it calmly. If a worker dies, the job is still there.</p>
+<h2>A queue in your database</h2>
+<p>For many systems, you need no extra service. PostgreSQL can do it:</p>
+<figure class="example"><figcaption><b>Take one job that nobody else has</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Take one job that nobody else has"><span class="k">UPDATE</span> jobs <span class="k">SET</span> status = <span class="s">&#39;running&#39;</span>, started_at = now(), attempts = attempts + <span class="n">1</span>
+<span class="k">WHERE</span> id = (
+  <span class="k">SELECT</span> id <span class="k">FROM</span> jobs
+  <span class="k">WHERE</span> status = <span class="s">&#39;queued&#39;</span> <span class="k">AND</span> run_at &#60;= now()
+  <span class="k">ORDER</span> <span class="k">BY</span> run_at <span class="k">LIMIT</span> <span class="n">1</span>
+  <span class="k">FOR</span> <span class="k">UPDATE</span> SKIP LOCKED
+)
+<span class="k">RETURNING</span> *;</pre></figure>
+<p><code>SKIP LOCKED</code> lets many workers take different jobs without waiting for each other. A great advantage: the order and the job “send confirmation” are saved in <strong>one transaction</strong>. Either both exist or neither. Libraries such as River, Oban, Solid Queue and pg-boss work like this.</p>
+<p>For very many jobs or many services: SQS, RabbitMQ, Redis with Sidekiq, BullMQ or Celery.</p>
+<h2>At least once</h2>
+<p>A worker finishes the job and dies before it can say so. The queue gives the job to somebody else. So <strong>every job may run twice.</strong> Write it so that this does no harm:</p>
+<figure class="example"><figcaption><b>The same mail only once</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The same mail only once">sent, outbox = set(), []
+<span class="k">def</span> send_confirmation(order_id):
+    key = <span class="s">f&#34;confirmation:{order_id}&#34;</span>
+    <span class="k">if</span> key <span class="k">in</span> sent: <span class="k">return</span> <span class="s">&#34;already sent&#34;</span>
+    outbox.append(order_id); sent.add(key)
+    <span class="k">return</span> <span class="s">&#34;sent&#34;</span>
+print(send_confirmation(<span class="n">42</span>), <span class="s">&#34;|&#34;</span>, send_confirmation(<span class="n">42</span>), <span class="s">&#34;|&#34;</span>, outbox)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The same mail only once">sent | already sent | [42]</pre></figure>
+<p>More on this in <a href="#idempotency">idempotency</a>.</p>
+<h2>Failing well</h2>
+<ul>
+<li><strong>Repeat</strong> with growing pauses and some randomness: 10 s, 1 min, 10 min, 1 h.</li>
+<li>After, say, eight attempts, move the job to a <strong>dead letter queue</strong> and tell a person. Otherwise one poisoned job blocks the rest.</li>
+<li>Don’t repeat what can’t succeed, such as a wrong address.</li>
+<li>Give each job a time limit.</li>
+</ul>
+<h2>Watch two numbers</h2>
+<p>The <strong>age of the oldest job</strong> says more than the length of the queue. And how many go to the dead letter queue. If the oldest job is getting older, you need more workers, or the work is stuck.</p>
+<h2>Long processes</h2>
+<p>An order that is paid, packed and sent takes days, with waiting, repeats and undoing. You can build this with queues and status columns, or with a workflow engine such as <a href="https://ai-frameworks.promptuary.in/">Temporal</a>, Step Functions or Restate, which remembers every finished step.</p>
+<div class="remember"><p>Accept quickly, work later, expect every job twice, repeat with pauses, and park what keeps failing.</p></div>
+<quick-check><p>A job charges a card. The worker crashes after the charge but before “done”. What happens next?</p><ul><li>Nothing</li><li right>The job runs again, and without protection the customer pays twice</li><li>The queue notices that the charge worked</li></ul><div>The queue only knows that nobody confirmed. Send an idempotency key with the charge.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.postgresql.org/docs/current/sql-select.html">PostgreSQL docs: SELECT … SKIP LOCKED</a></li><li><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html">Amazon SQS: Visibility timeout and dead-letter queues</a></li><li><a href="https://brandur.org/job-drain">brandur.org: Transactionally staged job drains</a></li></ul>

@@ -1,0 +1,86 @@
+<h1>Design an in-memory file system</h1>
+<p class="lead"><code>mkdir</code>, <code>write</code>, <code>ls</code>, <code>find</code>, <code>mv</code>. A tree with rules, and the best practice for the composite pattern.</p>
+<h2>The questions</h2>
+<ul>
+<li>Paths? <em>Absolute, <code>/a/b</code>.</em></li>
+<li>Searching? <em>By name and by size, combined.</em></li>
+<li>Permissions, links? <em>Out of scope.</em></li>
+</ul>
+<h2>The design</h2>
+<p>A <code>Folder</code> contains nodes, and a node is a <code>File</code> or a <code>Folder</code>. Whoever asks for the size needn’t know which one it is.</p>
+<figure class="example"><figcaption><b>A small file system</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A small file system"><span class="k">from</span> fnmatch <span class="k">import</span> fnmatch
+
+<span class="k">class</span> Node:
+    <span class="k">def</span> __init__(self, name): self.name, self.parent = name, <span class="k">None</span>
+    <span class="k">def</span> path(self): <span class="k">return</span> <span class="s">&#34;&#34;</span> <span class="k">if</span> self.parent <span class="k">is</span> <span class="k">None</span> <span class="k">else</span> <span class="s">f&#34;{self.parent.path()}/{self.name}&#34;</span>
+<span class="k">class</span> File(Node):
+    <span class="k">def</span> __init__(self, name, data=<span class="s">&#34;&#34;</span>): super().__init__(name); self.data = data
+    <span class="k">def</span> size(self): <span class="k">return</span> len(self.data)
+    <span class="k">def</span> walk(self): <span class="k">yield</span> self
+<span class="k">class</span> Folder(Node):
+    <span class="k">def</span> __init__(self, name): super().__init__(name); self.children = {}
+    <span class="k">def</span> add(self, node):
+        <span class="k">if</span> node.name <span class="k">in</span> self.children: <span class="k">raise</span> FileExistsError(node.name)
+        self.children[node.name] = node; node.parent = self
+    <span class="k">def</span> size(self): <span class="k">return</span> sum(c.size() <span class="k">for</span> c <span class="k">in</span> self.children.values())
+    <span class="k">def</span> walk(self):
+        <span class="k">yield</span> self
+        <span class="k">for</span> name <span class="k">in</span> sorted(self.children): <span class="k">yield</span> <span class="k">from</span> self.children[name].walk()
+
+<span class="k">class</span> FileSystem:
+    <span class="k">def</span> __init__(self): self.root = Folder(<span class="s">&#34;&#34;</span>)
+    <span class="k">def</span> _find(self, path):
+        node = self.root
+        <span class="k">for</span> part <span class="k">in</span> filter(<span class="k">None</span>, path.split(<span class="s">&#34;/&#34;</span>)):
+            <span class="k">if</span> <span class="k">not</span> isinstance(node, Folder): <span class="k">raise</span> NotADirectoryError(node.path())
+            <span class="k">if</span> part <span class="k">not</span> <span class="k">in</span> node.children: <span class="k">raise</span> FileNotFoundError(path)
+            node = node.children[part]
+        <span class="k">return</span> node
+    <span class="k">def</span> _split(self, path): folder, _, name = path.rstrip(<span class="s">&#34;/&#34;</span>).rpartition(<span class="s">&#34;/&#34;</span>); <span class="k">return</span> self._find(folder), name
+    <span class="k">def</span> mkdir(self, path):
+        node = self.root
+        <span class="k">for</span> part <span class="k">in</span> filter(<span class="k">None</span>, path.split(<span class="s">&#34;/&#34;</span>)):
+            <span class="k">if</span> part <span class="k">not</span> <span class="k">in</span> node.children: node.add(Folder(part))
+            node = node.children[part]
+    <span class="k">def</span> write(self, path, data):
+        folder, name = self._split(path)
+        <span class="k">if</span> name <span class="k">in</span> folder.children: folder.children[name].data = data
+        <span class="k">else</span>: folder.add(File(name, data))
+    <span class="k">def</span> move(self, src, dst):
+        node, target = self._find(src), self._find(dst)
+        n = target
+        <span class="k">while</span> n:                                                  <span class="m"># not into itself</span>
+            <span class="k">if</span> n <span class="k">is</span> node: <span class="k">raise</span> ValueError(<span class="s">&#34;can&#39;t move a folder into itself&#34;</span>)
+            n = n.parent
+        <span class="k">if</span> node.name <span class="k">in</span> target.children: <span class="k">raise</span> FileExistsError(node.name)      <span class="m"># check before changing anything</span>
+        <span class="k">del</span> node.parent.children[node.name]; target.add(node)
+    <span class="k">def</span> search(self, path, *rules): <span class="k">return</span> [n.path() <span class="k">for</span> n <span class="k">in</span> self._find(path).walk() <span class="k">if</span> all(r(n) <span class="k">for</span> r <span class="k">in</span> rules)]
+
+name = <span class="k">lambda</span> pattern: <span class="k">lambda</span> n: fnmatch(n.name, pattern)
+larger = <span class="k">lambda</span> size: <span class="k">lambda</span> n: isinstance(n, File) <span class="k">and</span> n.size() &#62; size
+
+fs = FileSystem(); fs.mkdir(<span class="s">&#34;/home/ada&#34;</span>); fs.mkdir(<span class="s">&#34;/tmp&#34;</span>)
+fs.write(<span class="s">&#34;/home/ada/notes.txt&#34;</span>, <span class="s">&#34;buy tea&#34;</span>); fs.write(<span class="s">&#34;/home/ada/book.txt&#34;</span>, <span class="s">&#34;x&#34;</span> * <span class="n">5000</span>); fs.write(<span class="s">&#34;/tmp/a.log&#34;</span>, <span class="s">&#34;z&#34;</span> * <span class="n">300</span>)
+print(fs.root.size(), fs.search(<span class="s">&#34;/&#34;</span>, name(<span class="s">&#34;*.txt&#34;</span>), larger(<span class="n">100</span>)))
+fs.move(<span class="s">&#34;/tmp&#34;</span>, <span class="s">&#34;/home/ada&#34;</span>); print(fs.search(<span class="s">&#34;/&#34;</span>, name(<span class="s">&#34;*.log&#34;</span>)))
+<span class="k">try</span>: fs.move(<span class="s">&#34;/home&#34;</span>, <span class="s">&#34;/home/ada&#34;</span>)
+<span class="k">except</span> ValueError <span class="k">as</span> e: print(e)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A small file system">5307 ['/home/ada/book.txt']
+['/home/ada/tmp/a.log']
+can't move a folder into itself</pre></figure>
+<h2>Why like this?</h2>
+<ul>
+<li><strong>Composite:</strong> <code>size</code> and <code>walk</code> work for both. There’s no <code>if isinstance</code> in the search.</li>
+<li><strong>Rules as functions</strong> that can be combined freely. A new filter is one line. With “or” and “not”, this becomes the <em>specification</em> pattern.</li>
+<li><code>path()</code> is worked out from the parent, not stored. After <code>move</code>, all paths are right by themselves.</li>
+<li>The case that breaks most solutions: moving a folder <strong>into itself</strong>. The whole branch would be cut off from the tree.</li>
+</ul>
+<h2>Going further</h2>
+<ul>
+<li><code>size</code> of a large tree goes through everything. Remember it in each folder, and when something changes, correct it upwards along the parents.</li>
+<li><strong>Links:</strong> then it’s no longer a tree but a graph, and <code>walk</code> must notice circles.</li>
+<li><strong>Snapshots:</strong> never change nodes; copy the path to the root (<em>copy on write</em>). ZFS and Git work this way.</li>
+</ul>
+<div class="remember"><p>Files and folders share an interface. Rules are functions, paths are worked out, and check before you change.</p></div>
+<quick-check><p>What goes wrong if you allow moving <code>/home</code> to <code>/home/ada</code>?</p><ul><li>The name is used twice</li><li right>The branch hangs on itself and can’t be reached from the root any more</li><li>Nothing</li></ul><div>The tree would get a circle, and <code>walk</code> from there would never end. So look at all parents of the target.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://refactoring.guru/design-patterns/composite">Refactoring.Guru: Composite</a></li><li><a href="https://leetcode.com/problems/design-in-memory-file-system/">LeetCode 588: Design in-memory file system</a></li></ul>

@@ -1,0 +1,54 @@
+<h1>Consensus: Raft</h1>
+<p class="lead">Five computers should keep the same list in the same order, even if two of them die at any moment. That’s <strong>consensus</strong>. With it you can build everything else: locks, leader election, strictly consistent databases.</p>
+<h2>The idea</h2>
+<p>Choose a leader. It decides on the order and sends it to the others. If it dies, choose a new one, and make sure that nothing already confirmed gets lost.</p>
+<p><strong>Paxos</strong> (1989) solved it first and is notoriously hard to understand. <strong>Raft</strong> (2014) was designed to be understandable. etcd, Consul, CockroachDB and Kafka’s own version KRaft use it.</p>
+<h2>1. Choosing a leader</h2>
+<step-diagram name="raft-election" heading="A term, a vote, a majority"></step-diagram>
+<ul>
+<li>Time is divided into <strong>terms</strong>, numbered 1, 2, 3…</li>
+<li>Whoever hears nothing from a leader for a <em>random</em> 150 to 300 ms becomes a <strong>candidate</strong>: term + 1, votes for itself, asks the others.</li>
+<li>Everybody has <strong>one vote per term</strong>. Majority: leader. Hence at most one per term.</li>
+<li>The random time prevents all from standing at once and nobody winning.</li>
+</ul>
+<figure class="example"><figcaption><b>Elections with random waiting times</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Elections with random waiting times"><span class="k">import</span> random
+<span class="k">def</span> election(n, rng, low=<span class="n">150</span>, high=<span class="n">300</span>, message=<span class="n">15</span>):
+    rounds = <span class="n">0</span>
+    <span class="k">while</span> <span class="k">True</span>:
+        rounds += <span class="n">1</span>
+        t = sorted(rng.uniform(low, high) <span class="k">for</span> _ <span class="k">in</span> range(n))
+        <span class="k">if</span> sum(x &#60; t[<span class="n">0</span>] + message <span class="k">for</span> x <span class="k">in</span> t) &#60;= n // <span class="n">2</span>: <span class="k">return</span> rounds      <span class="m"># the rest hears the first in time</span>
+rng = random.Random(<span class="n">1</span>)
+<span class="k">for</span> low, high <span class="k">in</span> ((<span class="n">150</span>, <span class="n">151</span>), (<span class="n">150</span>, <span class="n">300</span>)):
+    r = [election(<span class="n">5</span>, rng, low, high) <span class="k">if</span> high - low &#62; <span class="n">5</span> <span class="k">else</span> <span class="k">None</span> <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">5000</span>)]
+    print(<span class="s">f&#34;{low} to {high} ms:&#34;</span>, <span class="s">&#34;all stand at the same moment, again and again&#34;</span> <span class="k">if</span> <span class="k">None</span> <span class="k">in</span> r <span class="k">else</span> <span class="s">f&#34;{sum(x == 1 for x in r) / len(r):.1%} decided in the first round&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Elections with random waiting times">150 to 151 ms: all stand at the same moment, again and again
+150 to 300 ms: 92.1% decided in the first round</pre></figure>
+<h2>2. Copying the log</h2>
+<ol>
+<li>A client sends “x = 5” to the leader.</li>
+<li>The leader appends it to its log and sends it to all.</li>
+<li>When a <strong>majority</strong> has it, it is <strong>committed</strong>. The leader carries it out and answers.</li>
+<li>The others learn it with the next message and carry it out too.</li>
+</ol>
+<step-diagram name="raft-log" heading="Appended, copied, committed"></step-diagram>
+<p>With each entry, the leader also sends <em>what comes before</em>. If it doesn’t match at the follower, they go back until it does, and the follower overwrites the rest. So the logs become equal.</p>
+<h2>3. Why nothing is lost</h2>
+<p>A vote is given only to a candidate whose log is <strong>at least as up to date</strong> as one’s own. A committed entry is on a majority. An election needs a majority. Both overlap, so every new leader has the entry.</p>
+<figure class="example"><figcaption><b>The new leader has everything that was confirmed</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The new leader has everything that was confirmed"><span class="k">from</span> itertools <span class="k">import</span> combinations
+logs = {<span class="s">&#34;A&#34;</span>: [<span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>], <span class="s">&#34;B&#34;</span>: [<span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>], <span class="s">&#34;C&#34;</span>: [<span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>], <span class="s">&#34;D&#34;</span>: [<span class="n">1</span>, <span class="n">1</span>], <span class="s">&#34;E&#34;</span>: [<span class="n">1</span>]}      <span class="m"># the term of each entry; the third is on 3 of 5</span>
+newer = <span class="k">lambda</span> a, b: (logs[a][-<span class="n">1</span>], len(logs[a])) &#62;= (logs[b][-<span class="n">1</span>], len(logs[b]))
+can_win = {c <span class="k">for</span> c <span class="k">in</span> logs <span class="k">if</span> any(all(newer(c, v) <span class="k">for</span> v <span class="k">in</span> voters) <span class="k">for</span> voters <span class="k">in</span> combinations(logs, <span class="n">3</span>) <span class="k">if</span> c <span class="k">in</span> voters)}
+print(<span class="s">&#34;can become leader:&#34;</span>, sorted(can_win))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The new leader has everything that was confirmed">can become leader: ['A', 'B', 'C']</pre></figure>
+<p>D and E lack the confirmed entry, and can never win.</p>
+<h2>What it costs</h2>
+<ul>
+<li>Every write: a round trip to a majority and an <code>fsync</code>. Within a zone about a millisecond, across continents 100.</li>
+<li>The leader does all the work. So large systems divide data into many <strong>groups</strong>, each with its own Raft (<em>multi-raft</em>).</li>
+<li>More nodes make it <em>slower</em>, not faster. Three or five.</li>
+<li>Even for strict <strong>reading</strong>, the leader must make sure it’s still the leader: ask a majority or hold a <a href="#leases-and-locks">lease</a>.</li>
+</ul>
+<p>Don’t write it yourself, except to learn. Use etcd, ZooKeeper or a database that has it inside.</p>
+<div class="remember"><p>One leader per term, one vote each, a majority confirms. Majorities overlap, therefore nothing confirmed is ever lost.</p></div>
+<quick-check><p>Five nodes, two fail. Can the system still write?</p><ul><li right>Yes, three are a majority</li><li>No, all must confirm</li><li>Only read</li></ul><div>With a third failure, writing stops. The system prefers standing still to being wrong: it chooses C.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://raft.github.io/">Raft: website with visualisation</a></li><li><a href="https://raft.github.io/raft.pdf">Ongaro and Ousterhout: In search of an understandable consensus algorithm</a></li><li><a href="https://lamport.azurewebsites.net/pubs/paxos-simple.pdf">Lamport: Paxos made simple</a></li></ul>

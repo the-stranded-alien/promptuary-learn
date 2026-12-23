@@ -1,0 +1,420 @@
+@box-model
+m 0 0 Margin | space outside | a
+b 1 0 Border | the line | c
+p 2 0 Padding | space inside | t
+c 3 0 Content | text, picture | v
+- @c :: In the middle is the *content*: 200 px wide.
+- @p :: Around it the *padding*, 16 px on each side. The background shows here.
+- @b :: Then the *border*, 2 px on each side.
+- @m :: Outside, the *margin*. It's transparent and keeps others away.
+- @c,p,b c=bad :: `width: 200px` normally means only the content. The box is then 236 px wide.
+- @c,p,b c=ok :: With `box-sizing: border-box`, 200 px include padding and border. That's what people expect.
+@render-pipeline
+h 0 0 HTML + CSS | text | you
+s 1 0 Style | which rules win? | v
+l 2 0 Layout | where, how large? | c
+p 2 1 Paint | what to draw? | a
+c 1 1 Composite | put layers together | t
+- h>s "DOM + rules" :: From HTML comes a tree, from CSS a set of rules.
+- s>l "styles" :: For each element, it's now clear how it looks.
+- l>p "boxes" :: Layout works out the place and size of every box.
+- p>c "layers" :: Paint lists what to draw, layer by layer.
+- @c c=ok :: The graphics card puts the layers together. That's a picture.
+- @l,p,c l=bad :: Change `width`, and everything from layout on must be done again.
+- @c l=off p=off :: Change `transform`, and only the last step is needed. So it stays smooth.
+@js-loop
+s 0 0 Running code | the call stack | v
+m 1 0 Microtasks | promises | a
+t 1 1 Tasks | timers, clicks | c
+d 2 0 Draw | the page | t
+- @s :: Your code runs to its end. Nothing can interrupt it.
+- s>t "setTimeout" :: A timer puts its function in the queue of tasks.
+- s>m "then()" :: A finished promise puts its continuation in the microtasks.
+- m>s "all of them" :: When the stack is empty, *all* microtasks are done first.
+- s>d "if it's time" d=ok :: Then the browser may draw.
+- t>s "one" :: Only now comes *one* task. And from the beginning again.
+@event-bubbling
+w 0 0 window
+l 1 0 ul | has a listener | t
+i 2 0 li
+b 3 0 button | clicked | you
+- @b :: Someone clicks on a button in a list.
+- w>l "going down" :: The event starts at the window and goes *down* (capture phase).
+- l>i "going down" :: Element by element …
+- i>b "target" b=ok :: … to the target.
+- b>i "bubbling up" :: Then it *bubbles* up again.
+- i>l "bubbling up" l=ok :: The list hears it and asks `event.target` who it was. One listener serves all rows.
+@bundler
+a 0 0 app.js | the entry | you
+b 1 0 cart.js | | v
+c 1 1 utils.js | 50 functions | c
+o 2 0 shop.8f3a.js | small, one file | t
+~ b>c
+- a>b "import" :: The bundler starts at one file and follows each `import`.
+- a>c "import" :: So it gets to know the whole graph.
+- @c c=wait :: Only 2 of the 50 functions are used. The rest is dropped: *tree shaking*.
+- b>o "pack" :: What's left is translated, joined and shrunk.
+- @o o=ok :: The name contains a fingerprint. Browsers may keep the file forever.
+@service-worker
+p 0 0 Page | | you
+w 1 0 Service worker | in between | v
+c 1 1 Cache | on the device | store
+n 2 0 Network | | c
+- p>w "logo.svg?" :: Every request passes through the service worker.
+- w>c "there?" @c c=ok :: *Cache first:* the logo never changes, so take the copy.
+- w>n "news?" n=ok :: *Network first:* news should be fresh …
+- w>c "offline: the copy" n=bad :: … and if there's no network, the last copy will do.
+- c>p "at once" n=- :: *Stale while revalidate:* show the copy immediately …
+- n>c "for next time" :: … and fetch a new one in the background.
+@react-flow
+a 1 0 App | items: 2 | v
+l 0 1 ProductList | shows, reports | c
+h 2 1 Header | shows a number | t
+- a>l "items" :: The state lives in the common parent. It flows *down* as props.
+- a>h "count: 2" :: The header gets what it needs.
+- l>a "onAdd(tea)" :: Someone clicks "Add". The child doesn't change anything itself. It *reports* up.
+- @a a=ok :: The parent sets its state: 3 items.
+- a>h "count: 3" h=ok :: React draws again, and the header is right by itself.
+@effect-life
+d 0 0 Draw | room = tea | v
+c 1 0 Connect | the effect | t
+x 1 1 Clean up | close connection | a
+n 0 1 Draw again | room = milk | v
+- @d :: The component is drawn for the room "tea".
+- d>c "after drawing" c=ok :: Then the effect runs: connect to "tea".
+- d>n "room changes" :: The user chooses "milk". It's drawn again.
+- n>x "first" x=ok c=off :: Before the new effect, the *old* one cleans up: close "tea".
+- n>c "then" c=ok x=- :: Now connect to "milk". Without cleaning up, both would be open.
+@waterfall
+b 0 0 Browser | | you
+u 1 0 User | 200 ms | v
+o 2 0 Orders | 200 ms | c
+p 3 0 Products | 200 ms | t
+- b>u "who?" @u u=wait :: The page asks for the user.
+- u>o "then orders" u=ok o=wait :: Only when the answer is there does the next component ask for orders.
+- o>p "then products" o=ok p=wait :: Then products. 600 ms, one after another.
+- b>o "all at once" fresh @u,o,p :: If the page knows what it needs, it can ask for everything together …
+- b>p "200 ms" @u,o,p u=ok o=ok p=ok :: … and it's done after 200 ms.
+@rendering-modes
+v 0 0 Visitor | | you
+c 1 0 CDN | finished pages | t
+s 2 0 Server | makes pages | v
+j 1 1 JavaScript | in the browser | a
+d 2 1 Data | | store
+- v>c "static" c=ok :: *Static:* the page was made when publishing. It's there at once.
+- v>s "on the server" c=- s=ok :: *On the server:* each request gets a fresh page …
+- s>d "query" @d :: … for which data must first be fetched, close to the database.
+- v>j "in the browser" s=- j=wait :: *In the browser:* first an empty page and JavaScript …
+- j>d "query" :: … which then fetches data over the long way. Nothing can be read until then.
+- @j j=ok :: And in the first two cases as well: buttons work only when the JavaScript has arrived.
+@xss
+a 0 0 Attacker | | c
+s 1 0 Your server | stores comments | v
+v 2 0 Ada's browser | logged in | you
+e 1 1 Evil server | | c
+- a>s "<img onerror=…>" :: The attacker writes a comment that contains code.
+- @s s=wait :: The server stores it like any other text.
+- s>v "page + comment" v=bad :: Ada opens the page. If the comment is inserted as HTML, the code runs, *as Ada*.
+- v>e "her session" :: It can send away whatever Ada can see.
+- s>v "as text" @v fresh v=ok :: If it's escaped, Ada just sees strange characters. Nothing runs.
+@design-tokens
+r 0 0 amber-500 | a raw value | a
+s 1 0 --accent | a meaning | v
+b 2 0 Button | | t
+l 2 1 Link | | t
+d 0 1 amber-300 | for dark | a
+- r>s "light theme" :: A raw colour gets a *meaning*: this is our accent.
+- s>b "background" :: Components only use the meaning …
+- s>l "text colour" :: … all of them.
+- d>s "dark theme" r=off :: In the dark theme, `--accent` points to another value.
+- @b,l b=ok l=ok :: Button and link change with it. Nobody touched them.
+@micro-frontends
+s 1 0 Page frame | menu, login | v
+c 0 1 Catalogue | team A | c
+b 1 1 Basket | team B | a
+a 2 1 Account | team C | t
+- @s :: The frame loads first. It knows only where the parts are.
+- s>c "/products" :: Team A's part appears under `/products`.
+- s>b "/basket" :: Team B's under `/basket`.
+- @b b=ok :: Team B can publish on Tuesday without asking anyone.
+- @c,b,a c=wait a=wait :: The price: perhaps three versions of React, and three slightly different buttons.
+@autocomplete-ui
+k 0 0 Keys | t, te, tea | you
+d 1 0 Debounce | waits 150 ms | a
+c 2 0 Cache | seen before? | store
+a 3 0 API | | t
+l 2 1 List | | v
+- k>d "t, te, tea" :: Three keys in quick succession.
+- d>c "tea" :: Only when it's quiet for a moment does one question go on.
+- c>a "tea" :: Unknown, so ask the server. An older request is cancelled.
+- a>l "8 results" l=ok :: The answer still belongs to the current text, so show it.
+- c>l "te, from memory" :: If a letter is deleted, the answer is already there.
+@request-life
+r 0 0 Router | which function? | v
+m 1 0 Middleware | login, limits, log | a
+h 2 0 Handler | reads the input | c
+s 2 1 Rules | the business | t
+d 1 1 Database | | store
+- @r :: `POST /orders` arrives. The router knows who is responsible.
+- r>m "request" :: First come things that apply to all: who are you, how often have you asked?
+- m>h "it's Ada" :: The handler checks the input and turns it into a clean call.
+- h>s "place(order)" :: The rules know nothing of HTTP. "At most ten per order" lives here.
+- s>d "save" d=ok :: The data layer speaks SQL.
+- s>h "order 42" h=ok :: On the way back, the result becomes a `201`.
+@session-login
+b 0 0 Browser | | you
+s 1 0 Server | | v
+r 2 0 Sessions | number → user | store
+- b>s "email + password" :: Ada logs in.
+- s>r "8f2a… = ada" :: The password is right. The server invents a long random number and stores whose it is.
+- s>b "cookie 8f2a…" b=ok :: The browser gets it as a cookie that scripts can't read.
+- b>s "GET /orders + cookie" :: At every further request, the browser sends it along by itself.
+- s>r "8f2a… ?" :: The server looks it up: Ada.
+- @r r=off b=off :: Log out? Delete the entry. The cookie is worthless at that moment.
+@oauth-flow
+u 0 0 You | in the browser | you
+a 1 0 Photo app | wants access | c
+l 1 1 Login server | knows you | v
+p 2 0 Photo API | your pictures | t
+- u>a "print my photos" :: The app needs your photos, but shouldn't get your password.
+- a>l "read photos? + hash" :: It sends you to the login, with the *fingerprint* of a secret it has just invented.
+- u>l "password, yes" :: You log in *there* and agree to exactly this access.
+- l>a "code" :: You come back with a code. By itself, it's worthless.
+- a>l "code + secret" @l :: The app exchanges it, and shows the secret that matches the fingerprint.
+- l>a "token" a=ok @a :: Now it gets a token: only read photos, only for an hour.
+- a>p "token" p=ok :: With it, the app fetches your pictures. You can take the access back at any time.
+@expand-contract
+o 0 0 Old code | | c
+n 0 1 New code | | t
+a 1 0 name | the old column | store
+b 1 1 full_name | the new one | store
+- o>a "reads, writes" :: The column `name` should be called `full_name`. Renaming directly would break the running code.
+- @b :: *Step 1:* add the new column, empty. Nobody notices.
+- n>a "writes" @a,b :: *Step 2:* new code writes both and still reads the old.
+- a>b "copy" b=ok :: *Step 3:* copy the old rows in small portions.
+- n>b "reads" o=off :: *Step 4:* now read the new one.
+- @a a=off :: *Step 5:* days later, when no old code is running any more, delete the old column.
+@cache-aside
+a 0 0 Application | | v
+c 1 0 Cache | 1 ms | a
+d 1 1 Database | 20 ms | store
+- a>c "product 7?" :: First look in the cache.
+- c>a "nothing" c=wait :: *Miss.*
+- a>d "product 7?" :: Then the database.
+- a>c "keep it 60 s" c=ok :: Put the answer in the cache, with an expiry time.
+- c>a "Teapot" @a a=ok :: The next hundred requests are *hits*. The database rests.
+- a>d "new price" @d c=off :: When something changes: write to the database, then *delete* the entry.
+@job-queue
+b 0 0 Browser | | you
+w 1 0 Web server | | v
+q 2 0 Queue | | store
+k 3 0 Worker | | t
+- b>w "make a report" :: The report takes a minute. Nobody wants to wait for that.
+- w>q "job 9" :: The server writes down a job …
+- w>b "202, job 9" b=ok :: … and answers at once: "accepted".
+- q>k "job 9" k=wait :: A worker takes it when it has time.
+- k>q "done" k=ok :: If the worker dies, the job isn't confirmed, and another gets it.
+- b>w "job 9?" @w :: The browser asks now and then, or gets a message.
+@lost-answer
+c 0 0 Client | | you
+s 2 0 Server | | v
+d 2 1 Database | | store
+- c>s "pay 50" :: The client sends the order to pay.
+- s>d "−50" d=ok :: The server does it.
+- s>c "✓ (lost)" c=wait :: The answer gets lost on the way. The client sees a timeout.
+- @c c=bad :: Did it work? It can't know. Sending again could pay twice.
+- c>s "pay 50, key k1" fresh :: So it sends a *key* that belongs to this one action.
+- s>d "k1 known" d=ok :: The server recognises the key …
+- s>c "✓ already done" c=ok :: … and gives the old answer again. Repeating is safe.
+@presigned-upload
+b 0 0 Browser | 2 GB video | you
+s 1 0 Server | | v
+o 1 1 Object storage | | store
+w 2 0 Worker | | t
+- b>s "may I? 2 GB, mp4" :: The browser asks before it sends anything.
+- s>b "signed address" b=ok :: The server checks permission and size, and signs an address that's valid for ten minutes.
+- b>o "2 GB, in parts" o=ok :: The file goes *straight* to the storage. Your server doesn't touch it.
+- o>w "it's here" :: The storage announces that it's complete.
+- w>o "check, convert" w=ok :: A worker checks what it really is.
+@trust-boundaries
+u 0 0 Browser | belongs to the user | you
+p 0 1 Partner | another company | c
+a 1 0 Your API | | v
+d 2 0 Database | | store
+k 2 1 Card provider | | t
+- @u :: Everything in the browser can be changed: prices, hidden fields, code.
+- u>a "price: 1 cent" a=wait :: *Boundary 1:* so the server checks everything and looks up the price itself.
+- p>a "webhook" :: *Boundary 2:* anyone can call this address. So check the signature.
+- a>d "SQL" :: *Boundary 3:* text from users must never become a command. So parameters.
+- k>a "answer" a=ok :: *Boundary 4:* a partner's answer is input too.
+@sign-verify
+m 0 0 Message | pay Bo 10 | you
+s 1 0 Sign | private key | c
+n 2 0 Network | anyone can read
+v 3 0 Check | public key | t
+- m>s "pay Bo 10" :: Ada signs with her *private* key, which only she has.
+- s>n "message + signature" :: Both travel openly. This isn't encryption.
+- n>v "message + signature" v=ok :: Anyone can check with the *public* key: it's from Ada, and unchanged.
+- @n n=bad :: An attacker changes "10" to "90".
+- n>v "pay Bo 90 + old one" @v v=bad :: Now the signature no longer matches. And without the private key, nobody can make a new one.
+@secret-store
+p 0 0 Program | has no password | v
+c 1 0 Platform | knows who runs | a
+s 2 0 Secret manager | records each access | store
+d 1 1 Database | | t
+- @p :: The program starts. There's no password in the code, nor in the image.
+- c>p "you are: shop" :: The platform gives it an *identity*, valid for a short time.
+- p>s "I'm shop" :: With this it goes to the secret manager.
+- s>p "db password" p=ok :: It checks and records who got what.
+- p>d "log in" d=ok :: Best of all are passwords created just for this and valid for an hour.
+@sql-order
+f 0 0 FROM, JOIN | all rows | v
+w 1 0 WHERE | which rows? | c
+g 2 0 GROUP BY | bring together | a
+h 3 0 HAVING | which groups? | c
+s 3 1 SELECT | which columns? | t
+o 2 1 ORDER BY | sort | v
+l 1 1 LIMIT | how many? | a
+- @f :: You write `SELECT` first, but the database begins with `FROM`: 1,000 rows.
+- f>w "1,000 rows" :: `WHERE` keeps only those that fit: 200.
+- w>g "200 rows" :: `GROUP BY` makes one row per customer: 40.
+- g>h "40 groups" :: `HAVING` filters groups: 12.
+- h>s "12 groups" :: Only now are the columns worked out. That's why `WHERE` doesn't know names from `SELECT`.
+- s>o "12 rows" :: Then sort …
+- o>l "12 rows" l=ok :: … and take the first ten.
+@joins
+a 0 0 Ada | customer 1 | v
+b 0 1 Bo | customer 2 | v
+c 0 2 Cy | customer 3 | v
+x 1 0 Order 10 | customer 1 | t
+y 1 1 Order 12 | customer 2 | t
+n 1 2 NULL | nothing fits
+- a>x "1 = 1" a=ok x=ok :: The join looks for rows with the same number.
+- b>y "2 = 2" b=ok y=ok :: Bo has an order as well.
+- @c c=off :: Cy has none. An *inner* join leaves Cy out: two rows.
+- c>n "nothing" c=ok :: A *left* join keeps everybody on the left and fills in NULL: three rows.
+@shop-schema
+c 0 0 customer | id, email | v
+o 1 0 orders | id, customer_id | c
+i 2 0 order_item | quantity, price | a
+p 3 0 product | id, name, price | t
+- @c :: Each fact lives in one place. Ada's address is here, and only here.
+- o>c "customer_id" :: An order refers to *one* customer. A customer can have many orders.
+- i>o "order_id" :: An order has many products, and a product is in many orders. So there's a table in between.
+- i>p "product_id" :: Each row in it says: this product, in this order, this many.
+- @i i=ok :: It also holds the price *at that time*. If tea gets more expensive tomorrow, old orders stay right.
+@query-planner
+q 0 0 SQL text | what I want | you
+p 1 0 Parser | understands it | v
+s 1 1 Statistics | how many rows? | store
+l 2 0 Planner | finds the way | a
+e 3 0 Executor | does it | t
+- q>p "SELECT …" :: The text becomes a tree. Do the tables and columns exist?
+- p>l "tree" :: The planner thinks of several ways to get the same result.
+- s>l "≈ 40 rows" :: From statistics it guesses how many rows each step will bring.
+- l>e "index, then loop" :: It takes the cheapest way. A *wrong guess* here is the usual reason for slow queries.
+- e>q "rows" q=ok :: The executor fetches row by row.
+@transaction
+a 0 0 Ada: 100 | | v
+t 1 0 Transaction | transfer 30 | a
+b 2 0 Bo: 0 | | t
+- t>a "−30" a=wait :: `BEGIN`. Ada's account is reduced.
+- @t t=bad :: If the power fails *now* …
+- @a a=ok :: … Ada's money is given back at the restart. As if nothing had happened.
+- t>b "+30" fresh a=wait b=wait :: Without a failure: Bo's account is increased.
+- @a,b,t a=ok b=ok t=ok :: `COMMIT`. Both changes hold from the same moment, for everyone.
+@mvcc
+r 0 0 Report | began at time 5 | v
+w 0 1 Change | time 7 | c
+a 1 0 Price 10 | valid 1 to 7 | store
+b 1 1 Price 12 | valid from 7 | store
+- r>a "reads 10" :: A long report begins at time 5 and reads the price.
+- w>b "writes 12" b=wait :: At time 7, someone changes it. The old row isn't overwritten: a *new version* appears.
+- @b b=ok :: The change is committed. New readers see 12.
+- r>a "still 10" @a :: The report still sees 10 when it looks again. Its picture stays consistent, and nobody waited.
+- @a r=off a=off :: When nobody needs the old version any more, `VACUUM` clears it away.
+@buffer-pool
+q 0 0 Query | customer 7 | you
+i 1 0 Index page | says: page 812 | v
+b 2 0 Buffer pool | pages in memory | t
+d 2 1 Disk | 100 GB | store
+- q>i "customer 7?" :: The index says in which page the row lies.
+- i>b "page 812?" :: Is this page in memory?
+- d>b "8 KB" b=wait :: No: read the *whole* page from disk, with all its rows.
+- b>q "row" q=ok b=ok :: The row is picked out. The page stays in memory.
+- @b :: The next question about a neighbouring row costs nothing.
+@lsm
+w 0 0 Write | tea = 450 | you
+l 1 0 Log | for safety | a
+m 1 1 Memtable | sorted, in memory | v
+a 2 1 File 1 | sorted, fixed | store
+b 2 0 File 2 | older | store
+c 3 0 Merged file | | t
+- w>l "append" :: A write first goes to the end of the log. That's quick.
+- w>m "insert" m=ok :: And into a sorted table in memory. Done.
+- m>a "full: write out" m=- :: When it's full, it's written as a sorted file that never changes again.
+- @m,a,b :: Reading looks in memory first, then in the files, newest first.
+- a>c "merge" :: In the background, files are merged …
+- b>c "merge" a=off b=off c=ok :: … and old versions drop out. That's *compaction*.
+@wal
+c 0 0 Client | | you
+b 1 0 Pages in memory | | v
+l 1 1 Log | on disk, append | a
+t 2 0 Tables on disk | | store
+- c>b "UPDATE" b=wait :: The change happens in memory first.
+- b>l "what changed" l=ok :: Before "committed", it's written to the log and forced to disk.
+- l>c "committed" c=ok :: Only now does the client hear yes.
+- @b,t b=bad :: Power failure! The memory is empty, and the tables on disk are old.
+- l>t "do it again" t=ok :: After the restart, the log is read and everything missing is repeated. Nothing confirmed is lost.
+@inverted-index
+d 0 0 Document 3 | How to clean teapots | you
+a 1 0 Analyser | splits, simplifies | v
+t 2 0 teapot | 1, 3 | store
+c 2 1 clean | 3 | store
+q 1 1 Question | teapots | a
+- d>a "text" :: A new document passes through the analyser.
+- a>t "teapot" :: "teapots" becomes "teapot", and the document gets into this word's list …
+- a>c "clean" :: … and into that of "clean". "How" and "to" drop out.
+- q>t "teapot" :: The question goes through the *same* analyser. Then only a list has to be read.
+- @t t=ok :: Documents 1 and 3. How well they fit is worked out afterwards.
+@row-column
+q 0 0 Average price? | | you
+a 1 0 7, tea, 450, … | row by row | c
+b 1 1 8, pot, 2900, … | row by row | c
+p 2 0 450, 2900, 390 | all prices | t
+n 2 1 tea, pot, jam | all names
+- q>a "price?" a=wait :: A *row store* must read whole rows, though only the price is wanted.
+- q>b "price?" b=wait :: Names, descriptions, pictures: all are loaded for nothing.
+- q>p "price?" p=ok a=off b=off :: A *column store* keeps all prices together and reads only them.
+- @p,n :: Equal kinds of values also compress well. But "show me product 7 completely" now needs a visit to every column.
+@replication
+a 0 0 Application | | you
+l 1 0 Leader | takes writes | v
+f 2 0 Follower 1 | | t
+g 2 1 Follower 2 | | t
+- a>l "INSERT" l=ok :: All writes go to the leader.
+- l>f "log" f=ok :: It sends its log to the followers.
+- l>g "log" g=wait :: One of them is a little slower.
+- a>g "SELECT" :: Reading from there, you see an old state for a moment: *replication lag*.
+- @l,f l=bad :: If the leader fails …
+- @f :: … the most up-to-date follower takes over.
+@sharding
+a 0 0 Customer 7 | | you
+r 1 0 Router | hash(7) = slot 3 | a
+x 2 0 Shard A | slots 0 to 7 | t
+y 2 1 Shard B | slots 8 to 15 | c
+- a>r "orders of 7?" :: The key "customer" decides which machine is responsible.
+- r>x "slot 3" x=ok :: Everything of customer 7 lies together. One machine answers.
+- r>y "slot 12" x=- y=ok :: Another customer's data lies elsewhere. Load and data are divided.
+- @x,y y=- :: But "all orders of today" must ask *every* shard and combine.
+@choose-database
+s 0 0 Start | what do I need? | you
+p 1 0 PostgreSQL | the default | t
+c 2 0 Redis | cache, counters | c
+o 2 1 Column store | analysis | v
+w 1 1 Wide column | huge write loads | a
+- s>p "usual app" p=ok :: Tables, rules, transactions, JSON, search: start here.
+- p>c "same reads" :: Is the same thing read thousands of times a second? Add a cache.
+- p>o "big reports" :: Do reports over billions of rows disturb the rest? Send a copy to a column store.
+- p>w "too many writes" :: Have you *measured* that one machine can't take the writes, and are the questions simple? Then this.
+- @p :: Each step needs a reason with a number in it.

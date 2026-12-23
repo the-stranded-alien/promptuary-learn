@@ -1,0 +1,53 @@
+<h1>Gossip</h1>
+<p class="lead">A thousand servers should know who belongs to the group. A central list would be a weak point. The answer comes from the village: tell a few people at random, and soon everybody knows.</p>
+<h2>How quickly?</h2>
+<p>Each round, everyone who knows it tells one random other. The number of those in the know roughly doubles.</p>
+<figure class="example"><figcaption><b>From one to all</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: From one to all"><span class="k">import</span> random
+<span class="k">def</span> rounds(n, fanout, loss, rng):
+    know, r = {<span class="n">0</span>}, <span class="n">0</span>
+    <span class="k">while</span> len(know) &#60; n:
+        r += <span class="n">1</span>
+        <span class="k">for</span> _ <span class="k">in</span> range(len(know) * fanout):
+            <span class="k">if</span> rng.random() &#62;= loss: know.add(rng.randrange(n))
+    <span class="k">return</span> r
+rng = random.Random(<span class="n">1</span>)
+<span class="k">for</span> n <span class="k">in</span> (<span class="n">10</span>, <span class="n">100</span>, <span class="n">1_000</span>, <span class="n">5_000</span>):
+    mean = <span class="k">lambda</span> *a: sum(rounds(n, *a, rng) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">5</span>)) / <span class="n">5</span>
+    print(<span class="s">f&#34;{n:&#62;6} nodes: {mean(1, 0):4.1f} rounds, with 3 calls each {mean(3, 0):4.1f}, and 30% lost messages {mean(3, 0.3):4.1f}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: From one to all">    10 nodes:  8.0 rounds, with 3 calls each  3.2, and 30% lost messages  3.6
+   100 nodes: 11.8 rounds, with 3 calls each  5.6, and 30% lost messages  7.0
+  1000 nodes: 18.0 rounds, with 3 calls each  8.6, and 30% lost messages 10.6
+  5000 nodes: 22.8 rounds, with 3 calls each  9.6, and 30% lost messages 12.8</pre></figure>
+<p>Ten times as many nodes need only a few rounds more (<a href="#big-o">logarithmic</a>). Even if a third of the messages gets lost, it hardly takes longer. Nobody is important, so nobody’s failure matters.</p>
+<step-diagram name="gossip" heading="A rumour spreads"></step-diagram>
+<h2>Push, pull, both</h2>
+<ul>
+<li><strong>Push:</strong> “I’ve got news.” Quick at the start.</li>
+<li><strong>Pull:</strong> “Have you any news?” Quick at the end, when nearly everybody knows.</li>
+<li><strong>Push-pull:</strong> both in one conversation. The usual way.</li>
+</ul>
+<p>Exchange only a <em>summary</em> first, such as versions per node, and then what differs.</p>
+<h2>Who’s alive? SWIM</h2>
+<p>If all watched all, <em>n²</em> messages would be needed. <strong>SWIM</strong> does it with a constant load per node:</p>
+<ol>
+<li>Every second, ping <em>one</em> random node.</li>
+<li>No answer? Ask three others to try. (Perhaps only <em>my</em> connection is bad.)</li>
+<li>Still nothing: spread by gossip “X is <strong>suspected</strong>”.</li>
+<li>X can object: “I’m alive”, with a higher number. Otherwise it counts as gone after some time.</li>
+</ol>
+<p>The second step and the suspicion prevent most false alarms. Consul and Nomad use this (<em>memberlist</em>), and Cassandra has a similar method.</p>
+<h2>Where it’s used</h2>
+<ul>
+<li>Membership and failure detection in large clusters.</li>
+<li>Spreading settings and load figures.</li>
+<li>Comparing copies in the background (<strong>anti-entropy</strong>).</li>
+<li>Bitcoin and Ethereum spread transactions and blocks like this.</li>
+</ul>
+<h2>Limits</h2>
+<ul>
+<li>It’s <em>eventual</em>: at the same moment, nodes know different things. Not suited for locks or leaders. For that, <a href="#raft">consensus</a>.</li>
+<li>A false message spreads just as well. Amazon S3 stood still for hours in 2008 because single corrupted messages travelled round by gossip. So use checksums.</li>
+</ul>
+<div class="remember"><p>Tell a few at random, and after a logarithmic number of rounds everybody knows. Robust, without a centre, but only eventually right.</p></div>
+<quick-check><p>Your cluster grows from 100 to 10,000 nodes. How does the time until everyone knows something change?</p><ul><li>A hundred times as long</li><li right>About twice as long</li><li>No change</li></ul><div>It grows with the logarithm: log(10,000) is twice log(100).</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf">Das and others: SWIM</a></li><li><a href="https://dl.acm.org/doi/10.1145/41840.41841">Demers and others: Epidemic algorithms for replicated database maintenance</a></li></ul>

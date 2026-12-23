@@ -1,0 +1,66 @@
+<h1>CAP and PACELC</h1>
+<p class="lead">The most quoted theorem of the field, and the one most often misunderstood. It says less than people think, and that little is important.</p>
+<h2>What it says</h2>
+<p>Two copies, and the line between them is cut. Someone writes on the left, and someone reads on the right. Now you must choose:</p>
+<ul>
+<li><strong>Consistent (CP):</strong> the right-hand side says “I can’t answer right now”.</li>
+<li><strong>Available (AP):</strong> it answers, perhaps with an old value.</li>
+</ul>
+<p>A third way doesn’t exist as long as the line is cut.</p>
+<step-diagram name="cap" heading="The line is cut: refuse or guess?"></step-diagram>
+<figure class="example"><figcaption><b>The same partition, two policies</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The same partition, two policies"><span class="k">class</span> Copy:
+    <span class="k">def</span> __init__(self): self.value = <span class="s">&#34;10 left&#34;</span>
+left, right, connected = Copy(), Copy(), <span class="k">False</span>
+left.value = <span class="s">&#34;sold out&#34;</span>
+<span class="k">def</span> read_cp(): <span class="k">return</span> right.value <span class="k">if</span> connected <span class="k">else</span> <span class="s">&#34;error: can&#39;t reach the other side&#34;</span>
+<span class="k">def</span> read_ap(): <span class="k">return</span> right.value + (<span class="s">&#34;&#34;</span> <span class="k">if</span> connected <span class="k">else</span> <span class="s">&#34; (may be old)&#34;</span>)
+print(<span class="s">&#34;CP:&#34;</span>, read_cp()); print(<span class="s">&#34;AP:&#34;</span>, read_ap())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The same partition, two policies">CP: error: can't reach the other side
+AP: 10 left (may be old)</pre></figure>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>“Choose two of three.”</strong> You can’t choose the <em>P</em>. Networks do break. The choice is C or A, <em>during</em> a break.</li>
+<li><strong>“The system is AP.”</strong> It can be different for each operation. Checkout: C. Product page: A.</li>
+<li>Without a break, you can have both.</li>
+<li>CAP means <em>linearizable</em> and ”<strong>every</strong> living node answers”. That’s stricter than everyday language.</li>
+</ul>
+<h2>PACELC: the more useful question</h2>
+<p>Breaks are rare. What costs every day is the speed of light. Hence Daniel Abadi’s extension: <em>if Partition, A or C; Else, Latency or Consistency.</em></p>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>In a partition</th>
+<th>Otherwise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cassandra, DynamoDB (default)</td>
+<td>available</td>
+<td>quick</td>
+</tr>
+<tr>
+<td>Spanner, CockroachDB, etcd</td>
+<td>consistent</td>
+<td>consistent</td>
+</tr>
+<tr>
+<td>MongoDB (default)</td>
+<td>rather consistent</td>
+<td>rather consistent</td>
+</tr>
+</tbody>
+</table></div>
+<p>A strict write across the Atlantic takes 80 ms, <em>always</em>, not only when there’s an accident.</p>
+<h2>Deciding for the business</h2>
+<p>Ask: <em>what costs more, a wrong answer or none?</em></p>
+<ul>
+<li><strong>Cash machine:</strong> without a connection, it gives out small amounts. An occasional overdraft costs less than angry customers. A bank that chooses A!</li>
+<li><strong>Unique user name:</strong> C. A duplicate can hardly be repaired.</li>
+<li><strong>Shopping basket:</strong> A. Amazon’s Dynamo merges two versions. A product that turns up again is better than a lost sale.</li>
+</ul>
+<p>And how do you repair it afterwards? “Sorry, sold out after all, here is a voucher” is also an answer. Pat Helland calls it <em>memories, guesses, and apologies</em>.</p>
+<div class="remember"><p>When the connection breaks, choose between refusing and possibly wrong. Every day, choose between quick and strict. Per piece of data, not per system.</p></div>
+<quick-check><p>A colleague says: “We take CA, we don’t need partition tolerance.” What do you say?</p><ul><li>Good choice</li><li right>Networks break whether we want it or not; the only question is what we do then</li><li>Only with a good provider</li></ul><div>With a single machine you can say so. As soon as there are two, there’s a line between them.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf">Gilbert and Lynch: Perspectives on the CAP theorem</a></li><li><a href="https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html">Martin Kleppmann: Please stop calling databases CP or AP</a></li><li><a href="https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf">Daniel Abadi: Consistency tradeoffs in modern distributed database system design</a></li></ul>

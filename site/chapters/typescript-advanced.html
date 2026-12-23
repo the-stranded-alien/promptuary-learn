@@ -1,0 +1,74 @@
+<h1>TypeScript: calculating with types</h1>
+<p class="lead">Types can be worked out from other types. One source of truth, and everything else follows. This makes libraries pleasant, and it is easy to overdo.</p>
+<h2>From values to types</h2>
+<figure class="example"><figcaption><b>One list, one type</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: One list, one type"><span class="k">const</span> SIZES = [<span class="s">&#34;S&#34;</span>, <span class="s">&#34;M&#34;</span>, <span class="s">&#34;L&#34;</span>] <span class="k">as</span> <span class="k">const</span>;
+<span class="k">type</span> Size = (<span class="k">typeof</span> SIZES)[number];                 <span class="m">// &#34;S&#34; | &#34;M&#34; | &#34;L&#34;</span>
+<span class="k">const</span> isSize = (x: string): x is Size =&#62; (SIZES <span class="k">as</span> <span class="k">readonly</span> string[]).includes(x);
+
+<span class="k">const</span> PRICES = { S: <span class="n">900</span>, M: <span class="n">1100</span>, L: <span class="n">1300</span> } <span class="k">satisfies</span> Record&#60;Size, number&#62;;   <span class="m">// forgetting one is an error</span>
+<span class="k">const</span> input: string = <span class="s">&#34;M&#34;</span>;
+<span class="k">if</span> (isSize(input)) console.log(PRICES[input]);</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: One list, one type">1100</pre></figure>
+<p><code>satisfies</code> checks a value against a type <em>without</em> making it less exact.</p>
+<h2>From types to types</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Written</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>keyof T</code></td>
+<td>the names of its fields</td>
+</tr>
+<tr>
+<td><code>T[&quot;name&quot;]</code></td>
+<td>the type of one field</td>
+</tr>
+<tr>
+<td><code>Partial&lt;T&gt;</code>, <code>Required&lt;T&gt;</code></td>
+<td>all optional, all required</td>
+</tr>
+<tr>
+<td><code>Pick&lt;T, &quot;id&quot;&gt;</code>, <code>Omit&lt;T, &quot;id&quot;&gt;</code></td>
+<td>some fields</td>
+</tr>
+<tr>
+<td><code>Record&lt;K, V&gt;</code></td>
+<td>a dictionary</td>
+</tr>
+<tr>
+<td><code>ReturnType&lt;typeof fn&gt;</code>, <code>Awaited&lt;P&gt;</code></td>
+<td>what comes out</td>
+</tr>
+</tbody>
+</table></div>
+<p>They are written with <strong>mapped</strong> and <strong>conditional</strong> types:</p>
+<figure class="example"><figcaption><b>TypeScript</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: TypeScript"><span class="k">type</span> Partial&#60;T&#62; = { [K <span class="k">in</span> <span class="k">keyof</span> T]?: T[K] };
+<span class="k">type</span> Awaited&#60;T&#62; = T <span class="k">extends</span> Promise&#60;infer U&#62; ? Awaited&#60;U&#62; : T;
+<span class="k">type</span> Getters&#60;T&#62; = { [K <span class="k">in</span> <span class="k">keyof</span> T &#38; string <span class="k">as</span> <span class="s">`get${Capitalize&#60;K&#62;}`</span>]: () =&#62; T[K] };</pre></figure>
+<p><code>infer U</code> means: <em>if it fits, call this part U</em>.</p>
+<h2>Generics with conditions</h2>
+<figure class="example"><figcaption><b>A typed event bus</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A typed event bus"><span class="k">type</span> Events = { login: { user: string }; order: { id: number; cents: number } };
+
+<span class="k">class</span> Bus&#60;E <span class="k">extends</span> Record&#60;string, <span class="k">unknown</span>&#62;&#62; {
+  <span class="k">private</span> handlers: { [K <span class="k">in</span> <span class="k">keyof</span> E]?: ((data: E[K]) =&#62; <span class="k">void</span>)[] } = {};
+  on&#60;K <span class="k">extends</span> <span class="k">keyof</span> E&#62;(name: K, fn: (data: E[K]) =&#62; <span class="k">void</span>) { (<span class="k">this</span>.handlers[name] ??= []).push(fn); }
+  emit&#60;K <span class="k">extends</span> <span class="k">keyof</span> E&#62;(name: K, data: E[K]) { <span class="k">this</span>.handlers[name]?.forEach((fn) =&#62; fn(data)); }
+}
+<span class="k">const</span> bus = <span class="k">new</span> Bus&#60;Events&#62;();
+bus.on(<span class="s">&#34;order&#34;</span>, (o) =&#62; console.log(<span class="s">`order ${o.id}: €${o.cents / 100}`</span>));   <span class="m">// o has the right type by itself</span>
+bus.emit(<span class="s">&#34;order&#34;</span>, { id: <span class="n">7</span>, cents: <span class="n">2900</span> });
+<span class="m">// bus.emit(&#34;order&#34;, { user: &#34;ada&#34; })  → error</span></pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A typed event bus">order 7: €29</pre></figure>
+<h2>Branded types</h2>
+<p>Shapes are compared, so two ids of type <code>string</code> can be swapped. A brand makes them different:</p>
+<figure class="example"><figcaption><b>TypeScript</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: TypeScript, 213"><span class="k">type</span> UserId = string &#38; { <span class="k">readonly</span> __brand: <span class="s">&#34;UserId&#34;</span> };
+<span class="k">type</span> OrderId = string &#38; { <span class="k">readonly</span> __brand: <span class="s">&#34;OrderId&#34;</span> };</pre></figure>
+<p>It exists only for the compiler and costs nothing at run time.</p>
+<h2>When to stop</h2>
+<p>If a type needs a comment longer than itself, or errors fill the screen, choose something simpler. Clever types belong into libraries that many people use. In application code, plain interfaces and unions nearly always do. And if types can be <em>generated</em>, from an OpenAPI file, a GraphQL schema or a database, do that. Then server and client can’t drift apart.</p>
+<div class="remember"><p>Keep one source and derive the rest with <code>typeof</code>, <code>keyof</code>, <code>Pick</code> and <code>Omit</code>. Clever types in libraries, plain ones in apps.</p></div>
+<quick-check><p>You have <code>interface User { id; name; email; passwordHash }</code> and need the type for a public profile. What is best?</p><ul><li>Copy the interface without two fields</li><li right><code>Pick&lt;User, &quot;id&quot; | &quot;name&quot;&gt;</code></li><li><code>any</code></li></ul><div>It stays connected to <code>User</code>. And with <code>Pick</code>, a new secret field doesn’t slip in by accident, as it could with <code>Omit</code>.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.typescriptlang.org/docs/handbook/2/types-from-types.html">TypeScript Handbook: Creating types from types</a></li><li><a href="https://github.com/type-challenges/type-challenges">Type challenges, to practise</a></li><li><a href="https://www.typescriptlang.org/docs/handbook/utility-types.html">TypeScript: Utility types</a></li></ul>

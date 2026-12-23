@@ -1,0 +1,83 @@
+<h1>Design a parking lot</h1>
+<p class="lead">The most frequent first task. It looks harmless and tests everything: things, rules, prices, and two cars that want the same space.</p>
+<h2>The questions</h2>
+<ul>
+<li>Which vehicles? <em>Motorcycle, car, van. A smaller one may use a larger space.</em></li>
+<li>How is it charged? <em>By the hour begun. This will change.</em></li>
+<li>How many entrances? <em>Several, at the same time.</em></li>
+<li>Out of scope: reservations, licence plate recognition, real payment.</li>
+</ul>
+<h2>The design</h2>
+<step-diagram name="parking" heading="Classes and what they know"></step-diagram>
+<ul>
+<li><code>Spot</code> knows its size and who is in it.</li>
+<li><code>Ticket</code> records who, where and since when.</li>
+<li><code>ParkingLot</code> finds spaces and gives out tickets.</li>
+<li>The <strong>price</strong> will change, so it’s a strategy, handed in.</li>
+</ul>
+<h2>The code</h2>
+<figure class="example"><figcaption><b>A parking lot</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A parking lot"><span class="k">import</span> itertools, threading
+<span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+<span class="k">from</span> enum <span class="k">import</span> IntEnum
+
+<span class="k">class</span> Size(IntEnum): MOTORCYCLE = <span class="n">1</span>; CAR = <span class="n">2</span>; VAN = <span class="n">3</span>
+<span class="k">class</span> LotFull(Exception): <span class="k">pass</span>
+<span class="d">
+@dataclass</span>(frozen=<span class="k">True</span>)
+<span class="k">class</span> Ticket: id: int; plate: str; spot: str; size: Size; since: float
+
+<span class="k">def</span> hourly(rates):
+    <span class="k">def</span> price(size, seconds): <span class="k">return</span> rates[size] * max(<span class="n">1</span>, -(-int(seconds) // <span class="n">3600</span>))
+    <span class="k">return</span> price
+
+<span class="k">class</span> ParkingLot:
+    <span class="k">def</span> __init__(self, spots: dict[str, Size], price):
+        self.free = {s: [n <span class="k">for</span> n, k <span class="k">in</span> spots.items() <span class="k">if</span> k == s] <span class="k">for</span> s <span class="k">in</span> Size}
+        self.size_of, self.price, self.active = spots, price, {}
+        self.ids, self.lock = itertools.count(<span class="n">1</span>), threading.Lock()
+
+    <span class="k">def</span> enter(self, plate, size, now):
+        <span class="k">with</span> self.lock:                                       <span class="m"># find and take: one step</span>
+            <span class="k">if</span> any(t.plate == plate <span class="k">for</span> t <span class="k">in</span> self.active.values()): <span class="k">raise</span> ValueError(<span class="s">&#34;already inside&#34;</span>)
+            <span class="k">for</span> s <span class="k">in</span> Size:
+                <span class="k">if</span> s &#62;= size <span class="k">and</span> self.free[s]:                <span class="m"># smallest that fits</span>
+                    t = Ticket(next(self.ids), plate, self.free[s].pop(), size, now)
+                    self.active[t.id] = t
+                    <span class="k">return</span> t
+        <span class="k">raise</span> LotFull(size.name)
+
+    <span class="k">def</span> leave(self, ticket_id, now):
+        <span class="k">with</span> self.lock:
+            t = self.active.pop(ticket_id, <span class="k">None</span>)
+            <span class="k">if</span> t <span class="k">is</span> <span class="k">None</span>: <span class="k">raise</span> KeyError(<span class="s">&#34;unknown ticket, or already used&#34;</span>)
+            self.free[self.size_of[t.spot]].append(t.spot)
+        <span class="k">return</span> self.price(t.size, now - t.since)
+
+lot = ParkingLot({<span class="s">&#34;M1&#34;</span>: Size.MOTORCYCLE, <span class="s">&#34;C1&#34;</span>: Size.CAR, <span class="s">&#34;V1&#34;</span>: Size.VAN}, hourly({Size.MOTORCYCLE: <span class="n">100</span>, Size.CAR: <span class="n">250</span>, Size.VAN: <span class="n">400</span>}))
+a = lot.enter(<span class="s">&#34;ADA-1&#34;</span>, Size.CAR, now=<span class="n">0</span>); b = lot.enter(<span class="s">&#34;BO-2&#34;</span>, Size.CAR, now=<span class="n">60</span>)
+print(a.spot, b.spot)
+<span class="k">try</span>: lot.enter(<span class="s">&#34;CY-3&#34;</span>, Size.CAR, now=<span class="n">90</span>)
+<span class="k">except</span> LotFull <span class="k">as</span> e: print(<span class="s">&#34;full for&#34;</span>, e)
+print(<span class="s">&#34;90 minutes cost&#34;</span>, lot.leave(a.id, now=<span class="n">5400</span>), <span class="s">&#34;cents&#34;</span>)
+print(<span class="s">&#34;free again:&#34;</span>, lot.enter(<span class="s">&#34;CY-3&#34;</span>, Size.CAR, now=<span class="n">5500</span>).spot)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A parking lot">C1 V1
+full for CAR
+90 minutes cost 500 cents
+free again: C1</pre></figure>
+<h2>Why like this?</h2>
+<ul>
+<li><strong>Finding and taking are one step</strong> under the lock. Otherwise two entrances give out the same space.</li>
+<li>The free spaces are kept in lists by size. Finding one takes the same time in a lot with 10 or 10,000 spaces.</li>
+<li><code>now</code> comes from outside, so 90 minutes take no time in the test.</li>
+<li>A ticket is valid once: <code>pop</code> makes sure of that.</li>
+</ul>
+<h2>Going further</h2>
+<ul>
+<li><em>Another price at night?</em> Another strategy.</li>
+<li><em>Several floors, nearest space first?</em> A <a href="#heaps">heap</a> by distance instead of a list.</li>
+<li><em>Several servers?</em> Then the lock no longer helps. The database must decide: <code>UPDATE spot SET ticket = … WHERE id = (SELECT … FOR UPDATE SKIP LOCKED LIMIT 1)</code>.</li>
+<li><em>Show free spaces on a board?</em> An observer.</li>
+</ul>
+<div class="remember"><p>Price as a strategy, free spaces by size, finding and taking in one step.</p></div>
+<quick-check><p>Why is the lock around both finding <em>and</em> taking a space?</p><ul><li>It’s shorter</li><li right>Between the two, another entrance could take the same space</li><li>Python requires it</li></ul><div>Check, then act is the classic race. Both must be one step.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/parking-lot.md">Awesome Low Level Design: Parking lot</a></li><li><a href="https://www.hellointerview.com/learn/low-level-design/problem-breakdowns/parking-lot">Hello Interview: Parking lot</a></li></ul>

@@ -1,0 +1,75 @@
+<h1>Planning, estimating and agile</h1>
+<p class="lead">Software projects are often late, not because people are lazy but because the work reveals itself only while you do it. Good planning accepts this.</p>
+<h2>Why it’s hard to estimate</h2>
+<p>You estimate the known. Time is eaten by the unknown: the API behaves differently from its description, somebody is ill, a question remains open. So the actual time has a long tail to the right.</p>
+<figure class="example"><figcaption><b>Ten tasks of “about three days”</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Ten tasks of &quot;about three days&quot;"><span class="k">import</span> random
+rng = random.Random(<span class="n">4</span>)
+<span class="k">def</span> project(): <span class="k">return</span> sum(rng.triangular(<span class="n">2</span>, <span class="n">9</span>, <span class="n">3</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">10</span>))       <span class="m"># best 2, most likely 3, worst 9</span>
+runs = sorted(project() <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">20_000</span>))
+print(<span class="s">&#34;adding up the likely values: 30 days&#34;</span>)
+<span class="k">for</span> p <span class="k">in</span> (<span class="n">50</span>, <span class="n">85</span>, <span class="n">95</span>): print(<span class="s">f&#34;{p}% of cases are done within {runs[len(runs) * p // 100]:.0f} days&#34;</span>)
+print(<span class="s">f&#34;done in 30 days or fewer: {sum(r &#60;= 30 for r in runs) / len(runs):.1%}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Ten tasks of &quot;about three days&quot;">adding up the likely values: 30 days
+50% of cases are done within 47 days
+85% of cases are done within 52 days
+95% of cases are done within 55 days
+done in 30 days or fewer: 0.0%</pre></figure>
+<p>Add up the <em>most likely</em> values and you’ll nearly never make it. So:</p>
+<ul>
+<li>Give <strong>ranges</strong> and probabilities: “85% by mid-May”.</li>
+<li>Divide until pieces take a day or two. The difficulties become visible while you divide.</li>
+<li>Look at what similar things <strong>really</strong> took.</li>
+<li>An estimate isn’t a promise. Say which one you mean.</li>
+<li>Too uncertain? Agree on a <strong>spike</strong>: two days of trying out, then estimate.</li>
+</ul>
+<p>If the date is fixed, the scope must be variable. If both are fixed, quality gives way, and you pay for it later.</p>
+<h2>Agile in one paragraph</h2>
+<p>Deliver in small steps, show them to real people, learn, change the plan. The manifesto of 2001 says this in four sentences. Everything else is a tool.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Scrum</th>
+<th>Kanban</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rhythm</td>
+<td>sprints of one to four weeks</td>
+<td>continuous</td>
+</tr>
+<tr>
+<td>Limit</td>
+<td>what fits in a sprint</td>
+<td>how many things at once (<strong>WIP limit</strong>)</td>
+</tr>
+<tr>
+<td>Fits</td>
+<td>product teams with a plan</td>
+<td>support, operations</td>
+</tr>
+</tbody>
+</table></div>
+<p>Signs that something has gone wrong: status meetings for the boss, points as a measure of performance, sprints without anything that somebody can use.</p>
+<h2>Less at the same time</h2>
+<p><strong>Little’s law:</strong> <em>time to finish = things in progress ÷ things finished per week</em>. With 12 open and 4 finished per week, a new one takes three weeks. With 4 open, one week. Don’t start more. Finish.</p>
+<live-chart name="littles-law" heading="More at once, later finished"></live-chart>
+<h2>Is it going well?</h2>
+<p>The <strong>DORA</strong> measures have held up in research:</p>
+<ul>
+<li>How often do you deploy?</li>
+<li>How long from commit to production?</li>
+<li>How often does a deployment cause a failure?</li>
+<li>How quickly is it repaired?</li>
+</ul>
+<p>Good teams are better at speed <em>and</em> stability. The two help each other, since small changes are less risky. Never compare <em>people</em> with such numbers, or everybody will optimise the number.</p>
+<h2>Everyday</h2>
+<ul>
+<li>A short <strong>retrospective</strong> every two weeks. One improvement that is really carried out beats a list of twenty.</li>
+<li>Bad news early. “We won’t make it” on Monday is information. On Friday it’s a crisis.</li>
+<li><strong>Brooks’s law:</strong> adding people to a late project makes it later. They need to be shown around, and everyone has more people to talk to.</li>
+</ul>
+<div class="remember"><p>Give ranges, cut small, do less at once, show early. A plan is a guess that you improve each week.</p></div>
+<quick-check><p>The date is fixed, and it turns out to be too much work. What is the best lever?</p><ul><li>Work nights</li><li>Skip tests</li><li right>Reduce the scope, and deliver the most important part first</li></ul><div>Nights and missing tests bring mistakes that cost more time than they save.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://agilemanifesto.org/">Manifesto for agile software development</a></li><li><a href="https://dora.dev/guides/dora-metrics/">DORA: Software delivery performance metrics</a></li><li><a href="https://www.oreilly.com/library/view/mythical-man-month-the/0201835959/">Fred Brooks: The Mythical Man-Month</a></li></ul>

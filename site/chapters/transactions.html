@@ -1,0 +1,81 @@
+<h1>Transactions</h1>
+<p class="lead">Move money from A to B: two changes. If the power fails between them, money disappears. A transaction makes several steps into one: all or nothing.</p>
+<h2>ACID</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Promise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Atomicity</strong></td>
+<td>all steps or none</td>
+</tr>
+<tr>
+<td><strong>Consistency</strong></td>
+<td>the rules of the schema hold before and after</td>
+</tr>
+<tr>
+<td><strong>Isolation</strong></td>
+<td>others don’t see half-finished work</td>
+</tr>
+<tr>
+<td><strong>Durability</strong></td>
+<td>what is confirmed survives a crash</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>All or nothing</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: All or nothing"><span class="k">CREATE</span> <span class="k">TABLE</span> account (name <span class="k">TEXT</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>, cents <span class="k">INTEGER</span> <span class="k">CHECK</span> (cents &#62;= <span class="n">0</span>));
+<span class="k">INSERT</span> <span class="k">INTO</span> account <span class="k">VALUES</span> (<span class="s">&#39;Ada&#39;</span>, <span class="n">1000</span>), (<span class="s">&#39;Bo&#39;</span>, <span class="n">0</span>);
+<span class="k">BEGIN</span>;
+<span class="k">UPDATE</span> account <span class="k">SET</span> cents = cents + <span class="n">5000</span> <span class="k">WHERE</span> name = <span class="s">&#39;Bo&#39;</span>;
+<span class="k">UPDATE</span> account <span class="k">SET</span> cents = cents - <span class="n">5000</span> <span class="k">WHERE</span> name = <span class="s">&#39;Ada&#39;</span>;  <span class="m">-- fails</span>
+<span class="k">ROLLBACK</span>;
+<span class="k">SELECT</span> * <span class="k">FROM</span> account;</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: All or nothing">Error: CHECK constraint failed: cents &gt;= 0
+
+name  cents
+----  -----
+Ada   1000
+Bo    0</pre></figure>
+<p>Bo’s money had already been added, and it was taken back.</p>
+<step-diagram name="transaction" heading="Two changes, one step"></step-diagram>
+<h2>In code</h2>
+<figure class="example"><figcaption><b>The shape in every language</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The shape in every language"><span class="k">import</span> sqlite3
+db = sqlite3.connect(<span class="s">&#34;:memory:&#34;</span>, isolation_level=<span class="k">None</span>)
+db.executescript(<span class="s">&#34;CREATE TABLE account(name TEXT PRIMARY KEY, cents INT CHECK(cents&#62;=0)); INSERT INTO account VALUES(&#39;Ada&#39;,1000),(&#39;Bo&#39;,0);&#34;</span>)
+
+<span class="k">def</span> transfer(a, b, cents):
+    db.execute(<span class="s">&#34;BEGIN IMMEDIATE&#34;</span>)
+    <span class="k">try</span>:
+        db.execute(<span class="s">&#34;UPDATE account SET cents = cents - ? WHERE name = ?&#34;</span>, (cents, a))
+        db.execute(<span class="s">&#34;UPDATE account SET cents = cents + ? WHERE name = ?&#34;</span>, (cents, b))
+        db.execute(<span class="s">&#34;COMMIT&#34;</span>); <span class="k">return</span> <span class="s">&#34;done&#34;</span>
+    <span class="k">except</span> Exception <span class="k">as</span> e:
+        db.execute(<span class="s">&#34;ROLLBACK&#34;</span>); <span class="k">return</span> <span class="s">f&#34;nothing happened: {e}&#34;</span>
+
+print(transfer(<span class="s">&#34;Ada&#34;</span>, <span class="s">&#34;Bo&#34;</span>, <span class="n">300</span>)); print(transfer(<span class="s">&#34;Ada&#34;</span>, <span class="s">&#34;Bo&#34;</span>, <span class="n">9000</span>))
+print(db.execute(<span class="s">&#34;SELECT * FROM account&#34;</span>).fetchall())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The shape in every language">done
+nothing happened: CHECK constraint failed: cents&gt;=0
+[('Ada', 700), ('Bo', 300)]</pre></figure>
+<h2>Lost updates</h2>
+<p>Two requests read “stock: 5”, both subtract 1 in <em>their program</em>, both write 4. Two were sold, and one is missing. Three remedies:</p>
+<p><strong>1. Let the database calculate.</strong> The best, whenever it works:</p>
+<figure class="example"><figcaption><b>SQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: SQL"><span class="k">UPDATE</span> product <span class="k">SET</span> stock = stock - <span class="n">1</span> <span class="k">WHERE</span> id = <span class="n">7</span> <span class="k">AND</span> stock &#62;= <span class="n">1</span>;   <span class="m">-- 0 rows changed: sold out</span></pre></figure>
+<p><strong>2. Lock when reading</strong> (pessimistic). For more complicated decisions:</p>
+<figure class="example"><figcaption><b>SQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: SQL, 306"><span class="k">SELECT</span> * <span class="k">FROM</span> product <span class="k">WHERE</span> id = <span class="n">7</span> <span class="k">FOR</span> <span class="k">UPDATE</span>;   <span class="m">-- others wait here</span></pre></figure>
+<p><strong>3. Version number</strong> (optimistic). When conflicts are rare or a person edits for minutes:</p>
+<figure class="example"><figcaption><b>SQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: SQL, 307"><span class="k">UPDATE</span> page <span class="k">SET</span> body = $<span class="n">1</span>, version = <span class="n">8</span> <span class="k">WHERE</span> id = <span class="n">3</span> <span class="k">AND</span> version = <span class="n">7</span>;  <span class="m">-- 0 rows: someone was faster</span></pre></figure>
+<h2>Keep them short</h2>
+<p>While a transaction is open, it holds locks and prevents cleaning up old row versions.</p>
+<ul>
+<li>Never wait for a network call or a person inside a transaction.</li>
+<li>Touch rows in a fixed order, against <a href="#coordination">deadlocks</a>.</li>
+<li>Set <code>idle_in_transaction_session_timeout</code>.</li>
+</ul>
+<p><strong>What can’t be rolled back</strong> doesn’t belong inside: mails, charges, messages. If you send the mail and then the commit fails, it can’t be called back. The <a href="#outbox-and-sagas">outbox</a> solves this.</p>
+<div class="remember"><p>Everything or nothing. Prefer changes that the database works out itself, keep transactions short, and leave the outside world out.</p></div>
+<quick-check><p>Two buyers take the last item at the same moment. Which line prevents selling it twice?</p><ul><li><code>SELECT stock</code>, check in code, then <code>UPDATE</code></li><li right><code>UPDATE … SET stock = stock - 1 WHERE id = 7 AND stock &gt;= 1</code>, and look at the number of rows</li><li>A pause of one second</li></ul><div>Check and change are one step. For the second buyer, the condition no longer holds, and zero rows change.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.postgresql.org/docs/current/tutorial-transactions.html">PostgreSQL docs: Transactions</a></li><li><a href="https://www.postgresql.org/docs/current/explicit-locking.html">PostgreSQL docs: Explicit locking</a></li></ul>

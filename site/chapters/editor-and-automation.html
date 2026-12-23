@@ -1,0 +1,67 @@
+<h1>Editor, linters and automation</h1>
+<p class="lead">Good tools find mistakes before you do. An hour of setup pays back every day.</p>
+<h2>What an editor should do for you</h2>
+<ul>
+<li><strong>Go to definition</strong> and <strong>find all uses</strong>. Reading code is mostly jumping.</li>
+<li><strong>Rename</strong> safely everywhere.</li>
+<li><strong>Show errors</strong> while you type.</li>
+<li><strong>Debug</strong>: stop at a line and look at the values.</li>
+<li><strong>Search the whole project</strong>, also with patterns.</li>
+</ul>
+<p>Behind these sits a <strong>language server</strong>, a program that understands your language and talks to any editor. Learn ten shortcuts of your editor really well: open file, go to symbol, multiple cursors, move a line, rename, toggle the terminal.</p>
+<h2>Four kinds of checks</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Finds</th>
+<th>Python</th>
+<th>TypeScript</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Formatter</strong></td>
+<td>nothing: it ends arguments about layout</td>
+<td>Ruff</td>
+<td>Prettier, Biome</td>
+</tr>
+<tr>
+<td><strong>Linter</strong></td>
+<td>suspicious patterns, unused code</td>
+<td>Ruff</td>
+<td>ESLint, Biome</td>
+</tr>
+<tr>
+<td><strong>Type checker</strong></td>
+<td>values of the wrong kind</td>
+<td>mypy, Pyright</td>
+<td>tsc</td>
+</tr>
+<tr>
+<td><strong>Tests</strong></td>
+<td>wrong behaviour</td>
+<td>pytest</td>
+<td>Vitest</td>
+</tr>
+</tbody>
+</table></div>
+<p>Let the formatter run on save and never discuss spaces again.</p>
+<figure class="example"><figcaption><b>A linter would warn about two lines here</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A linter would warn about two lines here"><span class="k">def</span> find(items, wanted):
+    <span class="k">for</span> i, item <span class="k">in</span> enumerate(items):    <span class="m"># i is never used</span>
+        <span class="k">if</span> item == wanted:
+            <span class="k">return</span> item
+    <span class="k">if</span> wanted == <span class="k">None</span>:                  <span class="m"># use &#34;is None&#34;</span>
+        <span class="k">return</span> <span class="k">None</span></pre></figure>
+<h2>Run checks by themselves</h2>
+<p><strong>On your computer:</strong> a Git <em>hook</em> runs the quick checks before each commit. <strong>On a server:</strong> the same checks run for every pull request, so “it works on my machine” is not the last word. That is <a href="#ci-cd">continuous integration</a>.</p>
+<p>Use one command for each task, with the same name in every project, and write it down in the README:</p>
+<figure class="example"><figcaption><b>Makefile</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Makefile">test:      ; uv run pytest
+lint:      ; uv run ruff check . &#38;&#38; uv run mypy src
+dev:       ; uv run python -m shop --reload</pre></figure>
+<h2>Make it easy to start</h2>
+<p>A new person should go from <code>git clone</code> to a running program within minutes. Measure it with the next person who joins. Write down what they had to ask, then turn it into a script.</p>
+<div class="remember"><p>Let machines check what machines can check. Save human attention for the questions that need judgement.</p></div>
+<quick-check><p>Your team argues about tabs and line length in reviews. What is the best fix?</p><ul><li>A longer style guide</li><li right>An automatic formatter that runs for everybody</li><li>Leave it to each person</li></ul><div>A formatter ends the discussion and keeps changes small, because nobody reformats a file by accident.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://microsoft.github.io/language-server-protocol/">Language Server Protocol</a></li><li><a href="https://docs.astral.sh/ruff/">Ruff documentation</a></li><li><a href="https://missing.csail.mit.edu/2020/editors/">MIT Missing Semester: Editors</a></li></ul>

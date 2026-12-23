@@ -1,0 +1,74 @@
+<h1>Why it’s so hard</h1>
+<p class="lead">A distributed system is one in which the failure of a computer you didn’t even know existed can make your own unusable. So Leslie Lamport put it. And yet we need them.</p>
+<h2>Why at all?</h2>
+<ul>
+<li><strong>Too much</strong> for one machine: data, requests.</li>
+<li><strong>Failure:</strong> one machine isn’t enough for safety.</li>
+<li><strong>Distance:</strong> users in Tokyo and Paris.</li>
+<li><strong>Teams:</strong> they want to work independently.</li>
+</ul>
+<p>If none of these applies, stay with one machine. It’s simpler by an order of magnitude.</p>
+<h2>The one great difference</h2>
+<p>On one computer, something works or it doesn’t. Over a network, there’s a third answer: <strong>nothing</strong>.</p>
+<step-diagram name="no-answer" heading="Four stories, one silence"></step-diagram>
+<p>You send a request and hear nothing. Did it get lost? Is the other one dead? Only slow? Did it do the work, and the <em>answer</em> was lost? From outside, you can’t tell them apart. Everything else in this module follows from this.</p>
+<h2>Eight false assumptions</h2>
+<p>Peter Deutsch and others wrote them down at Sun:</p>
+<ol>
+<li>The network is reliable.</li>
+<li>Latency is zero.</li>
+<li>Bandwidth is infinite.</li>
+<li>The network is secure.</li>
+<li>The topology doesn’t change.</li>
+<li>There is one administrator.</li>
+<li>Transport costs nothing.</li>
+<li>The network is homogeneous.</li>
+</ol>
+<h2>How large is it?</h2>
+<live-chart name="latency-map" heading="What takes how long"></live-chart>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>About</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main memory</td>
+<td>100 ns</td>
+</tr>
+<tr>
+<td>SSD</td>
+<td>0.1 ms</td>
+</tr>
+<tr>
+<td>Round trip in a data centre</td>
+<td>0.5 ms</td>
+</tr>
+<tr>
+<td>To another zone</td>
+<td>1 to 2 ms</td>
+</tr>
+<tr>
+<td>Europe to America and back</td>
+<td>80 to 100 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>A function call takes a nanosecond, a network call half a million. <strong>An interface that hides the difference is dangerous.</strong> Whoever makes 100 calls in a loop that “look like functions” waits for 50 ms at best.</p>
+<h2>With many parts, something is always broken</h2>
+<figure class="example"><figcaption><b>Small chances add up</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Small chances add up">p = <span class="n">0.001</span>                                         <span class="m"># one machine fails on a given day</span>
+<span class="k">for</span> n <span class="k">in</span> (<span class="n">1</span>, <span class="n">10</span>, <span class="n">100</span>, <span class="n">1000</span>, <span class="n">5000</span>): print(<span class="s">f&#34;{n:&#62;5} machines: something fails today with {1 - (1 - p) ** n:6.1%}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Small chances add up">    1 machines: something fails today with   0.1%
+   10 machines: something fails today with   1.0%
+  100 machines: something fails today with   9.5%
+ 1000 machines: something fails today with  63.2%
+ 5000 machines: something fails today with  99.3%</pre></figure>
+<p>With 5,000 machines, failure is not the exception but Tuesday. The system must carry on with it.</p>
+<p><strong>Partial failure</strong> is the real theme: one part is gone, and the rest must decide what to do without knowing exactly what happened.</p>
+<h2>Tools you’ll get to know</h2>
+<p>Timeouts and repeats, unique ids, logical clocks, majorities, consensus, logs. All answer the same question: <em>how do several computers agree, although messages get lost?</em></p>
+<div class="remember"><p>Over a network, there’s yes, no and silence. Silence tells you nothing. Everything here is about living with that.</p></div>
+<quick-check><p>You call a payment service and get a timeout. What do you know?</p><ul><li>The payment failed</li><li>The payment went through</li><li right>Neither: it may have happened or not</li></ul><div>Hence idempotency keys: you may ask again without paying twice.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://pdos.csail.mit.edu/6.824/">MIT 6.5840: Distributed systems</a></li><li><a href="https://www.youtube.com/playlist?list=PLeKd45zvjcDFUEv_ohr_HdUFe97RItdiB">Martin Kleppmann: Distributed systems lectures</a></li><li><a href="https://scholar.harvard.edu/files/waldo/files/waldo-94.pdf">A Note on Distributed Computing, Waldo and others</a></li></ul>

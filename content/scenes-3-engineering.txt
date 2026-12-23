@@ -1,0 +1,361 @@
+@test-levels
+s 0 0 Types, linter | instant | a
+u 1 0 Unit tests | milliseconds | v
+i 2 0 Integration | with a real database | c
+e 3 0 End to end | whole app, seconds | t
+- @s :: The cheapest check: the computer reads your code without running it.
+- @u :: *Unit tests* check rules and borders. Have many of them.
+- @i :: *Integration tests* find wrong SQL and wrong assumptions.
+- @e :: *End-to-end tests* walk through the whole app. A few, for what earns money.
+- @u,i,e u=ok i=ok e=wait :: The further right, the closer to reality, and the slower and more fragile.
+@strangler
+u 0 0 Users | | you
+r 1 0 Front layer | decides who answers | a
+o 2 0 Old system | | c
+n 2 1 New system | | t
+- u>r "all requests" :: Put a layer in front. At first, it changes nothing.
+- r>o "everything" :: Everything still goes to the old system.
+- r>n "/search" n=ok :: The first piece is ready: search goes to the new one.
+- @o,n o=wait :: Piece by piece moves over. If something goes wrong, the layer switches back.
+- @o o=off :: In the end, nobody asks the old one any more. Switch it off, *really*.
+@agent-loop
+y 0 0 You | goal and limits | you
+m 1 0 Model | plans, writes | v
+c 2 0 Your code | | store
+t 2 1 Tests, types | the feedback | t
+- y>m "fix the total" :: You give a goal, the limits, and a way to check.
+- m>c "reads files" :: The agent looks around before changing anything.
+- m>c "changes" @c c=wait :: Then it makes a small change.
+- c>t "run" :: And runs the tests.
+- t>m "2 failed" t=bad :: The error message tells it exactly what is still wrong.
+- m>c "changes again" t=ok c=ok @c :: It corrects itself. Without tests, it would have said "done" now.
+- m>y "please review" :: You read every line. The responsibility stays with you.
+@dependency-inversion
+o 0 0 Orders | the rules | v
+e 1 0 EmailSender | a detail | c
+i 0 1 Notifier | an interface | a
+f 1 1 FakeNotifier | for tests | t
+- o>e "uses" e=bad :: The rules depend directly on a detail. You can't test without sending mail.
+- o>i "needs" e=- :: Turned around: the rules say what they *need*, as an interface.
+- e>i "fulfils" :: The detail now depends on the interface. The arrow points the other way.
+- f>i "fulfils" f=ok :: In a test, something else is put in. The rules don't notice.
+@class-diagram
+c 0 0 Customer | name, email | v
+o 1 0 Order | status, total() | c
+i 2 0 OrderItem | quantity | a
+p 3 0 Product | name, price | t
+y 1 1 Payment | an interface | v
+- @o :: In the middle is the order. In the box: name, important data, important methods.
+- o>c "1" :: It belongs to exactly *one* customer. A customer can have many orders.
+- o>i "1..*" :: It *consists of* items, drawn with a filled diamond. Without the order, there are no items.
+- i>p "1" :: Each item knows a product, which exists without it.
+- o>y "uses" :: And it's paid through an interface. Card and invoice are kinds of it.
+@observer
+o 0 0 Order paid | the event | v
+m 1 0 Send mail | listener | t
+s 1 1 Reduce stock | listener | c
+t 1 2 Statistics | new since today | a
+- @o :: An order is paid. The order only says so. It doesn't know who's interested.
+- o>m "order 42" m=ok :: Mail has registered and is told.
+- o>s "order 42" s=ok :: So has the stock.
+- o>t "order 42" t=ok :: Statistics come later as a third. *Nothing* had to be changed in the order.
+@lld-steps
+q 0 0 Questions | what's in, what's out? | you
+t 1 0 Things | nouns and verbs | v
+r 2 0 Relations | who knows whom? | c
+i 2 1 Interfaces | methods with types | a
+c 1 1 Code | main path first | t
+v 0 1 Check | errors, both at once | v
+- @q :: "Design a parking lot." First ask, then write down what's out of scope.
+- q>t "limits" :: Which things appear, and what do they do?
+- t>r "candidates" :: Who has whom? Who guards which rule?
+- r>i "responsibility" :: The public methods, before any code.
+- i>c "contract" :: The most important path completely, then errors.
+- c>v "try it" v=ok :: Go through it by hand: normal, full, twice, two at the same time.
+@parking
+g 0 0 Entrance | several at once | you
+l 1 0 ParkingLot | free spaces by size | v
+s 2 0 Spot | size | store
+t 1 1 Ticket | who, where, since when | a
+p 2 1 Price rule | can be exchanged | t
+- g>l "a car" :: A car stands at the entrance.
+- l>s "find and take" s=wait :: Find the smallest space that fits, and take it: *one* step under a lock.
+- l>t "write" t=ok :: The ticket remembers place and time.
+- g>t "leaving" @t :: On leaving, the ticket is shown. It's valid once.
+- t>p "90 minutes" p=ok :: The price rule calculates. Another rule at night? Just hand in another one.
+- @s s=ok :: The space goes back into the list of free ones.
+@lru
+m 0 0 Table | key → node | v
+a 1 0 a | newest | t
+b 2 0 b
+c 3 0 c | oldest | c
+~ a-b b-c m>b
+- @m,a,b,c :: The table finds an entry at once. The list knows the order of use.
+- m>c "get(c)" :: Someone reads "c". The table leads straight to the node.
+- c>a "to the front" @c c=ok :: It's cut out of the list and put at the front. Only four links change.
+- @b b=wait :: Now "b" is the oldest.
+- @b b=off :: Something new comes, and the cache is full: the last in the list goes. No searching anywhere.
+@vending
+i 0 0 Idle | insert money | v
+m 1 0 Has money | choose or cancel | a
+g 2 0 Goods + change | | t
+- @i :: In *Idle*, you can only insert money. Choosing is refused.
+- i>m "100 cents" :: With the first coin, the state changes.
+- m>m "+100" @m :: More coins: the state remains.
+- m>i "cancel" :: Cancelling gives everything back.
+- m>g "A1, 130 cents" m=wait :: Choosing: enough money? In stock? Change possible? *Everything* is checked first.
+- g>i "tea + 70" i=ok m=- :: Only then does anything change, and it's idle again.
+@elevator
+f9 1 0 Floor 9 | asked from inside | t
+f8 0 0 Floor 8 | wants down | c
+f5 1 1 Floor 5 | wants up | t
+f3 0 1 Floor 3 | lift is here | you
+f1 0 2 Floor 1 | wants up | v
+- @f3 :: The lift is on 3. Requests come from 5 (up), 8 (down), 1 (up), and somebody inside wants to go to 9.
+- f3>f5 "up" f5=ok :: It goes up and collects those who want *up* too.
+- f5>f9 "up" f9=ok :: 8 wants down, so pass it by for now. On to 9.
+- f9>f8 "turn" f8=ok :: Nobody further up. Turn, and take those who want down.
+- f8>f1 "down" f1=ok :: All the way to 1. Nobody was forgotten, and nothing was driven twice.
+@chess
+g 0 0 Game | whose turn, history | v
+b 1 0 Board | who stands where | c
+p 2 0 Piece | how do I move? | t
+- g>b "knight to f3?" :: A player wants to make a move.
+- b>p "where can you go?" :: The piece knows its directions, nothing more.
+- p>b "8 squares" p=ok :: It doesn't think about check.
+- @b b=wait :: The board *tries it out*: make the move, is my own king attacked? Take it back.
+- b>g "allowed" g=ok :: Only the game knows whose turn it is, and what came before: important for castling.
+@seat
+f 0 0 Free | | t
+h 1 0 Held | until 10:05 | a
+s 2 0 Sold | | v
+- @f :: At first, each seat is free.
+- f>h "Ada chooses" :: Ada chooses it. For five minutes, it belongs to her.
+- @h h=wait :: Bo wants it too and gets a no. Checking and reserving are one step in the database.
+- h>f "time's up" h=- :: If Ada doesn't pay, it counts as free after five minutes, without anybody having to clear up.
+- h>s "paid" s=ok :: Paid in time: sold, for good.
+@logger
+a 0 0 Your code | log.error(…) | you
+q 1 0 Queue | never waits | a
+f 2 0 Format | text or JSON | v
+c 3 0 Console | everything | t
+d 3 1 File | only errors | store
+- a>q "error, order 42" :: Your code only puts a record in the queue and goes on.
+- @q q=wait :: Is it full? Then drop and *count*. A logger must never hold up the program.
+- q>f "in the background" :: A separate thread takes it out and formats it.
+- f>c "ERROR payment …" c=ok :: The console takes everything.
+- f>d "{level: error …}" d=ok :: The file only takes errors, as JSON. Each target has its own rule.
+@scheduler
+n 0 0 New job | in 2 s | you
+h 1 0 Heap | earliest on top | v
+t 2 0 Thread | sleeps | a
+w 2 1 Worker | | t
+- h>t "next at 12:10" t=wait :: The thread looks only at the top of the heap, and sleeps until exactly then.
+- n>h "due 12:02" :: A new job comes in, and it's *earlier*.
+- h>t "wake up!" @t t=- :: So the thread is woken and calculates its sleep anew.
+- t>w "it's time" w=ok :: At 12:02, it hands the job to a worker and looks at the top again.
+- t>h "12:12" :: Repeated jobs go back in with their next time.
+@regions
+a 0 0 Zone A | own power | v
+b 1 0 Zone B | own power | c
+c 2 0 Zone C | own power | t
+r 1 1 Region Frankfurt | 1 to 2 ms apart | store
+o 2 1 Region Ireland | 25 ms away
+~ r-a r-b r-c
+- @r :: A region is a place with several data centres.
+- @a,b,c :: Each *zone* has its own power, cooling and network.
+- @a,b,c a=ok b=ok c=ok :: Your servers run in all three. The database has a standby in another zone.
+- @a a=bad :: If a zone fails, the others go on.
+- r>o "copies" o=wait :: Another region protects against the failure of a whole place. But it's far away, and much more difficult.
+@autoscaling
+m 0 0 Measurements | processor 85% | a
+r 1 0 Rule | aim for 60% | v
+g 2 0 Servers | 4 | t
+n 2 1 New ones | 2 more | c
+- m>r "85%" :: Load rises: 85% with four servers.
+- @r :: 4 × 85 ÷ 60 ≈ 6. So two are missing.
+- r>n "start 2" n=wait :: Starting takes a minute or more. That's why the target isn't 95%.
+- n>g "ready" n=ok g=ok :: Only when they're healthy do they get requests.
+- m>r "20%" @r n=off :: At night, the reverse. But slowly, so that it doesn't swing back and forth.
+@object-lifecycle
+s 0 0 Standard | milliseconds | v
+i 1 0 Rarely used | cheaper to keep | c
+a 2 0 Archive | hours to fetch | t
+d 3 0 Deleted
+- @s :: A new file is often read. It lies in the standard class.
+- s>i "after 30 days" :: After a month, hardly anyone asks. It moves by a rule. Keeping gets cheaper, reading gets dearer.
+- i>a "after 90 days" :: Then to the archive, for a fraction of the price.
+- a>d "after 10 years" d=off :: And when the law no longer requires it, it's deleted automatically.
+@vpc
+i 0 0 Internet | | you
+l 1 0 Load balancer | public subnet | v
+a 2 0 Application | private subnet | c
+d 3 0 Database | data subnet | store
+n 1 1 NAT gateway | only outwards | a
+- i>l "443" :: From outside, only the load balancer can be reached.
+- l>a "8080" :: The application accepts only what comes from it.
+- a>d "5432" d=ok :: The database accepts only the application.
+- i>d "5432" d=- i=bad :: Directly from outside? There's no way there at all.
+- a>n "updates" i=- :: If the application needs something from the internet, it goes out through NAT. Nobody gets in that way.
+@cloud-role
+p 0 0 Program | no key inside | v
+s 1 0 Platform | knows it | a
+i 2 0 IAM | role: shop | c
+b 2 1 Storage | invoices/ | store
+- @p :: The program needs a file. There's no key anywhere.
+- s>i "this is shop" :: The platform vouches for it and asks for the role.
+- i>p "key for 1 hour" p=ok :: It gets a key that soon becomes worthless.
+- p>b "invoices/7.pdf" b=ok :: The role allows exactly this folder.
+- p>b "customers/" @b b=bad :: And nothing else.
+@storage-compute
+w 0 0 Writer | compute | v
+r 0 1 Reader | compute | c
+s 1 0 Storage | 6 copies, 3 zones | store
+b 2 0 Backup | object storage | t
+- w>s "only the log" s=ok :: The database server sends only its *log* to a distributed storage.
+- s>r "the same data" r=ok :: A reader uses the same storage. Nothing has to be copied.
+- @w w=bad :: If the writer fails, no data is lost …
+- @r w=off :: … and a reader can take over within seconds.
+- s>b "all the time" :: The storage backs itself up continuously.
+@failover
+u 0 0 Users | | you
+d 1 0 DNS | | a
+a 2 0 Region 1 | active | t
+b 2 1 Region 2 | small, warm | c
+- u>d "shop.example?" :: Normally everybody is led to region 1.
+- d>a "region 1" a=ok :: It does all the work.
+- a>b "data" :: Data is copied over continuously, about a second behind.
+- @a a=bad :: Region 1 fails. The last second may be missing: that's the *RPO*.
+- @b b=wait :: Region 2 grows and takes over the database.
+- d>b "region 2" b=ok :: DNS leads to it. The time until here is the *RTO*.
+@web-reference
+u 0 0 Users | | you
+c 1 0 CDN | files, protection | a
+l 2 0 Load balancer | 3 zones | v
+a 3 0 Containers | stateless | v
+p 3 1 PostgreSQL | with standby | store
+r 2 1 Redis | cache, sessions | c
+q 3 2 Queue, workers | slow things | t
+- u>c "pictures, scripts" c=ok :: Most requests end here already.
+- c>l "the rest" :: Everything else goes to your servers.
+- l>a "to a healthy one" :: Any of them can answer, because they keep no state.
+- a>r "seen before?" :: What's often needed comes from memory.
+- a>p "the truth" p=ok :: The rest from the database.
+- p>q "mail, pictures" q=ok :: Slow things happen afterwards. This carries most products very far.
+@image-layers
+b 0 0 FROM node | changes rarely | v
+p 1 0 package.json | sometimes | c
+i 2 0 npm ci | 60 seconds | a
+s 3 0 COPY . . | with every commit | t
+- @b,p,i,s :: Each line of the Dockerfile is a layer that can be reused.
+- @s s=wait :: You change one line of code.
+- @b,p,i b=ok p=ok i=ok :: The first three layers are unchanged and come from the cache.
+- @s s=ok :: Only the last is built again: 2 seconds.
+- @i,s fresh i=bad s=bad :: If `COPY . .` came *before* `npm ci`, each change would cost 60 seconds.
+@k8s-parts
+i 0 0 Gateway | from outside | a
+s 1 0 Service | fixed name | v
+a 2 0 Pod 1 | | t
+b 2 1 Pod 2 | | t
+d 1 1 Deployment | wants 2 | c
+- i>s "/shop" :: A request arrives and goes to the service "shop".
+- s>a "to a ready one" a=ok :: The service knows which pods are ready right now.
+- @a a=bad :: Pod 1 dies.
+- s>b "only pod 2" b=ok a=off :: The service sends everything to the other one.
+- d>a "a new one" a=ok :: The deployment counts: one is missing. It creates a new one, with a new address. The service's name stays.
+@k8s-control
+u 0 0 kubectl apply | | you
+a 1 0 API server | the centre | v
+e 2 0 etcd | the truth | store
+c 0 1 Controller | makes pods | c
+s 1 1 Scheduler | chooses a node | a
+k 2 1 Kubelet | on each node | t
+- u>a "3 copies, please" :: You say what should be.
+- a>e "store" e=ok :: It's checked and stored. Nothing is running yet.
+- c>a "3 pods missing" :: The controller watches, and creates three entries for pods.
+- s>a "node 2, 5, 7" :: The scheduler watches too, and writes down where each should run.
+- k>a "mine!" k=ok :: The kubelet on node 2 sees its pod and starts the container.
+- @a,c,s,k :: Nobody gives orders to anyone. All watch the same truth and do their part.
+@pipeline
+c 0 0 Commit | | you
+t 1 0 Check | lint, types, tests | v
+b 2 0 Build | one image | a
+s 2 1 Staging | like production | c
+p 1 1 Production | | t
+- c>t "push" :: Each commit starts the pipeline.
+- @t t=ok :: The quick checks first. A mistake shows after a minute.
+- t>b "green" :: Then *one* image is built.
+- b>s "image 1.8.2" s=ok :: Exactly this image goes to staging …
+- s>p "the same one" p=ok :: … and later, unchanged, to production.
+@terraform
+c 0 0 Your code | what should be | you
+s 0 1 State | what was made | store
+p 1 0 plan | compares | a
+r 2 0 Cloud | what is | t
+- c>p "a bucket, a queue" :: You write down what should exist.
+- s>p "a bucket" :: The state knows what was created last time.
+- r>p "really there?" :: And the cloud is asked for reality.
+- @p p=wait :: The plan: `+ 1 to create, 0 to change, 0 to destroy`. *Read it.*
+- p>r "apply" r=ok p=ok :: Only then is it carried out …
+- r>s "note it" s=ok :: … and noted.
+@deployments
+u 0 0 Users | | you
+o 1 0 Version 1 | 100% | c
+n 1 1 Version 2 | 0% | t
+m 2 1 Measurements | errors, speed | a
+- u>o "100%" o=ok :: Everybody is on the old version.
+- u>n "1%" n=wait :: *Canary:* one in a hundred gets the new one.
+- n>m "compare" :: Is it as good as the old one? The numbers decide, not a feeling.
+- @m m=ok :: Then 10%, 50%, 100%.
+- @n,m m=bad n=bad :: If it's worse …
+- u>o "back to 100%" n=off m=- @o :: … it goes back within seconds, and only one in a hundred noticed.
+@trace
+g 0 0 Gateway | 820 ms | v
+o 1 0 Orders | 800 ms | c
+d 2 0 Database | 12 ms | store
+p 2 1 Prices | 760 ms | a
+- @g g=wait :: A request took 820 ms. Why? At the entrance, it was given a *trace id*.
+- g>o "id 4bf9" :: It travels in the header from service to service.
+- o>d "id 4bf9" d=ok :: The database needed 12 ms. It isn't that.
+- o>p "id 4bf9" p=bad :: The price service: 760 ms. Found.
+- @p :: Then look at the *logs* with this id: "waiting for connection". Its pool was full.
+@error-budget
+b 0 0 Budget | 0.1% may fail | a
+f 1 0 New features | risk | v
+s 1 1 Stability | | t
+- @b b=ok :: The target is 99.9%. So 0.1% may go wrong: 40 minutes in 28 days.
+- b>f "spend it" f=ok :: As long as there's something left, deliver quickly and try things.
+- f>b "−30 minutes" b=wait :: A failed deployment costs a large part of it.
+- b>s "empty" b=bad f=off s=ok :: Used up? Then stability comes first until it recovers. Nobody has to argue.
+@incident
+a 0 0 Alarm | users notice it | c
+s 1 0 Stop the damage | go back, switch off | v
+c 2 0 Find the cause | | a
+l 2 1 Learn | without blame | t
+- @a a=bad :: Errors rise. Say loudly: this is an incident, and I'm coordinating.
+- a>s "what changed?" s=wait :: First stop the damage. Often it's enough to undo the last change.
+- @s s=ok a=ok :: The users can work again. *Now* there's time.
+- s>c "calmly" :: What exactly happened?
+- c>l "a week later" l=ok :: Why was it possible, and why did we notice so late? Two or three things to do, with names and dates.
+@gitops
+d 0 0 You | a pull request | you
+g 1 0 Git | what should be | store
+a 2 0 Argo CD | compares | v
+c 3 0 Cluster | what is | t
+h 3 1 Someone by hand | | c
+- d>g "3 → 5 copies" :: You change a number in Git. Somebody reviews it.
+- a>g "anything new?" :: A program in the cluster looks regularly.
+- a>c "make it 5" c=ok :: It adjusts the cluster. The pipeline needs no access to it.
+- h>c "make it 2" c=bad :: Someone changes something by hand.
+- a>c "back to 5" c=ok @c :: At the next comparison, it's turned back. Git is right.
+- g>a "git revert" :: To go back, revert the commit.
+@chaos
+h 0 0 Guess | "orders go on" | v
+b 1 0 Break one thing | a cache node | c
+m 2 0 Compare | orders per minute | a
+r 2 1 Repair | | t
+- @h :: "If a cache node fails, orders go on." Do they really?
+- h>b "small, planned" b=wait :: Switch one off, in daylight, with a stop button at hand.
+- b>m "look" m=bad :: Orders fall by 40%. The guess was wrong.
+- @b b=off :: Stop at once. Few people were affected.
+- m>r "no timeout!" r=ok :: The hole is found on a Tuesday instead of on a Sunday night.

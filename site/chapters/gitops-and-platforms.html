@@ -1,0 +1,41 @@
+<h1>GitOps and platforms</h1>
+<p class="lead">With five teams, everybody can take care of everything. With fifty, each team would build its own pipeline, its own monitoring, its own mistakes. Then you need common paths.</p>
+<h2>GitOps</h2>
+<p>The desired state of all environments lies in <strong>Git</strong>. A program in the cluster (<strong>Argo CD</strong>, <strong>Flux</strong>) compares and adjusts.</p>
+<step-diagram name="gitops" heading="Git says what should be"></step-diagram>
+<ul>
+<li><strong>What’s running?</strong> Look in Git.</li>
+<li><strong>Who changed it?</strong> <code>git log</code>.</li>
+<li><strong>Back?</strong> <code>git revert</code>.</li>
+<li><strong>Somebody changed something by hand?</strong> It’s turned back.</li>
+<li>The pipeline needs <em>no access</em> to the cluster. The cluster fetches. One dangerous key less.</li>
+</ul>
+<p>Secrets don’t belong in Git in plain text. Either encrypted (SOPS) or only a reference to the secret manager.</p>
+<h2>Platform engineering</h2>
+<p>“You build it, you run it” is right, but if it means that each team has to learn Kubernetes, Terraform, Prometheus and IAM, nobody writes software any more. A <strong>platform team</strong> builds the paved road:</p>
+<figure class="example"><figcaption><b>Text</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Text">$ platform new service checkout --kind web --database postgres
+✓ repository with pipeline      ✓ database with backups
+✓ deployment with canary        ✓ dashboards and alarms
+✓ address and certificate       ✓ entry in the catalogue</pre></figure>
+<p>A <strong>golden path</strong> is an offer, not a duty: well built, documented, maintained. Whoever leaves it may do so, but then takes care of it themselves.</p>
+<h2>A platform is a product</h2>
+<ul>
+<li>The teams are <strong>customers</strong>. Ask them, watch them, measure whether they use it voluntarily.</li>
+<li>Start with the largest pain, not with a portal.</li>
+<li>Start <em>thin</em>: a good template and a page of documentation already are a platform.</li>
+<li>Measure: how long until a new service is live? Until a new colleague’s first commit is in production?</li>
+</ul>
+<p><strong>Backstage</strong> is a well-known open portal: a catalogue of who owns what. The question “who’s responsible for this service?” alone justifies a list.</p>
+<h2>Team topologies</h2>
+<p>Four kinds of teams, after Skelton and Pais:</p>
+<ul>
+<li><strong>Stream-aligned:</strong> along the product. Most of them.</li>
+<li><strong>Platform:</strong> takes load off the others.</li>
+<li><strong>Enabling:</strong> teaches for some weeks, then moves on.</li>
+<li><strong>Complicated subsystem:</strong> for something that needs special knowledge, such as a video codec.</li>
+</ul>
+<p><strong>Conway’s law:</strong> systems resemble the communication of the organisations that build them. Three teams build a compiler in three passes. So shape the teams in the way the architecture should be.</p>
+<div class="remember"><p>The desired state is in Git, and the cluster fetches it. A platform is a product with voluntary customers and one good, paved road.</p></div>
+<quick-check><p>Someone changes the number of replicas by hand in a cluster with GitOps. What happens?</p><ul><li>It stays that way</li><li right>It’s turned back to the state in Git</li><li>The cluster stops</li></ul><div>Git is the truth. Whoever wants something else changes it there, with a review.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://opengitops.dev/">OpenGitOps: Principles</a></li><li><a href="https://teamtopologies.com/key-concepts">Team Topologies: Key concepts</a></li><li><a href="https://tag-app-delivery.cncf.io/whitepapers/platforms/">CNCF: Platforms white paper</a></li></ul>

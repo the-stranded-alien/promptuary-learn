@@ -1,0 +1,76 @@
+<h1>Design a lift</h1>
+<p class="lead">A lift is a small <a href="#scheduling">scheduler</a>. Whom do you collect first, so that nobody waits forever and it doesn’t drive back and forth?</p>
+<h2>The questions</h2>
+<ul>
+<li>How many lifts, how many floors? <em>One first, then several.</em></li>
+<li>What is known outside? <em>Only “up” or “down”. Inside, the destination floor.</em></li>
+<li>Goal? <em>Short waiting time, and nobody is forgotten.</em></li>
+</ul>
+<h2>Which order?</h2>
+<ul>
+<li><strong>First come, first served:</strong> fair, and drives senselessly back and forth.</li>
+<li><strong>Nearest first:</strong> efficient, but someone on the 40th floor may wait forever.</li>
+<li><strong>SCAN:</strong> keep going in one direction and collect everybody who wants the same way. Then turn round. Hard disks did the same.</li>
+</ul>
+<step-diagram name="elevator" heading="Up first, then down"></step-diagram>
+<h2>The code</h2>
+<figure class="example"><figcaption><b>One lift with SCAN</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: One lift with SCAN"><span class="k">import</span> bisect
+
+<span class="k">class</span> Lift:
+    <span class="k">def</span> __init__(self, floor=<span class="n">0</span>): self.floor, self.dir, self.up, self.down, self.log = floor, <span class="n">0</span>, [], [], []
+
+    <span class="k">def</span> request(self, floor, direction=<span class="k">None</span>):
+        <span class="m">&#34;&#34;&#34;direction: 1 or -1 from outside, None from inside&#34;&#34;&#34;</span>
+        <span class="k">if</span> direction <span class="k">is</span> <span class="k">None</span>: direction = <span class="n">1</span> <span class="k">if</span> floor &#62; self.floor <span class="k">else</span> -<span class="n">1</span>
+        stops = self.up <span class="k">if</span> direction == <span class="n">1</span> <span class="k">else</span> self.down
+        <span class="k">if</span> floor <span class="k">not</span> <span class="k">in</span> stops: bisect.insort(stops, floor)
+
+    <span class="k">def</span> _next(self):
+        ahead_up = [f <span class="k">for</span> f <span class="k">in</span> self.up <span class="k">if</span> f &#62;= self.floor]; ahead_down = [f <span class="k">for</span> f <span class="k">in</span> self.down <span class="k">if</span> f &#60;= self.floor]
+        <span class="k">if</span> self.dir &#62;= <span class="n">0</span>:
+            <span class="k">if</span> ahead_up: <span class="k">return</span> ahead_up[<span class="n">0</span>], self.up
+            <span class="k">if</span> self.down: <span class="k">return</span> self.down[-<span class="n">1</span>], self.down          <span class="m"># turn at the highest that wants down</span>
+            <span class="k">if</span> self.up: <span class="k">return</span> self.up[<span class="n">0</span>], self.up
+        <span class="k">else</span>:
+            <span class="k">if</span> ahead_down: <span class="k">return</span> ahead_down[-<span class="n">1</span>], self.down
+            <span class="k">if</span> self.up: <span class="k">return</span> self.up[<span class="n">0</span>], self.up
+            <span class="k">if</span> self.down: <span class="k">return</span> self.down[-<span class="n">1</span>], self.down
+        <span class="k">return</span> <span class="k">None</span>, <span class="k">None</span>
+
+    <span class="k">def</span> step(self):
+        <span class="m">&#34;&#34;&#34;one floor, or one stop&#34;&#34;&#34;</span>
+        target, stops = self._next()
+        <span class="k">if</span> target <span class="k">is</span> <span class="k">None</span>: self.dir = <span class="n">0</span>; <span class="k">return</span> <span class="k">False</span>
+        <span class="k">if</span> target == self.floor:
+            stops.remove(target); self.dir = <span class="n">1</span> <span class="k">if</span> stops <span class="k">is</span> self.up <span class="k">else</span> -<span class="n">1</span>; self.log.append(self.floor)
+        <span class="k">else</span>: self.floor += <span class="n">1</span> <span class="k">if</span> target &#62; self.floor <span class="k">else</span> -<span class="n">1</span>
+        <span class="k">return</span> <span class="k">True</span>
+
+lift = Lift(floor=<span class="n">3</span>)
+<span class="k">for</span> f, d <span class="k">in</span> [(<span class="n">5</span>, <span class="n">1</span>), (<span class="n">1</span>, <span class="n">1</span>), (<span class="n">8</span>, -<span class="n">1</span>), (<span class="n">6</span>, -<span class="n">1</span>)]: lift.request(f, d)
+lift.request(<span class="n">9</span>)                                                    <span class="m"># someone inside</span>
+moves = <span class="n">0</span>
+<span class="k">while</span> lift.step(): moves += <span class="n">1</span>
+print(<span class="s">&#34;stops:&#34;</span>, lift.log, <span class="s">&#34;in&#34;</span>, moves - len(lift.log), <span class="s">&#34;floors&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: One lift with SCAN">stops: [5, 9, 8, 6, 1] in 14 floors</pre></figure>
+<p>It goes up to 5 and 9, takes 8 and 6 on the way down, and fetches the one on 1 at the end.</p>
+<h2>Several lifts</h2>
+<p>A <strong>dispatcher</strong> chooses who goes. The rule is a strategy, for example <em>estimated time to arrive</em>:</p>
+<figure class="example"><figcaption><b>Who’s coming?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Who's coming?"><span class="k">def</span> cost(lift_floor, lift_dir, floor, direction, top=<span class="n">20</span>):
+    <span class="k">if</span> lift_dir == <span class="n">0</span>: <span class="k">return</span> abs(lift_floor - floor)
+    on_the_way = (floor - lift_floor) * lift_dir &#62;= <span class="n">0</span> <span class="k">and</span> direction == lift_dir
+    <span class="k">return</span> abs(lift_floor - floor) <span class="k">if</span> on_the_way <span class="k">else</span> <span class="n">2</span> * top - abs(lift_floor - floor)
+lifts = {<span class="s">&#34;A&#34;</span>: (<span class="n">4</span>, <span class="n">1</span>), <span class="s">&#34;B&#34;</span>: (<span class="n">10</span>, -<span class="n">1</span>), <span class="s">&#34;C&#34;</span>: (<span class="n">9</span>, <span class="n">0</span>)}
+want = (<span class="n">7</span>, <span class="n">1</span>)
+print({n: cost(f, d, *want) <span class="k">for</span> n, (f, d) <span class="k">in</span> lifts.items()}, <span class="s">&#34;→&#34;</span>, min(lifts, key=<span class="k">lambda</span> n: cost(*lifts[n], *want)))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Who's coming?">{'A': 3, 'B': 37, 'C': 2} → C</pre></figure>
+<p>In tall buildings, you choose your floor <em>before</em> entering, so that people with the same destination travel together (<strong>destination dispatch</strong>).</p>
+<h2>Good to mention</h2>
+<ul>
+<li>Doors, weight and emergency stop are states of their own, with priority over everything.</li>
+<li>The control of a real lift is <a href="#testing">safety-critical</a>. The clever choice sits on top and may never switch off the safety below.</li>
+<li>In the morning, everybody goes up from the ground floor. Empty lifts should wait there.</li>
+<li><code>step()</code> instead of real time makes the simulation testable.</li>
+</ul>
+<div class="remember"><p>Continue in one direction, then turn. The choice between several lifts is a strategy with a cost function.</p></div>
+<quick-check><p>Why not always go to the nearest floor?</p><ul><li>It’s harder to program</li><li right>Someone far away might never be fetched while new requests keep coming nearby</li><li>Lifts can’t turn round</li></ul><div>That is starvation. SCAN reaches everybody at the latest after one round trip.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.hellointerview.com/learn/low-level-design/problem-breakdowns/elevator">Hello Interview: Elevator</a></li><li><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/file-disks.pdf">OSTEP: Hard disk drives, disk scheduling</a></li></ul>

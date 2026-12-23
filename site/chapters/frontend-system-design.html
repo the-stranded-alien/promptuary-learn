@@ -1,0 +1,50 @@
+<h1>Frontend system design</h1>
+<p class="lead">“Design the news feed of a social network, in the browser.” This interview question, and this kind of work, follows a method: requirements, structure, data, interface, details.</p>
+<h2>The method</h2>
+<ol>
+<li><strong>Requirements.</strong> Who uses it, on which devices? What must work offline? How fresh must data be? What is out of scope?</li>
+<li><strong>Architecture.</strong> The large boxes: server, client store, views, and what passes between them.</li>
+<li><strong>Data model.</strong> What comes from the server, what lives only in the browser?</li>
+<li><strong>Interface.</strong> Endpoints, and the props of the main components.</li>
+<li><strong>Go deep</strong> on two or three hard parts: speed, races, accessibility, security.</li>
+</ol>
+<h2>Example 1: autocomplete</h2>
+<step-diagram name="autocomplete-ui" heading="From a key to a suggestion"></step-diagram>
+<ul>
+<li><strong>Data:</strong> <code>GET /suggest?q=tea&amp;limit=8</code>.</li>
+<li><strong>Debounce</strong> by about 150 ms, so that not every key becomes a request.</li>
+<li><strong>Order of answers:</strong> cancel the old request, or ignore answers that don’t belong to the current text.</li>
+<li><strong>Cache</strong> by text: deleting a letter then shows results at once.</li>
+<li><strong>Keyboard:</strong> arrows, Enter, Escape. The ARIA pattern <em>combobox</em> with <code>aria-activedescendant</code>.</li>
+<li><strong>States:</strong> empty, loading, nothing found, error, offline.</li>
+</ul>
+<figure class="example"><figcaption><b>Late answers must not win</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Late answers must not win"><span class="k">const</span> delays = { t: <span class="n">60</span>, te: <span class="n">40</span>, tea: <span class="n">10</span> };
+<span class="k">const</span> api = (q) =&#62; <span class="k">new</span> Promise((ok) =&#62; setTimeout(() =&#62; ok(<span class="s">`results for ${q}`</span>), delays[q]));
+<span class="k">let</span> latest = <span class="n">0</span>, careless, careful;
+<span class="k">async</span> <span class="k">function</span> <span class="k">type</span>(q) { <span class="k">const</span> me = ++latest; <span class="k">const</span> r = <span class="k">await</span> api(q); careless = r; <span class="k">if</span> (me === latest) careful = r; }
+<span class="k">await</span> Promise.all([<span class="s">&#34;t&#34;</span>, <span class="s">&#34;te&#34;</span>, <span class="s">&#34;tea&#34;</span>].map(<span class="k">type</span>));
+console.log(<span class="s">&#34;without a check:&#34;</span>, careless, <span class="s">&#34;\nwith a check:   &#34;</span>, careful);</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Late answers must not win">without a check: results for t 
+with a check:    results for tea</pre></figure>
+<h2>Example 2: a news feed</h2>
+<ul>
+<li><strong>Loading:</strong> the first screen as HTML from the server, more with a <a href="#pagination">cursor</a> before the end is reached (IntersectionObserver).</li>
+<li><strong>Store:</strong> posts by id, plus a list of ids. A like then changes <em>one</em> place, though the post is shown in three.</li>
+<li><strong>Long lists:</strong> draw only what is visible. Keep the scroll position when going back.</li>
+<li><strong>New posts:</strong> never push them in. Show “5 new posts” and let the reader decide.</li>
+<li><strong>Like:</strong> optimistic, with a way back.</li>
+<li><strong>Pictures:</strong> right size, reserved space, a blurred preview.</li>
+</ul>
+<h2>Example 3: an editor for many people</h2>
+<ul>
+<li>Each change is an <strong>operation</strong>, not a new document.</li>
+<li>A WebSocket carries operations and cursors.</li>
+<li>To merge changes made at the same time: <a href="#crdts">CRDTs</a> or operational transformation.</li>
+<li>Offline: store operations in IndexedDB and send them later.</li>
+<li>Undo must take back <em>my</em> last change, not the last one of all.</li>
+</ul>
+<h2>Questions that show experience</h2>
+<p>What happens with a slow connection? With 10,000 entries? With the keyboard only? If the user logs out in another tab? If two tabs change the same thing? How do we notice in production that it’s broken?</p>
+<div class="remember"><p>Requirements, boxes, data, interface, then depth. And always: slow, empty, broken, huge, keyboard.</p></div>
+<quick-check><p>In a feed, the same post appears in the timeline, on a profile and in search. How do you store it?</p><ul><li>Three copies, one for each list</li><li right>Once by its id, and the lists hold ids</li><li>Only in the DOM</li></ul><div>A like or an edit then changes one object, and all three views follow.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.greatfrontend.com/front-end-system-design-playbook">GreatFrontEnd: Front end system design playbook</a></li><li><a href="https://www.w3.org/WAI/ARIA/apg/patterns/combobox/">W3C: Combobox pattern</a></li><li><a href="https://www.figma.com/blog/how-figmas-multiplayer-technology-works/">Figma: How Figma's multiplayer technology works</a></li></ul>

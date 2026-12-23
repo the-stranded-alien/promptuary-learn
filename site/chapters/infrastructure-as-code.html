@@ -1,0 +1,76 @@
+<h1>Infrastructure as code</h1>
+<p class="lead">Whoever clicks a system together in a console can’t build it a second time, can’t review it and can’t undo it. So you write down what should exist, and a tool creates it.</p>
+<h2>Declare</h2>
+<figure class="example"><figcaption><b>OpenTofu or Terraform</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: OpenTofu or Terraform"><span class="k">resource</span> <span class="s">&#34;aws_s3_bucket&#34;</span> <span class="s">&#34;uploads&#34;</span> {
+  bucket = <span class="s">&#34;shop-uploads-${var.environment}&#34;</span>
+  tags   = { team = <span class="s">&#34;shop&#34;</span>, environment = var.environment }
+}
+<span class="k">resource</span> <span class="s">&#34;aws_s3_bucket_versioning&#34;</span> <span class="s">&#34;uploads&#34;</span> {
+  bucket = aws_s3_bucket.uploads.id
+  versioning_configuration { status = <span class="s">&#34;Enabled&#34;</span> }
+}</pre></figure>
+<p>You don’t say <em>how</em>. The tool compares three things: your code, its memory (<strong>state</strong>), and reality.</p>
+<step-diagram name="terraform" heading="Plan, then apply"></step-diagram>
+<figure class="example"><figcaption><b>What “plan” does</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: What &quot;plan&quot; does"><span class="k">def</span> plan(want, have):
+    out = [(<span class="s">&#34;+ create&#34;</span>, k) <span class="k">for</span> k <span class="k">in</span> want <span class="k">if</span> k <span class="k">not</span> <span class="k">in</span> have] + [(<span class="s">&#34;- destroy&#34;</span>, k) <span class="k">for</span> k <span class="k">in</span> have <span class="k">if</span> k <span class="k">not</span> <span class="k">in</span> want]
+    <span class="k">return</span> out + [(<span class="s">&#34;~ change&#34;</span>, k) <span class="k">for</span> k <span class="k">in</span> want <span class="k">if</span> k <span class="k">in</span> have <span class="k">and</span> want[k] != have[k]]
+have = {<span class="s">&#34;bucket&#34;</span>: {<span class="s">&#34;versioning&#34;</span>: <span class="k">False</span>}, <span class="s">&#34;queue&#34;</span>: {<span class="s">&#34;wait&#34;</span>: <span class="n">30</span>}, <span class="s">&#34;old-server&#34;</span>: {}}
+want = {<span class="s">&#34;bucket&#34;</span>: {<span class="s">&#34;versioning&#34;</span>: <span class="k">True</span>}, <span class="s">&#34;queue&#34;</span>: {<span class="s">&#34;wait&#34;</span>: <span class="n">30</span>}, <span class="s">&#34;cache&#34;</span>: {<span class="s">&#34;size&#34;</span>: <span class="s">&#34;small&#34;</span>}}
+<span class="k">for</span> action, name <span class="k">in</span> plan(want, have): print(action, name)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: What &quot;plan&quot; does">+ create cache
+- destroy old-server
+~ change bucket</pre></figure>
+<p><strong>Read the plan.</strong> Especially lines with <code>destroy</code> and <code>must be replaced</code>. A harmless-looking change of a name can mean “delete the database and create a new one”.</p>
+<h2>State</h2>
+<p>The state file links names in code to real things. It belongs in shared storage with a <strong>lock</strong>, so that two people don’t change at once. It contains secrets, so protect it. Never edit it by hand.</p>
+<h2>Drift</h2>
+<p>Someone “just quickly” changed something in the console. Now code and reality differ, and the next <code>apply</code> turns it back. So: write access in the console only for emergencies, and a nightly <code>plan</code> that reports differences.</p>
+<h2>Structure</h2>
+<ul>
+<li><strong>Modules</strong> for what repeats: “a service with database, queue and alarms”.</li>
+<li><strong>Separate states</strong> for network, data and applications. Then a mistake with one application can’t touch the network.</li>
+<li>The same code for test and production, with other values.</li>
+<li><code>prevent_destroy</code> for databases.</li>
+<li>Changes through pull requests, with the plan as a comment.</li>
+</ul>
+<h2>Tools</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Language</th>
+<td></td>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Terraform, OpenTofu</strong></td>
+<td>HCL</td>
+<td>all providers; OpenTofu is the open fork</td>
+</tr>
+<tr>
+<td><strong>Pulumi, AWS CDK</strong></td>
+<td>TypeScript, Python…</td>
+<td>loops and tests as usual</td>
+</tr>
+<tr>
+<td><strong>CloudFormation, Bicep</strong></td>
+<td>YAML, own</td>
+<td>one provider</td>
+</tr>
+<tr>
+<td><strong>Ansible</strong></td>
+<td>YAML</td>
+<td>sets up what’s <em>inside</em> machines</td>
+</tr>
+<tr>
+<td><strong>Crossplane</strong></td>
+<td>Kubernetes resources</td>
+<td>controller instead of <code>apply</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Check automatically for open buckets and rights that are too wide: Checkov or Trivy.</p>
+<div class="remember"><p>Write down what should exist, read the plan before you apply it, protect the state, and don’t change anything by hand.</p></div>
+<quick-check><p>The plan says “database must be replaced” because you renamed it. What do you do?</p><ul><li>Apply it, it’ll be fine</li><li right>Stop: “replace” means delete and create anew, so find a way without it</li><li>Edit the state file by hand</li></ul><div>Data would be lost. For a mere renaming in code, there’s a <code>moved</code> block that tells the tool it is the same thing.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://opentofu.org/docs/">OpenTofu documentation</a></li><li><a href="https://developer.hashicorp.com/terraform/cloud-docs/recommended-practices">Terraform: Recommended practices</a></li></ul>

@@ -1,0 +1,72 @@
+<h1>Deploying without fear</h1>
+<p class="lead">Most outages come from changes. You can’t avoid changing things. But you can make sure that a mistake affects few people for a short time.</p>
+<h2>Four ways</h2>
+<step-diagram name="deployments" heading="Old and new, side by side"></step-diagram>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>How</th>
+<th>Back</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Recreate</strong></td>
+<td>stop the old, start the new</td>
+<td>slow, with an interruption</td>
+<td>none</td>
+</tr>
+<tr>
+<td><strong>Rolling</strong></td>
+<td>replace one after another</td>
+<td>minutes</td>
+<td>small</td>
+</tr>
+<tr>
+<td><strong>Blue-green</strong></td>
+<td>the new one completely beside it, then switch</td>
+<td>seconds</td>
+<td>double, for a while</td>
+</tr>
+<tr>
+<td><strong>Canary</strong></td>
+<td>1%, 10%, 50%, 100%, measuring each time</td>
+<td>seconds</td>
+<td>small, needs good measurements</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Canary: let numbers decide</h2>
+<figure class="example"><figcaption><b>Is the new version worse, or is it chance?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Is the new version worse, or is it chance?"><span class="k">from</span> math <span class="k">import</span> sqrt
+<span class="k">def</span> worse(old_err, old_n, new_err, new_n, limit=<span class="n">3</span>):
+    p = (old_err + new_err) / (old_n + new_n)
+    z = (new_err / new_n - old_err / old_n) / sqrt(p * (<span class="n">1</span> - p) * (<span class="n">1</span> / old_n + <span class="n">1</span> / new_n))
+    <span class="k">return</span> <span class="s">f&#34;{old_err / old_n:.2%} → {new_err / new_n:.2%}, z = {z:4.1f}: {&#39;STOP&#39; if z &#62; limit else &#39;continue&#39;}&#34;</span>
+print(worse(<span class="n">100</span>, <span class="n">100_000</span>, <span class="n">2</span>, <span class="n">1_000</span>))
+print(worse(<span class="n">100</span>, <span class="n">100_000</span>, <span class="n">12</span>, <span class="n">1_000</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Is the new version worse, or is it chance?">0.10% → 0.20%, z =  1.0: continue
+0.10% → 1.20%, z = 10.4: STOP</pre></figure>
+<p>Two errors in a thousand can be chance. Twelve can’t. Compare with <em>old pods of the same age</em>, not with last week. And look beyond errors: response times, and business numbers such as orders per minute.</p>
+<h2>Deploying isn’t releasing</h2>
+<p>A <strong>feature flag</strong> separates the two. The code is in production, but switched off. Then you turn it on for your team, 5%, everybody. If something is wrong, you switch it off within a second, without a deployment.</p>
+<figure class="example"><figcaption><b>The same users always get the same answer</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The same users always get the same answer"><span class="k">import</span> hashlib
+<span class="k">def</span> enabled(flag, user, percent): <span class="k">return</span> int(hashlib.sha256(<span class="s">f&#34;{flag}:{user}&#34;</span>.encode()).hexdigest(), <span class="n">16</span>) % <span class="n">100</span> &#60; percent
+users = range(<span class="n">10_000</span>)
+at5, at20 = ({u <span class="k">for</span> u <span class="k">in</span> users <span class="k">if</span> enabled(<span class="s">&#34;new-checkout&#34;</span>, u, p)} <span class="k">for</span> p <span class="k">in</span> (<span class="n">5</span>, <span class="n">20</span>))
+print(len(at5), len(at20), <span class="s">&#34;everyone at 5% is still in at 20%:&#34;</span>, at5 &#60;= at20)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The same users always get the same answer">479 1996 everyone at 5% is still in at 20%: True</pre></figure>
+<p><strong>Remove flags</strong> when they’ve done their job. Old flags double the paths through your code. In 2012, the trading firm Knight Capital reused an old flag, and one server still had the old code. The company lost more than 460 million dollars in 45 minutes.</p>
+<h2>Old and new at the same time</h2>
+<p>In each of these methods but the first, both versions run side by side for a while. So:</p>
+<ul>
+<li>the database must fit both: <a href="#database-access">expand and contract</a>,</li>
+<li>messages in queues must be understood by both,</li>
+<li>pages already open in browsers still ask the old API.</li>
+</ul>
+<p>The test: <em>can I go back at any time?</em> If the new version has written data that the old can’t read, no.</p>
+<h2>Small and often</h2>
+<p>One change a day: if something breaks, you know what it was. A hundred changes a quarter: good luck. And don’t deploy when nobody will look for the next hour.</p>
+<div class="remember"><p>Expose few people first, measure, then continue. Deploying and releasing are separate. Always keep the way back open.</p></div>
+<quick-check><p>A deployment made things worse. What do you do first?</p><ul><li>Look for the cause</li><li right>Go back to the last version, then look for the cause</li><li>Quickly write a fix</li></ul><div>First help the users. The way back is known and quick, and a fix written in haste isn’t.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://sre.google/workbook/canarying-releases/">Google SRE workbook: Canarying releases</a></li><li><a href="https://martinfowler.com/articles/feature-toggles.html">Martin Fowler: Feature toggles</a></li><li><a href="https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf">SEC: Knight Capital, administrative proceeding</a></li></ul>

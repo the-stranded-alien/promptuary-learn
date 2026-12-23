@@ -1,0 +1,54 @@
+<h1>Design search suggestions</h1>
+<p class="lead">You type “tea”, and before your finger is up, there’s “teapot, tea towel, team”. There are 100 milliseconds for it, network included.</p>
+<h2>Requirements</h2>
+<ul>
+<li>The ten most popular completions for each beginning.</li>
+<li>5 billion searches a day, about four requests each: 230,000 per second, peak twice that.</li>
+<li>New trends within an hour.</li>
+</ul>
+<h2>The idea: do everything beforehand</h2>
+<p>At request time, there’s no time to think. So for each beginning, the finished list already exists.</p>
+<step-diagram name="typeahead" heading="Count now, answer later"></step-diagram>
+<figure class="example"><figcaption><b>A trie that knows its best</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A trie that knows its best"><span class="k">from</span> collections <span class="k">import</span> Counter
+<span class="k">class</span> Suggest:
+    <span class="k">def</span> __init__(self, counts, k=<span class="n">3</span>):
+        self.top = {}
+        <span class="k">for</span> text, n <span class="k">in</span> sorted(counts.items(), key=<span class="k">lambda</span> x: (-x[<span class="n">1</span>], x[<span class="n">0</span>])):      <span class="m"># most popular first</span>
+            <span class="k">for</span> i <span class="k">in</span> range(<span class="n">1</span>, len(text) + <span class="n">1</span>):
+                best = self.top.setdefault(text[:i], [])
+                <span class="k">if</span> len(best) &#60; k: best.append(text)
+    <span class="k">def</span> ask(self, prefix): <span class="k">return</span> self.top.get(<span class="s">&#34; &#34;</span>.join(prefix.lower().split()), [])
+counts = Counter({<span class="s">&#34;teapot&#34;</span>: <span class="n">900</span>, <span class="s">&#34;tea towel&#34;</span>: <span class="n">300</span>, <span class="s">&#34;team&#34;</span>: <span class="n">700</span>, <span class="s">&#34;teapot glass&#34;</span>: <span class="n">400</span>, <span class="s">&#34;coffee&#34;</span>: <span class="n">1000</span>})
+s = Suggest(counts)
+<span class="k">for</span> p <span class="k">in</span> (<span class="s">&#34;te&#34;</span>, <span class="s">&#34;Tea &#34;</span>, <span class="s">&#34;teap&#34;</span>, <span class="s">&#34;x&#34;</span>): print(repr(p), s.ask(p))
+print(len(s.top), <span class="s">&#34;beginnings for&#34;</span>, len(counts), <span class="s">&#34;searches&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A trie that knows its best">'te' ['teapot', 'team', 'teapot glass']
+'Tea ' ['teapot', 'team', 'teapot glass']
+'teap' ['teapot', 'teapot glass']
+'x' []
+25 beginnings for 5 searches</pre></figure>
+<p>A lookup is <em>one</em> step. A <a href="#tries-and-union-find">trie</a> with the best at each node saves space, and a key-value store with the beginning as key does it as well.</p>
+<h2>Two halves</h2>
+<p><strong>Collecting (slow, large):</strong> searches into a stream, count per hour, let old ones fade (<em>yesterday counts half</em>), leave out rare and forbidden ones, build the table, distribute. If something goes wrong, the old table is still there.</p>
+<p><strong>Answering (fast, simple):</strong> the table in memory on many machines, only read. In front of that a CDN: the answers for “t”, “te”, “a” are the same for all and good for an hour. That takes away most requests.</p>
+<h2>In the browser</h2>
+<ul>
+<li>Wait 100 to 150 ms after the last key (<a href="#js-functions">debounce</a>).</li>
+<li>Remember answers: going back a letter costs nothing.</li>
+<li>Drop late answers (<a href="#frontend-system-design">example</a>).</li>
+<li>If “teap” gave no results, “teapx” won’t either.</li>
+</ul>
+<h2>Fresh trends</h2>
+<p>Rebuild the large table daily, plus a small one for the last hour. Merge both when answering.</p>
+<h2>Going further</h2>
+<ul>
+<li><strong>Typing errors:</strong> “taepot”. Allow a distance of one, or note frequent misspellings.</li>
+<li><strong>Personal:</strong> your own last searches, from the device, before all others.</li>
+<li><strong>Languages:</strong> a table for each. In Japanese, people type sounds and look for characters.</li>
+<li><strong>Responsibility:</strong> suggestions influence. Filters for insults, private persons and dangerous advice are a must, with a list that takes effect <em>at once</em>, without rebuilding.</li>
+</ul>
+<h2>Large tables</h2>
+<p>Divide by the beginning? “s” is much larger than “x”. So by hash of the beginning, or by <em>measured</em> load.</p>
+<div class="remember"><p>Work out all answers beforehand, only look them up when asked, caches in front, and a second, small table for what’s new.</p></div>
+<quick-check><p>Why isn’t <code>WHERE text LIKE 'tea%' ORDER BY count DESC LIMIT 10</code> enough?</p><ul><li>It gives wrong results</li><li right>For short beginnings, it has to sort millions of rows, 200,000 times a second</li><li>LIKE is forbidden</li></ul><div>With an index, it’s a good start for a small shop. At this size, the sorting must be done before.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/overview">Hello Interview: Design search autocomplete</a></li><li><a href="https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-suggesters">Elastic: Completion suggester</a></li></ul>

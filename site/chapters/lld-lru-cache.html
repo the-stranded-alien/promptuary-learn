@@ -1,0 +1,86 @@
+<h1>Design an LRU cache</h1>
+<p class="lead">“A cache for <em>n</em> entries. When it’s full, throw out what hasn’t been used for the longest time. <code>get</code> and <code>put</code> in constant time.” Small, famous, and a lesson in combining two structures.</p>
+<h2>The idea</h2>
+<ul>
+<li>A <strong>hash table</strong> finds an entry at once, but knows no order.</li>
+<li>A <strong>doubly linked list</strong> keeps the order and can move an entry in one step, but can’t search.</li>
+</ul>
+<p>Together, they can do both.</p>
+<step-diagram name="lru" heading="A table that points into a list"></step-diagram>
+<h2>By hand</h2>
+<figure class="example"><figcaption><b>Both structures</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Both structures"><span class="k">class</span> Node:
+    __slots__ = (<span class="s">&#34;key&#34;</span>, <span class="s">&#34;value&#34;</span>, <span class="s">&#34;prev&#34;</span>, <span class="s">&#34;next&#34;</span>)
+    <span class="k">def</span> __init__(self, key=<span class="k">None</span>, value=<span class="k">None</span>): self.key, self.value = key, value
+
+<span class="k">class</span> LRU:
+    <span class="k">def</span> __init__(self, capacity):
+        <span class="k">if</span> capacity &#60; <span class="n">1</span>: <span class="k">raise</span> ValueError(<span class="s">&#34;at least one entry&#34;</span>)
+        self.capacity, self.map = capacity, {}
+        self.head, self.tail = Node(), Node()                <span class="m"># guards: no special cases at the ends</span>
+        self.head.next, self.tail.prev = self.tail, self.head
+
+    <span class="k">def</span> _remove(self, n): n.prev.next, n.next.prev = n.next, n.prev
+    <span class="k">def</span> _to_front(self, n):
+        n.prev, n.next = self.head, self.head.next
+        self.head.next.prev = n; self.head.next = n
+
+    <span class="k">def</span> get(self, key, default=<span class="k">None</span>):
+        n = self.map.get(key)
+        <span class="k">if</span> n <span class="k">is</span> <span class="k">None</span>: <span class="k">return</span> default
+        self._remove(n); self._to_front(n)
+        <span class="k">return</span> n.value
+
+    <span class="k">def</span> put(self, key, value):
+        n = self.map.get(key)
+        <span class="k">if</span> n: n.value = value; self._remove(n)
+        <span class="k">else</span>:
+            <span class="k">if</span> len(self.map) == self.capacity:
+                old = self.tail.prev; self._remove(old); <span class="k">del</span> self.map[old.key]
+            n = self.map[key] = Node(key, value)
+        self._to_front(n)
+
+c = LRU(<span class="n">2</span>); c.put(<span class="s">&#34;a&#34;</span>, <span class="n">1</span>); c.put(<span class="s">&#34;b&#34;</span>, <span class="n">2</span>); c.get(<span class="s">&#34;a&#34;</span>); c.put(<span class="s">&#34;c&#34;</span>, <span class="n">3</span>)
+print(c.get(<span class="s">&#34;a&#34;</span>), c.get(<span class="s">&#34;b&#34;</span>), c.get(<span class="s">&#34;c&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Both structures">1 None 3</pre></figure>
+<p>“b” had to go, because “a” had been read in between.</p>
+<p>The node also stores the <strong>key</strong>. Otherwise you couldn’t delete the last one from the table. The two guards save all the <code>if</code> for an empty list.</p>
+<h2>With the standard library</h2>
+<figure class="example"><figcaption><b>Ten lines in real life</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Ten lines in real life"><span class="k">from</span> collections <span class="k">import</span> OrderedDict
+<span class="k">class</span> LRU(OrderedDict):
+    <span class="k">def</span> __init__(self, n): super().__init__(); self.n = n
+    <span class="k">def</span> read(self, k, default=<span class="k">None</span>):
+        <span class="k">if</span> k <span class="k">not</span> <span class="k">in</span> self: <span class="k">return</span> default
+        self.move_to_end(k); <span class="k">return</span> self[k]
+    <span class="k">def</span> write(self, k, v):
+        self[k] = v; self.move_to_end(k)
+        <span class="k">if</span> len(self) &#62; self.n: self.popitem(last=<span class="k">False</span>)
+c = LRU(<span class="n">2</span>); c.write(<span class="s">&#34;a&#34;</span>, <span class="n">1</span>); c.write(<span class="s">&#34;b&#34;</span>, <span class="n">2</span>); c.read(<span class="s">&#34;a&#34;</span>); c.write(<span class="s">&#34;c&#34;</span>, <span class="n">3</span>); print(list(c))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Ten lines in real life">['a', 'c']</pre></figure>
+<h2>LFU: the rarest goes</h2>
+<p>LRU has a weakness: someone goes through a million entries once, and everything useful is gone. <strong>LFU</strong> counts uses and throws out the rarest. In constant time: a list per count, and a note of the smallest count.</p>
+<figure class="example"><figcaption><b>Least frequently used</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Least frequently used"><span class="k">from</span> collections <span class="k">import</span> OrderedDict, defaultdict
+<span class="k">class</span> LFU:
+    <span class="k">def</span> __init__(self, n): self.n, self.value, self.count, self.by, self.low = n, {}, {}, defaultdict(OrderedDict), <span class="n">0</span>
+    <span class="k">def</span> _touch(self, k):
+        c = self.count[k]; <span class="k">del</span> self.by[c][k]
+        <span class="k">if</span> c == self.low <span class="k">and</span> <span class="k">not</span> self.by[c]: self.low += <span class="n">1</span>
+        self.count[k] = c + <span class="n">1</span>; self.by[c + <span class="n">1</span>][k] = <span class="k">None</span>
+    <span class="k">def</span> get(self, k):
+        <span class="k">if</span> k <span class="k">not</span> <span class="k">in</span> self.value: <span class="k">return</span> <span class="k">None</span>
+        self._touch(k); <span class="k">return</span> self.value[k]
+    <span class="k">def</span> put(self, k, v):
+        <span class="k">if</span> k <span class="k">in</span> self.value: self.value[k] = v; self._touch(k); <span class="k">return</span>
+        <span class="k">if</span> len(self.value) == self.n:
+            old, _ = self.by[self.low].popitem(last=<span class="k">False</span>); <span class="k">del</span> self.value[old], self.count[old]
+        self.value[k], self.count[k], self.low = v, <span class="n">1</span>, <span class="n">1</span>; self.by[<span class="n">1</span>][k] = <span class="k">None</span>
+c = LFU(<span class="n">2</span>); c.put(<span class="s">&#34;a&#34;</span>, <span class="n">1</span>); c.put(<span class="s">&#34;b&#34;</span>, <span class="n">2</span>); c.get(<span class="s">&#34;a&#34;</span>); c.get(<span class="s">&#34;a&#34;</span>); c.get(<span class="s">&#34;b&#34;</span>); c.put(<span class="s">&#34;c&#34;</span>, <span class="n">3</span>)
+print(c.get(<span class="s">&#34;a&#34;</span>), c.get(<span class="s">&#34;b&#34;</span>), c.get(<span class="s">&#34;c&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Least frequently used">1 None 3</pre></figure>
+<h2>Going further</h2>
+<ul>
+<li><strong>Time limit:</strong> store an expiry time and check it when reading. Clean up now and then.</li>
+<li><strong>Threads:</strong> a lock around everything. For high load, divide into 16 parts with a lock each (<em>striping</em>).</li>
+<li><strong>Really good:</strong> W-TinyLFU, as in the Java library Caffeine, combines recent and frequent.</li>
+<li><strong>Over several servers:</strong> that is <a href="#caching">Redis</a> with <code>maxmemory-policy allkeys-lru</code>.</li>
+</ul>
+<div class="remember"><p>A hash table finds, a linked list orders. Guards at both ends make the code simple.</p></div>
+<quick-check><p>Why doubly linked?</p><ul><li>To read backwards</li><li right>To remove a node from the middle at once, you need its predecessor</li><li>It saves memory</li></ul><div>With a single link, you’d have to search from the start for the one before, and that takes time that grows with the list.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://leetcode.com/problems/lru-cache/">LeetCode 146: LRU cache</a></li><li><a href="https://github.com/ben-manes/caffeine/wiki/Efficiency">Caffeine: Efficiency</a></li></ul>

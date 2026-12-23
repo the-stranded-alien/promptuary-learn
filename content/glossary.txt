@@ -1,0 +1,160 @@
+Abstraction | A simple view of something complicated. You use it without knowing the inside. | oop-basics
+ACID | The four promises of a transaction: atomic, consistent, isolated, durable. | transactions
+Aggregate | A group of objects that is only changed as a whole, through one root. | domain-driven-design
+Algorithm | An exact recipe that solves a problem in a limited number of steps. | thinking-in-steps
+Amdahl's law | What can't be divided limits how much faster many machines can make you. | scaling
+API | The agreed way in which one program asks another for something. | rest-apis
+ARIA | Attributes that tell assistive technology what HTML can't say. | accessibility
+Asynchronous | Start something and go on without waiting for the result. | js-async
+Authentication | Finding out who you are. | authentication
+Authorisation | Deciding what you may do. | authorization
+Availability | The share of time in which a system answers. | high-availability
+B-tree | A flat, sorted tree of pages. Nearly every database index is one. | balanced-trees
+Backpressure | Telling the sender to slow down when you can't keep up. | message-queues
+Bandwidth | How much data gets through per second. Not to be confused with latency. | network-layers
+Big O | How the work grows when the input grows. | big-o
+Binary search | Halve a sorted list again and again until you've found it. | binary-search
+Bloom filter | A tiny memory that says "certainly not" or "probably yes". | probabilistic-structures
+Bounded context | An area in which each word has exactly one meaning. | domain-driven-design
+Bulkhead | Separate pools, so that one failing part doesn't sink the rest. | resilience
+Bundler | A tool that turns many source files into a few small ones for the browser. | js-modules
+Cache | A copy close by, so that you needn't fetch or calculate again. | caching
+Canary | A new version that at first only a few users get. | deployment-strategies
+CAP | When the network breaks, you must choose between consistent and available. | cap
+CDN | Many servers around the world that keep copies of your files near the reader. | cdn-and-proxies
+Certificate | A signed statement that a public key belongs to a name. | tls
+CI/CD | Every change is built, tested and made ready to ship automatically. | ci-cd
+Circuit breaker | Stops asking a failing service for a while. | resilience
+Closure | A function that keeps the variables around it alive. | js-functions
+Cohesion | How well the things inside a module belong together. | solid
+Compiler | Translates source code into something a machine can run. | build-a-language
+Concurrency | Several things in progress at the same time. | concurrency-models
+Consensus | Several computers agree on one value, though some of them fail. | raft
+Consistent hashing | Spreads keys over servers so that few move when a server is added or lost. | consistent-hashing
+Container | An isolated process, started from an image that has everything it needs. | containers
+CORS | A server's permission for pages from other origins to read its answers. | xss-and-csrf
+Coupling | How much two modules must know about each other. | solid
+CQRS | Separate models for writing and for reading. | events-and-cqrs
+CRDT | Data that can be changed apart and always merges to the same result. | crdts
+CSP | A list of the scripts a page may run. The second line against XSS. | xss-and-csrf
+CSRF | A foreign page makes your browser send a request in your name. | xss-and-csrf
+Cursor | A bookmark in a long list, so that the next page starts at the right place. | pagination
+Dead letter queue | Where messages go that keep failing. | message-queues
+Deadlock | Two wait for each other, for ever. | coordination
+Denormalisation | Storing a fact twice on purpose, to read faster. | database-design
+Dependency injection | Handing a class what it needs instead of letting it create it. | solid
+DNS | The phone book of the internet: names to addresses. | dns
+Docker | The best-known tool for building and running containers. | containers
+DOM | The page as a tree of objects in the browser. | dom-and-events
+Durability | What is confirmed is still there after a crash. | wal-and-recovery
+Dynamic programming | Solve small problems once, write the answers down, and build the large one from them. | dynamic-programming
+Encapsulation | Hiding data behind methods that keep a rule. | oop-basics
+Encryption | Making something unreadable for everyone without the key. | cryptography
+Error budget | The amount of failure that your target allows, and that you may spend. | slos
+Event loop | One thread that takes one finished thing after another and runs its code. | io-models
+Event sourcing | Storing everything that happened instead of the current state. | events-and-cqrs
+Eventual consistency | All copies become equal at some point, if nobody writes any more. | consistency-models
+Fan-out | One event becomes many: a post in the lists of all followers. | design-news-feed
+Feature flag | A switch that turns code on or off without deploying. | deployment-strategies
+Fencing token | A growing number that lets storage refuse an outdated leader. | failures-and-detection
+Foreign key | A column that refers to a row in another table, which must exist. | why-databases
+Garbage collection | Freeing memory that nobody can reach any more. | garbage-collection
+GitOps | Git holds the desired state, and a program makes it so. | gitops-and-platforms
+Gossip | Nodes tell random others, until all know. | gossip
+GraphQL | A query language in which the client asks for exactly the fields it wants. | graphql-and-grpc
+gRPC | Typed calls between services, compact and fast. | graphql-and-grpc
+Hash | A fingerprint of data, always the same length. | cryptography
+Hash table | Finds a value by calculating from its key where it lies. | hash-tables
+Heap | A tree with the smallest on top. Also the part of memory for things that live longer. | heaps
+Horizontal scaling | More machines instead of a larger one. | scaling
+HTTP | The language in which browsers and servers ask and answer. | http
+Hydration | JavaScript makes a page from the server react to clicks. | server-rendering
+Idempotent | Doing it twice has the same effect as once. | idempotency
+Index | A sorted copy of columns that makes finding quick and writing a little slower. | indexes
+Infrastructure as code | Servers and networks described in files, created by a tool. | infrastructure-as-code
+Invariant | Something that is always true, before and after each step. | proof-and-invariants
+IP address | The number under which a computer can be reached in a network. | ip-and-routing
+Isolation level | Which side effects transactions running at the same time may see. | isolation-levels
+JIT | Compiles the parts that run often while the program is running. | how-languages-run
+JWT | A signed token that carries its facts with it. | authentication
+Kernel | The core of the operating system, which alone may touch the hardware. | what-an-os-does
+Kubernetes | Keeps the desired number of containers running on many machines. | kubernetes
+Latency | How long you wait for the answer. | tcp
+Leader election | Several nodes agree on who is in charge. | raft
+Lease | A lock with an expiry date. | leases-and-locks
+Linearizable | It behaves as if there were only one copy. | consistency-models
+Load balancer | Spreads requests over several servers and leaves out sick ones. | load-balancing
+Lock | Makes sure that only one at a time does something. | threads-and-locks
+LSM tree | Storage that only appends and tidies up in the background. | btree-and-lsm
+Memoisation | Remembering the results of a function. | dynamic-programming
+Message queue | Keeps work until somebody has time for it. | message-queues
+Microservices | Many small programs, each deployed on its own. | microservices
+Middleware | Code that every request passes through. | what-is-a-backend
+Monolith | One program that contains everything. | monolith
+MVCC | Changes create new versions, so readers and writers don't wait for each other. | isolation-levels
+Mutex | A lock that only one thread can hold. | threads-and-locks
+N + 1 | One query for a list, and then one more for each entry. | database-access
+Normalisation | Storing each fact in exactly one place. | database-design
+NP-hard | Problems for which nobody knows a method that is quick in every case. | hard-problems
+OAuth | Gives an app limited access without your password. | oauth
+Observability | Being able to answer new questions about a system from outside. | observability
+OLAP | Analysis over very many rows, few columns. | olap-and-columns
+OLTP | Many small reads and writes of single things. | olap-and-columns
+ORM | Turns table rows into objects, and hides the SQL. | database-access
+Outbox | Messages stored in the same transaction as the change, and sent later. | outbox-and-sagas
+Packet | A small piece of data with an address on it. | network-layers
+Page | The block in which a database or system reads: 4 to 16 KB. | pages-and-buffers
+Partition | A part of the data, or a break in the network. The context tells which. | cap
+Passkey | A key pair on your device that replaces the password. | authentication
+Percentile | p99 = 2 s means: 99% were faster than 2 seconds. | observability
+Pointer | A value that is an address in memory. | stack-and-heap
+Polymorphism | The same call, different behaviour, depending on the object. | oop-basics
+Port | A number that says which program on a computer is meant. | tcp
+Process | A running program with its own memory. | processes
+Promise | A value that will come later, or an error. | js-async
+Proxy | Someone in between who passes requests on. | cdn-and-proxies
+Pure function | Same input, same output, and nothing else changes. | functions
+Quorum | Enough answers that two groups must always overlap. | quorums
+Race condition | The result depends on who happens to be faster. | threads-and-locks
+Raft | An understandable method by which several computers agree on one log. | raft
+Rate limiting | Allowing only so many requests per time. | rate-limiting
+Recursion | A function that calls itself with a smaller problem. | recursion
+Refactoring | Improving the structure without changing the behaviour. | refactoring
+Region | A place with several data centres. | what-is-cloud
+Replica | A copy of a database that follows the original. | replication
+REST | A style for APIs: addresses name things, methods say what to do. | rest-apis
+RPO and RTO | How much data may be lost, and how long it may take to be back. | high-availability
+Saga | A long process of small transactions, with steps to undo it. | outbox-and-sagas
+Schema | The structure of data: which fields, which types, which rules. | database-design
+Semaphore | A lock that lets a certain number in. | coordination
+Server component | A React component that runs only on the server. | server-rendering
+Serverless | You bring a function, and somebody else runs it when it's needed. | cloud-compute
+Session | What the server remembers about a logged-in user. | authentication
+Sharding | Dividing data over several databases by a key. | sharding
+SLO | The target for how good a service should be. | slos
+SOLID | Five principles for classes that are easy to change. | solid
+SQL injection | Text from outside becomes part of a database command. | database-access
+SSRF | An attacker makes your server fetch an internal address. | common-attacks
+Stack | Last in, first out. Also the memory for running functions. | stack-and-heap
+Stateless | Keeps nothing between requests, so any copy can answer. | what-is-a-backend
+Strangler fig | Replacing an old system piece by piece while it runs. | evolving-systems
+System call | A program's request to the operating system. | what-an-os-does
+TCP | Delivers bytes completely and in order. | tcp
+Technical debt | A short cut for which you pay with every later change. | refactoring
+Thread | One line of execution inside a process. | threads-and-locks
+Throughput | How much gets done per second. | io-models
+TLS | Encrypts a connection and proves who the other side is. | tls
+Transaction | Several changes that hold together or not at all. | transactions
+Tree shaking | Leaving out code that nobody uses. | js-modules
+TTL | How long a copy may be used. | caching
+Unicode | A number for every character in every script. | numbers-in-memory
+Unit test | A quick test of one small part. | testing
+Vertical scaling | A larger machine instead of more machines. | scaling
+Virtual DOM | A description of the page that is compared with the last one. | why-frameworks
+Virtual memory | Each process sees its own addresses, which are translated. | virtual-memory
+Watermark | A guess in stream processing that nothing older will arrive. | stream-processing
+Webhook | A request that another service sends you when something happens. | webhooks-and-files
+WebSocket | A connection over which both sides can send at any time. | realtime-protocols
+Write-ahead log | Write down first what you're about to change. | wal-and-recovery
+XSS | Foreign code runs in your page, as your user. | xss-and-csrf
+Zero trust | Being inside the network proves nothing. | cloud-networking

@@ -1,0 +1,84 @@
+<h1>How Git works inside</h1>
+<p class="lead">Git has many confusing commands on top of a very simple idea. Once you see the idea, the commands make sense.</p>
+<h2>Content by its fingerprint</h2>
+<p>Git stores objects, and the name of each is a <strong>hash</strong> of its content: a fingerprint of 40 hexadecimal digits. The same content always gets the same name. We can calculate one ourselves:</p>
+<figure class="example"><figcaption><b>What git hash-object does</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: What git hash-object does"><span class="k">import</span> hashlib
+
+<span class="k">def</span> blob_id(content: bytes) -&#62; str:
+    <span class="k">return</span> hashlib.sha1(<span class="s">b&#34;blob %d\0&#34;</span> % len(content) + content).hexdigest()
+
+print(blob_id(<span class="s">b&#34;hello\n&#34;</span>))
+print(blob_id(<span class="s">b&#34;hello!\n&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: What git hash-object does">ce013625030ba8dba906f756967f9e9ca394464a
+4effa19f4f75f846c3229b9dbdbad14eff362f32</pre></figure>
+<p>Run <code>echo hello | git hash-object --stdin</code> and you get the first number. One more sign, and the name is completely different.</p>
+<h2>Three kinds of objects</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Blob</strong></td>
+<td>The content of a file, without its name</td>
+</tr>
+<tr>
+<td><strong>Tree</strong></td>
+<td>A folder: names, and the ids of blobs and other trees</td>
+</tr>
+<tr>
+<td><strong>Commit</strong></td>
+<td>The id of a tree, the ids of the parents, author, date, message</td>
+</tr>
+</tbody>
+</table></div>
+<p>A commit is a full snapshot, not a list of changes. It stays small because files that didn’t change have the same id and are stored once.</p>
+<p>A commit’s id depends on its content, and its content includes the parent’s id. Change something old, and every id after it changes. So nobody can quietly rewrite history. The same structure, a <strong>Merkle tree</strong>, sits in blockchains and in databases that compare copies.</p>
+<h2>Branches are files</h2>
+<figure class="example"><figcaption><b>Look for yourself</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Look for yourself">cat .git/HEAD                   <span class="m"> # ref: refs/heads/main</span>
+cat .git/refs/heads/main        <span class="m"> # one commit id. That is the whole branch</span>
+git cat-file -p HEAD            <span class="m"> # the commit as text</span>
+git cat-file -p <span class="s">&#39;HEAD^{tree}&#39;</span>   <span class="m"> # the folder it points to</span></pre></figure>
+<p>A branch is a file with 41 characters. <code>HEAD</code> says which branch you are on. Now the commands read differently:</p>
+<ul>
+<li><code>commit</code> writes objects and moves the label of the current branch forward.</li>
+<li><code>switch</code> moves <code>HEAD</code> and changes your files to match.</li>
+<li><code>reset</code> moves the current branch’s label somewhere else.</li>
+<li><code>merge</code> writes a commit with two parents.</li>
+<li><code>rebase</code> writes <em>new</em> commits with the same changes and moves the label.</li>
+<li>“Detached HEAD” means that <code>HEAD</code> points to a commit directly, and no label will follow your new commits.</li>
+</ul>
+<h2>A tiny Git</h2>
+<figure class="example"><figcaption><b>Commits as a chain of fingerprints</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Commits as a chain of fingerprints"><span class="k">import</span> hashlib, json
+
+store = {}
+<span class="k">def</span> put(obj):
+    data = json.dumps(obj, sort_keys=<span class="k">True</span>)
+    key = hashlib.sha1(data.encode()).hexdigest()[:<span class="n">7</span>]
+    store[key] = obj
+    <span class="k">return</span> key
+
+<span class="k">def</span> commit(files, message, parent=<span class="k">None</span>):
+    tree = put({name: put(text) <span class="k">for</span> name, text <span class="k">in</span> files.items()})
+    <span class="k">return</span> put({<span class="s">&#34;tree&#34;</span>: tree, <span class="s">&#34;parent&#34;</span>: parent, <span class="s">&#34;message&#34;</span>: message})
+
+a = commit({<span class="s">&#34;a.txt&#34;</span>: <span class="s">&#34;one&#34;</span>, <span class="s">&#34;b.txt&#34;</span>: <span class="s">&#34;two&#34;</span>}, <span class="s">&#34;first&#34;</span>)
+b = commit({<span class="s">&#34;a.txt&#34;</span>: <span class="s">&#34;one&#34;</span>, <span class="s">&#34;b.txt&#34;</span>: <span class="s">&#34;TWO&#34;</span>}, <span class="s">&#34;shout&#34;</span>, parent=a)
+
+branches = {<span class="s">&#34;main&#34;</span>: b}
+at = branches[<span class="s">&#34;main&#34;</span>]
+<span class="k">while</span> at:
+    print(at, store[at][<span class="s">&#34;message&#34;</span>])
+    at = store[at][<span class="s">&#34;parent&#34;</span>]
+print(len(store), <span class="s">&#34;objects: 2 commits, 2 trees, 3 blobs. a.txt is stored once.&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Commits as a chain of fingerprints">9e01577 shout
+539af34 first
+7 objects: 2 commits, 2 trees, 3 blobs. a.txt is stored once.</pre></figure>
+<p>Twenty-five lines, and the core idea is there.</p>
+<h2>Nothing is lost quickly</h2>
+<p>Old commits without a label stay for weeks until <code>git gc</code> cleans up. <code>git reflog</code> lists where <code>HEAD</code> has been. If you lost work after a bad <code>reset</code>, find the id there and run <code>git branch rescue abc123</code>.</p>
+<div class="remember"><p>Git is a store of objects named by their content, plus labels that point into it. Commands create objects or move labels.</p></div>
+<quick-check><p>Why does amending a commit change its id?</p><ul><li>Git picks random ids</li><li right>The id is a fingerprint of the content, and the content changed</li><li>The date is always different</li></ul><div>Tree, parents, author, date and message all go into the hash. It is a new commit, and the old one is still there without a label.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://git-scm.com/book/en/v2/Git-Internals-Git-Objects">Pro Git: Git objects</a></li><li><a href="https://missing.csail.mit.edu/2020/version-control/">MIT Missing Semester: Version control (Git)</a></li><li><a href="https://jwiegley.github.io/git-from-the-bottom-up/">Git from the bottom up</a></li></ul>

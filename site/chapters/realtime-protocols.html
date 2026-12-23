@@ -1,0 +1,63 @@
+<h1>WebSockets, SSE and friends</h1>
+<p class="lead">HTTP waits to be asked. A chat, a live score or a shared document needs the server to speak first.</p>
+<h2>Four ways</h2>
+<p><strong>Polling.</strong> Ask every few seconds: “anything new?” Simple, works everywhere, mostly wasted. Fine when a delay of 30 seconds is acceptable.</p>
+<p><strong>Long polling.</strong> The server holds the request until there is news, then answers. The client asks again at once. Nearly immediate, and it goes through every proxy.</p>
+<p><strong>Server-sent events (SSE).</strong> One HTTP answer that never ends. The server keeps adding lines:</p>
+<figure class="example"><figcaption><b>HTTP</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTTP">HTTP/1.1 200 OK
+Content-Type: text/event-stream
+
+id: 81
+data: {&#34;price&#34;: 1204}
+
+id: 82
+data: {&#34;price&#34;: 1207}</pre></figure>
+<p>In the browser: <code>new EventSource(&quot;/prices&quot;).onmessage = (e) =&gt; …</code>. It reconnects by itself and sends the last id, so the server can fill the gap. One direction only. The answers of AI chat services are streamed like this.</p>
+<p><strong>WebSocket.</strong> Starts as an HTTP request and turns into a connection where both sides send messages at any time. For chats, games and shared editing. You must take care of reconnecting, missed messages and signs of life yourself.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Direction</th>
+<th>Reconnects</th>
+<th>Through proxies</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Polling</td>
+<td>client asks</td>
+<td>not needed</td>
+<td>always</td>
+<td>rare changes</td>
+</tr>
+<tr>
+<td>SSE</td>
+<td>server → client</td>
+<td>built in</td>
+<td>nearly always</td>
+<td>feeds, progress, AI answers</td>
+</tr>
+<tr>
+<td>WebSocket</td>
+<td>both</td>
+<td>do it yourself</td>
+<td>mostly</td>
+<td>chat, games, editing</td>
+</tr>
+<tr>
+<td>WebRTC</td>
+<td>browser ↔ browser</td>
+<td>complicated</td>
+<td>needs helpers</td>
+<td>voice and video</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Open connections change the server</h2>
+<p>With normal requests, any server can answer. With open connections, a user is attached to <em>one</em> server. If Ada is on server 1 and Bo on server 2, how does a message get across? The servers need something in between, such as Redis or a message broker. And a deployment cuts all connections at once: a hundred thousand clients then return at the same moment. Let them wait a random time. The <a href="#design-chat">chat system</a> design works this out.</p>
+<div class="remember"><p>Take the simplest that fits: polling, then SSE, then WebSocket. Open connections make servers stateful.</p></div>
+<quick-check><p>A page shows the progress of a long export. What fits best?</p><ul><li right>Server-sent events</li><li>WebSocket</li><li>WebRTC</li></ul><div>Only the server has something to say. SSE is plain HTTP and reconnects by itself.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events">MDN: Server-sent events</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API">MDN: The WebSocket API</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6455">RFC 6455: The WebSocket protocol</a></li></ul>

@@ -1,0 +1,58 @@
+<h1>CI/CD pipelines</h1>
+<p class="lead"><strong>Continuous integration:</strong> every change is built and tested with everybody else’s, several times a day. <strong>Continuous delivery:</strong> what is green can go out at any time. Together, they turn a release from an event into a non-event.</p>
+<h2>A pipeline</h2>
+<step-diagram name="pipeline" heading="From commit to production"></step-diagram>
+<figure class="example"><figcaption><b>.github/workflows/ci.yml</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: .github/workflows/ci.yml"><span class="d">name</span>: CI
+<span class="d">on</span>: { pull_request: {}, push: { branches: [main] } }
+<span class="d">permissions</span>: { contents: read }
+<span class="d">concurrency</span>: { group: ci-${{ github.ref }}, cancel-in-progress: <span class="k">true</span> }
+<span class="d">jobs</span>:
+<span class="d">  test</span>:
+<span class="d">    runs-on</span>: ubuntu-latest
+<span class="d">    timeout-minutes</span>: <span class="n">10</span>
+<span class="d">    services</span>:
+<span class="d">      postgres</span>:
+<span class="d">        image</span>: postgres:<span class="n">18</span>
+<span class="d">        env</span>: { POSTGRES_PASSWORD: test }
+<span class="d">        ports</span>: [<span class="s">&#34;5432:5432&#34;</span>]
+<span class="d">        options</span>: --health-cmd pg_isready --health-interval 2s
+<span class="d">    steps</span>:
+<span class="d">      - uses</span>: actions/checkout@v7
+<span class="d">      - uses</span>: actions/setup-node@v7
+<span class="d">        with</span>: { node-version: <span class="n">24</span>, cache: npm }
+<span class="d">      - run</span>: npm ci
+<span class="d">      - run</span>: npm run lint &#38;&#38; npm run typecheck
+<span class="d">      - run</span>: npm test</pre></figure>
+<p>In real projects, pin the actions to a full commit hash (<a href="#supply-chain">supply chain</a>).</p>
+<h2>Fast</h2>
+<p>If it takes more than ten minutes, people do something else in between and lose the thread.</p>
+<ul>
+<li>The cheap things first: format, types, then unit tests.</li>
+<li>Cache dependencies.</li>
+<li>Run tests in parallel.</li>
+<li>Only what is affected, in a <a href="#build-systems">monorepo</a>.</li>
+</ul>
+<figure class="example"><figcaption><b>Where does the time go?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Where does the time go?">steps = {<span class="s">&#34;install&#34;</span>: (<span class="n">60</span>, []), <span class="s">&#34;lint&#34;</span>: (<span class="n">20</span>, [<span class="s">&#34;install&#34;</span>]), <span class="s">&#34;types&#34;</span>: (<span class="n">40</span>, [<span class="s">&#34;install&#34;</span>]), <span class="s">&#34;unit&#34;</span>: (<span class="n">90</span>, [<span class="s">&#34;install&#34;</span>]), <span class="s">&#34;e2e&#34;</span>: (<span class="n">240</span>, [<span class="s">&#34;install&#34;</span>]), <span class="s">&#34;image&#34;</span>: (<span class="n">80</span>, [<span class="s">&#34;lint&#34;</span>, <span class="s">&#34;types&#34;</span>, <span class="s">&#34;unit&#34;</span>])}
+end = {}
+<span class="k">def</span> finish(s): 
+    <span class="k">if</span> s <span class="k">not</span> <span class="k">in</span> end: end[s] = steps[s][<span class="n">0</span>] + max((finish(d) <span class="k">for</span> d <span class="k">in</span> steps[s][<span class="n">1</span>]), default=<span class="n">0</span>)
+    <span class="k">return</span> end[s]
+print(<span class="s">&#34;one after another:&#34;</span>, sum(t <span class="k">for</span> t, _ <span class="k">in</span> steps.values()), <span class="s">&#34;s&#34;</span>)
+print(<span class="s">&#34;in parallel:      &#34;</span>, max(map(finish, steps)), <span class="s">&#34;s&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Where does the time go?">one after another: 530 s
+in parallel:       300 s</pre></figure>
+<p>The longest chain decides (<a href="#graph-algorithms">critical path</a>). Here it’s worth looking only at the end-to-end tests: divide them over four machines.</p>
+<h2>Build once</h2>
+<p>The same <strong>image</strong> goes through test, staging and production. If you build again for each environment, you test one thing and ship another. What differs is only the settings.</p>
+<h2>Trunk-based</h2>
+<p>Everybody merges small changes to <code>main</code> every day. Unfinished work hides behind a <a href="#deployment-strategies">flag</a>. Branches that live for weeks lead to large, painful merges. The DORA research finds this habit in teams that deliver well.</p>
+<h2>Rules</h2>
+<ul>
+<li><code>main</code> is always green. If it’s red, repairing it comes before everything else, or revert.</li>
+<li>What isn’t in the pipeline isn’t checked.</li>
+<li>Protect the way to production: whoever can change the pipeline can change production.</li>
+<li>The same commands must run on your own computer.</li>
+</ul>
+<div class="remember"><p>Every change is built and tested automatically, in under ten minutes. One image for all environments, and small changes to <code>main</code> every day.</p></div>
+<quick-check><p>Why should the image be built only once?</p><ul><li>To save electricity</li><li right>So that exactly what was tested goes to production</li><li>Registries are expensive</li></ul><div>A second build could pull in another version of a library. Then you’d have tested something else.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://dora.dev/capabilities/continuous-integration/">Google Cloud: DevOps tech, continuous integration</a></li><li><a href="https://docs.github.com/en/actions">GitHub Actions documentation</a></li><li><a href="https://trunkbaseddevelopment.com/">Trunk Based Development</a></li></ul>

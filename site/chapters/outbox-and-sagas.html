@@ -1,0 +1,63 @@
+<h1>Transactions across services</h1>
+<p class="lead">Save the order in the database <em>and</em> send a message. Two systems, no common transaction. If the program dies in between, one is missing. This is the most frequent consistency bug in distributed applications.</p>
+<h2>The dual-write problem</h2>
+<figure class="example"><figcaption><b>Text</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Text">save order ✓ → crash → message never sent       the warehouse knows nothing
+send message ✓ → save order ✗                    the warehouse packs an order that doesn&#39;t exist</pre></figure>
+<p>No order of the two lines is right.</p>
+<h2>The outbox</h2>
+<p>Write the message <strong>into the same database, in the same transaction</strong>. A second process sends it.</p>
+<step-diagram name="outbox" heading="One transaction, then deliver"></step-diagram>
+<figure class="example"><figcaption><b>Nothing is lost, some things come twice</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Nothing is lost, some things come twice"><span class="k">import</span> sqlite3
+db = sqlite3.connect(<span class="s">&#34;:memory:&#34;</span>)
+db.executescript(<span class="s">&#34;CREATE TABLE orders(id INTEGER PRIMARY KEY, item TEXT); CREATE TABLE outbox(id INTEGER PRIMARY KEY, body TEXT, sent INT DEFAULT 0);&#34;</span>)
+<span class="k">def</span> place(item):
+    <span class="k">with</span> db:                                                              <span class="m"># one transaction</span>
+        id_ = db.execute(<span class="s">&#34;INSERT INTO orders(item) VALUES(?)&#34;</span>, (item,)).lastrowid
+        db.execute(<span class="s">&#34;INSERT INTO outbox(body) VALUES(?)&#34;</span>, (<span class="s">f&#34;order {id_} placed&#34;</span>,))
+delivered = []
+<span class="k">def</span> relay(crash_after_sending=<span class="k">False</span>):
+    <span class="k">for</span> id_, body <span class="k">in</span> db.execute(<span class="s">&#34;SELECT id, body FROM outbox WHERE sent = 0 ORDER BY id&#34;</span>).fetchall():
+        delivered.append((id_, body))
+        <span class="k">if</span> crash_after_sending: <span class="k">return</span>                                    <span class="m"># sent, but not noted</span>
+        <span class="k">with</span> db: db.execute(<span class="s">&#34;UPDATE outbox SET sent = 1 WHERE id = ?&#34;</span>, (id_,))
+place(<span class="s">&#34;teapot&#34;</span>); relay(crash_after_sending=<span class="k">True</span>); relay()
+print(<span class="s">&#34;delivered:&#34;</span>, delivered)
+seen = set(); print(<span class="s">&#34;handled: &#34;</span>, [b <span class="k">for</span> i, b <span class="k">in</span> delivered <span class="k">if</span> <span class="k">not</span> (i <span class="k">in</span> seen <span class="k">or</span> seen.add(i))])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Nothing is lost, some things come twice">delivered: [(1, 'order 1 placed'), (1, 'order 1 placed')]
+handled:  ['order 1 placed']</pre></figure>
+<p><em>At least once.</em> So the receiver remembers ids (<strong>inbox</strong>). Instead of polling, you can read the database’s log (<a href="#wal-and-recovery">CDC</a>, for example with Debezium).</p>
+<h2>Two-phase commit</h2>
+<p>A coordinator asks all: “can you?” If all say yes: “do it”. Correct, but if the coordinator dies in between, everybody waits <strong>with locks held</strong>. It works inside one database system (Spanner makes its coordinators safe with consensus), and hardly between services of different kinds.</p>
+<h2>Sagas</h2>
+<p>A long process as a chain of <em>local</em> transactions. If one fails, <strong>compensating</strong> steps run backwards.</p>
+<step-diagram name="saga" heading="Forward, and back again"></step-diagram>
+<figure class="example"><figcaption><b>Book a trip, or undo it</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Book a trip, or undo it"><span class="k">def</span> saga(steps):
+    done = []
+    <span class="k">for</span> name, act, undo <span class="k">in</span> steps:
+        <span class="k">try</span>: act(); done.append((name, undo)); print(<span class="s">&#34;✓&#34;</span>, name)
+        <span class="k">except</span> Exception <span class="k">as</span> e:
+            print(<span class="s">&#34;✗&#34;</span>, name, <span class="s">&#34;-&#34;</span>, e)
+            <span class="k">for</span> n, u <span class="k">in</span> reversed(done): u(); print(<span class="s">&#34;↩&#34;</span>, n)
+            <span class="k">return</span> <span class="s">&#34;undone&#34;</span>
+    <span class="k">return</span> <span class="s">&#34;complete&#34;</span>
+<span class="k">def</span> full(): <span class="k">raise</span> RuntimeError(<span class="s">&#34;no rooms&#34;</span>)
+nothing = <span class="k">lambda</span>: <span class="k">None</span>
+print(saga([(<span class="s">&#34;flight&#34;</span>, nothing, nothing), (<span class="s">&#34;payment&#34;</span>, nothing, nothing), (<span class="s">&#34;hotel&#34;</span>, full, nothing)]))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Book a trip, or undo it">✓ flight
+✓ payment
+✗ hotel - no rooms
+↩ payment
+↩ flight
+undone</pre></figure>
+<ul>
+<li>Undoing isn’t <code>ROLLBACK</code>: the payment happened and is <em>refunded</em>. A mail can’t be called back; you send a second.</li>
+<li>In between, others see the half-finished state. So use states such as <code>pending</code>.</li>
+<li>Put what <em>can’t be undone</em> last.</li>
+<li>Undoing can fail too. So repeat until it works, idempotently.</li>
+</ul>
+<p><strong>Orchestration:</strong> one place knows the whole process. <strong>Choreography:</strong> each reacts to the events of others. With more than three or four steps, take orchestration, or nobody will be able to say where an order is.</p>
+<p>Workflow engines such as Temporal store every step and continue after a crash.</p>
+<h2>Best of all: avoid it</h2>
+<p>If two things <em>always</em> have to change together, they probably belong in the same service and the same database. Frequent sagas are a sign of borders in the wrong place.</p>
+<div class="remember"><p>Write the message into your own database along with the change. Longer processes as sagas with compensation. What belongs together shouldn’t be separated.</p></div>
+<quick-check><p>Why isn’t “save first, then send the message” enough?</p><ul><li>It’s too slow</li><li right>A crash in between loses the message without anyone noticing</li><li>Messages must come first</li></ul><div>The outbox makes two steps into one transaction. After that, only “perhaps twice” remains, and it can be handled.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://microservices.io/patterns/data/transactional-outbox.html">microservices.io: Transactional outbox</a></li><li><a href="https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf">Garcia-Molina and Salem: Sagas</a></li><li><a href="https://debezium.io/documentation/reference/stable/index.html">Debezium documentation</a></li></ul>

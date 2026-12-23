@@ -1,0 +1,65 @@
+<h1>Objects and classes</h1>
+<p class="lead">An object keeps data together with the functions that look after it. The goal isn’t to model the world but to keep rules in one place.</p>
+<h2>A class with a purpose</h2>
+<figure class="example"><figcaption><b>An account that guards its rule</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: An account that guards its rule"><span class="k">class</span> Account:
+    <span class="k">def</span> __init__(self, owner: str):
+        self.owner = owner
+        self._cents = <span class="n">0</span>                       <span class="m"># &#34;_&#34; says: please don&#39;t touch from outside</span>
+
+    <span class="k">def</span> deposit(self, cents: int) -&#62; <span class="k">None</span>:
+        <span class="k">if</span> cents &#60;= <span class="n">0</span>: <span class="k">raise</span> ValueError(<span class="s">&#34;must be positive&#34;</span>)
+        self._cents += cents
+
+    <span class="k">def</span> withdraw(self, cents: int) -&#62; <span class="k">None</span>:
+        <span class="k">if</span> cents &#62; self._cents: <span class="k">raise</span> ValueError(<span class="s">f&#34;only {self._cents} available&#34;</span>)
+        self._cents -= cents
+<span class="d">
+    @property</span>
+    <span class="k">def</span> balance(self) -&#62; int: <span class="k">return</span> self._cents
+
+a = Account(<span class="s">&#34;Ada&#34;</span>); a.deposit(<span class="n">1000</span>); a.withdraw(<span class="n">300</span>)
+print(a.balance)
+<span class="k">try</span>: a.withdraw(<span class="n">5000</span>)
+<span class="k">except</span> ValueError <span class="k">as</span> e: print(e)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: An account that guards its rule">700
+only 700 available</pre></figure>
+<p>If anybody could change <code>_cents</code>, you’d have to check the whole program to know that the balance is never negative. Like this, it’s these few lines. That is an <strong>invariant</strong>: something that always holds.</p>
+<h2>Four words</h2>
+<ul>
+<li><strong>Encapsulation:</strong> the inside is hidden, and rules are kept.</li>
+<li><strong>Abstraction:</strong> a simple view of something complicated. You call <code>send()</code>, not twelve steps of SMTP.</li>
+<li><strong>Polymorphism:</strong> the same call, different behaviour.</li>
+<li><strong>Inheritance:</strong> a class takes over another’s behaviour.</li>
+</ul>
+<figure class="example"><figcaption><b>Polymorphism: no if needed</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Polymorphism: no if needed"><span class="k">from</span> abc <span class="k">import</span> ABC, abstractmethod
+<span class="k">class</span> Shape(ABC):
+<span class="d">    @abstractmethod</span>
+    <span class="k">def</span> area(self) -&#62; float: ...
+<span class="k">class</span> Square(Shape):
+    <span class="k">def</span> __init__(self, a): self.a = a
+    <span class="k">def</span> area(self): <span class="k">return</span> self.a ** <span class="n">2</span>
+<span class="k">class</span> Circle(Shape):
+    <span class="k">def</span> __init__(self, r): self.r = r
+    <span class="k">def</span> area(self): <span class="k">return</span> <span class="n">3.14159</span> * self.r ** <span class="n">2</span>
+
+print([round(s.area(), <span class="n">1</span>) <span class="k">for</span> s <span class="k">in</span> (Square(<span class="n">2</span>), Circle(<span class="n">1</span>))])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Polymorphism: no if needed">[4, 3.1]</pre></figure>
+<p>A new shape is a new class. The loop doesn’t change.</p>
+<h2>Composition over inheritance</h2>
+<p>Inheritance is the strongest tie there is. A change in the parent can break all children. And you quickly want things that don’t fit in a tree: a penguin is a bird and doesn’t fly.</p>
+<figure class="example"><figcaption><b>Put it together instead of inheriting it</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Put it together instead of inheriting it"><span class="k">class</span> Duck:
+    <span class="k">def</span> __init__(self, name, fly, sound): self.name, self.fly, self.sound = name, fly, sound
+    <span class="k">def</span> show(self): <span class="k">return</span> <span class="s">f&#34;{self.name}: {self.fly()}, {self.sound()}&#34;</span>
+wings, none = <span class="k">lambda</span>: <span class="s">&#34;flies&#34;</span>, <span class="k">lambda</span>: <span class="s">&#34;stays on the ground&#34;</span>
+print(Duck(<span class="s">&#34;Mallard&#34;</span>, wings, <span class="k">lambda</span>: <span class="s">&#34;quack&#34;</span>).show())
+print(Duck(<span class="s">&#34;Rubber duck&#34;</span>, none, <span class="k">lambda</span>: <span class="s">&#34;squeak&#34;</span>).show())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Put it together instead of inheriting it">Mallard: flies, quack
+Rubber duck: stays on the ground, squeak</pre></figure>
+<p>Rule: inherit only if <em>every</em> place that expects the parent can also work with the child. Otherwise, an object <strong>has</strong> another.</p>
+<h2>Values and entities</h2>
+<ul>
+<li>A <strong>value</strong> is defined by its content: 5 euros, a date, an address. Two equal ones are interchangeable. Make them unchangeable.</li>
+<li>An <strong>entity</strong> has an identity: customer 7 remains customer 7, even with a new name.</li>
+</ul>
+<p><code>Money(500, &quot;EUR&quot;)</code> as a type of its own prevents adding euros to dollars. Passing plain numbers and texts everywhere is a smell called <em>primitive obsession</em>.</p>
+<div class="remember"><p>Hide data behind methods that keep a rule. Compose rather than inherit. Make values unchangeable.</p></div>
+<quick-check><p>Why shouldn’t everybody be able to change <code>_cents</code> directly?</p><ul><li>It would be slower</li><li right>Then nobody could guarantee any more that the balance stays valid</li><li>Python forbids it</li></ul><div>The rule “never below zero” holds only if every change goes through the method that checks it.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://refactoring.guru/design-patterns/book">Refactoring.Guru: Basics of OOP</a></li><li><a href="https://docs.python.org/3/tutorial/classes.html">Python docs: Classes</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/concepts/">Oracle: Object-oriented programming concepts</a></li></ul>

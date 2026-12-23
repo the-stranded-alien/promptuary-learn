@@ -1,0 +1,79 @@
+<h1>What architecture is</h1>
+<p class="lead">Architecture is the sum of the decisions that are hard to change later. The rest is design. So the art lies in making few of them, making them late, and making them on purpose.</p>
+<h2>Everything is a trade</h2>
+<p>The first law, after Mark Richards and Neal Ford: <em>everything in software architecture is a trade-off</em>. If you’ve found something with only advantages, you haven’t found the price yet. The second: <em>why</em> is more important than <em>how</em>.</p>
+<h2>Qualities drive the structure</h2>
+<p>Features hardly decide the structure. You could write a shop as a single file. What decides is how it should <em>be</em>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Quality</th>
+<th>Question</th>
+<th>Pushes towards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Changeable</td>
+<td>how quickly can we add something?</td>
+<td>clear borders</td>
+</tr>
+<tr>
+<td>Scalable</td>
+<td>ten times the load?</td>
+<td>stateless, divided</td>
+</tr>
+<tr>
+<td>Available</td>
+<td>what if a part is missing?</td>
+<td>copies, isolation</td>
+</tr>
+<tr>
+<td>Quick</td>
+<td>how long may it take?</td>
+<td>closeness, cache</td>
+</tr>
+<tr>
+<td>Secure</td>
+<td>what if somebody gets in?</td>
+<td>walls, few rights</td>
+</tr>
+<tr>
+<td>Testable</td>
+<td>can I check a part alone?</td>
+<td>dependencies from outside</td>
+</tr>
+<tr>
+<td>Affordable</td>
+<td>what does it cost to run and to maintain?</td>
+<td>few parts</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can’t have all of them. <strong>Choose three</strong> that really matter, and say so.</p>
+<step-diagram name="architecture-forces" heading="Wishes that pull against each other"></step-diagram>
+<p>Make them measurable: “answer in 200 ms at the 99th percentile with 500 requests per second”. Such a sentence can be tested automatically (<strong>fitness function</strong>), for instance a test that forbids module A to import module B:</p>
+<figure class="example"><figcaption><b>A border guarded by a test</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A border guarded by a test"><span class="k">import</span> ast
+FORBIDDEN = {(<span class="s">&#34;orders&#34;</span>, <span class="s">&#34;billing.internal&#34;</span>), (<span class="s">&#34;shared&#34;</span>, <span class="s">&#34;orders&#34;</span>)}
+sources = {<span class="s">&#34;orders/api.py&#34;</span>: <span class="s">&#34;from billing import charge\nimport billing.internal.tables&#34;</span>, <span class="s">&#34;shared/dates.py&#34;</span>: <span class="s">&#34;import datetime&#34;</span>}
+<span class="k">for</span> path, code <span class="k">in</span> sources.items():
+    module = path.split(<span class="s">&#34;/&#34;</span>)[<span class="n">0</span>]
+    <span class="k">for</span> node <span class="k">in</span> ast.walk(ast.parse(code)):
+        names = [a.name <span class="k">for</span> a <span class="k">in</span> node.names] <span class="k">if</span> isinstance(node, ast.Import) <span class="k">else</span> [node.module] <span class="k">if</span> isinstance(node, ast.ImportFrom) <span class="k">else</span> []
+        <span class="k">for</span> n <span class="k">in</span> names:
+            <span class="k">for</span> who, what <span class="k">in</span> FORBIDDEN:
+                <span class="k">if</span> module == who <span class="k">and</span> n.startswith(what): print(<span class="s">f&#34;{path}:{node.lineno} must not use {n}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A border guarded by a test">orders/api.py:2 must not use billing.internal.tables</pre></figure>
+<h2>Two kinds of doors</h2>
+<ul>
+<li><strong>One-way:</strong> language, main database, public API, how data is divided. Think, discuss, write down.</li>
+<li><strong>Two-way:</strong> which library for dates. Just decide.</li>
+</ul>
+<p>Most doors go both ways. If a decision takes weeks, look for a way to make it <em>reversible</em>, and then simply try.</p>
+<h2>Late, but not too late</h2>
+<p>The best moment is the <em>last responsible</em> one: later, not deciding would itself cost something. Until then, you learn more. A small prototype, a <strong>walking skeleton</strong> through all layers, answers more than ten meetings.</p>
+<h2>How to know it’s good</h2>
+<p>A new colleague understands the drawing in ten minutes. A typical change touches <em>one</em> part. A failure stays small. And the team can run it without heroes.</p>
+<div class="remember"><p>Architecture is what is expensive to change. Choose the few qualities that count, write down the reasons, and keep doors open.</p></div>
+<quick-check><p>What decides most about the structure of a system?</p><ul><li>The list of features</li><li right>The required qualities, such as load, availability and changeability</li><li>The programming language</li></ul><div>The same features can be built as one program or as fifty services. Which is right depends on how the system should behave.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.oreilly.com/library/view/fundamentals-of-software/9781098175504/">Fundamentals of Software Architecture, Richards and Ford</a></li><li><a href="https://martinfowler.com/architecture/">Martin Fowler: Software architecture guide</a></li><li><a href="https://aosabook.org/">The architecture of open source applications (free)</a></li></ul>

@@ -1,0 +1,75 @@
+<h1>Checking a cloud design</h1>
+<p class="lead">All large providers have written down what a good system needs. The lists are alike, and they make an excellent checklist for your own.</p>
+<h2>Six pillars</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Pillar</th>
+<th>The question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Operation</strong></td>
+<td>Can we change it safely and see what happens?</td>
+</tr>
+<tr>
+<td><strong>Security</strong></td>
+<td>Who may do what, and would we notice abuse?</td>
+</tr>
+<tr>
+<td><strong>Reliability</strong></td>
+<td>What if a part fails?</td>
+</tr>
+<tr>
+<td><strong>Performance</strong></td>
+<td>Do the means fit the load?</td>
+</tr>
+<tr>
+<td><strong>Cost</strong></td>
+<td>What do we pay for, and does it bring something?</td>
+</tr>
+<tr>
+<td><strong>Sustainability</strong></td>
+<td>How little energy will do?</td>
+</tr>
+</tbody>
+</table></div>
+<p>They pull against each other. Another region improves reliability and hurts cost and operation. A good design says <em>which</em> was preferred and why.</p>
+<h2>A reference design</h2>
+<step-diagram name="web-reference" heading="A web application in the cloud"></step-diagram>
+<p>This carries the great majority of products, up to millions of users:</p>
+<ol>
+<li><strong>CDN</strong> for files, with protection against attacks.</li>
+<li><strong>Load balancer</strong> over three zones.</li>
+<li><strong>Containers</strong>, stateless, scaled automatically.</li>
+<li><strong>PostgreSQL</strong>, managed, with a standby in another zone and a read replica.</li>
+<li><strong>Redis</strong> for cache and sessions.</li>
+<li><strong>Object storage</strong> for files.</li>
+<li><strong>Queue and workers</strong> for everything slow.</li>
+<li><strong>Logs, metrics, traces, alarms.</strong></li>
+<li>Everything described <a href="#infrastructure-as-code">as code</a>.</li>
+</ol>
+<p>And before that? One server with a database on it, a backup to object storage, and a monitor from outside. For the first hundred customers, it’s enough. Grow from there in steps, when a number asks for it.</p>
+<h2>A review in one hour</h2>
+<ul>
+<li>What happens when each of these boxes disappears?</li>
+<li>When was the last restore?</li>
+<li>Who can delete everything, and with what?</li>
+<li>How do we notice that customers have a problem, before they write?</li>
+<li>How long from commit to production, and how do we get back?</li>
+<li>What was the largest surprise on the last bill?</li>
+<li>What would we do with ten times the load? What would break first?</li>
+</ul>
+<p>Each question to which nobody knows the answer is a task.</p>
+<h2>The strangest mistakes</h2>
+<ul>
+<li>Designing for a million users before there are a hundred.</li>
+<li>A cluster, a service mesh and five databases for three developers.</li>
+<li>Clicking everything together by hand in the console, so that nobody can build it a second time.</li>
+<li>One account for everything.</li>
+</ul>
+<div class="remember"><p>Check operation, security, reliability, performance, cost and energy. Start with a simple reference design, and ask of each box what happens without it.</p></div>
+<quick-check><p>What is the best first step for a new product with 50 users?</p><ul><li>Three regions, Kubernetes, service mesh</li><li right>A small, simple set-up with backups, monitoring and infrastructure as code</li><li>Its own data centre</li></ul><div>The simple system can grow. The complicated one costs time every day that the product needs.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html">AWS Well-Architected Framework</a></li><li><a href="https://docs.cloud.google.com/architecture/framework">Google Cloud: Well-Architected Framework</a></li><li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/">Azure: Cloud design patterns</a></li></ul>

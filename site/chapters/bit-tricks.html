@@ -1,0 +1,87 @@
+<h1>Working with bits</h1>
+<p class="lead">Sometimes a whole set fits in one number. Bit operations are the cheapest thing a processor does.</p>
+<h2>The operators</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Written</th>
+<th>Meaning</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a &amp; b</code></td>
+<td>bits set in both</td>
+<td>test, keep</td>
+</tr>
+<tr>
+<td><code>a | b</code></td>
+<td>bits set in either</td>
+<td>switch on</td>
+</tr>
+<tr>
+<td><code>a ^ b</code></td>
+<td>bits that differ</td>
+<td>flip</td>
+</tr>
+<tr>
+<td><code>~a</code></td>
+<td>all bits turned around</td>
+<td></td>
+</tr>
+<tr>
+<td><code>a &lt;&lt; n</code></td>
+<td>shift left</td>
+<td>times 2ⁿ</td>
+</tr>
+<tr>
+<td><code>a &gt;&gt; n</code></td>
+<td>shift right</td>
+<td>divide by 2ⁿ</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Flags in one number</h2>
+<figure class="example"><figcaption><b>File permissions</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: File permissions">READ, WRITE, RUN = <span class="n">4</span>, <span class="n">2</span>, <span class="n">1</span>
+
+mode = READ | WRITE
+print(bool(mode &#38; WRITE), bool(mode &#38; RUN))
+mode |= RUN            <span class="m"># switch on</span>
+mode &#38;= ~WRITE         <span class="m"># switch off</span>
+print(bin(mode), <span class="s">&#34;=&#34;</span>, mode)
+print([<span class="s">f&#34;{&#39;r&#39; * bool(m &#38; 4) or &#39;-&#39;}{&#39;w&#39; * bool(m &#38; 2) or &#39;-&#39;}{&#39;x&#39; * bool(m &#38; 1) or &#39;-&#39;}&#34;</span> <span class="k">for</span> m <span class="k">in</span> (<span class="n">7</span>, <span class="n">5</span>, <span class="n">4</span>)])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: File permissions">True False
+0b101 = 5
+['rwx', 'r-x', 'r--']</pre></figure>
+<p><code>chmod 754</code> is three such numbers: for the owner, the group and everybody else.</p>
+<h2>Four tricks worth knowing</h2>
+<figure class="example"><figcaption><b>Small and useful</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Small and useful">n = 0b101100
+print(bin(n &#38; -n), <span class="s">&#34;the lowest set bit&#34;</span>)
+print(bin(n &#38; (n - <span class="n">1</span>)), <span class="s">&#34;without it&#34;</span>)
+print(n &#38; (n - <span class="n">1</span>) == <span class="n">0</span>, <span class="n">64</span> &#38; <span class="n">63</span> == <span class="n">0</span>, <span class="s">&#34;is it a power of two?&#34;</span>)
+print(n.bit_count(), <span class="s">&#34;bits are set&#34;</span>)
+
+nums, lonely = [<span class="n">4</span>, <span class="n">7</span>, <span class="n">2</span>, <span class="n">7</span>, <span class="n">4</span>], <span class="n">0</span>
+<span class="k">for</span> x <span class="k">in</span> nums: lonely ^= x
+print(lonely, <span class="s">&#34;appears only once&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Small and useful">0b100 the lowest set bit
+0b101000 without it
+False True is it a power of two?
+3 bits are set
+2 appears only once</pre></figure>
+<p>Xor with itself is 0, so all pairs cancel out and the lonely number stays. RAID 5 disks use the same trick: the parity disk stores the xor of the others, and any single lost disk is the xor of what remains.</p>
+<h2>Subsets as numbers</h2>
+<p>The numbers from 0 to 2ⁿ − 1 are all subsets of n things. Bit i says whether thing i is in.</p>
+<figure class="example"><figcaption><b>All subsets</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: All subsets">things = [<span class="s">&#34;tea&#34;</span>, <span class="s">&#34;milk&#34;</span>, <span class="s">&#34;jam&#34;</span>]
+print([[t <span class="k">for</span> i, t <span class="k">in</span> enumerate(things) <span class="k">if</span> mask &#62;&#62; i &#38; <span class="n">1</span>] <span class="k">for</span> mask <span class="k">in</span> range(<span class="n">8</span>)])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: All subsets">[[], ['tea'], ['milk'], ['tea', 'milk'], ['jam'], ['tea', 'jam'], ['milk', 'jam'], ['tea', 'milk', 'jam']]</pre></figure>
+<h2>Where it matters</h2>
+<ul>
+<li><strong>IP networks:</strong> <code>192.168.1.77 &amp; 255.255.255.0</code> gives the network. See <a href="#ip-and-routing">IP addresses</a>.</li>
+<li><strong>Bitmaps</strong> in databases: one bit for each row and value. “Red and large” is a single <code>&amp;</code> over millions of rows.</li>
+<li><strong>Chess programs:</strong> a board is 64 squares, one 64-bit number for each kind of piece.</li>
+<li><strong>Compression, hashing, cryptography.</strong></li>
+</ul>
+<p>In everyday code, prefer clear names over clever bits. <code>n % 2 == 0</code> is as fast as <code>n &amp; 1 == 0</code>, because the compiler knows the trick too.</p>
+<div class="remember"><p>One number can hold a set. <code>&amp;</code> tests, <code>|</code> adds, <code>&amp; ~</code> removes, <code>^</code> flips, and xor of equal things is nothing.</p></div>
+<quick-check><p>What does <code>x &amp; (x - 1)</code> do?</p><ul><li>Divides x by 2</li><li right>Switches off the lowest set bit</li><li>Counts the bits</li></ul><div>Subtracting 1 turns the lowest 1 into 0 and the zeros below it into ones. The <code>&amp;</code> clears them all.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://graphics.stanford.edu/~seander/bithacks.html">Bit Twiddling Hacks</a></li><li><a href="https://docs.python.org/3/library/stdtypes.html#bitwise-operations-on-integer-types">Python docs: Bitwise operations</a></li></ul>

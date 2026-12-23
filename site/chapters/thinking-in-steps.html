@@ -1,0 +1,41 @@
+<h1>From problem to program</h1>
+<p class="lead">Beginners often know the syntax and still stare at an empty file. This lesson is about the step before the code.</p>
+<h2>A worked example</h2>
+<p><em>Given a list of meetings with start and end times, how many rooms does the office need?</em></p>
+<p><strong>1. Say it back, with examples.</strong> Meetings 9–10, 9:30–11 and 10–11. The first two overlap, the third starts as the first ends. So two rooms. Ask about the edge: if one ends at 10 and another starts at 10, can they share? Let’s say yes.</p>
+<p><strong>2. Solve it by hand.</strong> Draw the day as a line. Walk along it. When a meeting starts, take a room. When one ends, give it back. The answer is the largest number of rooms in use at one moment.</p>
+<p><strong>3. Write the steps in words.</strong></p>
+<figure class="example"><figcaption><b>Text</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Text">make a list of events: +1 at each start, -1 at each end
+sort by time, and put ends before starts at the same time
+walk through, keep a running count, remember the largest</pre></figure>
+<p><strong>4. Now write the code.</strong> It is almost a translation.</p>
+<figure class="example"><figcaption><b>The program</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The program"><span class="k">def</span> rooms_needed(meetings):
+    events = [(start, <span class="n">1</span>) <span class="k">for</span> start, _ <span class="k">in</span> meetings] + [(end, -<span class="n">1</span>) <span class="k">for</span> _, end <span class="k">in</span> meetings]
+    in_use = most = <span class="n">0</span>
+    <span class="k">for</span> _, change <span class="k">in</span> sorted(events):      <span class="m"># at the same time, -1 sorts before 1</span>
+        in_use += change
+        most = max(most, in_use)
+    <span class="k">return</span> most
+
+assert rooms_needed([]) == <span class="n">0</span>
+assert rooms_needed([(<span class="n">9</span>, <span class="n">10</span>)]) == <span class="n">1</span>
+assert rooms_needed([(<span class="n">9</span>, <span class="n">10</span>), (<span class="n">10</span>, <span class="n">11</span>)]) == <span class="n">1</span>
+assert rooms_needed([(<span class="n">9</span>, <span class="n">10</span>), (<span class="n">9.5</span>, <span class="n">11</span>), (<span class="n">10</span>, <span class="n">11</span>)]) == <span class="n">2</span>
+assert rooms_needed([(<span class="n">9</span>, <span class="n">17</span>), (<span class="n">10</span>, <span class="n">11</span>), (<span class="n">10</span>, <span class="n">12</span>), (<span class="n">11</span>, <span class="n">13</span>)]) == <span class="n">3</span>
+print(<span class="s">&#34;all checks passed&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The program">all checks passed</pre></figure>
+<p><strong>5. Try to break it.</strong> Empty list, one item, everything at once, the same time twice. Write these checks <em>before</em> you trust the code.</p>
+<h2>Useful questions when you are stuck</h2>
+<ul>
+<li>Can I solve a smaller version? Two meetings instead of a hundred?</li>
+<li>What would I do with pen and paper?</li>
+<li>What do I need to <strong>remember</strong> as I go through the data? That tells you the variables.</li>
+<li>What do I need to <strong>look up</strong> quickly? That tells you the container.</li>
+<li>Would it be easier if the data were sorted?</li>
+<li>Have I seen a problem with the same shape? This one is “how many intervals overlap”, which also answers how many servers or taxis you need.</li>
+</ul>
+<h2>Make it work, make it right, make it fast</h2>
+<p>In that order. First a version that gives correct answers, however clumsy. Then clean names and structure, protected by your checks. Then, only if it is too slow, measure and improve. Many programs never need the third step.</p>
+<div class="remember"><p>Restate the problem, do it by hand, write the steps in words, then code. Check the edges before you believe it.</p></div>
+<quick-check><p>You have no idea how to start on a problem. What helps most?</p><ul><li>Open the editor and type what comes to mind</li><li right>Solve a tiny example by hand and watch what you do</li><li>Look for a library</li></ul><div>Your hands already know an algorithm. Slowing down and writing the steps turns it into a program.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://htdp.org/">How to Design Programs, second edition</a></li><li><a href="https://en.wikipedia.org/wiki/How_to_Solve_It">Polya's four steps, How to Solve It (overview)</a></li><li><a href="https://adventofcode.com/">Advent of Code: small puzzles to practise on</a></li></ul>

@@ -1,0 +1,70 @@
+<h1>Storage</h1>
+<p class="lead">Three kinds of storage, for three kinds of need. Choosing the wrong one costs money or sleep.</p>
+<h2>Three kinds</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Like</th>
+<th>Access</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Object</strong> (S3)</td>
+<td>a giant dictionary of files</td>
+<td>HTTP, whole files</td>
+<td>pictures, backups, logs, data lakes</td>
+</tr>
+<tr>
+<td><strong>Block</strong> (EBS)</td>
+<td>a disk in a computer</td>
+<td>one machine, blocks</td>
+<td>databases</td>
+</tr>
+<tr>
+<td><strong>File</strong> (EFS)</td>
+<td>a network drive</td>
+<td>many machines, folders</td>
+<td>old applications, shared folders</td>
+</tr>
+</tbody>
+</table></div>
+<p>There’s also the <strong>local disk</strong> of the machine: very fast, and gone when the machine is gone.</p>
+<h2>Object storage</h2>
+<p>The foundation of the cloud. Practically without limit, cheap, and built for eleven nines of durability (99.999999999%): objects are spread over several zones.</p>
+<ul>
+<li>There are no folders. <code>photos/2026/cat.jpg</code> is one long name.</li>
+<li>You replace whole objects. You can’t change the middle.</li>
+<li>Since 2020, S3 shows new data at once (strongly consistent).</li>
+<li>With <code>If-None-Match</code> and <code>If-Match</code>, you write only if nobody was faster. Whole databases are built on this today.</li>
+</ul>
+<step-diagram name="object-lifecycle" heading="Getting older, getting cheaper"></step-diagram>
+<p><strong>Lifecycle rules</strong> move old data to cheaper classes. The archive costs a fraction, but reading takes hours and has a price.</p>
+<h2>How durable, how available?</h2>
+<p><strong>Durability:</strong> is it still there? <strong>Availability:</strong> can I get it right now? Eleven nines of durability don’t mean that it always answers. And they don’t help if <em>you</em> delete it.</p>
+<figure class="example"><figcaption><b>What eleven nines mean</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: What eleven nines mean">objects = <span class="n">10_000_000</span>
+print(<span class="s">f&#34;expected loss: one object every {1 / (objects * 1e-11):,.0f} years&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: What eleven nines mean">expected loss: one object every 10,000 years</pre></figure>
+<p>Against your own mistakes: <strong>versioning</strong> (deleting only sets a marker) and <strong>object lock</strong> (nobody can delete before a date).</p>
+<h2>Erasure coding</h2>
+<p>Three copies cost three times the space. <strong>Erasure coding</strong> divides data into, say, 10 parts and calculates 4 more. Any 10 of the 14 are enough. That survives four failures and needs only 1.4 times the space.</p>
+<figure class="example"><figcaption><b>The smallest version: XOR</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The smallest version: XOR">a, b = <span class="s">b&#34;tea for &#34;</span>, <span class="s">b&#34;two cups&#34;</span>
+parity = bytes(x ^ y <span class="k">for</span> x, y <span class="k">in</span> zip(a, b))
+print(<span class="s">&#34;b is lost, rebuilt from a and parity:&#34;</span>, bytes(x ^ y <span class="k">for</span> x, y <span class="k">in</span> zip(a, parity)).decode())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The smallest version: XOR">b is lost, rebuilt from a and parity: two cups</pre></figure>
+<h2>Safe settings</h2>
+<ul>
+<li><strong>Block public access</strong> for the whole account. For websites, let only the CDN read the bucket.</li>
+<li>Access for a limited time with <a href="#webhooks-and-files">presigned URLs</a>.</li>
+<li>Encryption is on by default. With your own key, you can also control and record who decrypts.</li>
+</ul>
+<h2>Hidden costs</h2>
+<ul>
+<li><strong>Traffic out</strong> to the internet costs, often more than the storage itself. Inside a region it’s usually free or cheap. Some providers don’t charge for it.</li>
+<li>Millions of tiny files cost through <em>requests</em>. Pack them together.</li>
+<li>Interrupted uploads and old versions remain and cost. Clean them up with a rule.</li>
+</ul>
+<div class="remember"><p>Object storage for files, block storage for databases. Durability doesn’t protect against deletion: turn on versioning.</p></div>
+<quick-check><p>Someone deletes all customer pictures by mistake. S3 promises eleven nines. What saves you?</p><ul><li>The eleven nines</li><li right>Versioning, or a protected copy</li><li>A larger bucket</li></ul><div>The storage did exactly what it was told. Durability is about broken disks and not about commands.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/DataDurability.html">Amazon S3: Data durability</a></li><li><a href="https://www.allthingsdistributed.com/2023/07/building-and-operating-a-pretty-big-storage-system.html">Building and operating a pretty big storage system called S3</a></li><li><a href="https://docs.cloud.google.com/storage/docs/storage-classes">Google Cloud: Storage classes</a></li></ul>

@@ -1,0 +1,50 @@
+<h1>Running a Linux server</h1>
+<p class="lead">Under every container and every function lies a Linux machine. Whoever can find their way around one is calm when something goes wrong.</p>
+<h2>Looking around</h2>
+<figure class="example"><figcaption><b>The first five minutes on an unknown server</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The first five minutes on an unknown server">uptime                     <span class="m"> # how long running, load over 1, 5, 15 minutes</span>
+free -h                    <span class="m"> # memory: look at &#34;available&#34;</span>
+df -h; df -i               <span class="m"> # disk space, and number of files</span>
+ps aux --sort=-%mem | head <span class="m"> # who needs the most</span>
+ss -tlnp                   <span class="m"> # who listens on which port</span>
+journalctl -u shop --since <span class="s">&#34;10 min ago&#34;</span>  <span class="m"> # the service&#39;s log</span>
+dmesg -T | tail            <span class="m"> # what the kernel says, such as &#34;Out of memory: Killed process&#34;</span></pre></figure>
+<p><strong>Load</strong> is the number of processes that are running or waiting. On 8 cores, 8 is full and 30 is a traffic jam.</p>
+<h2>Services with systemd</h2>
+<figure class="example"><figcaption><b>/etc/systemd/system/shop.service</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: /etc/systemd/system/shop.service">[Unit]
+Description=Shop
+After=network-online.target
+
+[Service]
+User=shop
+ExecStart=/opt/shop/bin/server
+Restart=on-failure
+EnvironmentFile=/etc/shop/env
+MemoryMax=1G
+NoNewPrivileges=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target</pre></figure>
+<p><code>systemctl enable --now shop</code> starts it now and after every reboot. If it crashes, it comes back by itself.</p>
+<h2>Permissions</h2>
+<p><code>-rw-r-----  1 shop www  config</code> means: the owner may read and write, the group may read, others nothing. In numbers: <code>640</code>. <code>chmod 777</code> is never the solution. Find out who needs access.</p>
+<h2>Making it safe</h2>
+<ol>
+<li>Log in only with keys, not with passwords, and never as <code>root</code>.</li>
+<li>Firewall: only the ports you need.</li>
+<li>Security updates automatically (<code>unattended-upgrades</code>).</li>
+<li>Every service under its own user with few rights.</li>
+<li>Logs go to another machine as well. An attacker wipes the local ones.</li>
+</ol>
+<h2>Three classics</h2>
+<ul>
+<li><strong>Disk full.</strong> <code>du -xh / | sort -h | tail</code>. Usually logs. If you delete a file that is still open, no space is freed until the program restarts: <code>lsof +L1</code> shows such files.</li>
+<li><strong>“Too many open files”.</strong> Each connection is a file descriptor. Raise <code>LimitNOFILE</code>, and look for a leak.</li>
+<li><strong>Service won’t start.</strong> <code>systemctl status</code>, then <code>journalctl -xeu</code>. The reason is nearly always in the last ten lines.</li>
+</ul>
+<h2>Cattle, not pets</h2>
+<p>A server that somebody has lovingly set up by hand can’t be replaced. Describe it <a href="#infrastructure-as-code">as code</a>, build an image, and replace instead of repairing.</p>
+<div class="remember"><p><code>uptime</code>, <code>free</code>, <code>df</code>, <code>ss</code>, <code>journalctl</code>: load, memory, disk, network, log. Services through systemd, with few rights.</p></div>
+<quick-check><p>You deleted a 20 GB log file, but <code>df</code> shows no more space. Why?</p><ul><li><code>df</code> is wrong</li><li right>A process still has the file open, so the space remains used</li><li>The file is in the trash</li></ul><div>The name is gone, but the content lives until the last program closes it. Restart the service or make it reopen its logs.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://linuxjourney.com/">Linux Journey</a></li><li><a href="https://www.brendangregg.com/Articles/Netflix_Linux_Perf_Analysis_60s.pdf">Brendan Gregg: Linux performance analysis in 60 seconds</a></li><li><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html">systemd.service manual</a></li></ul>

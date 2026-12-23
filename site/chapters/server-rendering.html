@@ -1,0 +1,76 @@
+<h1>Where is the page made?</h1>
+<p class="lead">In the browser, on the server, or when you publish? Each answer makes something fast and something else hard. Modern frameworks let you choose for each page, even for each part.</p>
+<h2>Four places</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>HTML is made</th>
+<th>First view</th>
+<th>Data</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CSR</strong> in the browser</td>
+<td>after loading JavaScript</td>
+<td>slow</td>
+<td>live</td>
+<td>apps behind a login</td>
+</tr>
+<tr>
+<td><strong>SSG</strong> when publishing</td>
+<td>once</td>
+<td>fastest, from a CDN</td>
+<td>as old as the last build</td>
+<td>docs, blogs</td>
+</tr>
+<tr>
+<td><strong>ISR</strong> again from time to time</td>
+<td>in the background</td>
+<td>fast</td>
+<td>minutes old</td>
+<td>large catalogues</td>
+</tr>
+<tr>
+<td><strong>SSR</strong> for each request</td>
+<td>on the server</td>
+<td>good</td>
+<td>live, personal</td>
+<td>shops, feeds</td>
+</tr>
+</tbody>
+</table></div>
+<step-diagram name="rendering-modes" heading="When does the reader see something?"></step-diagram>
+<h2>Hydration</h2>
+<p>HTML from the server appears quickly, but nothing reacts yet. Then the JavaScript arrives, runs all components once more, and attaches the handlers. This is <strong>hydration</strong>. In between lies a trap: the button is visible and does nothing.</p>
+<p>If server and browser draw something different, for instance the time or a random number, you get a <strong>hydration mismatch</strong>. Do such things after the start, or pass the value along.</p>
+<h2>Streaming</h2>
+<p>Why wait for the slowest query? Send the frame at once and the rest when it is ready:</p>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React"><span class="d">&#60;main</span>&#62;
+  <span class="d">&#60;ProductDetails</span> id={id} <span class="d">/&#62;</span>
+  <span class="d">&#60;Suspense</span> fallback={<span class="d">&#60;Skeleton</span> <span class="d">/&#62;</span>}&#62;
+    <span class="d">&#60;Reviews</span> id={id} <span class="d">/&#62;</span>        {<span class="m">/* slow: arrives later, in the same answer */</span>}
+  <span class="d">&#60;/Suspense</span>&#62;
+<span class="d">&#60;/main</span>&#62;</pre></figure>
+<h2>Server components</h2>
+<p>React’s <strong>server components</strong> run only on the server and send their result, not their code. They may read the database directly:</p>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 233"><span class="m">// runs on the server, adds nothing to the bundle</span>
+<span class="k">async</span> <span class="k">function</span> Reviews({ id }) {
+  <span class="k">const</span> reviews = <span class="k">await</span> db.reviews.forProduct(id);
+  <span class="k">return</span> <span class="d">&#60;ul</span>&#62;{reviews.map((r) =&#62; <span class="d">&#60;li</span> key={r.id}&#62;{r.text}<span class="d">&#60;/li</span>&#62;)}<span class="d">&#60;/ul</span>&#62;;
+}</pre></figure>
+<p>What needs state or clicks is marked <code>&quot;use client&quot;</code>. The rule: server by default, and small client islands where something moves.</p>
+<p>Two warnings. A component on the server can read secrets, and everything it passes to a client component travels to the browser. And <strong>server functions</strong> are public addresses: check permissions in each of them, as in any API.</p>
+<h2>Choosing</h2>
+<ul>
+<li>Mostly text: Astro, or any static generator.</li>
+<li>React with everything: Next.js, or React Router in framework mode.</li>
+<li>Vue: Nuxt. Svelte: SvelteKit.</li>
+<li>An internal tool behind a login: Vite with React and no server rendering at all. It is simpler, and nobody needs Google to find it.</li>
+</ul>
+<div class="remember"><p>Make pages as early as the data allows. Send HTML first, JavaScript only for what moves, and stream what is slow.</p></div>
+<quick-check><p>A blog changes once a week and has readers worldwide. What fits best?</p><ul><li>Rendering in the browser</li><li>Rendering on the server for each request</li><li right>Static pages, made at publishing time and served from a CDN</li></ul><div>Nothing depends on the visitor. Files near the reader are the fastest and cheapest, and can hardly fail.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://web.dev/articles/rendering-on-the-web">web.dev: Rendering on the web</a></li><li><a href="https://react.dev/reference/rsc/server-components">React docs: Server Components</a></li><li><a href="https://nextjs.org/docs">Next.js docs</a></li></ul>

@@ -1,0 +1,48 @@
+<h1>Data from the server</h1>
+<p class="lead">Data from a server isn’t your state. It is a copy of something that others can change. This difference explains why loading data by hand gets so complicated.</p>
+<h2>What a simple request forgets</h2>
+<p><code>useEffect(() =&gt; { fetch(url).then(r =&gt; r.json()).then(setData) }, [url])</code> looks fine and misses: loading, errors, status 500, answers arriving in the wrong order, the same request from three components, going back without loading again, and data that is out of date.</p>
+<h2>Let a library do it</h2>
+<figure class="example"><figcaption><b>With TanStack Query</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: With TanStack Query"><span class="k">function</span> Orders({ userId }) {
+  <span class="k">const</span> { data, isPending, error, refetch } = useQuery({
+    queryKey: [<span class="s">&#34;orders&#34;</span>, userId],                     <span class="m">// the name in the cache</span>
+    queryFn: ({ signal }) =&#62; getJson(<span class="s">`/api/users/${userId}/orders`</span>, { signal }),
+    staleTime: <span class="n">30_000</span>,
+  });
+  <span class="k">if</span> (isPending) <span class="k">return</span> <span class="d">&#60;Skeleton</span> rows={<span class="n">5</span>} <span class="d">/&#62;</span>;
+  <span class="k">if</span> (error) <span class="k">return</span> <span class="d">&#60;p</span>&#62;Orders couldn&#39;t be loaded. <span class="d">&#60;button</span> onClick={() =&#62; refetch()}&#62;Try again<span class="d">&#60;/button</span>&#62;<span class="d">&#60;/p</span>&#62;;
+  <span class="k">if</span> (data.length === <span class="n">0</span>) <span class="k">return</span> <span class="d">&#60;p</span>&#62;No orders yet.<span class="d">&#60;/p</span>&#62;;
+  <span class="k">return</span> <span class="d">&#60;OrderList</span> orders={data} <span class="d">/&#62;</span>;
+}</pre></figure>
+<p>Four states: <strong>loading, error, empty, data</strong>. People forget the empty one most often.</p>
+<p>Behind it is a cache with the rule <em>show what you have, and get something newer in the background</em>. The heart of it is small:</p>
+<figure class="example"><figcaption><b>Share, remember, refresh</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Share, remember, refresh"><span class="k">const</span> cache = <span class="k">new</span> Map(); <span class="k">let</span> requests = <span class="n">0</span>;
+<span class="k">const</span> server = <span class="k">async</span> (key) =&#62; { requests++; <span class="k">return</span> <span class="s">`${key} v${requests}`</span>; };
+
+<span class="k">function</span> query(key, staleTime, now) {
+  <span class="k">const</span> hit = cache.<span class="k">get</span>(key);
+  <span class="k">if</span> (hit &#38;&#38; now - hit.at &#60; staleTime) <span class="k">return</span> hit.promise;             <span class="m">// fresh: no request</span>
+  <span class="k">const</span> promise = server(key);
+  cache.<span class="k">set</span>(key, { promise, at: now });
+  <span class="k">return</span> promise;
+}
+console.log(<span class="k">await</span> Promise.all([query(<span class="s">&#34;orders&#34;</span>, <span class="n">30</span>, <span class="n">0</span>), query(<span class="s">&#34;orders&#34;</span>, <span class="n">30</span>, <span class="n">0</span>), query(<span class="s">&#34;orders&#34;</span>, <span class="n">30</span>, <span class="n">10</span>)]));
+console.log(<span class="k">await</span> query(<span class="s">&#34;orders&#34;</span>, <span class="n">30</span>, <span class="n">45</span>), <span class="s">&#34;after&#34;</span>, requests, <span class="s">&#34;requests&#34;</span>);</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Share, remember, refresh">[ 'orders v1', 'orders v1', 'orders v1' ]
+orders v2 after 2 requests</pre></figure>
+<h2>Changing something</h2>
+<p>After a change, tell the cache which data is old: <code>queryClient.invalidateQueries({ queryKey: [&quot;orders&quot;] })</code>.</p>
+<p>For quick reactions, show the result <em>before</em> the server has answered: an <strong>optimistic update</strong>. Remember the old value, and bring it back with a message if the server refuses. Good for a like, not for a payment.</p>
+<h2>Avoid the waterfall</h2>
+<step-diagram name="waterfall" heading="One after another, or together"></step-diagram>
+<p>If the page loads the user, then draws a component that loads the orders, then one that loads the products, every step waits for the one before. Better:</p>
+<ul>
+<li>start all requests together, at the level of the page (route <strong>loaders</strong>),</li>
+<li>let the server collect everything, where the way to the database is short,</li>
+<li>load what the user will probably need next, when the pointer touches the link.</li>
+</ul>
+<h2>Long lists</h2>
+<p>Load in pages with a <a href="#pagination">cursor</a>. Draw only the visible rows with a virtual list. Prefer a button “Show more” to endless scrolling if there is a footer that people need to reach.</p>
+<div class="remember"><p>Server data is a cached copy. Use a query library, handle four states, start requests together.</p></div>
+<quick-check><p>Three components need the current user. What happens with a query library?</p><ul><li>Three requests</li><li right>One request, and all three share the result</li><li>An error</li></ul><div>They use the same key, so they meet in the cache. No need to pass the user through ten levels.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://tanstack.com/query/latest/docs/framework/react/overview">TanStack Query: Overview</a></li><li><a href="https://tkdodo.eu/blog/practical-react-query">TkDodo: Practical React Query</a></li></ul>

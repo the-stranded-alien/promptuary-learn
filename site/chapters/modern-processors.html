@@ -1,0 +1,36 @@
+<h1>Pipelines, prediction and many cores</h1>
+<p class="lead">A modern core works on hundreds of instructions at once, in a different order than you wrote, and partly on guesses. It hides this well, until it doesn’t.</p>
+<h2>Pipelining</h2>
+<p>A laundry doesn’t wait for one load to be washed, dried and folded before it starts the next. A processor does the same with instructions. Each takes many steps, but several finish in every tick.</p>
+<p><strong>Superscalar</strong> cores have several units side by side. <strong>Out-of-order</strong> execution lets an instruction whose data is ready overtake one that is waiting for memory. The results are put back in the right order at the end.</p>
+<h2>Branch prediction</h2>
+<p>At an <code>if</code>, the processor doesn’t know yet which way to go. It guesses, from what happened before, and goes on. When it is right, which is nearly always, the branch costs almost nothing. When it is wrong, it throws away 10 to 20 cycles of work.</p>
+<figure class="example"><figcaption><b>A simple predictor</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A simple predictor"><span class="k">import</span> random
+random.seed(<span class="n">1</span>)
+
+<span class="k">def</span> right_guesses(outcomes):
+    state = <span class="n">2</span>                               <span class="m"># 0,1: guess no. 2,3: guess yes</span>
+    right = <span class="n">0</span>
+    <span class="k">for</span> taken <span class="k">in</span> outcomes:
+        right += (state &#62;= <span class="n">2</span>) == taken
+        state = min(<span class="n">3</span>, state + <span class="n">1</span>) <span class="k">if</span> taken <span class="k">else</span> max(<span class="n">0</span>, state - <span class="n">1</span>)
+    <span class="k">return</span> right / len(outcomes)
+
+numbers = [random.randrange(<span class="n">256</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">10_000</span>)]
+print(<span class="s">f&#34;random order: {right_guesses([n &#62;= 128 for n in numbers]):.0%} right&#34;</span>)
+print(<span class="s">f&#34;sorted:       {right_guesses([n &#62;= 128 for n in sorted(numbers)]):.0%} right&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A simple predictor">random order: 50% right
+sorted:       100% right</pre></figure>
+<p>This explains a famous puzzle: the same loop with an <code>if</code> can run several times faster over sorted data.</p>
+<h2>When guesses leak</h2>
+<p>In 2018, <strong>Spectre</strong> and <strong>Meltdown</strong> showed that work done on a wrong guess leaves traces in the cache. A program could measure these and read secrets it had no right to see. Fixes in hardware and software cost some speed. A clean abstraction had a hole that nobody had thought about for twenty years.</p>
+<h2>SIMD</h2>
+<p>One instruction, many values: add eight or sixteen numbers at once. Compilers use it for simple loops over arrays. It drives video, compression, JSON parsing and numerical libraries. This is why <code>numpy</code> is so much faster than a Python loop.</p>
+<h2>Many cores</h2>
+<p>Since around 2005, single cores have become faster only slowly, because heat is the limit. So we got more of them. Every core has its own caches, and the hardware keeps them in agreement with a <strong>coherence protocol</strong>: before a core writes to a line, the others must drop their copies.</p>
+<p>That has a price. If two threads write to two <em>different</em> variables in the <em>same</em> line, the line travels back and forth all the time. This is <strong>false sharing</strong>, and it can make a parallel program slower than a serial one.</p>
+<h2>GPUs</h2>
+<p>A processor has a few clever cores. A graphics card has thousands of simple ones that do the same step on different data. They are unbeatable for pictures and neural networks, and useless for code full of decisions. Moving the data to the card and back often costs more than the calculation, so batches should be large.</p>
+<div class="remember"><p>Cores run instructions in parallel, out of order, and on guesses. Predictable code over tidy data lets them. Sharing written data between cores costs time.</p></div>
+<quick-check><p>Two threads increase two separate counters that sit next to each other in memory. The program is slow. Why?</p><ul><li>Counters can’t be increased in parallel</li><li right>They share a cache line, which jumps between the cores</li><li>The threads wait for a lock</li></ul><div>The hardware tracks whole lines, not variables. Putting the counters 64 or 128 bytes apart solves it.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.agner.org/optimize/">Agner Fog: Optimization manuals</a></li><li><a href="https://meltdownattack.com/">Meltdown and Spectre</a></li><li><a href="https://en.algorithmica.org/hpc/">Algorithmica: Algorithms for modern hardware</a></li></ul>

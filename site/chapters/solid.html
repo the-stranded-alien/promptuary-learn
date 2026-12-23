@@ -1,0 +1,58 @@
+<h1>SOLID, coupling and cohesion</h1>
+<p class="lead">Good design has one aim: that the next change is easy. Everything here is a means to that, and none of it is an end in itself.</p>
+<h2>The two forces</h2>
+<ul>
+<li><strong>Cohesion:</strong> what is inside a module belongs together. <em>High is good.</em></li>
+<li><strong>Coupling:</strong> how much modules must know about each other. <em>Low is good.</em></li>
+</ul>
+<p>The test: <em>how many files do I touch for a typical change?</em></p>
+<h2>SOLID</h2>
+<p><strong>S, single responsibility.</strong> One reason to change. If the finance department and the design team both ask for changes to the same class, it’s two.</p>
+<p><strong>O, open/closed.</strong> New behaviour through new code, not by changing the old. A new payment method is a new class, not another <code>elif</code>.</p>
+<p><strong>L, Liskov substitution.</strong> A child must keep what the parent promises.</p>
+<figure class="example"><figcaption><b>The famous square</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The famous square"><span class="k">class</span> Rectangle:
+    <span class="k">def</span> __init__(self, w, h): self.w, self.h = w, h
+    <span class="k">def</span> set_width(self, w): self.w = w
+    <span class="k">def</span> area(self): <span class="k">return</span> self.w * self.h
+<span class="k">class</span> Square(Rectangle):
+    <span class="k">def</span> __init__(self, a): super().__init__(a, a)
+    <span class="k">def</span> set_width(self, w): self.w = self.h = w          <span class="m"># keeps it square, breaks the promise</span>
+
+<span class="k">def</span> double_the_width(r):
+    before = r.area(); r.set_width(r.w * <span class="n">2</span>)
+    <span class="k">return</span> r.area() == before * <span class="n">2</span>
+print(<span class="s">&#34;rectangle:&#34;</span>, double_the_width(Rectangle(<span class="n">2</span>, <span class="n">3</span>)), <span class="s">&#34;| square:&#34;</span>, double_the_width(Square(<span class="n">3</span>)))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The famous square">rectangle: True | square: False</pre></figure>
+<p>In mathematics, a square is a rectangle. In code that changes the width, it isn’t. <em>Behaviour</em> counts.</p>
+<p><strong>I, interface segregation.</strong> Small interfaces. Whoever only reads shouldn’t depend on <code>delete</code>.</p>
+<p><strong>D, dependency inversion.</strong> The important logic doesn’t depend on details. Both depend on an interface.</p>
+<step-diagram name="dependency-inversion" heading="Turn the arrow around"></step-diagram>
+<figure class="example"><figcaption><b>Dependency injection, without a framework</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Dependency injection, without a framework"><span class="k">from</span> typing <span class="k">import</span> Protocol
+<span class="k">class</span> Notifier(Protocol):
+    <span class="k">def</span> send(self, to: str, text: str) -&#62; <span class="k">None</span>: ...
+
+<span class="k">class</span> Orders:
+    <span class="k">def</span> __init__(self, notifier: Notifier): self.notifier = notifier      <span class="m"># it&#39;s handed in</span>
+    <span class="k">def</span> place(self, customer): self.notifier.send(customer, <span class="s">&#34;Thank you for your order&#34;</span>); <span class="k">return</span> <span class="s">&#34;placed&#34;</span>
+
+<span class="k">class</span> Email:
+    <span class="k">def</span> send(self, to, text): print(<span class="s">&#34;email to&#34;</span>, to)
+<span class="k">class</span> FakeNotifier:
+    <span class="k">def</span> __init__(self): self.sent = []
+    <span class="k">def</span> send(self, to, text): self.sent.append(to)
+
+Orders(Email()).place(<span class="s">&#34;ada&#34;</span>)
+fake = FakeNotifier(); Orders(fake).place(<span class="s">&#34;bo&#34;</span>); print(<span class="s">&#34;test sees:&#34;</span>, fake.sent)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Dependency injection, without a framework">email to ada
+test sees: ['bo']</pre></figure>
+<p><code>Orders</code> doesn’t know about mail. In the test, you put in a fake. That’s all <strong>dependency injection</strong> is: pass it in rather than create it inside.</p>
+<h2>More good rules</h2>
+<ul>
+<li><strong>Law of Demeter:</strong> <code>order.customer.address.city.tax</code> knows too much. Ask <code>order.tax()</code>.</li>
+<li><strong>Tell, don’t ask:</strong> <code>account.withdraw(5)</code>, not <code>if account.balance &gt; 5: account.balance -= 5</code>.</li>
+<li><strong>Make illegal states unrepresentable:</strong> an order that is either <code>Draft</code>, <code>Paid(at)</code> or <code>Sent(at, tracking)</code> can’t be “sent but unpaid”.</li>
+</ul>
+<h2>The other side</h2>
+<p>An interface with only one implementation, a factory for a factory, eight files for “save user”: that is also bad design. Each layer costs everyone who reads it. Add flexibility where changes <em>really happen</em>. You recognise the place at the second or third change.</p>
+<div class="remember"><p>Things that change together belong together. Pass dependencies in, keep the parent’s promises, and don’t build layers in advance.</p></div>
+<quick-check><p>You need to test a class that charges real cards. What helps most?</p><ul><li>Test in production</li><li right>Hand the payment service in through an interface, and use a fake in the test</li><li>No test</li></ul><div>The class doesn’t care who is behind it. This is dependency inversion in practice.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="http://butunclebob.com/ArticleS.UncleBob.PrinciplesOfOod">Robert C. Martin: The principles of OOD</a></li><li><a href="https://martinfowler.com/articles/injection.html">Martin Fowler: Inversion of control containers and dependency injection</a></li><li><a href="https://dannorth.net/blog/cupid-for-joyful-coding/">Dan North: CUPID, for joyful coding</a></li></ul>

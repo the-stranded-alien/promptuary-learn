@@ -1,0 +1,103 @@
+<h1>Big O: how cost grows</h1>
+<p class="lead">Two programs give the same answer. With a hundred items both are instant. With a million, one takes a second and the other takes a week. Big O notation says which is which before you wait.</p>
+<h2>Count steps, not seconds</h2>
+<p>Seconds depend on the machine. What stays is how the work <strong>grows</strong> with the size of the input, <span class="m"><math><mi>n</mi></math></span>. Ask: <em>if the input doubles, what happens to the work?</em></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Written</th>
+<th>Name</th>
+<th>Doubling the input</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>constant</td>
+<td>no change</td>
+<td>read <code>list[i]</code>, look in a dictionary</td>
+</tr>
+<tr>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>logarithmic</td>
+<td>one step more</td>
+<td>binary search</td>
+</tr>
+<tr>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>linear</td>
+<td>doubles</td>
+<td>go through a list</td>
+</tr>
+<tr>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td></td>
+<td>a little more than doubles</td>
+<td>good sorting</td>
+</tr>
+<tr>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>quadratic</td>
+<td>four times</td>
+<td>compare every pair</td>
+</tr>
+<tr>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mn>2</mn><mi>n</mi></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>exponential</td>
+<td>squared</td>
+<td>try all subsets</td>
+</tr>
+</tbody>
+</table></div>
+<live-chart name="growth" heading="Steps for a growing input"></live-chart>
+<figure class="example"><figcaption><b>Count the steps of two solutions</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Count the steps of two solutions"><span class="k">def</span> pair_slow(nums, target):
+    steps = <span class="n">0</span>
+    <span class="k">for</span> i <span class="k">in</span> range(len(nums)):
+        <span class="k">for</span> j <span class="k">in</span> range(i + <span class="n">1</span>, len(nums)):
+            steps += <span class="n">1</span>
+            <span class="k">if</span> nums[i] + nums[j] == target: <span class="k">return</span> steps
+    <span class="k">return</span> steps
+
+<span class="k">def</span> pair_fast(nums, target):
+    seen, steps = set(), <span class="n">0</span>
+    <span class="k">for</span> n <span class="k">in</span> nums:
+        steps += <span class="n">1</span>
+        <span class="k">if</span> target - n <span class="k">in</span> seen: <span class="k">return</span> steps
+        seen.add(n)
+    <span class="k">return</span> steps
+
+<span class="k">for</span> n <span class="k">in</span> (<span class="n">100</span>, <span class="n">1000</span>, <span class="n">4000</span>):
+    nums = list(range(n))
+    print(<span class="s">f&#34;n = {n:5}: {pair_slow(nums, -1):&#62;9,} steps against {pair_fast(nums, -1):,}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Count the steps of two solutions">n =   100:     4,950 steps against 100
+n =  1000:   499,500 steps against 1,000
+n =  4000: 7,998,000 steps against 4,000</pre></figure>
+<h2>The rules</h2>
+<ol>
+<li><strong>Drop constants.</strong> <span class="m"><math><mrow><mn>3</mn><mi>n</mi><mo>+</mo><mn>20</mn></mrow></math></span> is <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>. We care about the shape of the curve.</li>
+<li><strong>Keep the largest term.</strong> <span class="m"><math><mrow><msup><mi>n</mi><mn>2</mn></msup><mo>+</mo><mn>1000</mn><mi>n</mi></mrow></math></span> is <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</li>
+<li><strong>One after the other adds, nested multiplies.</strong> Two loops in a row are <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, one inside the other <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</li>
+<li><strong>Different inputs keep different names.</strong> For every user, for every product: <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>u</mi><mo>⋅</mo><mi>p</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</li>
+</ol>
+<h2>Hidden loops</h2>
+<figure class="example"><figcaption><b>Looks like one loop</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Looks like one loop"><span class="k">def</span> unique(items):
+    result = []
+    <span class="k">for</span> x <span class="k">in</span> items:
+        <span class="k">if</span> x <span class="k">not</span> <span class="k">in</span> result:      <span class="m"># walks through result each time</span>
+            result.append(x)
+    <span class="k">return</span> result</pre></figure>
+<p><code>in</code> on a list is a loop. So is <code>list.insert(0, x)</code>, slicing, <code>max</code>, and a database query in a template. The function above is <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</p>
+<h2>Worst, average, amortised</h2>
+<ul>
+<li><strong>Worst case:</strong> the promise you can rely on.</li>
+<li><strong>Average case:</strong> over typical inputs. Hash tables are <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> on average and <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> at worst.</li>
+<li><strong>Amortised:</strong> an expensive step now and then, spread over many cheap ones. Appending to a list is an example, as the <a href="#arrays">next lesson</a> shows.</li>
+</ul>
+<p>Memory counts too: ”<span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> space” means that the extra memory grows with the input. Often you can buy time with memory, as <code>pair_fast</code> does.</p>
+<h2>When not to care</h2>
+<p>For twenty items, choose what is easiest to read. Constants matter in practice as well: an <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> walk through an array can beat a clever <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> structure for a few hundred items, because it is kind to the <a href="#memory-hierarchy">cache</a>.</p>
+<div class="remember"><p>Ask what happens when the input doubles. Look for loops inside loops, including the hidden ones.</p></div>
+<quick-check><p>A function sorts a list, then goes through it once. What is its cost?</p><ul><li><code>O(n²)</code></li><li right><code>O(n log n)</code></li><li><code>O(n)</code></li></ul><div>Sorting is <span class="m"><math><mrow><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi></mrow></math></span>, the walk is <span class="m"><math><mi>n</mi></math></span>. They come one after the other, so you add and keep the larger.</div></quick-check>
+<quick-check><p>For 1,000 items a quadratic program takes 1 second. How long for 100,000?</p><ul><li>100 seconds</li><li right>Nearly 3 hours</li><li>1,000 seconds</li></ul><div>The input is 100 times larger, so the work is 100² = 10,000 times larger: 10,000 seconds.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/">MIT 6.006: Introduction to Algorithms</a></li><li><a href="https://www.bigocheatsheet.com/">Big-O Cheat Sheet</a></li><li><a href="https://wiki.python.org/moin/TimeComplexity">Python wiki: Time complexity of the built-in types</a></li></ul>

@@ -1,0 +1,55 @@
+<h1>How to approach a system design</h1>
+<p class="lead">“Design Twitter.” There is no right answer, only well-founded ones. This method keeps you from drawing boxes before you know what they are for. It works in interviews and at work.</p>
+<h2>The path</h2>
+<step-diagram name="design-steps" heading="From question to design"></step-diagram>
+<p><strong>1. Requirements (5 min).</strong> <em>What</em> should it do? Three core functions, the rest out of scope. <em>How</em> should it be? How many users, how fresh, how strict, how available? Read more or write more?</p>
+<p><strong>2. Arithmetic (3 min),</strong> only as much as decides something. Does it fit on one machine? Is it a storage problem or a traffic problem? See <a href="#estimation">Estimating</a>.</p>
+<p><strong>3. Interface (3 min).</strong> Four or five calls. They show whether you’ve understood the task.</p>
+<p><strong>4. Data (5 min).</strong> Which things, what relations, <em>which questions are asked of them</em>? From this follows the database, not the other way round.</p>
+<p><strong>5. The simple design (10 min).</strong> The smallest thing that fulfils the functions. Go through every function with a finger on the drawing.</p>
+<p><strong>6. Where does it break? (15 min).</strong> At ten times, at a hundred times the load: <em>what’s the first bottleneck?</em> Solve that one, then look for the next. Go deep in two or three places.</p>
+<p><strong>7. What if…? (5 min).</strong> A part fails, a region fails, a message comes twice, someone abuses it.</p>
+<h2>Always start small</h2>
+<figure class="example"><figcaption><b>Text</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Text">Client → Load balancer → Application → PostgreSQL
+                              ↓
+                       Object storage</pre></figure>
+<p>This carries more than most people think. Add a box only for a <em>reason you can say aloud</em>: “reads are 100 times the writes and may be a minute old, so a cache”.</p>
+<h2>What good looks like</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Weak</th>
+<th>Strong</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“We take Kafka.”</td>
+<td>“The ten receivers shouldn’t slow down the order, and two need the history. So a log.”</td>
+</tr>
+<tr>
+<td>A list of technologies</td>
+<td>Requirements, then trade, then choice</td>
+</tr>
+<tr>
+<td>Everything strictly consistent</td>
+<td>“Stock strict at checkout, may be stale on the list”</td>
+</tr>
+<tr>
+<td>Silence while thinking</td>
+<td>thinks aloud, asks, checks</td>
+</tr>
+<tr>
+<td>Never says “I don’t know”</td>
+<td>“I’d measure that. My guess is…”</td>
+</tr>
+</tbody>
+</table></div>
+<h2>In an interview</h2>
+<p>It’s a conversation. The interviewer gives hints; take them up. Manage the time yourself. If you’re stuck, go back to the requirements. And at higher levels, you’re expected to <em>steer</em>: which hard part is worth a look, and why.</p>
+<h2>At work</h2>
+<p>The same method, but with real numbers, a <a href="#writing-docs">design document</a>, and the question of what already exists. And add: who runs it, what does it cost, how do we get from today to there?</p>
+<div class="remember"><p>Requirements, numbers, interface, data, simple design, bottlenecks, failures. Every box needs a reason.</p></div>
+<quick-check><p>What comes before choosing the database?</p><ul><li>Choosing the programming language</li><li right>Knowing which questions will be asked of the data, how much, and how strict they must be</li><li>Drawing the load balancer</li></ul><div>The access pattern decides. Whoever starts with the product adapts the problem to the tool.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction">Hello Interview: System design in a hurry</a></li><li><a href="https://github.com/donnemartin/system-design-primer">The System Design Primer</a></li><li><a href="https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/">Designing Data-Intensive Applications, 2nd edition</a></li></ul>

@@ -1,0 +1,80 @@
+<h1>Heaps and priority queues</h1>
+<p class="lead">“What is the most important thing right now?” A heap answers that immediately and stays cheap while things come and go.</p>
+<h2>The rule</h2>
+<p>A <strong>min-heap</strong> is a binary tree where every parent is smaller than or equal to its children. So the smallest is at the top. The rest is only loosely ordered, and that is why it is cheap.</p>
+<p>The tree is always full from left to right, so it needs no pointers. It fits in an array: the children of position <code>i</code> are at <code>2i + 1</code> and <code>2i + 2</code>, and the parent is at <code>(i - 1) // 2</code>.</p>
+<figure class="example"><figcaption><b>Build a heap</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Build a heap"><span class="k">class</span> Heap:
+    <span class="k">def</span> __init__(self): self.a = []
+
+    <span class="k">def</span> push(self, x):
+        self.a.append(x); i = len(self.a) - <span class="n">1</span>
+        <span class="k">while</span> i <span class="k">and</span> self.a[i] &#60; self.a[(i - <span class="n">1</span>) // <span class="n">2</span>]:            <span class="m"># rise</span>
+            p = (i - <span class="n">1</span>) // <span class="n">2</span>
+            self.a[i], self.a[p] = self.a[p], self.a[i]; i = p
+
+    <span class="k">def</span> pop(self):
+        top, last = self.a[<span class="n">0</span>], self.a.pop()
+        <span class="k">if</span> self.a:
+            self.a[<span class="n">0</span>], i = last, <span class="n">0</span>
+            <span class="k">while</span> (c := <span class="n">2</span> * i + <span class="n">1</span>) &#60; len(self.a):                 <span class="m"># sink</span>
+                <span class="k">if</span> c + <span class="n">1</span> &#60; len(self.a) <span class="k">and</span> self.a[c + <span class="n">1</span>] &#60; self.a[c]: c += <span class="n">1</span>
+                <span class="k">if</span> self.a[i] &#60;= self.a[c]: <span class="k">break</span>
+                self.a[i], self.a[c] = self.a[c], self.a[i]; i = c
+        <span class="k">return</span> top
+
+h = Heap()
+<span class="k">for</span> x <span class="k">in</span> [<span class="n">5</span>, <span class="n">3</span>, <span class="n">8</span>, <span class="n">1</span>, <span class="n">9</span>, <span class="n">2</span>]: h.push(x)
+print(h.a)
+print([h.pop() <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">6</span>)])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Build a heap">[1, 3, 2, 5, 9, 8]
+[1, 2, 3, 5, 8, 9]</pre></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Look at the smallest</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+<tr>
+<td>Push, pop</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+<tr>
+<td>Turn a list into a heap</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+<tr>
+<td>Find any other item</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<h2>The k largest of a very long stream</h2>
+<p>Keep a heap of size <span class="m"><math><mi>k</mi></math></span>. If a new item is larger than the smallest in the heap, replace it. That takes <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>k</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> time and only <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>k</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> memory. The stream never has to fit.</p>
+<figure class="example"><figcaption><b>Top 3 without sorting everything</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Top 3 without sorting everything"><span class="k">import</span> heapq
+
+<span class="k">def</span> top_k(stream, k):
+    heap = []
+    <span class="k">for</span> x <span class="k">in</span> stream:
+        <span class="k">if</span> len(heap) &#60; k: heapq.heappush(heap, x)
+        <span class="k">elif</span> x &#62; heap[<span class="n">0</span>]: heapq.heapreplace(heap, x)
+    <span class="k">return</span> sorted(heap, reverse=<span class="k">True</span>)
+
+print(top_k((i * <span class="n">7919</span> % <span class="n">100_003</span> <span class="k">for</span> i <span class="k">in</span> range(<span class="n">100_000</span>)), <span class="n">3</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Top 3 without sorting everything">[100002, 100001, 100000]</pre></figure>
+<p>It sounds backwards that a <em>min</em>-heap finds the <em>largest</em>. The top is the weakest of the chosen, the one to beat.</p>
+<h2>Where heaps work</h2>
+<ul>
+<li>The next job of a <strong>scheduler</strong>, the next timer to go off.</li>
+<li><strong>Dijkstra’s</strong> shortest path.</li>
+<li><strong>Merging</strong> many sorted files: a heap holds the head of each. Databases do this constantly.</li>
+<li>The running <strong>median</strong>: a max-heap for the lower half, a min-heap for the upper.</li>
+</ul>
+<p>In Python use <code>heapq</code>, with tuples <code>(priority, number, item)</code>. The number breaks ties, so that items never need to be compared.</p>
+<div class="remember"><p>A heap keeps only the best at hand. Push and pop cost a logarithm. For the k best of a stream, keep a heap of size k.</p></div>
+<quick-check><p>You need the 100 slowest requests out of 2 billion log lines. What is best?</p><ul><li>Sort everything and take 100</li><li right>Go through once with a min-heap of 100</li><li>Put everything in a hash table</li></ul><div>One pass, memory for 100 entries. Sorting two billion lines needs far more time and space.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.python.org/3/library/heapq.html">Python docs: heapq</a></li><li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-8-binary-heaps/">MIT 6.006 Lecture 8: Binary heaps</a></li></ul>

@@ -1,0 +1,110 @@
+<h1>Graphs</h1>
+<p class="lead">A graph is things and the connections between them. Streets, friends, web links, package dependencies, tasks: once you see graphs, you see them everywhere.</p>
+<h2>Words</h2>
+<p>Things are <strong>nodes</strong> (or vertices), connections are <strong>edges</strong>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Undirected</td>
+<td>works both ways</td>
+<td>friendship</td>
+</tr>
+<tr>
+<td>Directed</td>
+<td>has a direction</td>
+<td>following, links</td>
+</tr>
+<tr>
+<td>Weighted</td>
+<td>each edge has a cost</td>
+<td>kilometres, latency</td>
+</tr>
+<tr>
+<td>Cyclic, acyclic</td>
+<td>has a loop, or not</td>
+<td><strong>DAG</strong>: directed, no loops, such as build steps</td>
+</tr>
+</tbody>
+</table></div>
+<p>A tree is a connected graph without loops.</p>
+<h2>Two ways to store one</h2>
+<figure class="example"><figcaption><b>The same graph, twice</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The same graph, twice">edges = [(<span class="s">&#34;a&#34;</span>, <span class="s">&#34;b&#34;</span>), (<span class="s">&#34;a&#34;</span>, <span class="s">&#34;c&#34;</span>), (<span class="s">&#34;b&#34;</span>, <span class="s">&#34;d&#34;</span>), (<span class="s">&#34;c&#34;</span>, <span class="s">&#34;d&#34;</span>)]
+
+neighbours = {}
+<span class="k">for</span> x, y <span class="k">in</span> edges:
+    neighbours.setdefault(x, []).append(y)
+    neighbours.setdefault(y, []).append(x)
+print(neighbours)
+
+names = sorted(neighbours)
+matrix = [[int((x, y) <span class="k">in</span> edges <span class="k">or</span> (y, x) <span class="k">in</span> edges) <span class="k">for</span> y <span class="k">in</span> names] <span class="k">for</span> x <span class="k">in</span> names]
+<span class="k">for</span> name, row <span class="k">in</span> zip(names, matrix): print(name, row)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The same graph, twice">{'a': ['b', 'c'], 'b': ['a', 'd'], 'c': ['a', 'd'], 'd': ['b', 'c']}
+a [0, 1, 1, 0]
+b [1, 0, 0, 1]
+c [1, 0, 0, 1]
+d [0, 1, 1, 0]</pre></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>List of neighbours</th>
+<th>Matrix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Memory</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>+</mo><mi>e</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+</tr>
+<tr>
+<td>Is a connected to b?</td>
+<td>look through a’s neighbours</td>
+<td>instant</td>
+</tr>
+<tr>
+<td>All neighbours of a</td>
+<td>instant</td>
+<td>look at a whole row</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>nearly everything</td>
+<td>small or dense graphs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Real graphs are sparse. A social network with 3 billion people has maybe 200 friends each. A matrix would need 10¹⁹ cells.</p>
+<h2>Two ways to explore</h2>
+<p><strong>Breadth-first search</strong> (BFS) goes ring by ring with a queue. The first time it reaches a node, it has used the fewest steps. <strong>Depth-first search</strong> (DFS) follows one path to the end, then goes back.</p>
+<figure class="example"><figcaption><b>Fewest steps</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Fewest steps"><span class="k">from</span> collections <span class="k">import</span> deque
+
+<span class="k">def</span> shortest(graph, start, goal):
+    came_from, queue = {start: <span class="k">None</span>}, deque([start])
+    <span class="k">while</span> queue:
+        node = queue.popleft()
+        <span class="k">if</span> node == goal:
+            path = []
+            <span class="k">while</span> node: path.append(node); node = came_from[node]
+            <span class="k">return</span> path[::-<span class="n">1</span>]
+        <span class="k">for</span> n <span class="k">in</span> graph.get(node, []):
+            <span class="k">if</span> n <span class="k">not</span> <span class="k">in</span> came_from:
+                came_from[n] = node; queue.append(n)
+
+metro = {<span class="s">&#34;Home&#34;</span>: [<span class="s">&#34;Park&#34;</span>, <span class="s">&#34;Zoo&#34;</span>], <span class="s">&#34;Park&#34;</span>: [<span class="s">&#34;Home&#34;</span>, <span class="s">&#34;Mall&#34;</span>], <span class="s">&#34;Zoo&#34;</span>: [<span class="s">&#34;Home&#34;</span>, <span class="s">&#34;Mall&#34;</span>, <span class="s">&#34;Lake&#34;</span>], <span class="s">&#34;Mall&#34;</span>: [<span class="s">&#34;Work&#34;</span>], <span class="s">&#34;Lake&#34;</span>: [<span class="s">&#34;Work&#34;</span>], <span class="s">&#34;Work&#34;</span>: []}
+print(shortest(metro, <span class="s">&#34;Home&#34;</span>, <span class="s">&#34;Work&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Fewest steps">['Home', 'Park', 'Mall', 'Work']</pre></figure>
+<step-diagram name="bfs" heading="Ring by ring"></step-diagram>
+<p>Remember which nodes you have seen. Without that, a loop in the graph means a loop in your program.</p>
+<h2>Hidden graphs</h2>
+<p>Many problems don’t mention a graph. A maze: cells and their neighbours. A word puzzle, one letter changed at a time: words that differ in one letter. A sliding puzzle: every position of the board is a node. If you can name the <em>states</em> and the <em>moves</em>, BFS finds the shortest solution.</p>
+<div class="remember"><p>Nodes, edges and a set of what you have seen. BFS gives the fewest steps, DFS explores to the end.</p></div>
+<quick-check><p>Which finds the smallest number of clicks between two web pages?</p><ul><li right>Breadth-first search</li><li>Depth-first search</li><li>Sorting the pages</li></ul><div>BFS visits everything one click away, then two, then three. The first arrival is the shortest.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-9-breadth-first-search/">MIT 6.006 Lecture 9: Breadth-first search</a></li><li><a href="https://algs4.cs.princeton.edu/40graphs/">Algorithms, 4th edition: Graphs</a></li></ul>

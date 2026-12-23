@@ -1,0 +1,43 @@
+<h1>Every screen, every preference</h1>
+<p class="lead">Your page is opened on a phone in the sun, on a television, at 200% zoom, by someone who prefers dark. One flexible page serves them all.</p>
+<h2>Start small</h2>
+<p>Write styles for the narrow screen first. Then add rules for more space. The basic version is simple, and the additions stay few.</p>
+<figure class="example"><figcaption><b>CSS</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: CSS">.shop { display: <span class="k">grid</span>; gap: 16px; }
+<span class="d">@media</span> (width &#62;= 48rem) { .shop { <span class="k">grid</span>-template-columns: 240px 1fr; } }</pre></figure>
+<p>Set the breaks where <em>your content</em> starts to look wrong, not at the sizes of particular phones.</p>
+<h2>Let things flow</h2>
+<ul>
+<li><code>max-width: 65ch</code> for text: long lines are tiring.</li>
+<li><code>font-size: clamp(1.75rem, 1rem + 3vw, 3rem)</code>: grows with the window, within limits. Keep a <code>rem</code> part, or zooming won’t enlarge it.</li>
+<li><code>img { max-width: 100%; height: auto; }</code></li>
+</ul>
+<h2>Components that look at their own place</h2>
+<p>A card in a side column is narrow, even on a large screen. <strong>Container queries</strong> ask how much room <em>the component</em> has.</p>
+<figure class="example"><figcaption><b>CSS</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: CSS, 180">.card-area { container-type: inline-size; }
+<span class="d">@container</span> (width &#62;= 28rem) { .card { display: <span class="k">flex</span>; } }</pre></figure>
+<h2>Preferences</h2>
+<figure class="example"><figcaption><b>CSS</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: CSS, 181"><span class="d">@media</span> (prefers-color-scheme: dark) { … }
+<span class="d">@media</span> (prefers-reduced-motion: reduce) { * { animation: none; scroll-behavior: <span class="k">auto</span>; } }
+<span class="d">@media</span> (prefers-contrast: more) { … }
+<span class="d">@media</span> (hover: hover) { .card:hover { … } }    <span class="m">/* only where there is a real pointer */</span></pre></figure>
+<p>Movement makes some people feel sick. Respecting the setting costs one line.</p>
+<h2>Pictures</h2>
+<p>Send a phone a picture for a phone:</p>
+<figure class="example"><figcaption><b>HTML</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTML"><span class="d">&#60;img</span> src=<span class="s">&#34;tea-800.webp&#34;</span> alt=<span class="s">&#34;Two cups of tea&#34;</span>
+     srcset=<span class="s">&#34;tea-400.webp 400w, tea-800.webp 800w, tea-1600.webp 1600w&#34;</span>
+     sizes=<span class="s">&#34;(width &#62;= 48rem) 50vw, 100vw&#34;</span> width=<span class="s">&#34;800&#34;</span> height=<span class="s">&#34;600&#34;</span><span class="d">&#62;</span></pre></figure>
+<p><code>sizes</code> says how wide it will be shown, and the browser chooses. AVIF and WebP are much smaller than JPEG at the same quality.</p>
+<h2>Modern CSS replaces JavaScript</h2>
+<ul>
+<li><code>:has()</code> selects by content: <code>.field:has(input:invalid)</code>. For twenty years people asked for a “parent selector”.</li>
+<li>Nesting, as in Sass, works directly in browsers.</li>
+<li><code>color-mix()</code> and <code>oklch()</code> make steady colour scales.</li>
+<li>Scroll-driven animations and <strong>view transitions</strong> move between states.</li>
+</ul>
+<p>Before using something new, look at <strong>Baseline</strong> on MDN or web.dev. “Widely available” means that it has worked in all major browsers for two and a half years.</p>
+<h2>Test</h2>
+<p>Pull the window slowly from 320 pixels to very wide. Zoom to 200%. Use a real phone, because touch and speed can’t be simulated well. Try German: words get longer.</p>
+<div class="remember"><p>Narrow first, content decides the breaks, containers over windows, and the reader’s preferences always win.</p></div>
+<quick-check><p>A card should change its layout depending on the column it sits in, not on the window. What helps?</p><ul><li>A media query</li><li right>A container query</li><li>JavaScript that measures the window</li></ul><div>Media queries only know the window. A container query knows the space around the component.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://web.dev/learn/design">web.dev: Learn Responsive Design</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries">MDN: CSS container queries</a></li><li><a href="https://web.dev/baseline">web.dev: Baseline</a></li></ul>

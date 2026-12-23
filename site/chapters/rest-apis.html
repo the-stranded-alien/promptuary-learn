@@ -1,0 +1,75 @@
+<h1>Designing a REST API</h1>
+<p class="lead">An API is a promise to people you will never meet. Changing it later is expensive, so think about it before you publish.</p>
+<h2>Things and actions</h2>
+<p>Addresses name <strong>things</strong> (nouns), methods say what to do.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /orders?status=open&amp;limit=20</code></td>
+<td>list, filtered</td>
+</tr>
+<tr>
+<td><code>POST /orders</code></td>
+<td>create one; answers <code>201</code> with <code>Location: /orders/42</code></td>
+</tr>
+<tr>
+<td><code>GET /orders/42</code></td>
+<td>read one</td>
+</tr>
+<tr>
+<td><code>PATCH /orders/42</code></td>
+<td>change some fields</td>
+</tr>
+<tr>
+<td><code>DELETE /orders/42</code></td>
+<td>remove</td>
+</tr>
+<tr>
+<td><code>GET /orders/42/items</code></td>
+<td>what belongs to it</td>
+</tr>
+<tr>
+<td><code>POST /orders/42/cancellation</code></td>
+<td>an action, seen as a thing</td>
+</tr>
+</tbody>
+</table></div>
+<p>Not everything fits. For a real action, <code>POST /orders/42/cancel</code> is fine. Clear beats pure.</p>
+<h2>Good habits</h2>
+<ul>
+<li>Plural names, one style for all fields.</li>
+<li>Times as <code>2026-12-23T09:30:00Z</code>, money as whole cents with a currency, ids as text.</li>
+<li>Return an object, not a bare list: <code>{&quot;items&quot;: […], &quot;next_cursor&quot;: &quot;…&quot;}</code>. Then you can add something later.</li>
+<li>Don’t show your tables. The API is a contract, the database is a detail.</li>
+</ul>
+<h2>Errors people can use</h2>
+<figure class="example"><figcaption><b>HTTP</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTTP">HTTP/1.1 422 Unprocessable Content
+Content-Type: application/problem+json
+
+{
+  &#34;type&#34;: &#34;https://api.example.com/errors/out-of-stock&#34;,
+  &#34;title&#34;: &#34;Not enough in stock&#34;,
+  &#34;status&#34;: 422,
+  &#34;detail&#34;: &#34;You asked for 5, and 2 are left.&#34;,
+  &#34;errors&#34;: [{ &#34;field&#34;: &#34;quantity&#34;, &#34;code&#34;: &#34;too_many&#34;, &#34;max&#34;: 2 }],
+  &#34;request_id&#34;: &#34;req_8Fk2&#34;
+}</pre></figure>
+<p>This form is a standard (RFC 9457). A stable <code>type</code> or <code>code</code> for programs, a sentence for people, and an id to find it in the logs. Never send a stack trace: it helps attackers.</p>
+<h2>Changes without breaking anyone</h2>
+<p><strong>Safe:</strong> a new endpoint, a new optional input, a new field in the answer.
+<strong>Breaking:</strong> removing or renaming a field, changing its type, making an input required, changing the meaning.</p>
+<p>Clients should ignore fields they don’t know. If you must break something, publish a new version (<code>/v2/…</code> or a header), run both, tell people a date, watch who still uses the old one, then switch it off. The best version number is the one you never need.</p>
+<h2>Describe it</h2>
+<p>An <strong>OpenAPI</strong> file describes all addresses, fields and errors. From it you get documentation, clients in many languages, tests and mocks. Many frameworks produce it from your code. If several teams work together, write the description <em>first</em> and discuss that.</p>
+<h2>Preventing lost changes</h2>
+<p>Ada and Bo both open order 42 and both save. The second overwrites the first. With an <code>ETag</code>, the server gives each version a fingerprint. The client sends it back: <code>If-Match: &quot;v7&quot;</code>. If the order has changed since, the answer is <code>412 Precondition Failed</code>.</p>
+<div class="remember"><p>Nouns for addresses, clear errors with stable codes, only additive changes, and a machine-readable description.</p></div>
+<quick-check><p>Which change breaks existing clients?</p><ul><li>Adding a field <code>currency</code> to the answer</li><li>A new endpoint</li><li right>Renaming <code>total</code> to <code>total_cents</code></li></ul><div>Whoever reads <code>total</code> gets nothing now. Add the new field, keep the old for a while, then retire it.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://google.aip.dev/">Google API Improvement Proposals</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9457">RFC 9457: Problem details for HTTP APIs</a></li><li><a href="https://spec.openapis.org/oas/latest.html">OpenAPI Specification</a></li><li><a href="https://docs.stripe.com/api">Stripe API reference, a well-known example</a></li></ul>

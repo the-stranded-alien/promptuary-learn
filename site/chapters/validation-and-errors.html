@@ -1,0 +1,82 @@
+<h1>Input, errors and trust</h1>
+<p class="lead">Everything from outside is wrong until it is checked. And everything that can fail will. How a backend deals with these two facts shows its quality.</p>
+<h2>Check at the border</h2>
+<figure class="example"><figcaption><b>Turn unknown data into a type you can trust</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Turn unknown data into a type you can trust"><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+
+<span class="k">class</span> Invalid(Exception):
+    <span class="k">def</span> __init__(self, errors): self.errors = errors
+<span class="d">
+@dataclass</span>(frozen=<span class="k">True</span>)
+<span class="k">class</span> NewOrder:
+    product: int
+    quantity: int
+    email: str
+<span class="d">
+    @staticmethod</span>
+    <span class="k">def</span> parse(raw: dict) -&#62; <span class="s">&#34;NewOrder&#34;</span>:
+        errors = {}
+        product, quantity, email = raw.get(<span class="s">&#34;product&#34;</span>), raw.get(<span class="s">&#34;quantity&#34;</span>), raw.get(<span class="s">&#34;email&#34;</span>)
+        <span class="k">if</span> type(product) <span class="k">is</span> <span class="k">not</span> int: errors[<span class="s">&#34;product&#34;</span>] = <span class="s">&#34;must be a whole number&#34;</span>
+        <span class="k">if</span> type(quantity) <span class="k">is</span> <span class="k">not</span> int <span class="k">or</span> <span class="k">not</span> <span class="n">1</span> &#60;= quantity &#60;= <span class="n">20</span>: errors[<span class="s">&#34;quantity&#34;</span>] = <span class="s">&#34;must be from 1 to 20&#34;</span>
+        <span class="k">if</span> <span class="k">not</span> isinstance(email, str) <span class="k">or</span> <span class="s">&#34;@&#34;</span> <span class="k">not</span> <span class="k">in</span> email <span class="k">or</span> len(email) &#62; <span class="n">254</span>: errors[<span class="s">&#34;email&#34;</span>] = <span class="s">&#34;isn&#39;t an email address&#34;</span>
+        <span class="k">if</span> errors: <span class="k">raise</span> Invalid(errors)
+        <span class="k">return</span> NewOrder(product, quantity, email.strip().lower())
+
+print(NewOrder.parse({<span class="s">&#34;product&#34;</span>: <span class="n">7</span>, <span class="s">&#34;quantity&#34;</span>: <span class="n">2</span>, <span class="s">&#34;email&#34;</span>: <span class="s">&#34; Ada@Example.com &#34;</span>}))
+<span class="k">try</span>: NewOrder.parse({<span class="s">&#34;product&#34;</span>: <span class="s">&#34;7&#34;</span>, <span class="s">&#34;quantity&#34;</span>: <span class="n">500</span>})
+<span class="k">except</span> Invalid <span class="k">as</span> e: print(e.errors)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Turn unknown data into a type you can trust">NewOrder(product=7, quantity=2, email='ada@example.com')
+{'product': 'must be a whole number', 'quantity': 'must be from 1 to 20', 'email': &quot;isn't an email address&quot;}</pre></figure>
+<p>In practice, use a library: Pydantic, Zod, Bean Validation. The principles stay:</p>
+<ul>
+<li>Say <strong>all</strong> errors at once, not one per attempt.</li>
+<li>Give every text a maximum length, every list a maximum size, every request a maximum number of bytes.</li>
+<li><strong>Allow</strong> what is known to be good. Don’t try to list everything bad.</li>
+<li>Take only the fields you expect. If you write the whole object into the database, somebody sends <code>&quot;is_admin&quot;: true</code> (<strong>mass assignment</strong>).</li>
+</ul>
+<h2>Two kinds of errors</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Example</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Expected</strong></td>
+<td>sold out, wrong password</td>
+<td>part of the result; a clear 4xx</td>
+</tr>
+<tr>
+<td><strong>Unexpected</strong></td>
+<td>database gone, a bug</td>
+<td>log it, alert, a general 500</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>Translate in one place</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Translate in one place"><span class="k">class</span> DomainError(Exception): status, code = <span class="n">400</span>, <span class="s">&#34;bad_request&#34;</span>
+<span class="k">class</span> OutOfStock(DomainError): status, code = <span class="n">409</span>, <span class="s">&#34;out_of_stock&#34;</span>
+
+<span class="k">def</span> handle(action):
+    <span class="k">try</span>: <span class="k">return</span> <span class="n">200</span>, action()
+    <span class="k">except</span> DomainError <span class="k">as</span> e: <span class="k">return</span> e.status, {<span class="s">&#34;code&#34;</span>: e.code, <span class="s">&#34;detail&#34;</span>: str(e)}
+    <span class="k">except</span> Exception <span class="k">as</span> e:
+        print(<span class="s">&#34;LOG for us:&#34;</span>, type(e).__name__, e)
+        <span class="k">return</span> <span class="n">500</span>, {<span class="s">&#34;code&#34;</span>: <span class="s">&#34;internal&#34;</span>, <span class="s">&#34;detail&#34;</span>: <span class="s">&#34;Something went wrong. It isn&#39;t your fault.&#34;</span>}
+
+<span class="k">def</span> sold_out(): <span class="k">raise</span> OutOfStock(<span class="s">&#34;2 are left&#34;</span>)
+print(handle(<span class="k">lambda</span>: {<span class="s">&#34;id&#34;</span>: <span class="n">1</span>})); print(handle(sold_out)); print(handle(<span class="k">lambda</span>: <span class="n">1</span> / <span class="n">0</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Translate in one place">(200, {'id': 1})
+(409, {'code': 'out_of_stock', 'detail': '2 are left'})
+LOG for us: ZeroDivisionError division by zero
+(500, {'code': 'internal', 'detail': &quot;Something went wrong. It isn't your fault.&quot;})</pre></figure>
+<p>The rules throw errors in <em>their</em> language. One place translates them into HTTP. No handler needs its own <code>try</code>.</p>
+<h2>Timeouts everywhere</h2>
+<p>A call to another service without a <strong>timeout</strong> can hang forever. It keeps a thread and a connection busy, and soon everything stands still, because a foreign service is slow. Every call over a network needs a limit, shorter than the one your caller has with you. Many libraries have none by default.</p>
+<h2>Logs that help</h2>
+<figure class="example"><figcaption><b>JSON</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: JSON">{<span class="s">&#34;time&#34;</span>:<span class="s">&#34;2026-12-23T09:30:01Z&#34;</span>,<span class="s">&#34;level&#34;</span>:<span class="s">&#34;error&#34;</span>,<span class="s">&#34;msg&#34;</span>:<span class="s">&#34;payment failed&#34;</span>,<span class="s">&#34;request_id&#34;</span>:<span class="s">&#34;req_8Fk2&#34;</span>,<span class="s">&#34;order_id&#34;</span>:<span class="n">42</span>,<span class="s">&#34;provider_status&#34;</span>:<span class="n">503</span>,<span class="s">&#34;ms&#34;</span>:<span class="n">2003</span>}</pre></figure>
+<p>Fields, not sentences, so that machines can search. A request id that travels through all services. <strong>Never</strong> log passwords, tokens, card numbers or whole personal records.</p>
+<div class="remember"><p>Parse at the border, list all errors, separate expected from unexpected, and put a timeout on every call.</p></div>
+<quick-check><p>A user sends <code>{&quot;name&quot;: &quot;Bo&quot;, &quot;role&quot;: &quot;admin&quot;}</code> to change the profile, and becomes admin. What was wrong?</p><ul><li>The password was too short</li><li right>The code saved every field it was given</li><li>JSON isn’t safe</li></ul><div>Name the fields that may be changed, and ignore or refuse the rest.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html">OWASP: Input validation cheat sheet</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html">OWASP: Mass assignment cheat sheet</a></li><li><a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS Builders' Library: Timeouts, retries and backoff with jitter</a></li></ul>

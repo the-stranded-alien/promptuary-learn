@@ -1,0 +1,35 @@
+<h1>Making React fast</h1>
+<p class="lead">React is fast enough by default. When it isn’t, the reason is nearly always one of four things. Find out which, before you add <code>memo</code> everywhere.</p>
+<h2>What happens when state changes</h2>
+<ol>
+<li><strong>Render:</strong> React calls the component and <em>all its children</em>. That only calculates.</li>
+<li><strong>Compare</strong> with the last result.</li>
+<li><strong>Commit:</strong> change the few DOM nodes that differ.</li>
+</ol>
+<p>“Rendered again” isn’t bad. A thousand small function calls take a millisecond. It gets bad when a component is expensive, or when it happens at each key.</p>
+<h2>The four usual causes</h2>
+<p><strong>1. State too high up.</strong> A search field at the top of the page draws everything at every letter. Move the state down into the field’s own component.</p>
+<p><strong>2. Children drawn along.</strong> Pass them as <code>children</code>. They are made outside, so they stay the same:</p>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React"><span class="k">function</span> Scroller({ children }) {        <span class="m">// changes often</span>
+  <span class="k">const</span> [y, setY] = useState(<span class="n">0</span>);
+  <span class="k">return</span> <span class="d">&#60;div</span> onScroll={(e) =&#62; setY(e.currentTarget.scrollTop)}&#62;{children}<span class="d">&#60;/div</span>&#62;;
+}
+<span class="d">&#60;Scroller</span>&#62;<span class="d">&#60;HugeTable</span> <span class="d">/&#62;</span><span class="d">&#60;/Scroller</span>&#62;       <span class="m">// HugeTable isn&#39;t drawn again</span></pre></figure>
+<p><strong>3. Too many elements.</strong> 10,000 rows are slow in any framework. Draw only what is visible.</p>
+<p><strong>4. Too much JavaScript at the start.</strong> Load routes and heavy parts when needed: <code>const Chart = lazy(() =&gt; import(&quot;./Chart&quot;))</code>.</p>
+<h2>memo, useMemo, useCallback</h2>
+<p>They skip work if the inputs are <em>the same reference</em>. <code>&lt;Row style={{ color: &quot;red&quot; }} /&gt;</code> makes a new object each time, so <code>memo</code> never helps. The <strong>React Compiler</strong>, stable since version 1.0 in 2025, puts this in for you. If you use it, write plain code.</p>
+<h2>Keep typing smooth</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 235"><span class="k">const</span> [text, setText] = useState(<span class="s">&#34;&#34;</span>);
+<span class="k">const</span> slow = useDeferredValue(text);          <span class="m">// follows when there is time</span>
+<span class="d">&#60;input</span> value={text} onChange={(e) =&#62; setText(e.target.value)} <span class="d">/&#62;</span>
+<span class="d">&#60;Results</span> query={slow} <span class="d">/&#62;</span></pre></figure>
+<p>React may interrupt the drawing of the results when another key is pressed. <code>useTransition</code> does the same for changes you start.</p>
+<h2>Context draws everybody</h2>
+<p>When a context value changes, every component that reads it draws again. So keep separate contexts for things that change rarely (theme) and often. For large shared state, use a store where components subscribe to a part.</p>
+<h2>Measure</h2>
+<p>The Profiler in the React developer tools shows what was drawn, how long it took and <em>why</em>. Test the production build with a slowed-down processor. The development version is several times slower and misleads you.</p>
+<div class="remember"><p>Move state down, pass children, draw less, load later. Then measure. Caching by hand is the last step.</p></div>
+<quick-check><p>Typing in a filter field makes a page with a large table slow. What do you try first?</p><ul><li><code>useMemo</code> around every value</li><li right>Keep the text’s state in a small component, and let the table follow with a deferred value</li><li>Change the framework</li></ul><div>The table shouldn’t be drawn for each key. Where state lives matters more than any cache.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://react.dev/learn/react-compiler">React docs: React Compiler</a></li><li><a href="https://overreacted.io/before-you-memo/">Dan Abramov: Before you memo()</a></li><li><a href="https://react.dev/reference/react/useDeferredValue">React docs: useDeferredValue</a></li></ul>

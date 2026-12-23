@@ -1,0 +1,95 @@
+<h1>Stack, heap and pointers</h1>
+<p class="lead">Where a value lives decides how fast it is, how long it exists, and who must clean it up. Every language makes this choice for you or asks you to make it.</p>
+<h2>A program’s memory</h2>
+<figure class="example"><figcaption><b>From low to high addresses</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: From low to high addresses">code        the instructions, read-only
+data        global values and constants
+heap        ↓ grows as you ask for memory
+  …
+stack       ↑ grows with each call</pre></figure>
+<step-diagram name="stack-heap" heading="Two places for a value"></step-diagram>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Stack</th>
+<th>Heap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lives</td>
+<td>until the function returns</td>
+<td>until someone frees it</td>
+</tr>
+<tr>
+<td>Getting memory</td>
+<td>moves one number: nearly free</td>
+<td>must search for a place</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>small, often 1 to 8 MB</td>
+<td>nearly all memory</td>
+</tr>
+<tr>
+<td>Shared between threads</td>
+<td>no, each has its own</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Pointers</h2>
+<p>A <strong>pointer</strong> is a value that holds an address. It makes sharing and linking possible.</p>
+<figure class="example"><figcaption><b>Pass the address, not the value</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Pass the address, not the value"><span class="k">void</span> add_one(<span class="k">int</span> *n) { *n = *n + <span class="n">1</span>; }    <span class="m">// * follows the address</span>
+
+<span class="k">int</span> main(<span class="k">void</span>) {
+    <span class="k">int</span> count = <span class="n">5</span>;
+    add_one(&#38;count);                     <span class="m">// &#38; takes the address</span>
+    <span class="k">int</span> *big = malloc(<span class="n">1000</span> * <span class="k">sizeof</span>(<span class="k">int</span>));  <span class="m">// from the heap</span>
+    <span class="k">if</span> (big == <span class="k">NULL</span>) <span class="k">return</span> <span class="n">1</span>;
+    free(big);                           <span class="m">// your job in C</span>
+}</pre></figure>
+<p>Python, Java and JavaScript have pointers as well. They call them <strong>references</strong> and don’t let you calculate with them. When you “pass an object”, you pass its address.</p>
+<h2>What can go wrong by hand</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Leak</strong>: never freed</td>
+<td>Memory grows until the system kills the program</td>
+</tr>
+<tr>
+<td><strong>Use after free</strong></td>
+<td>Reads whatever moved in there. A security hole</td>
+</tr>
+<tr>
+<td><strong>Double free</strong></td>
+<td>Damages the heap’s own records</td>
+</tr>
+<tr>
+<td><strong>Null pointer</strong></td>
+<td>Crash</td>
+</tr>
+<tr>
+<td><strong>Out of bounds</strong></td>
+<td>Overwrites something else</td>
+</tr>
+</tbody>
+</table></div>
+<p>Microsoft and the Chromium project have each reported that about 70% of their serious security faults were of this kind. That is the reason for the move to memory-safe languages.</p>
+<h2>Three answers</h2>
+<ol>
+<li><strong>By hand:</strong> C. Full control, all the risks.</li>
+<li><strong>Garbage collection:</strong> Java, Go, Python, JavaScript. The runtime finds what nobody can reach any more. Safe and comfortable, with some cost in memory and pauses. See <a href="#garbage-collection">garbage collection</a>.</li>
+<li><strong>Ownership:</strong> Rust. The compiler proves that every value has one owner and that no reference outlives it. No collector, no such bugs, but you must convince the compiler.</li>
+</ol>
+<p>A garbage-collected program can still leak. A list that only ever grows, a listener that is never removed, a cache without a limit: everything is still <em>reachable</em>, so nothing is collected.</p>
+<div class="remember"><p>Local values live on the stack and vanish with the call. The heap lasts until someone cleans up: you, a collector, or the compiler’s rules.</p></div>
+<quick-check><p>A Java service uses more memory every day until it crashes. Java has a garbage collector. What is likely?</p><ul><li>The collector is switched off</li><li right>Something still holds references, such as a cache without a limit</li><li>Java can’t free memory</li></ul><div>The collector removes only what can’t be reached. A map that keeps every session forever is reachable, so it stays.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://beej.us/guide/bgc/html/split/pointers.html">Beej's Guide to C Programming: Pointers</a></li><li><a href="https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html">The Rust Programming Language: Understanding ownership</a></li><li><a href="https://www.chromium.org/Home/chromium-security/memory-safety/">The Chromium Projects: Memory safety</a></li></ul>

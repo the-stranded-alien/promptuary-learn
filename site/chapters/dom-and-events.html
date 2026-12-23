@@ -1,0 +1,64 @@
+<h1>The DOM and events</h1>
+<p class="lead">JavaScript sees the page as a tree of objects. You find some, change them, and listen to what people do. Frameworks do this for you, but underneath it is always this.</p>
+<h2>Find and change</h2>
+<figure class="example"><figcaption><b>JavaScript</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: JavaScript"><span class="k">const</span> list = document.querySelector(<span class="s">&#34;#todos&#34;</span>);
+<span class="k">const</span> item = document.createElement(<span class="s">&#34;li&#34;</span>);
+item.textContent = userText;             <span class="m">// text stays text</span>
+item.classList.add(<span class="s">&#34;open&#34;</span>);
+item.dataset.id = <span class="s">&#34;42&#34;</span>;                  <span class="m">// &#60;li data-id=&#34;42&#34;&#62;</span>
+list.append(item);</pre></figure>
+<p><strong>Never</strong> put text from users into <code>innerHTML</code>. If it contains <code>&lt;img src=x onerror=…&gt;</code>, it runs. That is <a href="#xss-and-csrf">cross-site scripting</a>, the most common hole in web pages. <code>textContent</code> is safe.</p>
+<h2>Listen</h2>
+<p>An event travels <strong>down</strong> from the window to the target, then <strong>bubbles up</strong> again.</p>
+<step-diagram name="event-bubbling" heading="A click on its way"></step-diagram>
+<p>So one listener on the list can serve all rows, also those that are added later. This is <strong>event delegation</strong>:</p>
+<figure class="example"><figcaption><b>One listener for a thousand rows</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: One listener for a thousand rows">list.addEventListener(<span class="s">&#34;click&#34;</span>, (event) =&#62; {
+  <span class="k">const</span> row = event.target.closest(<span class="s">&#34;li&#34;</span>);
+  <span class="k">if</span> (!row) <span class="k">return</span>;
+  <span class="k">if</span> (event.target.matches(<span class="s">&#34;.delete&#34;</span>)) row.remove();
+  <span class="k">else</span> row.classList.toggle(<span class="s">&#34;done&#34;</span>);
+});</pre></figure>
+<ul>
+<li><code>event.preventDefault()</code> stops what the <em>browser</em> would do: follow a link, send a form.</li>
+<li><code>event.stopPropagation()</code> stops the journey. Rarely needed, often regretted: others can no longer see the event.</li>
+<li><code>{ passive: true }</code> promises not to prevent scrolling, so it stays smooth.</li>
+<li><code>{ signal }</code> removes many listeners at once with an AbortController.</li>
+</ul>
+<h2>Watch without asking all the time</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Observer</th>
+<th>Tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IntersectionObserver</code></td>
+<td>something enters the screen: load a picture, load more rows</td>
+</tr>
+<tr>
+<td><code>ResizeObserver</code></td>
+<td>an element changes its size</td>
+</tr>
+<tr>
+<td><code>MutationObserver</code></td>
+<td>the tree changes</td>
+</tr>
+</tbody>
+</table></div>
+<p>They are much cheaper than listening to every scroll event and measuring.</p>
+<h2>State and page</h2>
+<p>The classic way to a tangled page: the truth lives in the DOM, and every handler changes a bit here and there. The way out, with or without a framework:</p>
+<figure class="example"><figcaption><b>State first, page from state</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: State first, page from state"><span class="k">let</span> state = { items: [<span class="s">&#34;tea&#34;</span>, <span class="s">&#34;milk&#34;</span>], filter: <span class="s">&#34;&#34;</span> };
+<span class="k">const</span> view = (s) =&#62; s.items.filter((i) =&#62; i.includes(s.filter)).map((i) =&#62; <span class="s">`&#60;li&#62;${i}&#60;/li&#62;`</span>).join(<span class="s">&#34;&#34;</span>);
+<span class="k">const</span> update = (change) =&#62; { state = { ...state, ...change }; console.log(view(state)); };
+
+update({ items: [...state.items, <span class="s">&#34;jam&#34;</span>] });
+update({ filter: <span class="s">&#34;m&#34;</span> });</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: State first, page from state">&lt;li&gt;tea&lt;/li&gt;&lt;li&gt;milk&lt;/li&gt;&lt;li&gt;jam&lt;/li&gt;
+&lt;li&gt;milk&lt;/li&gt;&lt;li&gt;jam&lt;/li&gt;</pre></figure>
+<p>Change the state, then derive the page from it. This is the idea behind React, Vue and Svelte.</p>
+<div class="remember"><p><code>textContent</code> for text, one listener high up for many elements, and the page as a function of state.</p></div>
+<quick-check><p>A table has 5,000 rows with a delete button each. How do you listen?</p><ul><li>5,000 listeners</li><li right>One listener on the table, with <code>event.target.closest</code></li><li>A timer that checks the buttons</li></ul><div>Clicks bubble up to the table. It costs one listener, and new rows work at once.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events">MDN: Introduction to events</a></li><li><a href="https://javascript.info/ui">javascript.info: Browser, document, events and interfaces</a></li></ul>

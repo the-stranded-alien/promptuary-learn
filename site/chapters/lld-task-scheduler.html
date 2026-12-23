@@ -1,0 +1,75 @@
+<h1>Design a job scheduler</h1>
+<p class="lead">“Run this in ten seconds, that every minute, and that after those two.” Every larger program needs it, and it combines a heap, threads and time.</p>
+<h2>The questions</h2>
+<ul>
+<li>Once, repeated, with dependencies? <em>Once and repeated. Dependencies as an extension.</em></li>
+<li>What if a job fails? <em>Try again with pauses.</em></li>
+<li>What if a job takes longer than its interval? <em>Don’t start it twice at the same time.</em></li>
+</ul>
+<h2>The idea</h2>
+<p>Don’t check all jobs every second. A <strong>heap</strong> keeps the next one on top. A thread sleeps until exactly then, or until an earlier one comes in.</p>
+<step-diagram name="scheduler" heading="Sleep until the next one"></step-diagram>
+<h2>The code</h2>
+<p>To be able to test it, the core has no thread and no clock. Someone tells it what time it is.</p>
+<figure class="example"><figcaption><b>The core, testable</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The core, testable"><span class="k">import</span> heapq, itertools
+
+<span class="k">class</span> Scheduler:
+    <span class="k">def</span> __init__(self): self.heap, self.ids, self.cancelled = [], itertools.count(), set()
+
+    <span class="k">def</span> add(self, fn, at, every=<span class="k">None</span>, retries=<span class="n">3</span>):
+        id_ = next(self.ids)
+        heapq.heappush(self.heap, (at, id_, fn, every, retries, <span class="n">0</span>))
+        <span class="k">return</span> id_
+    <span class="k">def</span> cancel(self, id_): self.cancelled.add(id_)                       <span class="m"># removed when its turn comes</span>
+    <span class="k">def</span> next_time(self): <span class="k">return</span> self.heap[<span class="n">0</span>][<span class="n">0</span>] <span class="k">if</span> self.heap <span class="k">else</span> <span class="k">None</span>
+
+    <span class="k">def</span> run_due(self, now):
+        <span class="k">while</span> self.heap <span class="k">and</span> self.heap[<span class="n">0</span>][<span class="n">0</span>] &#60;= now:
+            at, id_, fn, every, retries, tried = heapq.heappop(self.heap)
+            <span class="k">if</span> id_ <span class="k">in</span> self.cancelled: self.cancelled.discard(id_); <span class="k">continue</span>
+            <span class="k">try</span>: fn()
+            <span class="k">except</span> Exception <span class="k">as</span> e:
+                <span class="k">if</span> tried &#60; retries:
+                    heapq.heappush(self.heap, (now + <span class="n">2</span> ** tried, id_, fn, every, retries, tried + <span class="n">1</span>)); <span class="k">continue</span>
+                print(<span class="s">f&#34;  {now:&#62;3}s gave up: {e}&#34;</span>)
+            <span class="k">if</span> every:
+                missed = max(<span class="n">0</span>, (now - at) // every)
+                heapq.heappush(self.heap, (at + (missed + <span class="n">1</span>) * every, id_, fn, every, retries, <span class="n">0</span>))    <span class="m"># on the beat, don&#39;t catch up</span>
+
+s, log, now = Scheduler(), [], <span class="n">0</span>
+note = <span class="k">lambda</span> text: <span class="k">lambda</span>: log.append(<span class="s">f&#34;{now}s {text}&#34;</span>)
+s.add(note(<span class="s">&#34;once&#34;</span>), at=<span class="n">5</span>); tick = s.add(note(<span class="s">&#34;tick&#34;</span>), at=<span class="n">0</span>, every=<span class="n">10</span>)
+attempts = iter([<span class="n">1</span>, <span class="n">1</span>, <span class="n">0</span>])
+<span class="k">def</span> shaky():
+    <span class="k">if</span> next(attempts): <span class="k">raise</span> RuntimeError(<span class="s">&#34;no network&#34;</span>)
+    log.append(<span class="s">f&#34;{now}s shaky worked&#34;</span>)
+s.add(shaky, at=<span class="n">3</span>)
+<span class="k">while</span> (t := s.next_time()) <span class="k">is</span> <span class="k">not</span> <span class="k">None</span> <span class="k">and</span> t &#60;= <span class="n">30</span>: now = t; s.run_due(now)
+s.cancel(tick); now = <span class="n">40</span>; s.run_due(now)
+print(log)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The core, testable">['0s tick', '5s once', '6s shaky worked', '10s tick', '20s tick', '30s tick']</pre></figure>
+<p>The shaky job failed at 3 s, tried again after 1 s, then after 2 s, and succeeded at 6 s.</p>
+<h2>Around it: threads</h2>
+<figure class="example"><figcaption><b>Wake up at the right moment</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Wake up at the right moment"><span class="k">import</span> heapq, threading, time
+<span class="k">class</span> Timer:
+    <span class="k">def</span> __init__(self): self.heap, self.cv, self.n = [], threading.Condition(), <span class="n">0</span>; threading.Thread(target=self._loop, daemon=<span class="k">True</span>).start()
+    <span class="k">def</span> after(self, seconds, fn):
+        <span class="k">with</span> self.cv: self.n += <span class="n">1</span>; heapq.heappush(self.heap, (time.monotonic() + seconds, self.n, fn)); self.cv.notify()
+    <span class="k">def</span> _loop(self):
+        <span class="k">while</span> <span class="k">True</span>:
+            <span class="k">with</span> self.cv:
+                <span class="k">while</span> <span class="k">not</span> self.heap <span class="k">or</span> self.heap[<span class="n">0</span>][<span class="n">0</span>] &#62; time.monotonic():
+                    self.cv.wait(self.heap[<span class="n">0</span>][<span class="n">0</span>] - time.monotonic() <span class="k">if</span> self.heap <span class="k">else</span> <span class="k">None</span>)
+                _, _, fn = heapq.heappop(self.heap)
+            fn()                                                   <span class="m"># outside the lock; in real life: to a pool</span>
+out, done = [], threading.Event()
+t = Timer(); t.after(<span class="n">0.06</span>, <span class="k">lambda</span>: (out.append(<span class="s">&#34;late&#34;</span>), done.set())); t.after(<span class="n">0.02</span>, <span class="k">lambda</span>: out.append(<span class="s">&#34;early&#34;</span>))
+done.wait(<span class="n">2</span>); print(out)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Wake up at the right moment">['early', 'late']</pre></figure>
+<p><code>notify</code> wakes the thread if a new, earlier job comes in. <code>time.monotonic()</code> never jumps back. The normal clock can.</p>
+<h2>Dependencies</h2>
+<p>“After A and B” is a <a href="#graph-algorithms">topological order</a>: count the open predecessors, and start what reaches zero. That’s how build tools and Airflow work.</p>
+<h2>On several servers</h2>
+<p>Now each job should run on <em>one</em> of them. A table with <code>run_at</code> and <code>FOR UPDATE SKIP LOCKED</code>, as in <a href="#background-jobs">background jobs</a>, goes a long way. The large version is in <a href="#design-job-scheduler">Design a job scheduler</a>.</p>
+<div class="remember"><p>A heap with the next one on top, sleep until then, time from outside, and don’t catch up on missed beats without thinking.</p></div>
+<quick-check><p>The computer slept for an hour. A job “every minute” is due. What should usually happen?</p><ul><li>Run it 60 times</li><li right>Run it once, then continue on the beat</li><li>Never again</li></ul><div>Catching up 60 times seldom helps and often hurts. But ask: for a billing job, the answer can be different.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.python.org/3/library/sched.html">Python docs: sched, event scheduler</a></li><li><a href="https://leetcode.com/problems/task-scheduler/">LeetCode 621: Task scheduler</a></li></ul>

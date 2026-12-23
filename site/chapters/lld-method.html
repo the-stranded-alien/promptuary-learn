@@ -1,0 +1,100 @@
+<h1>A method for low-level design</h1>
+<p class="lead">“Design a parking lot.” In interviews and at work, the task is vague on purpose. This method brings you from there to clean classes in about 45 minutes.</p>
+<h2>Six steps</h2>
+<step-diagram name="lld-steps" heading="From question to code"></step-diagram>
+<p><strong>1. Requirements (5 min).</strong> Ask. <em>Several floors? Which vehicles? How is payment made? What happens when it’s full?</em> Write down what’s in, and what’s <strong>out</strong>. Three to five use cases are enough.</p>
+<p><strong>2. Things and actions (5 min).</strong> Nouns become candidates for classes, verbs for methods. Then delete: a noun with one value and no behaviour is only a field.</p>
+<p><strong>3. Relations (5 min).</strong> Who has whom, how many? Who is responsible for which rule? Whoever has the data should also decide.</p>
+<p><strong>4. Interfaces (5 min).</strong> The public methods, with types, before any code:</p>
+<figure class="example"><figcaption><b>Python</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Python"><span class="k">class</span> ParkingLot:
+    <span class="k">def</span> enter(self, plate: str, kind: Kind) -&#62; Ticket: ...      <span class="m"># raises LotFull</span>
+    <span class="k">def</span> leave(self, ticket_id: str, now: datetime) -&#62; Receipt: ...</pre></figure>
+<p><strong>5. Code (20 min).</strong> The most important path first, completely. Then errors. Then extras.</p>
+<p><strong>6. Test (5 min).</strong> Go through it by hand: normal, full, twice, unknown. Then talk about extensions.</p>
+<h2>What reviewers and interviewers look at</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Good</th>
+<th>Weak</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clarity</td>
+<td>asks, states limits</td>
+<td>starts at once</td>
+</tr>
+<tr>
+<td>Responsibility</td>
+<td>rules in the right place</td>
+<td>one <code>Manager</code> that does everything</td>
+</tr>
+<tr>
+<td>Extension</td>
+<td>new kinds without changing the old</td>
+<td><code>if kind == …</code> in seven places</td>
+</tr>
+<tr>
+<td>Correctness</td>
+<td>errors and borders</td>
+<td>only the sunny day</td>
+</tr>
+<tr>
+<td>Concurrency</td>
+<td>says what happens when two act at once</td>
+<td>never mentioned</td>
+</tr>
+<tr>
+<td>Proportion</td>
+<td>simple, patterns with a reason</td>
+<td>five patterns for a coffee machine</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Where do patterns come from?</h2>
+<p>By themselves, from one question: <em>what will probably change?</em></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>“This could change”</th>
+<th>Pattern</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>how the price is worked out</td>
+<td>strategy</td>
+</tr>
+<tr>
+<td>which kinds there are</td>
+<td>factory, or a table</td>
+</tr>
+<tr>
+<td>who must be told</td>
+<td>observer</td>
+</tr>
+<tr>
+<td>what’s allowed in which phase</td>
+<td>state</td>
+</tr>
+<tr>
+<td>actions must be undoable</td>
+<td>command</td>
+</tr>
+<tr>
+<td>rules one after another</td>
+<td>chain</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Concurrency, always</h2>
+<p>Ask at each change: <em>what if two do it at the same moment?</em> In one program: a lock around the check and the change together. In a real system with several servers, the <a href="#transactions">database</a> decides, with a condition or a unique index. Say both.</p>
+<h2>Time and chance from outside</h2>
+<p>Pass <code>now</code> and random numbers in. Then a parking ticket of three days can be tested in a millisecond.</p>
+<p>The next module works through ten such tasks. Try each <strong>yourself first</strong>, for 30 minutes, and only then read the solution. There is never only one.</p>
+<div class="remember"><p>Clarify, find things, distribute responsibility, define interfaces, write the main path, test. Ask what changes, and what happens at the same time.</p></div>
+<quick-check><p>What do you do first when someone says “design a lift”?</p><ul><li>Write a class <code>Elevator</code></li><li right>Ask questions: how many, how many floors, what is the goal, what is out of scope?</li><li>Choose a pattern</li></ul><div>One lift in a house and forty in a tower are different tasks. Without limits, you design past the question.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://github.com/ashishps1/awesome-low-level-design">Awesome Low Level Design</a></li><li><a href="https://www.hellointerview.com/learn/low-level-design/in-a-hurry/introduction">Hello Interview: Low level design in a hurry</a></li><li><a href="https://www.oreilly.com/library/view/head-first-design/9781492077992/">Head First Design Patterns, 2nd edition</a></li></ul>

@@ -1,0 +1,77 @@
+<h1>Consistency</h1>
+<p class="lead">With several copies, the question arises: <em>what may a reader see?</em> A consistency model is the contract about it. The stricter, the simpler for you and the slower for the system.</p>
+<h2>From strict to loose</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Promise</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Linearizable</strong></td>
+<td>as if there were one copy; after a write, everyone sees it</td>
+<td>talk to others at every operation</td>
+</tr>
+<tr>
+<td><strong>Sequential</strong></td>
+<td>everyone sees the same order, perhaps late</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Causal</strong></td>
+<td>an answer never before its question</td>
+<td>small; works without a connection</td>
+</tr>
+<tr>
+<td><strong>Read your writes</strong></td>
+<td>you see your own changes</td>
+<td>small</td>
+</tr>
+<tr>
+<td><strong>Eventual</strong></td>
+<td><em>some day</em> all are equal, if nobody writes</td>
+<td>almost nothing</td>
+</tr>
+</tbody>
+</table></div>
+<step-diagram name="linearizable" heading="One order on the timeline"></step-diagram>
+<h2>Linearizable, concretely</h2>
+<p>Every operation seems to happen at <em>one moment</em> between its start and its end. Once somebody has seen the new value, nobody may see the old one.</p>
+<figure class="example"><figcaption><b>Is this history linearizable?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Is this history linearizable?"><span class="k">from</span> itertools <span class="k">import</span> permutations
+<span class="k">def</span> linearizable(ops):                                   <span class="m"># (start, end, kind, value), one register, starts at 0</span>
+    <span class="k">for</span> order <span class="k">in</span> permutations(ops):
+        <span class="k">if</span> any(b[<span class="n">1</span>] &#60; a[<span class="n">0</span>] <span class="k">for</span> i, a <span class="k">in</span> enumerate(order) <span class="k">for</span> b <span class="k">in</span> order[i + <span class="n">1</span>:]): <span class="k">continue</span>     <span class="m"># respects real time</span>
+        value = <span class="n">0</span>
+        <span class="k">for</span> _, _, kind, v <span class="k">in</span> order:
+            <span class="k">if</span> kind == <span class="s">&#34;w&#34;</span>: value = v
+            <span class="k">elif</span> v != value: <span class="k">break</span>
+        <span class="k">else</span>: <span class="k">return</span> <span class="k">True</span>
+    <span class="k">return</span> <span class="k">False</span>
+print(linearizable([(<span class="n">0</span>, <span class="n">10</span>, <span class="s">&#34;w&#34;</span>, <span class="n">1</span>), (<span class="n">2</span>, <span class="n">4</span>, <span class="s">&#34;r&#34;</span>, <span class="n">1</span>), (<span class="n">5</span>, <span class="n">7</span>, <span class="s">&#34;r&#34;</span>, <span class="n">1</span>)]))
+print(linearizable([(<span class="n">0</span>, <span class="n">10</span>, <span class="s">&#34;w&#34;</span>, <span class="n">1</span>), (<span class="n">2</span>, <span class="n">4</span>, <span class="s">&#34;r&#34;</span>, <span class="n">1</span>), (<span class="n">5</span>, <span class="n">7</span>, <span class="s">&#34;r&#34;</span>, <span class="n">0</span>)]), <span class="s">&#34;- new, then old again&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Is this history linearizable?">True
+False - new, then old again</pre></figure>
+<p>While the writing is still going on, both answers are allowed. But not first the new and then the old.</p>
+<h2>Which do you need?</h2>
+<ul>
+<li><strong>Linearizable:</strong> locks, unique user names, leader election, the last seat.</li>
+<li><strong>Causal:</strong> comments, chats, documents edited together.</li>
+<li><strong>Read your writes:</strong> nearly every user interface.</li>
+<li><strong>Eventual:</strong> likes, view counts, search index, DNS.</li>
+</ul>
+<p>The answer differs <em>per piece of data</em>, not per system. A shop: stock at checkout strict, on the product page loose.</p>
+<h2>Don’t mix them up</h2>
+<ul>
+<li>The <strong>C in ACID</strong> means: the rules of the schema hold.</li>
+<li><strong>Isolation</strong> (serializable) is about <em>transactions over several things</em>.</li>
+<li><strong>Consistency</strong> here is about <em>copies of one thing</em>.</li>
+</ul>
+<p>Serializable <em>and</em> linearizable together are called <strong>strict serializable</strong>. Spanner and FoundationDB offer that.</p>
+<h2>Trust and check</h2>
+<p>“Strongly consistent” in advertising says little. Kyle Kingsbury’s <strong>Jepsen</strong> tests have found violations in many well-known databases. Read them before you rely on one for your most important data.</p>
+<div class="remember"><p>Consistency is a promise about what readers see. Decide for each piece of data how strict it must be, and pay only there.</p></div>
+<quick-check><p>You see a comment that answers a question, but not the question itself. Which promise is missing?</p><ul><li>Linearizability is always needed for that</li><li right>Causal consistency</li><li>Durability</li></ul><div>Cause before effect. For that, you don’t need the most expensive model.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://jepsen.io/consistency">Jepsen: Consistency models</a></li><li><a href="https://cs.brown.edu/~mph/HerlihyW90/p463-herlihy.pdf">Herlihy and Wing: Linearizability</a></li><li><a href="https://www.allthingsdistributed.com/2008/12/eventually_consistent.html">Werner Vogels: Eventually consistent</a></li></ul>

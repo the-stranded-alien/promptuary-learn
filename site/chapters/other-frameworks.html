@@ -1,0 +1,91 @@
+<h1>Vue, Svelte, Angular, Solid</h1>
+<p class="lead">The frameworks have become more alike. If you know one well, you can read the others after an afternoon. Here is the same counter in each.</p>
+<h2>React</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React"><span class="k">function</span> Counter() {
+  <span class="k">const</span> [n, setN] = useState(<span class="n">0</span>);
+  <span class="k">const</span> double = n * <span class="n">2</span>;
+  <span class="k">return</span> <span class="d">&#60;button</span> onClick={() =&#62; setN(n + <span class="n">1</span>)}&#62;{n}, doubled {double}<span class="d">&#60;/button</span>&#62;;
+}</pre></figure>
+<p>The function runs again with every change.</p>
+<h2>Vue</h2>
+<figure class="example"><figcaption><b>HTML</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTML"><span class="d">&#60;script</span> setup<span class="d">&#62;</span>
+import { ref, computed } from <span class="s">&#34;vue&#34;</span>;
+const n = ref(<span class="n">0</span>);
+const double = computed(() =<span class="d">&#62;</span> n.value * <span class="n">2</span>);
+<span class="d">&#60;/script</span><span class="d">&#62;</span>
+<span class="d">&#60;template</span><span class="d">&#62;</span><span class="d">&#60;button</span> @click=<span class="s">&#34;n++&#34;</span><span class="d">&#62;</span>{{ n }}, doubled {{ double }}<span class="d">&#60;/button</span><span class="d">&#62;</span><span class="d">&#60;/template</span><span class="d">&#62;</span></pre></figure>
+<p>The script runs <strong>once</strong>. Vue remembers who reads <code>n</code>.</p>
+<h2>Svelte 5</h2>
+<figure class="example"><figcaption><b>HTML</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTML, 238"><span class="d">&#60;script</span><span class="d">&#62;</span>
+  let n = $state(<span class="n">0</span>);
+  let double = $derived(n * <span class="n">2</span>);
+<span class="d">&#60;/script</span><span class="d">&#62;</span>
+<span class="d">&#60;button</span> onclick={() =<span class="d">&#62;</span> n++}<span class="d">&#62;</span>{n}, doubled {double}<span class="d">&#60;/button</span><span class="d">&#62;</span></pre></figure>
+<p>A compiler turns this into small, direct updates. Little is sent to the browser.</p>
+<h2>Solid</h2>
+<figure class="example"><figcaption><b>React</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: React, 239"><span class="k">function</span> Counter() {
+  <span class="k">const</span> [n, setN] = createSignal(<span class="n">0</span>);
+  <span class="k">const</span> double = () =&#62; n() * <span class="n">2</span>;
+  <span class="k">return</span> <span class="d">&#60;button</span> onClick={() =&#62; setN(n() + <span class="n">1</span>)}&#62;{n()}, doubled {double()}<span class="d">&#60;/button</span>&#62;;
+}</pre></figure>
+<p>It looks like React but runs once. Only the text that reads <code>n()</code> changes.</p>
+<h2>Angular</h2>
+<figure class="example"><figcaption><b>TypeScript</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: TypeScript">@Component({ selector: <span class="s">&#34;app-counter&#34;</span>, template: <span class="s">`&#60;button (click)=&#34;n.set(n() + 1)&#34;&#62;{{ n() }}, doubled {{ double() }}&#60;/button&#62;`</span> })
+<span class="k">export</span> <span class="k">class</span> Counter {
+  n = signal(<span class="n">0</span>);
+  double = computed(() =&#62; <span class="k">this</span>.n() * <span class="n">2</span>);
+}</pre></figure>
+<p>A complete set: routing, forms, HTTP, dependency injection and tests, with one way to do things. Large companies like it.</p>
+<h2>Signals in thirty lines</h2>
+<p>All but React share this mechanism. It isn’t magic:</p>
+<figure class="example"><figcaption><b>A tiny signal library</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A tiny signal library"><span class="k">let</span> reader = <span class="k">null</span>;
+<span class="k">function</span> signal(value) {
+  <span class="k">const</span> readers = <span class="k">new</span> Set();
+  <span class="k">return</span> [() =&#62; { <span class="k">if</span> (reader) readers.add(reader); <span class="k">return</span> value; },
+          (v) =&#62; { value = v; [...readers].forEach((r) =&#62; r()); }];
+}
+<span class="k">function</span> effect(fn) { <span class="k">const</span> run = () =&#62; { reader = run; fn(); reader = <span class="k">null</span>; }; run(); }
+
+<span class="k">const</span> [n, setN] = signal(<span class="n">1</span>), [name, setName] = signal(<span class="s">&#34;Ada&#34;</span>);
+effect(() =&#62; console.log(<span class="s">&#34;count is&#34;</span>, n()));
+effect(() =&#62; console.log(<span class="s">&#34;name is&#34;</span>, name()));
+setN(<span class="n">2</span>);                      <span class="m">// only the first effect runs again</span></pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A tiny signal library">count is 1
+name is Ada
+count is 2</pre></figure>
+<p>While an effect runs, every signal that it reads writes down its name.</p>
+<h2>How to choose</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Strong at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>React</td>
+<td>largest ecosystem and job market, native apps with React Native</td>
+</tr>
+<tr>
+<td>Vue</td>
+<td>gentle start, good defaults</td>
+</tr>
+<tr>
+<td>Svelte</td>
+<td>little code, small bundles</td>
+</tr>
+<tr>
+<td>Angular</td>
+<td>large teams, everything included</td>
+</tr>
+<tr>
+<td>Solid</td>
+<td>speed</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ask: what does the team know, which libraries do we need, who will maintain it? The differences in speed rarely decide.</p>
+<div class="remember"><p>React runs again and compares. The others remember who reads what. The concepts, that is components, state, derived values and effects, are the same.</p></div>
+<quick-check><p>In Vue and Solid, the component function runs once. How does the page still change?</p><ul><li>It is reloaded</li><li right>Each value knows which parts of the page read it, and updates only those</li><li>A timer checks the values</li></ul><div>That is the idea of signals: reading subscribes you, writing tells the subscribers.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://stateofjs.com/en-US">State of JavaScript survey</a></li><li><a href="https://vuejs.org/guide/extras/reactivity-in-depth.html">Vue: Reactivity in depth</a></li><li><a href="https://svelte.dev/tutorial/svelte/welcome-to-svelte">Svelte tutorial</a></li><li><a href="https://angular.dev/guide/signals">Angular: Signals</a></li></ul>

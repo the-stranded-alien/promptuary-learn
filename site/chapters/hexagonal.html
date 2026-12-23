@@ -1,0 +1,53 @@
+<h1>Keep the core clean</h1>
+<p class="lead">Frameworks and databases come and go. Your rules stay. So the rules shouldn’t know anything of the framework. Ports and adapters, hexagonal, onion, clean architecture: different names for one idea.</p>
+<h2>The rule</h2>
+<p><strong>Dependencies point inwards.</strong> The core knows no HTTP, no SQL, no provider. It says what it needs (<strong>port</strong>), and outside something fulfils it (<strong>adapter</strong>).</p>
+<step-diagram name="hexagon" heading="The core in the middle, everything else plugs in"></step-diagram>
+<figure class="example"><figcaption><b>The same core, two sets of adapters</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The same core, two sets of adapters"><span class="k">from</span> typing <span class="k">import</span> Protocol
+<span class="m"># --- core ---</span>
+<span class="k">class</span> Rooms(Protocol):                                       <span class="m"># port</span>
+    <span class="k">def</span> booked(self, room, day) -&#62; bool: ...
+    <span class="k">def</span> save(self, room, day, guest) -&#62; <span class="k">None</span>: ...
+<span class="k">class</span> Clock(Protocol):
+    <span class="k">def</span> today(self) -&#62; int: ...
+<span class="k">def</span> book(rooms: Rooms, clock: Clock, room, day, guest):
+    <span class="k">if</span> day &#60; clock.today(): <span class="k">return</span> <span class="s">&#34;in the past&#34;</span>
+    <span class="k">if</span> rooms.booked(room, day): <span class="k">return</span> <span class="s">&#34;taken&#34;</span>
+    rooms.save(room, day, guest); <span class="k">return</span> <span class="s">&#34;booked&#34;</span>
+
+<span class="m"># --- adapters ---</span>
+<span class="k">import</span> sqlite3
+<span class="k">class</span> SqlRooms:
+    <span class="k">def</span> __init__(self): self.db = sqlite3.connect(<span class="s">&#34;:memory:&#34;</span>); self.db.execute(<span class="s">&#34;CREATE TABLE b(room, day, guest, UNIQUE(room, day))&#34;</span>)
+    <span class="k">def</span> booked(self, room, day): <span class="k">return</span> bool(self.db.execute(<span class="s">&#34;SELECT 1 FROM b WHERE room=? AND day=?&#34;</span>, (room, day)).fetchone())
+    <span class="k">def</span> save(self, *row): self.db.execute(<span class="s">&#34;INSERT INTO b VALUES(?,?,?)&#34;</span>, row)
+<span class="k">class</span> MemoryRooms(dict):
+    <span class="k">def</span> booked(self, room, day): <span class="k">return</span> (room, day) <span class="k">in</span> self
+    <span class="k">def</span> save(self, room, day, guest): self[room, day] = guest
+<span class="k">class</span> FixedClock:
+    <span class="k">def</span> today(self): <span class="k">return</span> <span class="n">100</span>
+
+<span class="k">for</span> rooms <span class="k">in</span> (SqlRooms(), MemoryRooms()):
+    print(type(rooms).__name__, [book(rooms, FixedClock(), <span class="n">7</span>, d, <span class="s">&#34;ada&#34;</span>) <span class="k">for</span> d <span class="k">in</span> (<span class="n">101</span>, <span class="n">101</span>, <span class="n">99</span>)])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The same core, two sets of adapters">SqlRooms ['booked', 'taken', 'in the past']
+MemoryRooms ['booked', 'taken', 'in the past']</pre></figure>
+<p>The core is tested in microseconds, without a database. And the same tests can run against <em>both</em> adapters, which shows that the fake behaves like the real one.</p>
+<h2>Driving and driven</h2>
+<ul>
+<li><strong>Driving</strong> adapters (left) call the core: web, command line, tests, a scheduler.</li>
+<li><strong>Driven</strong> adapters (right) are called by it: database, mail, payment.</li>
+</ul>
+<h2>Functional core, imperative shell</h2>
+<p>The simplest form, without interfaces: <strong>pure functions decide, and a thin shell acts</strong>.</p>
+<figure class="example"><figcaption><b>Text</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Text">load data  →  decide(data) returns a list of actions  →  carry out the actions</pre></figure>
+<p>You don’t need a fake for <code>decide</code>. You pass values in and look at what comes out.</p>
+<h2>Careful, it costs</h2>
+<ul>
+<li>Three nearly identical classes (web, core, table) and the translation between them.</li>
+<li>One more jump in every reading.</li>
+<li>“So that we can change the database” is a weak reason. That happens rarely. “So that we can test the rules” is a good one.</li>
+</ul>
+<p>For an application that mostly passes data through, use the framework as it was meant. Put the core apart as soon as there are real rules.</p>
+<div class="remember"><p>Rules inside, technology outside, dependencies inwards. Do it where there are real rules, not everywhere.</p></div>
+<quick-check><p>What shows that your core is really independent?</p><ul><li>It’s in its own folder</li><li right>You can test it completely without starting a database or web server</li><li>It has many interfaces</li></ul><div>The import lines tell the truth. If no framework and no driver turns up there, it’s independent.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://alistair.cockburn.us/hexagonal-architecture">Alistair Cockburn: Hexagonal architecture</a></li><li><a href="https://www.destroyallsoftware.com/talks/boundaries">Gary Bernhardt: Boundaries</a></li><li><a href="https://www.cosmicpython.com/">Architecture Patterns with Python (free online)</a></li></ul>

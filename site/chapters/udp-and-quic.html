@@ -1,0 +1,50 @@
+<h1>UDP and QUIC</h1>
+<p class="lead">Sometimes a late packet is worse than a lost one. And sometimes TCP’s guarantees get in the way. Then programs start from UDP.</p>
+<h2>UDP: a postcard</h2>
+<p>Address, port, content, done. No connection, no confirmation, no order. The header has 8 bytes.</p>
+<figure class="example"><figcaption><b>Send a postcard</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Send a postcard"><span class="k">import</span> socket
+inbox = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); inbox.bind((<span class="s">&#34;127.0.0.1&#34;</span>, <span class="n">0</span>))
+sender = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+sender.sendto(<span class="s">b&#34;one&#34;</span>, inbox.getsockname()); sender.sendto(<span class="s">b&#34;two&#34;</span>, inbox.getsockname())
+print(inbox.recvfrom(<span class="n">100</span>)[<span class="n">0</span>], inbox.recvfrom(<span class="n">100</span>)[<span class="n">0</span>], <span class="s">&#34;two messages stay two messages&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Send a postcard">b'one' b'two' two messages stay two messages</pre></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Use</th>
+<th>Why UDP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Video calls, games</td>
+<td>the picture from half a second ago is useless</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>one short question, one short answer. Ask again if nothing comes</td>
+</tr>
+<tr>
+<td>Discovery in the local network</td>
+<td>can go to everybody at once</td>
+</tr>
+</tbody>
+</table></div>
+<p>Whoever needs reliability on top of UDP must build it.</p>
+<h2>What is wrong with TCP for the web?</h2>
+<p><strong>1. Too many greetings.</strong> One round trip for TCP, one more for encryption, then the request.</p>
+<p><strong>2. Head-of-line blocking.</strong> HTTP/2 sends many files through one connection. TCP doesn’t know that they are separate. If one packet is lost, <em>everything</em> behind it waits, including parts of other files that have arrived.</p>
+<p><strong>3. Bound to addresses.</strong> When your phone changes from Wi-Fi to mobile, its address changes and all connections break.</p>
+<p><strong>4. Frozen.</strong> TCP is in the kernels of billions of devices, and in boxes on the way that block what they don’t know. Changes take decades.</p>
+<h2>QUIC</h2>
+<p>QUIC runs on UDP, usually inside the browser and the web server, and rebuilds what is needed:</p>
+<ul>
+<li><strong>Encryption is built in.</strong> Transport and TLS shake hands together, in one round trip. With a server you know, data can travel with the first packet (0-RTT).</li>
+<li><strong>Independent streams.</strong> A loss holds up only the stream it belongs to.</li>
+<li><strong>Connection ids.</strong> A connection survives a change of network.</li>
+</ul>
+<step-diagram name="quic-streams" heading="A lost packet in HTTP/2 and in HTTP/3"></step-diagram>
+<p><strong>HTTP/3</strong> is HTTP over QUIC. Large sites and all major browsers use it. Data sent with 0-RTT can be recorded and sent again by an attacker, so servers should accept only harmless requests that way.</p>
+<div class="remember"><p>UDP sends single messages without promises. QUIC builds encrypted, independent streams on it, and HTTP/3 runs on QUIC.</p></div>
+<quick-check><p>Why does one lost packet slow all files down in HTTP/2, but not in HTTP/3?</p><ul><li>HTTP/3 packets are smaller</li><li right>TCP delivers one ordered stream, while QUIC orders each stream by itself</li><li>HTTP/3 never loses packets</li></ul><div>TCP holds back everything behind the gap. QUIC knows which stream the missing packet belongs to.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.rfc-editor.org/rfc/rfc9000">RFC 9000: QUIC</a></li><li><a href="https://www.cloudflare.com/learning/performance/what-is-http3/">Cloudflare Learning: What is HTTP/3?</a></li><li><a href="https://http3-explained.haxx.se/">Daniel Stenberg: HTTP/3 explained</a></li></ul>

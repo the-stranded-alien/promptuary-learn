@@ -1,0 +1,89 @@
+<h1>Unique ids</h1>
+<p class="lead">A growing number from <em>one</em> database is simple. With many servers or shards, you need ids that don’t clash without asking anybody.</p>
+<h2>The candidates</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Bits</th>
+<th>Sorted by time</th>
+<th>Coordination</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Counter in the database</td>
+<td>64</td>
+<td>yes</td>
+<td>at every id</td>
+</tr>
+<tr>
+<td><strong>UUIDv4</strong></td>
+<td>128</td>
+<td>no</td>
+<td>none</td>
+</tr>
+<tr>
+<td><strong>UUIDv7</strong></td>
+<td>128</td>
+<td>yes, about</td>
+<td>none</td>
+</tr>
+<tr>
+<td><strong>Snowflake</strong></td>
+<td>64</td>
+<td>yes, about</td>
+<td>one number per machine</td>
+</tr>
+<tr>
+<td>Range per server</td>
+<td>64</td>
+<td>roughly</td>
+<td>rarely</td>
+</tr>
+</tbody>
+</table></div>
+<h2>How likely is a clash?</h2>
+<figure class="example"><figcaption><b>Birthday problem</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Birthday problem"><span class="k">from</span> math <span class="k">import</span> expm1
+<span class="k">def</span> clash(n, bits): <span class="k">return</span> -expm1(-n * (n - <span class="n">1</span>) / <span class="n">2</span> / <span class="n">2</span> ** bits)
+<span class="k">for</span> bits, name <span class="k">in</span> ((<span class="n">32</span>, <span class="s">&#34;32 bits&#34;</span>), (<span class="n">64</span>, <span class="s">&#34;64 bits&#34;</span>), (<span class="n">122</span>, <span class="s">&#34;UUIDv4, 122 random bits&#34;</span>)):
+    print(<span class="s">f&#34;{name:24} &#34;</span> + <span class="s">&#34;, &#34;</span>.join(<span class="s">f&#34;{n:.0e} ids: {clash(n, bits):.1e}&#34;</span> <span class="k">for</span> n <span class="k">in</span> (1e5, 1e9, 1e12)))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Birthday problem">32 bits                  1e+05 ids: 6.9e-01, 1e+09 ids: 1.0e+00, 1e+12 ids: 1.0e+00
+64 bits                  1e+05 ids: 2.7e-10, 1e+09 ids: 2.7e-02, 1e+12 ids: 1.0e+00
+UUIDv4, 122 random bits  1e+05 ids: 9.4e-28, 1e+09 ids: 9.4e-20, 1e+12 ids: 9.4e-14</pre></figure>
+<p>32 random bits clash at once. With UUIDv4, you needn’t think about it.</p>
+<h2>Snowflake</h2>
+<p>Twitter invented it in 2010 to number tweets.</p>
+<step-diagram name="snowflake" heading="64 bits, three parts"></step-diagram>
+<p>41 bits of milliseconds (69 years), 10 bits of machine, 12 bits of counter: 4,096 ids per millisecond and machine.</p>
+<figure class="example"><figcaption><b>Build one</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Build one"><span class="k">import</span> threading
+<span class="k">class</span> Snowflake:
+    EPOCH = <span class="n">1_767_225_600_000</span>                                    <span class="m"># 1 January 2026</span>
+    <span class="k">def</span> __init__(self, machine, clock): self.machine, self.clock, self.last, self.seq, self.lock = machine, clock, -<span class="n">1</span>, <span class="n">0</span>, threading.Lock()
+    <span class="k">def</span> next(self):
+        <span class="k">with</span> self.lock:
+            now = self.clock()
+            <span class="k">if</span> now &#60; self.last: <span class="k">raise</span> RuntimeError(<span class="s">&#34;the clock went backwards&#34;</span>)
+            self.seq = (self.seq + <span class="n">1</span>) &#38; <span class="n">4095</span> <span class="k">if</span> now == self.last <span class="k">else</span> <span class="n">0</span>
+            <span class="k">if</span> now == self.last <span class="k">and</span> self.seq == <span class="n">0</span>:
+                <span class="k">while</span> now &#60;= self.last: now = self.clock()       <span class="m"># used up: wait for the next millisecond</span>
+            self.last = now
+            <span class="k">return</span> (now - self.EPOCH) &#60;&#60; <span class="n">22</span> | self.machine &#60;&#60; <span class="n">12</span> | self.seq
+t = Snowflake.EPOCH + <span class="n">5000</span>
+g = Snowflake(machine=<span class="n">7</span>, clock=<span class="k">lambda</span>: t)
+a, b = g.next(), g.next(); print(a, b, a &#60; b)
+print(<span class="s">f&#34;read back: {a &#62;&#62; 22} ms after the start, machine {a &#62;&#62; 12 &#38; 1023}, number {a &#38; 4095}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Build one">20971548672 20971548673 True
+read back: 5000 ms after the start, machine 7, number 0</pre></figure>
+<p>The clock must <strong>not</strong> run backwards. In JavaScript, numbers this large lose digits (<a href="#numbers-in-memory">2⁵³</a>), so send them as text.</p>
+<h2>What do you want to reveal?</h2>
+<ul>
+<li>Growing numbers show how many orders you have. Competitors count along.</li>
+<li>Time-sorted ids reveal when something was created.</li>
+<li>For the outside, you can use a second, random id: <code>ord_8Fk2mQ…</code>. The prefix helps people and logs, as with Stripe.</li>
+</ul>
+<p>An id that can’t be guessed doesn’t replace <a href="#authorization">checking permissions</a>.</p>
+<h2>What to take</h2>
+<p>A single database: an ordinary counter, or UUIDv7. Several writers: <strong>UUIDv7</strong>. If 64 bits matter: Snowflake.</p>
+<div class="remember"><p>UUIDv7 is the simple answer: created anywhere, sorted, no clashes. Snowflake if it must fit in 64 bits.</p></div>
+<quick-check><p>Why does UUIDv4 slow down inserts in a large table?</p><ul><li>It’s too long</li><li right>The values are random, so every insert lands on another page of the index</li><li>It must be calculated</li></ul><div>Sorted ids always go to the end, on a page that is already in memory. Random ones hit the whole tree.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.rfc-editor.org/rfc/rfc9562">RFC 9562: Universally unique identifiers</a></li><li><a href="https://blog.x.com/engineering/en_us/a/2010/announcing-snowflake">Twitter: Announcing Snowflake</a></li><li><a href="https://instagram-engineering.tumblr.com/post/10853187575/sharding-ids-at-instagram">Instagram: Sharding and IDs at Instagram</a></li></ul>

@@ -1,0 +1,41 @@
+<h1>Security in the browser</h1>
+<p class="lead">The browser runs code from strangers, next to your bank account. A few rules keep them apart. Your job is not to break them, and to add a second line of defence.</p>
+<h2>The same-origin policy</h2>
+<p>An <strong>origin</strong> is scheme, host and port: <code>https://shop.example:443</code>. A script from one origin can’t read answers or pages of another. Without this rule, any page could read your mail.</p>
+<p><strong>CORS</strong> lets a server make exceptions: <code>Access-Control-Allow-Origin: https://shop.example</code>. It is <em>permission</em>, not protection. If you see a CORS error, the server must allow it. For requests that change something, the browser asks first with an <code>OPTIONS</code> request (<strong>preflight</strong>). <code>curl</code> knows nothing of CORS, so CORS doesn’t protect an API.</p>
+<h2>XSS: foreign code in your page</h2>
+<p><strong>Cross-site scripting:</strong> text from a user is treated as code.</p>
+<step-diagram name="xss" heading="A comment that steals"></step-diagram>
+<figure class="example"><figcaption><b>The same text, two ways</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The same text, two ways"><span class="k">const</span> comment = <span class="s">`Nice! &#60;img src=x onerror=&#34;steal(document.cookie)&#34;&#62;`</span>;
+<span class="k">const</span> escape = (s) =&#62; s.replace(/[&#38;&#60;&#62;&#34;&#39;]/g, (c) =&#62; <span class="s">`&#38;#${c.charCodeAt(0)};`</span>);
+console.log(<span class="s">&#34;as HTML it runs:  &#34;</span>, <span class="s">`&#60;p&#62;${comment}&#60;/p&#62;`</span>);
+console.log(<span class="s">&#34;escaped, it&#39;s text:&#34;</span>, <span class="s">`&#60;p&#62;${escape(comment)}&#60;/p&#62;`</span>);</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The same text, two ways">as HTML it runs:   &lt;p&gt;Nice! &lt;img src=x onerror=&quot;steal(document.cookie)&quot;&gt;&lt;/p&gt;
+escaped, it's text: &lt;p&gt;Nice! &amp;#60;img src=x onerror=&amp;#34;steal(document.cookie)&amp;#34;&amp;#62;&lt;/p&gt;</pre></figure>
+<p>Whoever runs code in your page <em>is</em> the user: reads everything, clicks everything.</p>
+<ul>
+<li>Let the framework put in text. React, Vue and Svelte escape it.</li>
+<li>If you must show HTML from users, clean it with <strong>DOMPurify</strong>.</li>
+<li>Check addresses: <code>href=&quot;javascript:…&quot;</code> is code too.</li>
+</ul>
+<h2>CSP: the second line</h2>
+<p>A <strong>Content Security Policy</strong> tells the browser which scripts may run:</p>
+<figure class="example"><figcaption><b>HTTP</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: HTTP">Content-Security-Policy: script-src &#39;nonce-r4nd0m&#39; &#39;strict-dynamic&#39;; object-src &#39;none&#39;; base-uri &#39;none&#39;</pre></figure>
+<p>Only scripts with this random word run. An injected one doesn’t have it. Start with <code>Content-Security-Policy-Report-Only</code> and read the reports before you enforce it.</p>
+<h2>CSRF: your browser, their will</h2>
+<p><strong>Cross-site request forgery:</strong> you are logged in at the bank. A bad page sends a form to it, and your browser adds the cookie by itself.</p>
+<ul>
+<li><code>SameSite=Lax</code> cookies aren’t sent with such requests. Chrome treats cookies like this by default, but set it yourself.</li>
+<li>For important actions, also check the <code>Origin</code> or <code>Sec-Fetch-Site</code> header, or use a secret token in the form.</li>
+<li>Never change anything with GET.</li>
+</ul>
+<h2>More holes to close</h2>
+<ul>
+<li><strong>Clickjacking:</strong> your page, invisible, in a frame above a game. <code>frame-ancestors 'none'</code> forbids it.</li>
+<li><strong>Third-party scripts</strong> have all the rights of your own. Load as few as possible, and fix their content with <code>integrity</code>.</li>
+<li><strong>Tokens:</strong> a session cookie with <code>HttpOnly</code> can’t be read by scripts. A token in <code>localStorage</code> can.</li>
+<li><strong>Secrets:</strong> everything in the bundle is public. An API key for the browser is no secret.</li>
+</ul>
+<div class="remember"><p>Never turn foreign text into HTML. Add a CSP, use <code>HttpOnly</code> and <code>SameSite</code> cookies, and trust third parties sparingly.</p></div>
+<quick-check><p>Your frontend gets a CORS error from an API. Where is the fix?</p><ul><li>In the frontend, with <code>mode: &quot;no-cors&quot;</code></li><li right>On the API’s server, which must allow your origin</li><li>In the user’s browser</li></ul><div>The server decides who may read its answers. <code>no-cors</code> only hides the answer from you.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">OWASP: Cross-site scripting prevention cheat sheet</a></li><li><a href="https://web.dev/articles/strict-csp">web.dev: Mitigate XSS with a strict CSP</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS">MDN: Cross-origin resource sharing</a></li><li><a href="https://portswigger.net/web-security">PortSwigger Web Security Academy (free labs)</a></li></ul>

@@ -1,0 +1,38 @@
+<h1>TLS: the lock in the address bar</h1>
+<p class="lead">Your packets cross networks owned by strangers. TLS makes sure that nobody can read them, change them, or pretend to be your bank.</p>
+<h2>Three promises</h2>
+<ol>
+<li><strong>Secrecy:</strong> others see only noise.</li>
+<li><strong>Integrity:</strong> any change is noticed.</li>
+<li><strong>Identity:</strong> the other side really is <code>bank.example</code>.</li>
+</ol>
+<p>The third is the one people forget. A secret talk with an impostor is worthless.</p>
+<h2>Two kinds of cryptography</h2>
+<ul>
+<li><strong>Symmetric:</strong> one key for both sides. Very fast (AES, ChaCha20). But how do two strangers agree on a key?</li>
+<li><strong>Asymmetric:</strong> a public key and a private one. Slow, but anybody may know the public part. It is used to agree on a key and to sign.</li>
+</ul>
+<p>TLS uses the slow kind for a moment at the start, and the fast kind for all the data.</p>
+<h2>The handshake (TLS 1.3)</h2>
+<step-diagram name="tls-handshake" heading="One round trip to a secret"></step-diagram>
+<p>Both sides make a throwaway key pair for this one connection and exchange the public halves, as in the <a href="#modular-and-information">Diffie–Hellman example</a>. Because the keys are thrown away afterwards, someone who steals the server’s private key next year still can’t read what was recorded today. This is <strong>forward secrecy</strong>.</p>
+<h2>Certificates</h2>
+<p>A certificate says: <em>this public key belongs to shop.example.com</em>, signed by a <strong>certificate authority</strong> (CA). Your system trusts about 150 of them. The browser checks:</p>
+<ul>
+<li>Is the chain of signatures complete, up to one I trust?</li>
+<li>Does the name match?</li>
+<li>Is it still valid?</li>
+</ul>
+<p><strong>Let’s Encrypt</strong> gives certificates for free, automatically, after checking that you control the domain. Lifetimes are getting shorter: today at most 200 days, and by 2029 only 47. Renewing by hand is no longer realistic. An expired certificate is one of the most embarrassing and most common outages.</p>
+<figure class="example"><figcaption><b>Look at a certificate</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Look at a certificate">openssl s_client -connect example.com:<span class="n">443</span> -servername example.com &#60;/dev/null | openssl x509 -noout -subject -issuer -dates</pre></figure>
+<h2>What it doesn’t do</h2>
+<ul>
+<li>It says nothing about honesty. A fraud site can have a valid certificate.</li>
+<li>Others still see <em>which</em> server you talk to, from the address and usually the name.</li>
+<li>It ends where it is decrypted, often at the load balancer. Behind it, traffic may be open.</li>
+</ul>
+<p><strong>Mutual TLS</strong> (mTLS) also asks the <em>client</em> for a certificate. Services inside a company identify each other like this. See <a href="#service-discovery">service mesh</a>.</p>
+<div class="remember"><p>Agree on a key in public, check the identity with a certificate, then encrypt quickly. Automate renewal.</p></div>
+<quick-check><p>A page shows the lock and a valid certificate. What do you know for sure?</p><ul><li>The company behind it is trustworthy</li><li right>You are talking to the real owner of that domain name, and nobody can listen in</li><li>The page has no viruses</li></ul><div><code>paypa1.example</code> can have a perfect certificate too. The name is what you must check.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://tls13.xargs.org/">The illustrated TLS 1.3 connection</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446: TLS 1.3</a></li><li><a href="https://letsencrypt.org/how-it-works/">Let's Encrypt: How it works</a></li><li><a href="https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/">CA/Browser Forum: Ballot SC-081v3, shorter certificate lifetimes</a></li></ul>

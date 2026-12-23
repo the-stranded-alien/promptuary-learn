@@ -1,0 +1,49 @@
+<h1>The monolith, well built</h1>
+<p class="lead">One program, one deployment, one database. “Monolith” is often used as an insult. For most products, it’s the best choice, provided that it’s divided well on the inside.</p>
+<h2>What it does better</h2>
+<ul>
+<li>A function call can’t time out.</li>
+<li><strong>One transaction</strong> over everything.</li>
+<li>One place to search, to test, to debug.</li>
+<li>Refactoring across borders is one commit.</li>
+<li>One pipeline, one alarm, one server at the start.</li>
+</ul>
+<p>Shopify, GitHub and Stack Overflow have become large with one. Shopify’s main application has millions of lines of Ruby, divided into components with checked borders.</p>
+<h2>Modular monolith</h2>
+<step-diagram name="modular-monolith" heading="Rooms with doors, one house"></step-diagram>
+<p>What makes monoliths bad isn’t size but <strong>missing borders</strong>: everybody uses everybody’s tables. So:</p>
+<ol>
+<li><strong>Modules by domain</strong>, not by layer: <code>orders/</code>, <code>billing/</code>, <code>catalog/</code>. Not <code>controllers/</code>, <code>services/</code>, <code>models/</code>.</li>
+<li><strong>One door:</strong> a public interface per module. Everything else is private.</li>
+<li><strong>Own tables.</strong> No module reads another’s tables. No joins across the border.</li>
+<li><strong>Checked automatically:</strong> import-linter, ArchUnit, Packwerk.</li>
+<li>For loose coupling: <strong>events</strong> inside the program.</li>
+</ol>
+<figure class="example"><figcaption><b>A module with a door</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A module with a door"><span class="k">class</span> Catalog:
+    <span class="k">def</span> __init__(self): self._rows = {<span class="n">7</span>: {<span class="s">&#34;name&#34;</span>: <span class="s">&#34;Teapot&#34;</span>, <span class="s">&#34;cents&#34;</span>: <span class="n">2900</span>, <span class="s">&#34;supplier_note&#34;</span>: <span class="s">&#34;late again&#34;</span>}}
+    <span class="k">def</span> price_of(self, id_): <span class="k">return</span> self._rows[id_][<span class="s">&#34;cents&#34;</span>]          <span class="m"># the door</span>
+<span class="k">class</span> Orders:
+    <span class="k">def</span> __init__(self, catalog): self.catalog, self._orders, self.on_placed = catalog, [], []
+    <span class="k">def</span> place(self, product, n):
+        order = {<span class="s">&#34;id&#34;</span>: len(self._orders) + <span class="n">1</span>, <span class="s">&#34;total&#34;</span>: self.catalog.price_of(product) * n}
+        self._orders.append(order)
+        <span class="k">for</span> tell <span class="k">in</span> self.on_placed: tell(order)
+        <span class="k">return</span> order
+orders, mails = Orders(Catalog()), []
+orders.on_placed.append(<span class="k">lambda</span> o: mails.append(<span class="s">f&#34;thanks for order {o[&#39;id&#39;]}&#34;</span>))
+print(orders.place(<span class="n">7</span>, <span class="n">2</span>), mails)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A module with a door">{'id': 1, 'total': 5800} ['thanks for order 1']</pre></figure>
+<p>If you need to take one out as a service one day, the cut has already been made. If not, you’ve lost nothing.</p>
+<h2>Growing</h2>
+<p>A monolith scales as well: several copies behind a load balancer, workers for slow things, read replicas. You can even run the same code with different roles: these ten machines only answer <code>/api</code>, those only process jobs.</p>
+<h2>When it really hurts</h2>
+<ul>
+<li>100 people wait for <em>one</em> deployment.</li>
+<li>A memory leak in the PDF export kills the checkout.</li>
+<li>One part needs GPUs, or ten times as many machines.</li>
+<li>Building and testing take an hour, though you’ve tried everything.</li>
+</ul>
+<p>Take out <em>exactly this part</em>. Not everything.</p>
+<div class="remember"><p>One program, many rooms with doors. The borders are worth more than the number of deployments.</p></div>
+<quick-check><p>Which rule prevents most of the later trouble in a modular monolith?</p><ul><li>Small files</li><li right>No module accesses another module’s tables directly</li><li>One language</li></ul><div>Shared tables tie everything together invisibly. Whoever changes a column then breaks other modules without knowing it.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://martinfowler.com/bliki/MonolithFirst.html">Martin Fowler: MonolithFirst</a></li><li><a href="https://shopify.engineering/shopify-monolith">Shopify: Under deconstruction, the state of Shopify's monolith</a></li><li><a href="https://github.com/kgrzybek/modular-monolith-with-ddd">Kamil Grzybek: Modular monolith with DDD</a></li></ul>

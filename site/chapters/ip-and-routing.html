@@ -1,0 +1,35 @@
+<h1>IP addresses and routing</h1>
+<p class="lead">How does a packet find one machine among billions? No device knows the whole way. Each knows only the next step.</p>
+<h2>Addresses</h2>
+<p>An <strong>IPv4</strong> address is 32 bits, written as four numbers: <code>203.0.113.7</code>. That gives 4.3 billion, too few for today. <strong>IPv6</strong> has 128 bits: <code>2001:db8::7</code>. A large part of the world’s traffic uses it, and the two live side by side.</p>
+<h2>Networks: CIDR</h2>
+<p><code>10.0.1.0/24</code> means: the first 24 bits name the network, the remaining 8 the machine. So /24 has 256 addresses, /16 has 65,536. A larger number means a smaller network.</p>
+<figure class="example"><figcaption><b>Networks with the standard library</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Networks with the standard library"><span class="k">import</span> ipaddress <span class="k">as</span> ip
+net = ip.ip_network(<span class="s">&#34;10.0.0.0/16&#34;</span>)
+print(net.num_addresses, ip.ip_address(<span class="s">&#34;10.0.200.9&#34;</span>) <span class="k">in</span> net, ip.ip_address(<span class="s">&#34;10.1.0.1&#34;</span>) <span class="k">in</span> net)
+print([str(s) <span class="k">for</span> s <span class="k">in</span> list(net.subnets(new_prefix=<span class="n">18</span>))])
+
+routes = {<span class="s">&#34;0.0.0.0/0&#34;</span>: <span class="s">&#34;internet&#34;</span>, <span class="s">&#34;10.0.0.0/8&#34;</span>: <span class="s">&#34;office&#34;</span>, <span class="s">&#34;10.0.5.0/24&#34;</span>: <span class="s">&#34;lab&#34;</span>}
+<span class="k">def</span> next_hop(address):
+    fits = [n <span class="k">for</span> r <span class="k">in</span> routes <span class="k">if</span> ip.ip_address(address) <span class="k">in</span> (n := ip.ip_network(r))]
+    <span class="k">return</span> routes[str(max(fits, key=<span class="k">lambda</span> n: n.prefixlen))]
+print(next_hop(<span class="s">&#34;10.0.5.9&#34;</span>), next_hop(<span class="s">&#34;10.9.9.9&#34;</span>), next_hop(<span class="s">&#34;8.8.8.8&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Networks with the standard library">65536 True False
+['10.0.0.0/18', '10.0.64.0/18', '10.0.128.0/18', '10.0.192.0/18']
+lab office internet</pre></figure>
+<h2>Routing</h2>
+<p>A router has a table: <em>for this network, send to that neighbour</em>. If several entries fit, the <strong>longest</strong> (most precise) wins. <code>0.0.0.0/0</code> fits everything and is the default route.</p>
+<p>The internet is about 75,000 independent networks, called autonomous systems. They tell each other which addresses they can reach with <strong>BGP</strong>. It is built on trust. In October 2021 a mistaken change made Facebook announce that its networks were gone, and for hours they were.</p>
+<h2>Private addresses and NAT</h2>
+<p><code>10.x</code>, <code>172.16</code> to <code>172.31</code> and <code>192.168.x</code> are <strong>private</strong> and don’t exist on the internet. Your router at home shares one public address among all devices. It replaces the sender’s address and port and remembers the pair. This is <strong>NAT</strong>. A side effect: nobody outside can start a connection to you.</p>
+<h2>The local network</h2>
+<p>Within your own network, devices use MAC addresses. <strong>ARP</strong> asks everybody: <em>who has 192.168.1.1?</em> The owner replies. <strong>DHCP</strong> gives a new device its address, the router’s address and a DNS server.</p>
+<h2>Look for yourself</h2>
+<figure class="example"><figcaption><b>Terminal</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Terminal">ip addr                 <span class="m"> # my addresses (ifconfig on a Mac)</span>
+ping -c <span class="n">3</span> example.com   <span class="m"> # is it there, how far?</span>
+traceroute example.com  <span class="m"> # which routers are on the way?</span>
+ss -tlnp                <span class="m"> # which programs listen on which ports? (lsof -i on a Mac)</span></pre></figure>
+<p>When you design a <a href="#cloud-networking">cloud network</a>, all of this returns: subnets, route tables, NAT gateways.</p>
+<div class="remember"><p><code>/24</code> counts the bits that name the network. Routers send packets one step on, by the most precise match.</p></div>
+<quick-check><p>How many addresses does <code>10.0.0.0/26</code> have?</p><ul><li>26</li><li right>64</li><li>256</li></ul><div>32 − 26 leaves 6 bits, and 2 to the power of 6 is 64.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.cloudflare.com/learning/network-layer/what-is-routing/">Cloudflare Learning: What is routing?</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1918">RFC 1918: Address allocation for private internets</a></li><li><a href="https://blog.cloudflare.com/october-2021-facebook-outage/">Cloudflare: Understanding how Facebook disappeared from the internet</a></li></ul>

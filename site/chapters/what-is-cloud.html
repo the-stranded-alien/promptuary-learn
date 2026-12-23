@@ -1,0 +1,131 @@
+<h1>What the cloud is</h1>
+<p class="lead">The cloud is other people’s data centres with an API. What’s new isn’t the computers but that you can have a thousand of them in a minute and give them back an hour later.</p>
+<h2>Who does what?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>You take care of</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>IaaS</strong> machines</td>
+<td>operating system and everything above</td>
+<td>EC2, Compute Engine</td>
+</tr>
+<tr>
+<td><strong>CaaS</strong> containers</td>
+<td>your container</td>
+<td>Cloud Run, ECS, Kubernetes</td>
+</tr>
+<tr>
+<td><strong>PaaS</strong> platform</td>
+<td>your code</td>
+<td>Heroku, App Engine, Render</td>
+</tr>
+<tr>
+<td><strong>FaaS</strong> functions</td>
+<td>single functions</td>
+<td>Lambda</td>
+</tr>
+<tr>
+<td><strong>SaaS</strong> finished software</td>
+<td>settings</td>
+<td>Gmail, Slack</td>
+</tr>
+</tbody>
+</table></div>
+<p>The further down, the less work and the less control. <strong>Shared responsibility:</strong> the provider protects the building, the machines and the network. <em>You</em> protect your data, permissions and settings. Most incidents happen on your side.</p>
+<h2>Regions and zones</h2>
+<step-diagram name="regions" heading="Regions, zones and your copies"></step-diagram>
+<ul>
+<li><strong>Region:</strong> a place such as Frankfurt or Mumbai.</li>
+<li><strong>Availability zone:</strong> one or several data centres in it, with their own power, a few kilometres apart. Between zones, it takes 1 to 2 ms.</li>
+<li><strong>Edge:</strong> hundreds of small locations close to users, for <a href="#cdn-and-proxies">CDN</a> and DNS.</li>
+</ul>
+<p>A machine fails now and then. A zone, rarely. A region, very rarely, but it does happen. Spread over <strong>two or three zones</strong> by default. Several regions only if you need it: that is many times more difficult.</p>
+<h2>The big three</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>AWS</th>
+<th>Google Cloud</th>
+<th>Azure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Machines</td>
+<td>EC2</td>
+<td>Compute Engine</td>
+<td>Virtual Machines</td>
+</tr>
+<tr>
+<td>Containers</td>
+<td>ECS, EKS, Fargate</td>
+<td>GKE, Cloud Run</td>
+<td>AKS, Container Apps</td>
+</tr>
+<tr>
+<td>Functions</td>
+<td>Lambda</td>
+<td>Cloud Run functions</td>
+<td>Functions</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>S3</td>
+<td>Cloud Storage</td>
+<td>Blob Storage</td>
+</tr>
+<tr>
+<td>SQL</td>
+<td>RDS, Aurora</td>
+<td>Cloud SQL, AlloyDB, Spanner</td>
+<td>SQL Database</td>
+</tr>
+<tr>
+<td>NoSQL</td>
+<td>DynamoDB</td>
+<td>Firestore, Bigtable</td>
+<td>Cosmos DB</td>
+</tr>
+<tr>
+<td>Queue</td>
+<td>SQS, SNS</td>
+<td>Pub/Sub</td>
+<td>Service Bus</td>
+</tr>
+<tr>
+<td>Analysis</td>
+<td>Redshift, Athena</td>
+<td>BigQuery</td>
+<td>Fabric</td>
+</tr>
+<tr>
+<td>Permissions</td>
+<td>IAM</td>
+<td>IAM</td>
+<td>Entra ID</td>
+</tr>
+</tbody>
+</table></div>
+<p>If you know one, you’ll find your way in the others: the ideas are the same.</p>
+<h2>Why, and why not?</h2>
+<p><strong>For:</strong> no purchase, growth within minutes, finished building blocks, worldwide.
+<strong>Against:</strong> with a steady, large load often more expensive than your own hardware; dependence on a provider; bills full of surprises.</p>
+<p>For a small project, a rented server for a few euros is entirely sufficient. Don’t start with fifteen services.</p>
+<h2>First steps</h2>
+<ol>
+<li>Turn on a <strong>second factor</strong> for the main account, and then don’t use it for daily work.</li>
+<li>Set a <strong>budget alarm</strong> on the first day.</li>
+<li>Separate accounts for test and production.</li>
+<li>Delete what you try out.</li>
+</ol>
+<div class="remember"><p>The cloud is rented infrastructure with an API. You remain responsible for data and permissions. Two or three zones by default, several regions only with a reason.</p></div>
+<quick-check><p>A storage bucket was public, and customer data leaked. Whose responsibility is it?</p><ul><li>The provider’s</li><li right>Yours: access settings are the customer’s side</li><li>Nobody’s</li></ul><div>The provider keeps the service safe. Who may read your data is your setting.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://csrc.nist.gov/pubs/sp/800/145/final">NIST: The definition of cloud computing</a></li><li><a href="https://aws.amazon.com/compliance/shared-responsibility-model/">AWS: Shared responsibility model</a></li><li><a href="https://docs.cloud.google.com/docs/get-started/aws-azure-gcp-service-comparison">Google Cloud: Compare AWS and Azure services</a></li></ul>

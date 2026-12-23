@@ -1,0 +1,61 @@
+<h1>How languages run</h1>
+<p class="lead">Between your text and the processor stands a translator. When it does its work decides how fast a program starts, how fast it runs, and which mistakes it finds.</p>
+<h2>Three ways</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>When</th>
+<th>Start</th>
+<th>Speed</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ahead of time</strong></td>
+<td>before</td>
+<td>instant</td>
+<td>high</td>
+<td>C, Rust, Go</td>
+</tr>
+<tr>
+<td><strong>Interpreter</strong></td>
+<td>line by line, from bytecode</td>
+<td>quick</td>
+<td>low</td>
+<td>Python, Ruby</td>
+</tr>
+<tr>
+<td><strong>Just in time</strong> (JIT)</td>
+<td>while running, for busy parts</td>
+<td>slow at first</td>
+<td>high after warming up</td>
+<td>Java, JavaScript, C#</td>
+</tr>
+</tbody>
+</table></div>
+<p>A language isn’t “compiled” or “interpreted” by nature. That is a decision of the program that runs it.</p>
+<h2>Python looks at itself</h2>
+<p>Python first translates to <strong>bytecode</strong>, small steps for an imaginary machine, and then interprets them.</p>
+<figure class="example"><figcaption><b>Look at the bytecode</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Look at the bytecode"><span class="k">import</span> dis
+<span class="k">def</span> area(w, h): <span class="k">return</span> w * h + <span class="n">1</span>
+print([i.opname <span class="k">for</span> i <span class="k">in</span> dis.get_instructions(area) <span class="k">if</span> i.opname <span class="k">not</span> <span class="k">in</span> (<span class="s">&#34;RESUME&#34;</span>, <span class="s">&#34;CACHE&#34;</span>)])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Look at the bytecode">['LOAD_FAST_BORROW_LOAD_FAST_BORROW', 'BINARY_OP', 'LOAD_SMALL_INT', 'BINARY_OP', 'RETURN_VALUE']</pre></figure>
+<p>For each step, the interpreter must find out what the values are: is it a number, a text, a list? That is why a loop in Python is 30 to 100 times slower than in C. Libraries such as NumPy do the loop in C.</p>
+<h2>What a JIT does</h2>
+<p>V8, the engine in Chrome and Node.js, starts with an interpreter and watches. If a function runs often and always with numbers, it compiles a version <em>for numbers</em>. If a text turns up later, it throws this version away and starts again (<strong>deoptimisation</strong>).</p>
+<step-diagram name="jit" heading="From slow start to fast code"></step-diagram>
+<p>This rewards steady code: functions that always get the same kinds of values, objects always built with the same fields in the same order.</p>
+<h2>Bytecode as a common ground</h2>
+<p>Java, Kotlin and Scala all become bytecode for the Java virtual machine. <strong>WebAssembly</strong> is a compact bytecode for browsers and servers, and Rust, C++ and Go can produce it. <strong>LLVM</strong> is a common middle for compilers: many languages in, many processors out.</p>
+<h2>Choosing</h2>
+<ul>
+<li><strong>Command-line tools and small serverless functions</strong> start often: ahead-of-time compilation shines.</li>
+<li><strong>Servers that run for days</strong> profit from a JIT.</li>
+<li><strong>Gluing and data work</strong> mostly waits or calls libraries: an interpreter is fine.</li>
+<li>Java can compile ahead of time as well (GraalVM), and Python has gained an experimental JIT. The borders are moving.</li>
+</ul>
+<div class="remember"><p>Compile before, interpret, or compile while running. The choice trades start time, speed and flexibility.</p></div>
+<quick-check><p>A Java service is slow for the first minute after each deployment, then fast. Why?</p><ul><li>The network is warming up</li><li right>Busy code is still interpreted until the JIT has compiled it</li><li>The garbage collector is off</li></ul><div>Send some practice traffic before real users arrive, or shift traffic over gradually.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://v8.dev/blog/maglev">V8 blog: Maglev and V8's compiler tiers</a></li><li><a href="https://docs.python.org/3/library/dis.html">Python docs: dis</a></li><li><a href="https://webassembly.org/">WebAssembly</a></li></ul>

@@ -1,0 +1,54 @@
+<h1>Rebuilding a system while it runs</h1>
+<p class="lead">Nobody starts from nothing. The real art is to change a system that a thousand customers are using at this moment.</p>
+<h2>Why rewriting fails</h2>
+<p>Netscape began again from zero in 1998 and had no new major version for about three years. The old one contains hundreds of small corrections whose reason nobody remembers. During the rewrite, it runs on, and the new one never catches up.</p>
+<h2>The strangler fig, step by step</h2>
+<step-diagram name="migration-steps" heading="Extract a service from a monolith"></step-diagram>
+<ol>
+<li><strong>Put a layer in front</strong> that decides who answers. At first, always the old.</li>
+<li><strong>Choose a first piece:</strong> useful, but not vital, with few connections. Not the login and not the core.</li>
+<li><strong>Separate it inside</strong> first: a module with a door, <em>in</em> the monolith.</li>
+<li>Build the new one. Let both run and <strong>compare</strong>.</li>
+<li>Redirect: 1%, 10%, 100%. With a switch to go back.</li>
+<li><strong>Remove the old.</strong> This step is often forgotten, and then you have two systems forever.</li>
+</ol>
+<h2>Compare without risk</h2>
+<figure class="example"><figcaption><b>Shadow traffic</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Shadow traffic"><span class="k">import</span> random
+rng = random.Random(<span class="n">2</span>)
+<span class="k">def</span> old(cart): <span class="k">return</span> round(sum(cart) * <span class="n">0.9</span>) <span class="k">if</span> len(cart) &#62;= <span class="n">3</span> <span class="k">else</span> sum(cart)
+<span class="k">def</span> new(cart): <span class="k">return</span> round(sum(cart) * <span class="n">0.9</span>) <span class="k">if</span> len(cart) &#62; <span class="n">3</span> <span class="k">else</span> sum(cart)       <span class="m"># a small mistake</span>
+different = []
+<span class="k">def</span> price(cart):
+    a = old(cart)
+    <span class="k">try</span>:
+        b = new(cart)
+        <span class="k">if</span> a != b: different.append((len(cart), a, b))
+    <span class="k">except</span> Exception <span class="k">as</span> e: different.append(e)
+    <span class="k">return</span> a                                                     <span class="m"># the customer always gets the old answer</span>
+<span class="k">for</span> _ <span class="k">in</span> range(<span class="n">1000</span>): price([rng.randrange(<span class="n">100</span>, <span class="n">900</span>) <span class="k">for</span> _ <span class="k">in</span> range(rng.randrange(<span class="n">1</span>, <span class="n">6</span>))])
+print(len(different), <span class="s">&#34;of 1,000 differ, all with&#34;</span>, {d[<span class="n">0</span>] <span class="k">for</span> d <span class="k">in</span> different}, <span class="s">&#34;items&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Shadow traffic">176 of 1,000 differ, all with {3} items</pre></figure>
+<p>It works for reading. With writing, be careful that things don’t happen twice.</p>
+<h2>Moving data</h2>
+<p>The hardest part. In phases, each reversible:</p>
+<ol>
+<li>The old one writes and reads.</li>
+<li><strong>Both</strong> are written; the old one is read. Copy old data over.</li>
+<li>Compare continuously until the number of differences is zero.</li>
+<li>Read the new one, still write both. The way back is open.</li>
+<li>Only the new.</li>
+</ol>
+<p>Dual writing has the <a href="#outbox-and-sagas">known problem</a>. Better: <em>one</em> writes, and changes flow across through the log (CDC).</p>
+<h2>A deadline for the end</h2>
+<p>A migration that is 80% finished costs <em>more</em> than none: two systems, two sets of knowledge. So plan the last step from the beginning. Will Larson calls it the only scalable fix for technical debt, and its phases: <em>reduce risk, enable, finish</em>. The last 20% often have to be done by the migrating team itself, instead of asking others again and again.</p>
+<h2>Laws of old systems</h2>
+<ul>
+<li><strong>Hyrum’s law:</strong> with enough users, <em>every</em> observable behaviour is relied upon by somebody, no matter what you’ve promised.</li>
+<li><strong>Gall’s law:</strong> a complex system that works has invariably evolved from a simple one that worked.</li>
+<li><strong>Second-system effect:</strong> the second version is overloaded with everything left out of the first.</li>
+</ul>
+<h2>Saying it to the business</h2>
+<p>Not “we need to clean up”, but: “every change in the order process takes three weeks today. In four months, it will be three days. In between, you’ll get these two features.”</p>
+<div class="remember"><p>Piece by piece, compare, with a way back, and really finish. Data moves in phases. The old system knows more than you think.</p></div>
+<quick-check><p>What’s the most frequently forgotten step of a migration?</p><ul><li>Building the new</li><li right>Switching off and deleting the old</li><li>The drawing</li></ul><div>As long as both run, you pay for both, and nobody knows for sure which one is right.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/">Joel Spolsky: Things you should never do, part I</a></li><li><a href="https://lethain.com/migrations/">Will Larson: Migrations, the sole scalable fix to tech debt</a></li><li><a href="https://github.com/github/scientist">GitHub: Scientist, for carefully refactoring critical paths</a></li><li><a href="https://www.hyrumslaw.com/">Hyrum's law</a></li></ul>

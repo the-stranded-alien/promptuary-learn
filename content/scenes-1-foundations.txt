@@ -1,0 +1,316 @@
+@program-runs
+f 0 0 hello.py | a file on disk | store
+o 1 0 System | starts programs
+m 2 0 Memory | your program lives here | t
+c 3 0 Processor | does the work | v
+s 2 1 Screen | what you see
+- @f :: Your program is only text in a file. Nothing is happening yet.
+- f>o "run it" :: You type `python hello.py`. The operating system looks for the file.
+- o>m "copy" m=ok :: It makes a place in *memory* and copies the program there.
+- m>c "next step" :: The *processor* fetches one instruction after another, billions per second.
+- c>m "2 + 3 = 5" :: Results go back into memory.
+- c>s "Hello" :: For anything outside, such as the screen, the program asks the system.
+@call-stack
+a 0 0 main() | starts it all | v
+b 1 0 total(cart) | adds up | c
+c 2 0 price(item) | looks up | t
+# The stack, newest at the bottom
+- @a ={main()} :: `main` runs. The stack has one entry.
+- a>b "cart" ={main(), waiting;total(cart)} a=wait :: It calls `total`. `main` waits exactly where it is.
+- b>c "tea" ={main(), waiting;total(cart), waiting;price(tea)} b=wait :: `total` calls `price`. Now two are waiting.
+- c>b "450" ={main(), waiting;total(cart)} b=- c=off :: `price` returns 450 and disappears, with all its variables.
+- b>a "3,350" ={main()} a=- b=off :: `total` returns too. The last one in is always the first one out.
+@pipes
+l 0 0 access.log | a million lines | store
+g 1 0 grep 404 | keeps matches | v
+s 2 0 sort | brings equals together | c
+u 3 0 uniq -c | counts them | t
+- @l :: A log file. Question: which missing pages are asked for most?
+- l>g "all lines" :: `grep` lets only lines with 404 through.
+- g>s "404 lines" :: The *pipe* `|` hands the output of one to the next as its input.
+- s>u "in order" :: `uniq` counts neighbours that are equal. That's why `sort` came first.
+- @g,s,u u=ok :: All run at the same time, each doing one small job. That's the idea of the shell.
+@git-places
+w 0 0 Your files | working folder | v
+i 1 0 Staging area | what goes in next | a
+r 2 0 Repository | on your computer | t
+s 3 0 Server | GitHub, for all | store
+- @w :: You change two files. Git sees it but doesn't keep anything yet.
+- w>i "git add" :: `git add` chooses what belongs in the next commit.
+- i>r "git commit" r=ok :: `git commit` stores a snapshot with a message. From now on, it's safe on your computer.
+- r>s "git push" :: `git push` sends your commits to the server. Only now can others see them.
+- s>r "git fetch" :: `git fetch` brings the commits of others.
+- r>w "git merge" :: Merging puts them into your files. `git pull` does both in one go.
+@merge-rebase
+a 0 0 A | common start
+b 1 0 B | main goes on | c
+x 1 1 X | your work | v
+m 2 0 M | merge commit | t
+y 2 1 X′ | X, copied | v
+~ a>b a>x b>m x>m b>y
+- @a :: Both lines begin at commit A.
+- a>x "your branch" :: You write X on your branch.
+- a>b "main" :: Meanwhile somebody adds B to `main`.
+- x>m "merge" m=ok :: *Merge* makes a commit M with two parents. History stays as it really was.
+- b>y "rebase" y=ok m=off x=off :: *Rebase* writes X again on top of B, as X′. The line is straight, but X′ is a new commit.
+- @y :: So never rebase commits that others already have.
+@fetch-execute
+p 0 0 Counter | where am I? | a
+m 1 0 Memory | instructions and data | store
+d 2 0 Decoder | what is it? | v
+u 3 0 ALU | calculates | c
+r 3 1 Registers | a few fast places | t
+- p>m "address 100" :: *Fetch:* the counter holds the address of the next instruction.
+- m>d "ADD R1, R2" :: The instruction comes from memory.
+- d>u "add" :: *Decode:* these bits mean "add".
+- r>u "3 and 4" :: *Execute:* the values come from the registers.
+- u>r "7" r=ok :: The result goes back to a register.
+- @p :: The counter moves on by one, and it begins again, several billion times a second.
+@stack-heap
+f 0 0 grow() | running function | v
+l 0 1 my_list | a name on the stack | v
+h 1 1 [1, 2] | the list, on the heap | t
+o 2 1 other | a second name | c
+- @f :: A function is called. It gets a frame on the *stack*.
+- f>l "name" :: The name `my_list` lies in this frame.
+- l>h "points to" :: The list itself lies on the *heap*. The stack only holds its address.
+- o>h "the same" :: `other = my_list` copies the address, not the list.
+- @h h=ok :: If one of them appends, both see it.
+- @o,h f=off l=off :: The function ends, and its frame is gone. The list lives on, because `other` still points to it.
+@hash-table
+k 0 0 "tea" | the key | you
+h 1 0 hash | turns text into a number | a
+b 2 0 Slot 3 | tea → 450 | t
+c 2 1 Slot 4 | pot → 2900
+d 3 0 Second entry | jam → 390 | c
+- k>h "tea" :: You look for the price of tea. No searching: the key itself is turned into a number.
+- h>b "3" :: `hash("tea") % 8` gives 3. So look in slot 3.
+- @b b=ok :: There it is. One step, no matter how many entries there are.
+- b>d "also 3" d=wait :: Sometimes two keys land in the same slot, a *collision*. Then the slot holds a short chain, and keys are compared.
+- @b,c,d :: If the table gets too full, it's made twice as large and everything is put in again. Then chains stay short.
+@b-tree
+r 1 0 30 · 60 | root page | v
+a 0 1 10 · 20 | below 30
+b 1 1 40 · 50 | 30 to 60 | c
+c 2 1 70 · 80 | above 60
+x 0 2 41 … 49 | leaf
+y 1 2 51 … 59 | leaf | t
+~ r>a r>c b>x
+- @r :: Look for 57. Start at the root, which is always in memory.
+- r>b "30 < 57 < 60" :: 57 lies between 30 and 60: take the middle way.
+- b>y "57 > 50" :: 57 is above 50: take the last way.
+- @y y=ok :: The leaf holds 57 and where its row is. Three pages were read.
+- @x,y :: With 300 keys per page, three levels reach 27 million entries. And leaves are linked, so ranges are easy.
+@bfs
+s 0 0 Ada | start | you
+a 1 0 Bo | 1 step
+b 1 1 Cy | 1 step
+c 2 0 Di | 2 steps
+d 2 1 Eve | 2 steps
+e 3 0 Fay | 3 steps | t
+~ s-a s-b a-c b-d a-d c-e
+# Queue
+- @s ={Ada} s=ok :: How far is it from Ada to Fay? Put the start in a queue.
+- @a,b ={Bo;Cy} a=ok b=ok :: Take Ada out, and put in all direct friends: ring 1.
+- @c,d ={Cy;Di;Eve} c=ok d=ok :: Take Bo out. Di and Eve are new: ring 2.
+- @d ={Di;Eve} :: Take Cy out. Eve is already marked, so she isn't put in again.
+- @e ={Eve;Fay} e=ok :: Take Di out: Fay is found, 3 steps away. As it goes ring by ring, the first way found is the shortest.
+@merge-sort
+a 1 0 5 2 8 1 | not in order
+b 0 1 5 2 | left half | v
+c 2 1 8 1 | right half | c
+d 0 2 2 5 | in order | v
+e 2 2 1 8 | in order | c
+f 1 2 1 2 5 8 | merged | t
+- a>b "split" :: Divide the list in the middle.
+- a>c "split" :: And again, until each piece is trivial.
+- b>d "2 < 5" :: Two numbers are quickly put in order.
+- c>e "1 < 8" :: The other half in the same way.
+- d>f "2" @f :: Merge: compare only the *first* of each, and take the smaller.
+- e>f "1" f=ok :: Each level looks at every number once, and there are log₂ n levels: n log n.
+@dp-calls
+a 1 0 fib(5) | what we want | you
+b 0 1 fib(4) | | v
+c 2 1 fib(3) | asked by fib(5) | c
+d 0 2 fib(3) | asked by fib(4) | c
+e 1 2 fib(2) | |
+t 2 2 Notebook | known answers | store
+- a>b "needs" :: `fib(5)` needs `fib(4)` …
+- a>c "needs" :: … and `fib(3)`.
+- b>d "needs" d=bad :: But `fib(4)` needs `fib(3)` as well. The same work twice, and further down much more often.
+- b>e "needs" :: For `fib(50)`, that would be over 20 billion calls.
+- d>t "= 2" d=ok t=ok :: So write down each answer when it's first found.
+- t>c "= 2" c=ok :: The second time, just look it up. Now it takes 50 steps.
+@system-call
+p 0 0 Your program | user mode | you
+k 1 0 Kernel | may do everything | v
+c 2 0 Page cache | files in memory | store
+d 3 0 Disk | slow
+- @p :: Your program wants to read a file. It isn't allowed to touch the disk itself.
+- p>k "read()" :: It makes a *system call*. The processor switches to kernel mode.
+- k>c "there?" :: The kernel checks permission, then looks whether the data is already in memory.
+- c>d "fetch" p=wait :: If not, it asks the disk. Your program sleeps, and others may run.
+- d>c "4 KB" :: The block arrives and stays in memory for next time.
+- k>p "bytes" p=ok :: The kernel copies the bytes to your program and wakes it up.
+@virtual-memory
+p 0 0 Program | address 0x7000 | you
+t 1 0 TLB | recent answers | a
+g 1 1 Page table | the full list | store
+r 2 0 Memory | the real address | t
+d 2 1 Disk | what didn't fit
+- p>t "page 7?" :: Each program has its own, imaginary addresses. They must be translated.
+- t>r "frame 42" r=ok :: Usually the answer is in the TLB, and it costs nothing.
+- t>g "unknown" :: If not, the hardware looks in the page table in memory.
+- g>t "frame 42" :: The answer is remembered for next time.
+- g>d "not here" r=- d=wait :: If the page isn't in memory at all, that's a *page fault*: the system fetches it.
+- @p,g :: Another program's page 7 leads elsewhere. That's why programs can't disturb each other.
+@race
+a 0 0 Thread A | adds 1 | v
+b 0 1 Thread B | adds 1 | c
+m 1 0 counter | shared | store
+- m>a "5" @m :: Thread A reads 5.
+- m>b "5" :: Before A has written, thread B reads 5 too.
+- a>m "6" :: A writes 6.
+- b>m "6" m=bad :: B writes 6 as well. Two were added, and one is gone.
+- @a,b m=- :: The remedy: a *lock*. Reading, adding and writing become one step, and the second must wait.
+@deadlock
+a 0 0 Thread A | | v
+b 2 0 Thread B | | c
+x 1 0 Lock 1 | account Ada | store
+y 1 1 Lock 2 | account Bo | store
+- a>x "mine" x=wait :: A takes lock 1.
+- b>y "mine" y=wait :: At the same moment, B takes lock 2.
+- a>y "please?" a=bad :: A now wants lock 2, and waits for B.
+- b>x "please?" b=bad :: B wants lock 1, and waits for A. Nobody will ever move again.
+- @x,y fresh :: The remedy: all take the locks in the *same order*, for example the smaller number first.
+@event-loop
+c 0 0 Connections | thousands | you
+k 1 0 epoll | who has news? | a
+l 2 0 Event loop | one thread | v
+h 3 0 Your handler | short! | t
+- @c :: Ten thousand connections, and nearly all of them are quiet.
+- l>k "anything new?" :: One thread asks the system: which of these have something for me?
+- c>k "data" :: Three have sent something.
+- k>l "3, 71, 904" :: The system returns only these three.
+- l>h "one by one" :: The loop calls your code for each. It must be quick.
+- @h h=bad :: If a handler calculates for a second, all ten thousand wait. Heavy work belongs in another thread.
+@container-parts
+p 1 1 Your process | thinks it's alone | you
+n 0 0 Namespaces | what it can see | v
+g 1 0 Cgroups | what it can use | c
+o 2 0 Overlay files | its own file system | t
+k 1 2 One Linux kernel | shared by all | store
+- @p :: A container isn't a small computer. It's an ordinary process with three things around it.
+- n>p "own pid 1" :: *Namespaces* limit what it sees: its own processes, network, host name.
+- g>p "1 GB, 2 cores" :: *Cgroups* limit what it uses.
+- o>p "/" :: The *overlay* shows it a file system made of layers.
+- p>k "system calls" :: But the kernel is the same for all. That's why containers start in milliseconds, and why isolation is weaker than with a virtual machine.
+@encapsulation
+a 0 0 Browser | GET / | v
+b 0 1 TCP + IP | adds addresses | c
+c 1 1 Router | reads only the IP | a
+d 2 1 TCP + IP | takes them off | c
+e 2 0 Server | sees GET / | t
+- @a :: The browser has a message: `GET /`.
+- a>b "GET /" :: TCP puts it in an envelope with port numbers, and IP in another with addresses.
+- b>c "packet" :: The router reads only the outermost address and passes it on.
+- c>d "packet" :: From router to router, until it arrives.
+- d>e "GET /" e=ok :: On the other side, each layer removes its own envelope. The server sees what the browser wrote.
+@tcp-handshake
+c 0 0 Client | | you
+s 2 0 Server | | t
+- c>s "SYN 100" :: "I'd like to talk. My numbers start at 100."
+- s>c "SYN 300, ACK 101" :: "Gladly. Mine start at 300, and I expect your 101."
+- c>s "ACK 301" c=ok s=ok :: "Understood." Now both know that both directions work.
+- c>s "GET / (1–400)" :: Data flows. Every byte has a number.
+- s>c "ACK 401" :: "I have everything up to 400." If this doesn't come, the client sends again.
+@quic-streams
+a 0 0 style.css | stream 1 | v
+b 0 1 photo.jpg | stream 2 | c
+t 1 0 TCP | one single order | a
+q 1 1 QUIC | order per stream | t
+p 2 0 Page
+- a>t "css" :: HTTP/2 sends several files at once over *one* TCP connection.
+- b>t "photo" t=bad :: One packet of the photo gets lost. TCP promises order, so everything stops, the CSS too.
+- t>p "late" p=wait :: The page waits for something it has long received.
+- b>q "photo" t=off :: QUIC knows the streams. If a packet of the photo is lost …
+- a>q "css" :: … the CSS isn't affected.
+- q>p "css at once" p=ok :: The page gets its styles right away, and the photo a little later.
+@dns-lookup
+y 0 0 Your computer | | you
+r 1 0 Resolver | your provider's | v
+o 2 0 Root | knows .com
+t 2 1 .com servers | know example.com | c
+e 1 1 example.com | knows www | t
+- y>r "www.example.com?" :: Your computer asks a resolver and lets it do the work.
+- r>o "www.example.com?" :: It asks a root server, which answers: "ask those for .com".
+- r>t "www.example.com?" :: They answer: "ask the servers of example.com".
+- r>e "www.example.com?" :: These know the answer.
+- e>r "93.184.…" r=ok :: The resolver remembers it for as long as the *TTL* says.
+- r>y "93.184.…" y=ok :: Done. The next person who asks gets the answer at once.
+@tls-handshake
+c 0 0 Browser | | you
+s 2 0 Server | has a certificate | t
+k 1 1 Shared key | never sent | a
+- c>s "hello + key half" :: The browser sends the methods it knows, and one half of a key exchange.
+- s>c "key half" :: The server sends its half. Whoever listens sees both, and still can't work out the key.
+- s>c "certificate" @c,s c=ok :: Encrypted already: the certificate, and a signature that proves "I'm really example.com".
+- @k k=ok :: Both work out the *same* key from the halves.
+- c>s "GET / (secret)" s=ok :: After a single round trip, the first request is on its way.
+@cdn
+a 0 0 Ada, Mumbai | first visitor | you
+b 0 1 Bo, Mumbai | second visitor | you
+e 1 0 Edge, Mumbai | 10 ms away | v
+o 2 0 Your server | Frankfurt, 120 ms | t
+- a>e "photo.jpg?" :: Ada asks for a picture. DNS has led her to the nearest location.
+- e>o "photo.jpg?" e=wait :: It isn't there yet, so it's fetched from your server.
+- o>e "200, 1 day" e=ok :: Your server answers and says how long it may be kept.
+- e>a "photo.jpg" :: Ada has waited for the long way.
+- b>e "photo.jpg?" :: A minute later, Bo asks for the same.
+- e>b "HIT" b=ok :: Answered from Mumbai in 10 ms. Your server doesn't even notice.
+@url-to-page
+b 0 0 Browser | | you
+d 1 0 DNS | name → address | a
+e 2 0 CDN edge | | v
+s 3 0 Server | | t
+p 0 1 Page | pixels | c
+- b>d "example.com?" :: First: which address does this name have?
+- b>e "TCP + TLS" :: Connect to this address and agree on a key.
+- b>e "GET /" @e :: Only now comes the actual question.
+- e>s "not here" :: If the edge doesn't have it, it asks the server.
+- s>b "HTML" :: The HTML arrives. The browser reads it while it's still coming.
+- b>e "css, js, fonts" @b,e :: It finds more files and requests them together.
+- b>p "layout, paint" p=ok :: It works out boxes and draws them. All of this usually takes less than a second.
+@jit
+s 0 0 Source code | total(items) | you
+b 1 0 Bytecode | quickly made | a
+i 2 0 Interpreter | runs, counts, notes | v
+j 2 1 Machine code | very fast | t
+- s>b "translate" :: The source becomes simple instructions right away.
+- b>i "run" :: An interpreter carries them out. Slow, but it starts at once.
+- @i i=wait :: It counts: this function has run 10,000 times, and always with whole numbers. It's *hot*.
+- i>j "hot!" j=ok :: Now compiling is worth it: machine code just for whole numbers.
+- j>i "a text?!" j=off :: If something else comes one day, the guess was wrong: back to the interpreter (*deoptimise*).
+@compiler
+t 0 0 1 + 2 * 3 | text | you
+l 1 0 Lexer | finds words | v
+p 2 0 Parser | builds a tree | c
+c 3 0 Code maker | instructions | a
+m 3 1 Machine | runs them | t
+- t>l "1 + 2 * 3" :: The source is a chain of letters.
+- l>p "1 , + , 2 , * , 3" :: The *lexer* makes words out of it.
+- p>c "+(1, *(2, 3))" :: The *parser* builds a tree. It knows that `*` comes before `+`.
+- c>m "push 1, push 2 …" :: From the tree come instructions.
+- @m m=ok :: The machine carries them out: 7.
+@mark-sweep
+r 0 0 Roots | stack, globals | you
+a 1 0 Order | | t
+b 2 0 Customer | | t
+c 1 1 Old list | |
+d 2 1 Its entry | |
+~ c>d d~c
+- @r :: Which objects are still needed? Start where the program can begin: the *roots*.
+- r>a "reachable" a=ok :: The order is reachable. Mark it.
+- a>b "reachable" b=ok :: What it points to is reachable as well.
+- @c,d :: The old list and its entry point to each other. But nobody leads to them.
+- @c,d c=off d=off :: *Sweep:* everything without a mark is freed. Counting references alone would never have found this pair.

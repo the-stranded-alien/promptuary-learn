@@ -1,0 +1,47 @@
+<h1>What types prove</h1>
+<p class="lead">A type checker is a small proof machine. It reads your program and shows that certain mistakes can’t happen, for any input, before it runs.</p>
+<h2>Two questions people mix up</h2>
+<ul>
+<li><strong>Static or dynamic:</strong> are types checked before running (Java, TypeScript, Rust) or while running (Python, JavaScript)?</li>
+<li><strong>Strong or weak:</strong> are kinds mixed silently? Python refuses <code>&quot;2&quot; + 3</code>. JavaScript makes <code>&quot;23&quot;</code> of it.</li>
+</ul>
+<h2>Make wrong states impossible</h2>
+<p>The best use of types is not to say “this is a string”, but to leave no room for nonsense.</p>
+<figure class="example"><figcaption><b>Only what can really happen</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Only what can really happen"><span class="k">type</span> Order =
+  | { state: <span class="s">&#34;open&#34;</span> }
+  | { state: <span class="s">&#34;paid&#34;</span>; paidAt: string }
+  | { state: <span class="s">&#34;shipped&#34;</span>; paidAt: string; tracking: string };
+
+<span class="k">function</span> describe(o: Order): string {
+  <span class="k">switch</span> (o.state) {
+    <span class="k">case</span> <span class="s">&#34;open&#34;</span>: <span class="k">return</span> <span class="s">&#34;waiting for payment&#34;</span>;
+    <span class="k">case</span> <span class="s">&#34;paid&#34;</span>: <span class="k">return</span> <span class="s">`paid on ${o.paidAt}`</span>;
+    <span class="k">case</span> <span class="s">&#34;shipped&#34;</span>: <span class="k">return</span> <span class="s">`on its way: ${o.tracking}`</span>;
+  }
+}
+console.log(describe({ state: <span class="s">&#34;shipped&#34;</span>, paidAt: <span class="s">&#34;2026-12-01&#34;</span>, tracking: <span class="s">&#34;ZX81&#34;</span> }));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Only what can really happen">on its way: ZX81</pre></figure>
+<p>There can’t be a shipped order without a tracking number. If you add a new state, the compiler shows every <code>switch</code> that forgot it. These are <strong>sum types</strong>: enums in Rust, sealed classes in Java and Kotlin.</p>
+<p>Compare it with one class with ten fields that may all be empty, and comments that explain which go together.</p>
+<h2>The billion-dollar mistake</h2>
+<p>Tony Hoare, who introduced the null reference in 1965, later called it that. If every value may secretly be nothing, every use may crash. Newer languages make it visible: <code>string | null</code> in TypeScript, <code>Option&lt;T&gt;</code> in Rust, <code>String?</code> in Kotlin and Swift. The compiler makes you handle the empty case.</p>
+<h2>Generics</h2>
+<p><code>first(list)</code> should work for any list and return what is in it. <strong>Generics</strong> say this: <code>function first&lt;T&gt;(items: T[]): T | undefined</code>. Not “anything comes out”, but “the same type that went in”.</p>
+<p>Containers hide a subtle question. A cat is an animal. Is a list of cats a list of animals? For <em>reading</em> yes, for <em>writing</em> no, or someone puts a dog in. This is <strong>variance</strong>.</p>
+<h2>Names for plain values</h2>
+<figure class="example"><figcaption><b>Two ids that can’t be swapped</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two ids that can't be swapped"><span class="k">from</span> typing <span class="k">import</span> NewType
+UserId = NewType(<span class="s">&#34;UserId&#34;</span>, int)
+OrderId = NewType(<span class="s">&#34;OrderId&#34;</span>, int)
+
+<span class="k">def</span> cancel(user: UserId, order: OrderId): <span class="k">return</span> <span class="s">f&#34;user {user} cancels {order}&#34;</span>
+
+print(cancel(UserId(<span class="n">7</span>), OrderId(<span class="n">1042</span>)))
+<span class="m"># cancel(OrderId(1042), UserId(7))  → the type checker refuses, though both are ints</span></pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two ids that can't be swapped">user 7 cancels 1042</pre></figure>
+<h2>Parse, don’t validate</h2>
+<p>Check data once, where it enters, and turn it into a type that <em>can’t</em> be wrong. Inside, nobody has to check again. A function that takes an <code>Email</code> doesn’t ask whether there is an @ in it.</p>
+<h2>What types can’t do</h2>
+<p>They don’t know whether your formula is right, whether the server answers, or whether 200 is a sensible discount. You still need tests. But in return you get more than safety: editors that complete and rename, and documentation that never goes out of date.</p>
+<p><strong>Gradual typing</strong> (TypeScript, Python with mypy) adds types to existing code piece by piece. Begin at the borders of modules.</p>
+<div class="remember"><p>Types rule out whole classes of errors before the program runs. Design them so that nonsense can’t be written down.</p></div>
+<quick-check><p>An API returns either data or an error, never both. Which type says that?</p><ul><li><code>{ data?: User; error?: string }</code></li><li right><code>{ ok: true; data: User } | { ok: false; error: string }</code></li><li><code>any</code></li></ul><div>The first allows both and neither. The second has exactly two shapes, and checking <code>ok</code> tells the compiler which it is.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/">Alexis King: Parse, don't validate</a></li><li><a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html">TypeScript handbook: Narrowing</a></li><li><a href="https://www.cis.upenn.edu/~bcpierce/tapl/">Types and Programming Languages, Benjamin Pierce</a></li></ul>

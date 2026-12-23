@@ -1,0 +1,108 @@
+<h1>Kubernetes</h1>
+<p class="lead">You have 40 containers on 12 machines. One machine dies at night. Who starts its containers elsewhere, and who tells the others? Kubernetes does.</p>
+<h2>The idea: desired state</h2>
+<p>You don’t say “start a container”. You say “there should be <strong>three</strong>”. Controllers compare what should be with what is, forever, and make up the difference.</p>
+<figure class="example"><figcaption><b>A controller in ten lines</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A controller in ten lines"><span class="k">def</span> reconcile(desired, running):
+    <span class="k">if</span> len(running) &#60; desired: <span class="k">return</span> running + [<span class="s">f&#34;pod-{i}&#34;</span> <span class="k">for</span> i <span class="k">in</span> range(max([int(p[<span class="n">4</span>:]) <span class="k">for</span> p <span class="k">in</span> running], default=<span class="n">0</span>) + <span class="n">1</span>, max([int(p[<span class="n">4</span>:]) <span class="k">for</span> p <span class="k">in</span> running], default=<span class="n">0</span>) + <span class="n">1</span> + desired - len(running))]
+    <span class="k">return</span> running[:desired]
+running = []
+<span class="k">for</span> event, desired <span class="k">in</span> [(<span class="s">&#34;start&#34;</span>, <span class="n">3</span>), (<span class="s">&#34;nothing changed&#34;</span>, <span class="n">3</span>), (<span class="s">&#34;pod-2 dies&#34;</span>, <span class="n">3</span>), (<span class="s">&#34;scale down&#34;</span>, <span class="n">1</span>)]:
+    <span class="k">if</span> <span class="s">&#34;dies&#34;</span> <span class="k">in</span> event: running.remove(<span class="s">&#34;pod-2&#34;</span>)
+    running = reconcile(desired, running); print(<span class="s">f&#34;{event:16} {running}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A controller in ten lines">start            ['pod-1', 'pod-2', 'pod-3']
+nothing changed  ['pod-1', 'pod-2', 'pod-3']
+pod-2 dies       ['pod-1', 'pod-3', 'pod-4']
+scale down       ['pod-1']</pre></figure>
+<p>This loop is the heart of everything in Kubernetes.</p>
+<h2>The building blocks</h2>
+<step-diagram name="k8s-parts" heading="From the ingress to the container"></step-diagram>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pod</strong></td>
+<td>one or more containers that belong together; mortal</td>
+</tr>
+<tr>
+<td><strong>Deployment</strong></td>
+<td>“three of these, and change them one by one”</td>
+</tr>
+<tr>
+<td><strong>Service</strong></td>
+<td>a fixed name and address for changing pods</td>
+</tr>
+<tr>
+<td><strong>Ingress / Gateway</strong></td>
+<td>the way in from outside, by host and path</td>
+</tr>
+<tr>
+<td><strong>ConfigMap, Secret</strong></td>
+<td>settings</td>
+</tr>
+<tr>
+<td><strong>StatefulSet</strong></td>
+<td>pods with a fixed name and their own disk, for databases</td>
+</tr>
+<tr>
+<td><strong>Job, CronJob</strong></td>
+<td>runs to the end, or by the clock</td>
+</tr>
+<tr>
+<td><strong>Namespace</strong></td>
+<td>rooms for teams</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>A web service</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A web service"><span class="d">apiVersion</span>: apps/v1
+<span class="d">kind</span>: Deployment
+<span class="d">metadata</span>: { name: shop }
+<span class="d">spec</span>:
+<span class="d">  replicas</span>: <span class="n">3</span>
+<span class="d">  selector</span>: { matchLabels: { app: shop } }
+<span class="d">  template</span>:
+<span class="d">    metadata</span>: { labels: { app: shop } }
+<span class="d">    spec</span>:
+<span class="d">      containers</span>:
+<span class="d">        - name</span>: web
+<span class="d">          image</span>: registry.example.com/shop:<span class="n">1.8.2</span>
+<span class="d">          ports</span>: [{ containerPort: <span class="n">8080</span> }]
+<span class="d">          resources</span>: { requests: { cpu: 200m, memory: 256Mi }, limits: { memory: 256Mi } }
+<span class="d">          readinessProbe</span>: { httpGet: { path: /ready, port: <span class="n">8080</span> } }
+<span class="d">          livenessProbe</span>: { httpGet: { path: /alive, port: <span class="n">8080</span> }, periodSeconds: <span class="n">10</span> }
+<span class="d">---
+apiVersion</span>: v1
+<span class="d">kind</span>: Service
+<span class="d">metadata</span>: { name: shop }
+<span class="d">spec</span>: { selector: { app: shop }, ports: [{ port: <span class="n">80</span>, targetPort: <span class="n">8080</span> }] }</pre></figure>
+<h2>Two checks, two meanings</h2>
+<ul>
+<li><strong>Readiness:</strong> may I get requests? If not, it’s taken out of the service, but goes on living.</li>
+<li><strong>Liveness:</strong> am I hopelessly stuck? If so, it’s <em>restarted</em>.</li>
+</ul>
+<p>A liveness check that also tests the database is a classic mistake. If the database is slow, <em>all</em> pods restart together, and a small problem becomes an outage.</p>
+<h2>Requests and limits</h2>
+<ul>
+<li><strong>Request:</strong> what is reserved. By this, the scheduler decides where there’s room.</li>
+<li><strong>Limit:</strong> the upper bound. Too much memory: killed (<code>OOMKilled</code>). Too much processor: slowed down.</li>
+</ul>
+<p>Set memory request = limit. For the processor, many leave out the limit, so that free capacity can be used.</p>
+<h2>When something hangs</h2>
+<figure class="example"><figcaption><b>Terminal</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Terminal">kubectl get pods                      <span class="m"> # Pending? CrashLoopBackOff? ImagePullBackOff?</span>
+kubectl describe pod shop-7d9f        <span class="m"> # the events at the bottom say why</span>
+kubectl logs shop-7d9f --previous     <span class="m"> # what did it say before it died?</span>
+kubectl get events --sort-by=.lastTimestamp</pre></figure>
+<ul>
+<li><code>Pending</code>: no node has room for the request.</li>
+<li><code>ImagePullBackOff</code>: wrong name or no permission.</li>
+<li><code>CrashLoopBackOff</code>: the program ends again and again. Read its log.</li>
+</ul>
+<h2>Do you need it?</h2>
+<p>Kubernetes solves problems of <em>many</em> services and teams. It brings its own: updates several times a year, network, permissions, hundreds of settings. For a few services, a managed <a href="#cloud-compute">container service</a> is far less work.</p>
+<div class="remember"><p>You describe what should be, and controllers make it so. Pods are mortal, services give them a fixed name, readiness decides on traffic.</p></div>
+<quick-check><p>The database is briefly slow, and all your pods restart at once. What is the likely cause?</p><ul><li>Too few pods</li><li right>The liveness check also tests the database</li><li>The service has the wrong name</li></ul><div>Liveness should only ask whether <em>this process</em> is stuck. A dependency belongs in readiness at most.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://kubernetes.io/docs/concepts/">Kubernetes documentation: Concepts</a></li><li><a href="https://github.com/kelseyhightower/kubernetes-the-hard-way">Kubernetes the hard way</a></li><li><a href="https://research.google/pubs/large-scale-cluster-management-at-google-with-borg/">Google: Large-scale cluster management with Borg</a></li></ul>

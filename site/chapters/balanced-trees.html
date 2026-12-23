@@ -1,0 +1,32 @@
+<h1>Balanced trees and B-trees</h1>
+<p class="lead">A balanced tree promises that its height stays logarithmic, whatever you insert. The version for disks, the B-tree, is behind nearly every database index in the world.</p>
+<h2>Rotation</h2>
+<p>Balancing uses one small move. It changes the shape and keeps the order.</p>
+<figure class="example"><figcaption><b>Rotate right around y</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Rotate right around y">      y              x
+     / \            / \
+    x   C    →     A   y
+   / \                / \
+  A   B              B   C</pre></figure>
+<p>Before and after, the order from left to right is A x B y C.</p>
+<ul>
+<li><strong>AVL trees</strong> allow the two sides of a node to differ in height by at most one. Very flat, quick to read.</li>
+<li><strong>Red-black trees</strong> allow a little more, so they rotate less when writing. Java’s <code>TreeMap</code>, C++’s <code>std::map</code> and parts of the Linux kernel use them.</li>
+<li><strong>Treaps</strong> and <strong>skip lists</strong> use chance instead of rules. A skip list is a sorted linked list with express lanes: each item is also in the lane above with a chance of one half. Redis uses skip lists for its sorted sets.</li>
+</ul>
+<p>You need to know what these promise (<span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> for find, insert, delete, next, range). You will hardly ever write one.</p>
+<h2>B-trees: made for blocks</h2>
+<p>A disk or SSD reads blocks of 4 to 16 KB, never a single number. A binary tree with a billion keys has a height of 30, so up to 30 reads. Why use a whole block for one key?</p>
+<p>A <strong>B-tree</strong> node fills a block with hundreds of keys and as many children. With 300 children per node, three levels reach 27 million rows, four levels 8 billion.</p>
+<figure class="example"><figcaption><b>How many levels?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: How many levels?"><span class="k">from</span> math <span class="k">import</span> ceil, log
+<span class="k">for</span> rows <span class="k">in</span> (<span class="n">10</span>**<span class="n">6</span>, <span class="n">10</span>**<span class="n">9</span>):
+    print(<span class="s">f&#34;{rows:&#62;13,} rows: binary tree {ceil(log(rows, 2))} levels, B-tree with 300 children {ceil(log(rows, 300))}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: How many levels?">    1,000,000 rows: binary tree 20 levels, B-tree with 300 children 3
+1,000,000,000 rows: binary tree 30 levels, B-tree with 300 children 4</pre></figure>
+<p>The upper levels stay in memory. So finding one row among a billion usually costs a single read from disk.</p>
+<step-diagram name="b-tree" heading="Looking for key 57"></step-diagram>
+<p>Nodes are kept at least half full. When one overflows, it splits in the middle and passes one key up. The tree grows at the <em>root</em>, so all leaves always have the same depth.</p>
+<h2>B+ trees</h2>
+<p>Databases use a variant: only the <strong>leaves</strong> hold rows (or pointers to them), and each leaf points to the next. A range such as “orders from March” goes down once and then walks along the leaves. More in <a href="#indexes">how indexes work</a> and <a href="#btree-and-lsm">B+ trees in a database</a>.</p>
+<div class="remember"><p>Balanced trees keep the height logarithmic. B-trees do it with wide nodes the size of a disk block, so a few reads reach billions of rows.</p></div>
+<quick-check><p>Why do databases use B-trees and not binary trees?</p><ul><li>Binary trees can’t store text</li><li right>A wide node uses the whole block that must be read anyway, so far fewer reads are needed</li><li>B-trees use no memory</li></ul><div>The expensive thing is a trip to the disk, not a comparison. 300 children per trip beat 2.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://dl.acm.org/doi/10.1145/356770.356776">Comer: The ubiquitous B-tree</a></li><li><a href="https://www.cs.usfca.edu/~galles/visualization/BTree.html">B-tree visualization, University of San Francisco</a></li><li><a href="https://15445.courses.cs.cmu.edu/">CMU 15-445 Database Systems</a></li></ul>

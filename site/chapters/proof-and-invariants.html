@@ -1,0 +1,33 @@
+<h1>Proof and invariants</h1>
+<p class="lead">Tests show that code works for the inputs you tried. A proof shows that it works for all of them. You will rarely write one out, but thinking this way makes your code better.</p>
+<h2>Induction</h2>
+<p>To show something for every whole number:</p>
+<ol>
+<li>Show it for the first one.</li>
+<li>Show that <em>if</em> it holds for <span class="m"><math><mi>n</mi></math></span>, it holds for <span class="m"><math><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></math></span>.</li>
+</ol>
+<p>Like dominoes: the first one falls, and each knocks over the next. For <span class="m"><math><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mi>⋯</mi><mo>+</mo><mi>n</mi><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><mn>2</mn></mfrac></mrow></math></span>: it holds for 1. If it holds for <span class="m"><math><mi>n</mi></math></span>, then adding <span class="m"><math><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></math></span> gives <span class="m"><math><mrow><mfrac><mrow><mi>n</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><mn>2</mn></mfrac><mo>+</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><mn>2</mn></mfrac></mrow></math></span>, which is the formula for <span class="m"><math><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></math></span>. Done, for all numbers.</p>
+<p>This sum is worth knowing by heart. Two nested loops over the same list do about <span class="m"><math><mrow><msup><mi>n</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow></math></span> steps for this reason.</p>
+<h2>Loop invariants</h2>
+<p>An <strong>invariant</strong> is a statement that is true before the loop, and stays true after every round. When the loop ends, it tells you that the result is right.</p>
+<figure class="example"><figcaption><b>An invariant, checked while it runs</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: An invariant, checked while it runs"><span class="k">def</span> largest(items):
+    best = items[<span class="n">0</span>]
+    <span class="k">for</span> i <span class="k">in</span> range(<span class="n">1</span>, len(items)):
+        assert best == max(items[:i])       <span class="m"># invariant: best is the largest so far</span>
+        <span class="k">if</span> items[i] &#62; best:
+            best = items[i]
+    assert best == max(items)
+    <span class="k">return</span> best
+
+print(largest([<span class="n">3</span>, <span class="n">9</span>, <span class="n">2</span>, <span class="n">9</span>, <span class="n">4</span>]))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: An invariant, checked while it runs">9</pre></figure>
+<p>Ask three things: Is it true at the <strong>start</strong>? Does each round <strong>keep</strong> it? Does it give the answer at the <strong>end</strong>? Then add: does the loop <strong>stop</strong>? If you can say the invariant in one sentence, you understand the loop. If you can’t, there is probably a bug.</p>
+<h2>Invariants for data</h2>
+<p>The idea goes beyond loops. “The balance is never negative.” “Every order has a customer.” “This list is always sorted.” Such rules hold <em>between</em> operations. A good class or database makes them impossible to break. See <a href="#database-design">constraints</a> and <a href="#domain-driven-design">aggregates</a>.</p>
+<h2>Contradiction</h2>
+<p>Suppose the opposite and show that it leads to nonsense. <em>There is no largest prime number: suppose there were, multiply all primes, add 1. No prime divides the result, so there must be another prime.</em> The proof that some problems can never be <a href="#hard-problems">solved by a program</a> works the same way.</p>
+<h2>Tools that prove</h2>
+<p><strong>TLA+</strong> checks every possible order of events in a design. Amazon has used it to find rare faults in the designs of its storage and database services before customers did. <strong>Lean</strong>, <strong>Coq</strong> (now called Rocq) and <strong>Dafny</strong> check proofs about real code. They are worth it for a consensus protocol, not for a web form.</p>
+<div class="remember"><p>Find the statement that every step keeps true. If you can say it, you can trust the code, or see why you shouldn’t.</p></div>
+<quick-check><p>In binary search, what is the invariant?</p><ul><li>The list gets sorted a little more each round</li><li right>If the wanted item is in the list, it lies between <code>low</code> and <code>high</code></li><li><code>low</code> is always 0</li></ul><div>Each round cuts away half where it can’t be. The statement stays true until there is nothing left.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/">MIT 6.042J: Proofs and induction</a></li><li><a href="https://www.amazon.science/publications/how-amazon-web-services-uses-formal-methods">Newcombe and others: How Amazon Web Services uses formal methods</a></li><li><a href="https://lamport.azurewebsites.net/tla/tla.html">Leslie Lamport: The TLA+ home page</a></li></ul>

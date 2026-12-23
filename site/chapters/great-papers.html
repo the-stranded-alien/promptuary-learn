@@ -1,0 +1,108 @@
+<h1>Systems that shaped the field</h1>
+<p class="lead">A handful of papers underlie nearly everything you use today. They are more readable than you’d think. This is a map to them.</p>
+<h2>The map</h2>
+<step-diagram name="paper-map" heading="Who builds on what"></step-diagram>
+<div class="table"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>Year</th>
+<th>The idea</th>
+<th>Lives on in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GFS</strong></td>
+<td>2003</td>
+<td>large files in blocks on cheap machines; one master for metadata only</td>
+<td>HDFS</td>
+</tr>
+<tr>
+<td><strong>MapReduce</strong></td>
+<td>2004</td>
+<td>two functions, a thousand machines</td>
+<td>Hadoop, Spark</td>
+</tr>
+<tr>
+<td><strong>Bigtable</strong></td>
+<td>2006</td>
+<td>a sorted, sparse table over many servers</td>
+<td>HBase, Cassandra</td>
+</tr>
+<tr>
+<td><strong>Chubby</strong></td>
+<td>2006</td>
+<td>a lock service, so that others needn’t build consensus</td>
+<td>ZooKeeper, etcd</td>
+</tr>
+<tr>
+<td><strong>Dynamo</strong></td>
+<td>2007</td>
+<td>always writable, quorum, ring, merging by the client</td>
+<td>Cassandra, Riak</td>
+</tr>
+<tr>
+<td><strong>Kafka</strong></td>
+<td>2011</td>
+<td>a log as the centre</td>
+<td>everywhere</td>
+</tr>
+<tr>
+<td><strong>Spanner</strong></td>
+<td>2012</td>
+<td>strict transactions worldwide, thanks to clocks with known error</td>
+<td>CockroachDB, YugabyteDB</td>
+</tr>
+<tr>
+<td><strong>Raft</strong></td>
+<td>2014</td>
+<td>understandable consensus</td>
+<td>etcd, Consul, TiKV</td>
+</tr>
+<tr>
+<td><strong>Borg</strong></td>
+<td>2015</td>
+<td>one cluster for everything</td>
+<td>Kubernetes</td>
+</tr>
+<tr>
+<td><strong>Aurora</strong></td>
+<td>2017</td>
+<td>the log is the database</td>
+<td>Neon, AlloyDB</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Two opposite answers</h2>
+<p><strong>Dynamo</strong> and <strong>Spanner</strong> show the whole breadth.</p>
+<ul>
+<li><em>Dynamo:</em> the basket must <em>always</em> accept something, even in the middle of a failure. So allow several versions and merge later. The application bears the burden.</li>
+<li><em>Spanner:</em> application developers shouldn’t have to think about it. So strict transactions, though they cost waiting time and atomic clocks. The system bears the burden.</li>
+</ul>
+<p>The authors of Spanner write that it’s better to let programmers deal with performance problems when they occur than always to program around the lack of transactions. A sentence worth thinking about.</p>
+<h2>What they have in common</h2>
+<ol>
+<li><strong>Simple assumptions, openly stated.</strong> GFS: files are large and mostly appended.</li>
+<li><strong>Separate control and data.</strong> The master says <em>where</em>. The data flows directly.</li>
+<li><strong>Failure is normal,</strong> and repair is part of ordinary operation.</li>
+<li><strong>One hard thing solved once</strong> and used by all (Chubby).</li>
+<li><strong>Tail latency:</strong> in <em>The Tail at Scale</em>, Jeff Dean describes how a second request to another copy, sent after a short wait, tames the slowest answers.</li>
+</ol>
+<figure class="example"><figcaption><b>Ask a second one if the first takes long</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Ask a second one if the first takes long"><span class="k">import</span> random
+rng = random.Random(<span class="n">5</span>)
+one = <span class="k">lambda</span>: rng.uniform(<span class="n">5</span>, <span class="n">15</span>) <span class="k">if</span> rng.random() &#60; <span class="n">0.98</span> <span class="k">else</span> rng.uniform(<span class="n">200</span>, <span class="n">1000</span>)
+<span class="k">def</span> hedged(wait=<span class="n">16</span>): a = one(); <span class="k">return</span> a <span class="k">if</span> a &#60;= wait <span class="k">else</span> min(a, wait + one())
+p99 = <span class="k">lambda</span> f: sorted(f() <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">50_000</span>))[<span class="n">49_500</span>]
+print(<span class="s">f&#34;p99 alone: {p99(one):.0f} ms, with a second request after 16 ms: {p99(hedged):.0f} ms, for 2% more load&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Ask a second one if the first takes long">p99 alone: 603 ms, with a second request after 16 ms: 26 ms, for 2% more load</pre></figure>
+<h2>How to read a paper</h2>
+<ol>
+<li>Title, summary, introduction, pictures, end: ten minutes. Does it matter to me?</li>
+<li>Read it with a pencil. <em>What problem? What assumptions? What was given up?</em></li>
+<li>Explain it to someone. Where you get stuck, read again.</li>
+</ol>
+<p>Sceptical questions: what is measured, and what isn’t mentioned? When would it <em>not</em> work?</p>
+<div class="remember"><p>Every great system chose something and gave something up. Read for the assumptions and the trade, not for the details.</p></div>
+<quick-check><p>What is the main difference between Dynamo and Spanner?</p><ul><li>The programming language</li><li right>Dynamo is always writable and leaves conflicts to the application; Spanner gives strict transactions and pays with waiting time</li><li>Dynamo is newer</li></ul><div>Both are excellent, for opposite requirements. That is precisely why reading both is worthwhile.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://research.google/pubs/the-google-file-system/">Ghemawat and others: The Google File System</a></li><li><a href="https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/">Bigtable: A distributed storage system for structured data</a></li><li><a href="https://research.google/pubs/the-tail-at-scale/">Dean and Barroso: The tail at scale</a></li><li><a href="https://paperswelove.org/">Papers We Love</a></li></ul>

@@ -1,0 +1,63 @@
+<h1>The network in layers</h1>
+<p class="lead">Billions of devices built by thousands of companies understand each other. That works because the problem is cut into layers, and each does one job.</p>
+<h2>Packets</h2>
+<p>Data is cut into <strong>packets</strong> of about 1,500 bytes. Each travels alone, may take its own way, may arrive late, twice, out of order, or not at all. Everything else is built on this unreliable base.</p>
+<h2>Four layers</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Job</th>
+<th>Address</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Application</strong></td>
+<td>what the messages mean</td>
+<td>a name</td>
+<td>HTTP, DNS, SSH</td>
+</tr>
+<tr>
+<td><strong>Transport</strong></td>
+<td>from program to program</td>
+<td>port</td>
+<td>TCP, UDP, QUIC</td>
+</tr>
+<tr>
+<td><strong>Network</strong></td>
+<td>from machine to machine, worldwide</td>
+<td>IP address</td>
+<td>IP</td>
+</tr>
+<tr>
+<td><strong>Link</strong></td>
+<td>to the next device</td>
+<td>MAC address</td>
+<td>Ethernet, Wi-Fi</td>
+</tr>
+</tbody>
+</table></div>
+<p>You will also hear of the <strong>OSI model</strong> with seven layers. “Layer 4” means transport and “layer 7” means application. A layer 7 load balancer understands HTTP, a layer 4 one only sees connections.</p>
+<h2>Envelopes in envelopes</h2>
+<p>Each layer puts its own header in front of what it gets from above, like a letter in an envelope in a mail bag. The receiver opens them in reverse order.</p>
+<step-diagram name="encapsulation" heading="A message goes down, across, and up"></step-diagram>
+<figure class="example"><figcaption><b>Build an envelope</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Build an envelope"><span class="k">import</span> struct
+message = <span class="s">b&#34;GET / HTTP/1.1\r\n\r\n&#34;</span>
+udp = struct.pack(<span class="s">&#34;!HHHH&#34;</span>, <span class="n">51000</span>, <span class="n">53</span>, <span class="n">8</span> + len(message), <span class="n">0</span>) + message     <span class="m"># ports, length, checksum</span>
+print(len(message), <span class="s">&#34;bytes of message,&#34;</span>, len(udp), <span class="s">&#34;with the UDP header&#34;</span>)
+source, target, length, _ = struct.unpack(<span class="s">&#34;!HHHH&#34;</span>, udp[:<span class="n">8</span>])
+print(source, <span class="s">&#34;→&#34;</span>, target, udp[<span class="n">8</span>:<span class="n">22</span>])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Build an envelope">18 bytes of message, 26 with the UDP header
+51000 → 53 b'GET / HTTP/1.1'</pre></figure>
+<p>A router looks only at the network layer. It doesn’t know whether the packet belongs to a video or a mail. So new applications need no change to the network. This is the <strong>end-to-end principle</strong>: keep the middle simple and put the cleverness at the ends.</p>
+<h2>Two numbers</h2>
+<ul>
+<li><strong>Bandwidth:</strong> how much fits through per second.</li>
+<li><strong>Latency:</strong> how long one bit takes to get there.</li>
+</ul>
+<p>A lorry full of hard disks has huge bandwidth and terrible latency. Light in a glass fibre covers about 200 km per millisecond, so London to Sydney and back takes at least 170 ms. <strong>You can buy bandwidth, but not latency.</strong> Fast systems therefore make fewer round trips and put data near the user.</p>
+<div class="remember"><p>Packets are unreliable, layers add what is missing. Each layer has its own address. Round trips cost more than bytes.</p></div>
+<quick-check><p>A page needs 30 small files, one after another, from a server 100 ms away. What helps most?</p><ul><li>A faster internet connection</li><li right>Fewer round trips: ask for them together, or bring them closer</li><li>Smaller packets</li></ul><div>30 × 100 ms is three seconds of pure waiting. More bandwidth doesn’t change that.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://gaia.cs.umass.edu/kurose_ross/online_lectures.htm">Computer Networking: A Top-Down Approach, lectures by the author</a></li><li><a href="https://beej.us/guide/bgnet0/html/split/">Beej's Guide to Network Concepts</a></li><li><a href="https://cs144.github.io/">Stanford CS144: Introduction to Computer Networking</a></li></ul>

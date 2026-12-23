@@ -1,0 +1,58 @@
+<h1>Layout: flex, grid and position</h1>
+<p class="lead">Placing things side by side used to need tricks. Today two tools do nearly everything: <strong>flex</strong> for one direction, <strong>grid</strong> for two.</p>
+<h2>Normal flow first</h2>
+<p>Without any layout, blocks stack from top to bottom and text flows inside them. That is often right. Add layout only where you need it.</p>
+<h2>Flex: a row or a column</h2>
+<figure class="example"><figcaption><b>The usual header</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The usual header">.header { display: <span class="k">flex</span>; align-items: center; gap: 12px; }
+.header .logo { margin-inline-end: <span class="k">auto</span>; }   <span class="m">/* pushes the rest to the right */</span>
+.header input { <span class="k">flex</span>: <span class="n">1</span>; <span class="k">min</span>-width: <span class="n">0</span>; }     <span class="m">/* takes the free space, may shrink */</span></pre></figure>
+<ul>
+<li><code>justify-content</code> spreads things <em>along</em> the direction, <code>align-items</code> <em>across</em> it.</li>
+<li><code>flex: 1</code> means “take a share of the free space”.</li>
+<li><code>flex-wrap: wrap</code> lets things go to a new line.</li>
+</ul>
+<p>By default, a flex item doesn’t get smaller than its content. A long word or a table pushes the page wide. <code>min-width: 0</code> allows it to shrink. This solves half of all “why does it overflow?” questions.</p>
+<h2>Grid: rows and columns</h2>
+<figure class="example"><figcaption><b>A page and a gallery</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A page and a gallery">.page { display: <span class="k">grid</span>; <span class="k">grid</span>-template: <span class="s">&#34;head head&#34;</span> <span class="k">auto</span> <span class="s">&#34;side main&#34;</span> 1fr / 240px 1fr; <span class="k">min</span>-height: 100dvh; }
+.page &#62; nav { <span class="k">grid</span>-area: side; }
+.page &#62; main { <span class="k">grid</span>-area: main; }
+
+.gallery { display: <span class="k">grid</span>; gap: 16px; <span class="k">grid</span>-template-columns: <span class="k">repeat</span>(<span class="k">auto</span>-fit, <span class="k">minmax</span>(240px, 1fr)); }</pre></figure>
+<p>The last line is worth learning by heart. As many columns as fit, at least 240 pixels each, sharing the rest. It adapts to every screen without a single media query.</p>
+<p><code>subgrid</code> lets children use the lines of their parent, so that the titles and buttons of neighbouring cards line up.</p>
+<h2>Centring</h2>
+<figure class="example"><figcaption><b>CSS</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: CSS">.center { display: <span class="k">grid</span>; place-items: center; }</pre></figure>
+<h2>Position</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>relative</code></td>
+<td>moved from its normal place; reference for children</td>
+</tr>
+<tr>
+<td><code>absolute</code></td>
+<td>taken out of the flow, placed in the nearest positioned ancestor</td>
+</tr>
+<tr>
+<td><code>fixed</code></td>
+<td>attached to the window</td>
+</tr>
+<tr>
+<td><code>sticky</code></td>
+<td>scrolls along, then sticks at an edge</td>
+</tr>
+</tbody>
+</table></div>
+<p>For menus and tooltips, the browser now helps: the <code>popover</code> attribute puts something above everything and closes it on Escape, and <strong>anchor positioning</strong> attaches it to a button.</p>
+<h2>Why doesn’t z-index work?</h2>
+<p><code>z-index: 9999</code> compares only inside the same <strong>stacking context</strong>. Things such as <code>transform</code>, <code>opacity</code> below 1 or a positioned element with <code>z-index</code> start a new one. If the parent lies below, no number lifts the child out. <code>isolation: isolate</code> starts one on purpose, so that a component keeps its numbers to itself.</p>
+<div class="remember"><p>Flex for a line, grid for an area, <code>gap</code> between, <code>min-width: 0</code> against overflow.</p></div>
+<quick-check><p>A gallery should show as many columns as fit, without media queries. What do you use?</p><ul><li><code>float: left</code></li><li right><code>grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))</code></li><li><code>position: absolute</code></li></ul><div>The browser calculates how many columns of at least 240 px fit and shares the free space.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://css-tricks.com/snippets/css/a-guide-to-flexbox/">CSS-Tricks: A complete guide to flexbox</a></li><li><a href="https://www.joshwcomeau.com/css/interactive-guide-to-grid/">Josh Comeau: An interactive guide to CSS grid</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout">MDN: CSS layout</a></li></ul>

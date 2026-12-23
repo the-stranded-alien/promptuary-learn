@@ -1,0 +1,103 @@
+<h1>Dynamic programming</h1>
+<p class="lead">If a recursion solves the same small problems again and again, solve each once and write down the answer. That is all dynamic programming is. The name was chosen to sound impressive.</p>
+<h2>From slow to fast in two steps</h2>
+<p><em>The fewest coins for an amount.</em></p>
+<p><strong>1. Write the recursion.</strong> The last coin is one of the coins. Whatever it was, the rest must be paid best as well:</p>
+<div class="maths" tabindex="0" role="region" aria-label="Formula 1"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>a</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><munder><mi>min</mi><mrow><mi>c</mi><mo>∈</mo><mtext>coins</mtext></mrow></munder><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>c</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo separator="true">,</mo><mspace width="2em"></mspace><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>0</mn></mrow></math></div>
+<p><strong>2. Don’t repeat work.</strong> Either remember results (<strong>top-down</strong>), or fill a table from small to large (<strong>bottom-up</strong>).</p>
+<figure class="example"><figcaption><b>Both ways</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Both ways"><span class="k">from</span> functools <span class="k">import</span> cache
+coins = (<span class="n">4</span>, <span class="n">3</span>, <span class="n">1</span>)
+<span class="d">
+@cache</span>
+<span class="k">def</span> fewest(a):
+    <span class="k">if</span> a == <span class="n">0</span>: <span class="k">return</span> <span class="n">0</span>
+    <span class="k">return</span> <span class="n">1</span> + min(fewest(a - c) <span class="k">for</span> c <span class="k">in</span> coins <span class="k">if</span> c &#60;= a)
+
+<span class="k">def</span> table(amount):
+    f = [<span class="n">0</span>] + [float(<span class="s">&#34;inf&#34;</span>)] * amount
+    <span class="k">for</span> a <span class="k">in</span> range(<span class="n">1</span>, amount + <span class="n">1</span>):
+        f[a] = <span class="n">1</span> + min(f[a - c] <span class="k">for</span> c <span class="k">in</span> coins <span class="k">if</span> c &#60;= a)
+    <span class="k">return</span> f
+
+print(fewest(<span class="n">6</span>), table(<span class="n">10</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Both ways">2 [0, 1, 2, 1, 1, 2, 2, 2, 2, 3, 3]</pre></figure>
+<p>Amount × coins steps, instead of an exponential number.</p>
+<step-diagram name="dp-calls" heading="The same question, asked many times"></step-diagram>
+<h2>A recipe</h2>
+<ol>
+<li><strong>State:</strong> what do I need to know to go on? Here, the amount left.</li>
+<li><strong>Choice:</strong> what can I do next? Take one of the coins.</li>
+<li><strong>Recurrence:</strong> the answer for a state from smaller states.</li>
+<li><strong>Base case:</strong> the smallest states.</li>
+<li><strong>Order:</strong> compute what you need before you need it.</li>
+</ol>
+<p>Cost = number of states × work for each. If the state has too much in it, the table explodes. Finding a <em>small</em> state is the art.</p>
+<h2>Two sequences: edit distance</h2>
+<p>How many letters must be inserted, deleted or replaced to turn one word into another? Spell checkers, <code>diff</code> and DNA comparison ask this.</p>
+<figure class="example"><figcaption><b>Edit distance</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Edit distance"><span class="k">def</span> distance(a, b):
+    row = list(range(len(b) + <span class="n">1</span>))
+    <span class="k">for</span> i, x <span class="k">in</span> enumerate(a, <span class="n">1</span>):
+        before, row[<span class="n">0</span>] = row[<span class="n">0</span>], i
+        <span class="k">for</span> j, y <span class="k">in</span> enumerate(b, <span class="n">1</span>):
+            before, row[j] = row[j], min(row[j] + <span class="n">1</span>, row[j - <span class="n">1</span>] + <span class="n">1</span>, before + (x != y))
+    <span class="k">return</span> row[-<span class="n">1</span>]
+
+<span class="k">for</span> pair <span class="k">in</span> [(<span class="s">&#34;kitten&#34;</span>, <span class="s">&#34;sitting&#34;</span>), (<span class="s">&#34;cache&#34;</span>, <span class="s">&#34;cash&#34;</span>), (<span class="s">&#34;same&#34;</span>, <span class="s">&#34;same&#34;</span>)]: print(*pair, distance(*pair))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Edit distance">kitten sitting 3
+cache cash 2
+same same 0</pre></figure>
+<p>The state is “the first i letters of a and the first j of b”. Only the previous row is needed, so the memory is one row.</p>
+<h2>Choose or skip: the knapsack</h2>
+<figure class="example"><figcaption><b>Best value within a budget</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Best value within a budget"><span class="k">def</span> knapsack(items, budget):
+    best = [<span class="n">0</span>] * (budget + <span class="n">1</span>)
+    <span class="k">for</span> cost, value <span class="k">in</span> items:
+        <span class="k">for</span> b <span class="k">in</span> range(budget, cost - <span class="n">1</span>, -<span class="n">1</span>):      <span class="m"># backwards: each item at most once</span>
+            best[b] = max(best[b], best[b - cost] + value)
+    <span class="k">return</span> best[budget]
+
+print(knapsack([(<span class="n">3</span>, <span class="n">4</span>), (<span class="n">4</span>, <span class="n">5</span>), (<span class="n">2</span>, <span class="n">3</span>), (<span class="n">5</span>, <span class="n">8</span>)], <span class="n">9</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Best value within a budget">13</pre></figure>
+<p>Going backwards uses each item once. Going forwards allows it many times. One line of difference between two problems.</p>
+<h2>Families to know</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>State</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One line</td>
+<td>position</td>
+<td>climbing stairs, best days to trade</td>
+</tr>
+<tr>
+<td>Two sequences</td>
+<td>(i, j)</td>
+<td>edit distance, longest common subsequence</td>
+</tr>
+<tr>
+<td>Knapsack</td>
+<td>(item, budget)</td>
+<td>equal partition, coin change</td>
+</tr>
+<tr>
+<td>Intervals</td>
+<td>(start, end)</td>
+<td>order of matrix products, optimal search tree</td>
+</tr>
+<tr>
+<td>Trees</td>
+<td>node</td>
+<td>largest set without neighbours</td>
+</tr>
+<tr>
+<td>Subsets</td>
+<td>bit mask</td>
+<td>shortest tour through up to 20 cities</td>
+</tr>
+</tbody>
+</table></div>
+<div class="remember"><p>Define a small state, write the recurrence, solve each state once. Cost is states times choices.</p></div>
+<quick-check><p>How do you notice that dynamic programming could help?</p><ul><li>The input is sorted</li><li right>The recursion reaches the same smaller problem by different ways</li><li>The problem has numbers in it</li></ul><div>Overlapping subproblems are the sign. If all subproblems differ, as in merge sort, there is nothing to remember.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-15-dynamic-programming-part-1-srtbot-fib-dags-bowling/">MIT 6.006 Lecture 15: Dynamic programming</a></li><li><a href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf">Algorithms by Jeff Erickson: Dynamic programming</a></li></ul>

@@ -1,0 +1,79 @@
+<h1>Logic</h1>
+<p class="lead">Every <code>if</code> is a small piece of logic. Knowing a few rules lets you simplify conditions and find mistakes in them.</p>
+<h2>Three operations</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>a</th>
+<th>b</th>
+<th>a and b</th>
+<th>a or b</th>
+<th>not a</th>
+<th>a xor b</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+<td>false</td>
+</tr>
+<tr>
+<td>false</td>
+<td>true</td>
+<td>false</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+</tr>
+<tr>
+<td>true</td>
+<td>false</td>
+<td>false</td>
+<td>true</td>
+<td>false</td>
+<td>true</td>
+</tr>
+<tr>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>true</td>
+<td>false</td>
+<td>false</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Xor</strong> means “exactly one of the two”. In code, <code>a != b</code> does it for booleans.</p>
+<h2>De Morgan’s laws</h2>
+<p>To turn a condition around, turn each part around <strong>and</strong> swap <code>and</code> with <code>or</code>:</p>
+<div class="maths" tabindex="0" role="region" aria-label="Formula 1"><math display="block" class="tml-display" style="display:block math;"><mrow><mo form="prefix" stretchy="false">¬</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>a</mi><mo>∧</mo><mi>b</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mo form="prefix" stretchy="false">¬</mo><mi>a</mi><mo>∨</mo><mo form="prefix" stretchy="false">¬</mo><mi>b</mi><mspace width="2em"></mspace><mo form="prefix" stretchy="false">¬</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>a</mi><mo>∨</mo><mi>b</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mo form="prefix" stretchy="false">¬</mo><mi>a</mi><mo>∧</mo><mo form="prefix" stretchy="false">¬</mo><mi>b</mi></mrow></math></div>
+<p>“Not (logged in and paid)” is “not logged in <strong>or</strong> not paid”. Forgetting to swap is a classic bug. A computer can check a law by trying every case:</p>
+<figure class="example"><figcaption><b>Check all cases</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Check all cases"><span class="k">from</span> itertools <span class="k">import</span> product
+
+<span class="k">def</span> same(f, g, n):
+    <span class="k">return</span> all(f(*v) == g(*v) <span class="k">for</span> v <span class="k">in</span> product([<span class="k">False</span>, <span class="k">True</span>], repeat=n))
+
+print(same(<span class="k">lambda</span> a, b: <span class="k">not</span> (a <span class="k">and</span> b), <span class="k">lambda</span> a, b: <span class="k">not</span> a <span class="k">or</span> <span class="k">not</span> b, <span class="n">2</span>))
+print(same(<span class="k">lambda</span> a, b: <span class="k">not</span> (a <span class="k">and</span> b), <span class="k">lambda</span> a, b: <span class="k">not</span> a <span class="k">and</span> <span class="k">not</span> b, <span class="n">2</span>))
+print(same(<span class="k">lambda</span> a, b, c: a <span class="k">and</span> (b <span class="k">or</span> c), <span class="k">lambda</span> a, b, c: (a <span class="k">and</span> b) <span class="k">or</span> (a <span class="k">and</span> c), <span class="n">3</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Check all cases">True
+False
+True</pre></figure>
+<h2>If … then</h2>
+<p>“If it rains, the street is wet” says nothing about dry days. <span class="m"><math><mrow><mi>a</mi><mo stretchy="false">⇒</mo><mi>b</mi></mrow></math></span> is only false when <span class="m"><math><mi>a</mi></math></span> is true and <span class="m"><math><mi>b</mi></math></span> is false.</p>
+<ul>
+<li>The <strong>contrapositive</strong> means the same: <em>if the street isn’t wet, it isn’t raining</em>.</li>
+<li>The <strong>converse</strong> doesn’t: <em>if the street is wet, it is raining</em>. Someone may have washed a car.</li>
+</ul>
+<p>Mixing these up happens in real debugging: “When the cache is broken, pages are slow. Pages are slow, so the cache is broken.” That is the converse, and it doesn’t follow.</p>
+<h2>For all, there exists</h2>
+<p><span class="m"><math><mrow><mi>∀</mi><mi>x</mi></mrow></math></span> means “for every x”, <span class="m"><math><mrow><mi>∃</mi><mi>x</mi></mrow></math></span> means “there is at least one x”. In Python they are <code>all(...)</code> and <code>any(...)</code>. Turning them around swaps them: <em>not all tests pass</em> means <em>there is a test that fails</em>. To show that a “for all” is false, one counterexample is enough. No number of successful tests proves it true.</p>
+<figure class="example"><figcaption><b>The empty case surprises people</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The empty case surprises people">print(all([]), any([]))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The empty case surprises people">True False</pre></figure>
+<p>“All zero of my children are astronauts” is true. A check such as <code>all(server.ok for server in servers)</code> says “healthy” when the list is empty.</p>
+<div class="remember"><p>Turning a condition around swaps <code>and</code> with <code>or</code>, and “all” with “some”. A true “if a then b” says nothing about “if b then a”.</p></div>
+<quick-check><p>What is the opposite of <code>x &gt; 0 and x &lt; 10</code>?</p><ul><li><code>x &lt; 0 and x &gt; 10</code></li><li right><code>x &lt;= 0 or x &gt;= 10</code></li><li><code>x &lt;= 0 and x &gt;= 10</code></li></ul><div>Turn both parts around and swap <code>and</code> for <code>or</code>. The third answer can never be true.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/">MIT 6.042J: Mathematics for Computer Science</a></li><li><a href="https://forallx.openlogicproject.org/">Open Logic: forall x, an introduction to formal logic</a></li></ul>

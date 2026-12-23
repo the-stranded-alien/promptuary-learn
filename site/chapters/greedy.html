@@ -1,0 +1,54 @@
+<h1>Greedy algorithms</h1>
+<p class="lead">A greedy algorithm takes the best-looking step now and never looks back. When that is right, it is short and fast. The difficulty is knowing when it is right.</p>
+<h2>When it works</h2>
+<p><em>Choose as many talks as possible that don’t overlap.</em> Which first? The shortest? The earliest to start? No: the one that <strong>ends</strong> first. It leaves the most time for the rest.</p>
+<figure class="example"><figcaption><b>As many talks as possible</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: As many talks as possible"><span class="k">def</span> schedule(talks):
+    chosen, free_from = [], <span class="n">0</span>
+    <span class="k">for</span> start, end, name <span class="k">in</span> sorted(talks, key=<span class="k">lambda</span> t: t[<span class="n">1</span>]):
+        <span class="k">if</span> start &#62;= free_from:
+            chosen.append(name); free_from = end
+    <span class="k">return</span> chosen
+
+print(schedule([(<span class="n">9</span>, <span class="n">12</span>, <span class="s">&#34;A&#34;</span>), (<span class="n">9</span>, <span class="n">10</span>, <span class="s">&#34;B&#34;</span>), (<span class="n">10</span>, <span class="n">11</span>, <span class="s">&#34;C&#34;</span>), (<span class="n">11</span>, <span class="n">13</span>, <span class="s">&#34;D&#34;</span>), (<span class="n">10</span>, <span class="n">13</span>, <span class="s">&#34;E&#34;</span>)]))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: As many talks as possible">['B', 'C', 'D']</pre></figure>
+<p><strong>Why is this right?</strong> An exchange argument: take any best plan. Replace its first talk with the one that ends earliest. That one ends no later, so nothing breaks, and the plan has as many talks as before. Repeat. So the greedy plan is as good as the best.</p>
+<h2>When it doesn’t</h2>
+<figure class="example"><figcaption><b>Greedy change</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Greedy change"><span class="k">def</span> greedy(amount, coins):
+    used = []
+    <span class="k">for</span> c <span class="k">in</span> sorted(coins, reverse=<span class="k">True</span>):
+        <span class="k">while</span> amount &#62;= c: used.append(c); amount -= c
+    <span class="k">return</span> used
+
+print(greedy(<span class="n">63</span>, [<span class="n">50</span>, <span class="n">20</span>, <span class="n">10</span>, <span class="n">5</span>, <span class="n">2</span>, <span class="n">1</span>]))
+print(greedy(<span class="n">6</span>, [<span class="n">4</span>, <span class="n">3</span>, <span class="n">1</span>]), <span class="s">&#34;but [3, 3] is better&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Greedy change">[50, 10, 2, 1]
+[4, 1, 1] but [3, 3] is better</pre></figure>
+<p>It works for euro coins by luck of the values, and fails for 4, 3, 1. A greedy idea without a proof is a guess. Look for a small counterexample first.</p>
+<h2>Famous greedy algorithms</h2>
+<ul>
+<li><strong>Huffman coding:</strong> merge the two rarest letters again and again. Frequent letters get short codes. It sits in ZIP, PNG and JPEG.</li>
+<li><strong>Dijkstra, Prim, Kruskal</strong> on <a href="#graph-algorithms">graphs</a>.</li>
+<li><strong>Fractional knapsack:</strong> take the best value per kilo first. If you can’t cut the items, greedy fails and you need dynamic programming.</li>
+</ul>
+<figure class="example"><figcaption><b>Huffman codes</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Huffman codes"><span class="k">import</span> heapq
+<span class="k">from</span> collections <span class="k">import</span> Counter
+
+<span class="k">def</span> huffman(text):
+    heap = [(n, i, ch) <span class="k">for</span> i, (ch, n) <span class="k">in</span> enumerate(sorted(Counter(text).items()))]
+    heapq.heapify(heap); i = len(heap)
+    <span class="k">while</span> len(heap) &#62; <span class="n">1</span>:
+        (a, _, x), (b, _, y) = heapq.heappop(heap), heapq.heappop(heap)
+        heapq.heappush(heap, (a + b, i, (x, y))); i += <span class="n">1</span>
+    codes = {}
+    <span class="k">def</span> walk(node, code):
+        <span class="k">if</span> isinstance(node, str): codes[node] = code
+        <span class="k">else</span>: walk(node[<span class="n">0</span>], code + <span class="s">&#34;0&#34;</span>); walk(node[<span class="n">1</span>], code + <span class="s">&#34;1&#34;</span>)
+    walk(heap[<span class="n">0</span>][<span class="n">2</span>], <span class="s">&#34;&#34;</span>)
+    <span class="k">return</span> codes
+
+codes = huffman(<span class="s">&#34;abracadabra&#34;</span>)
+print(codes, sum(len(codes[c]) <span class="k">for</span> c <span class="k">in</span> <span class="s">&#34;abracadabra&#34;</span>), <span class="s">&#34;bits instead of&#34;</span>, <span class="n">8</span> * <span class="n">11</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Huffman codes">{'a': '0', 'c': '100', 'd': '101', 'b': '110', 'r': '111'} 23 bits instead of 88</pre></figure>
+<h2>Good enough</h2>
+<p>For many hard problems, greedy gives a decent answer quickly, sometimes with a guarantee such as “never more than twice the best”. Packing jobs onto machines, largest first, is an example. Schedulers in data centres work like this. It isn’t perfect, but it is ready in milliseconds.</p>
+<div class="remember"><p>Take the best next step, but prove it with an exchange argument, or look for a counterexample.</p></div>
+<quick-check><p>What makes a greedy algorithm risky?</p><ul><li>It is slow</li><li right>It can give a wrong answer without any sign that something is wrong</li><li>It needs a lot of memory</li></ul><div>It always returns something plausible. Only a proof, or a comparison with a slow correct version, shows whether it is best.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf">Algorithms by Jeff Erickson (free): Greedy algorithms</a></li><li><a href="https://stanford-cs161.github.io/winter2025/">Stanford CS161: Design and analysis of algorithms</a></li></ul>

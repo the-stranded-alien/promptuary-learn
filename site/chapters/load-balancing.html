@@ -1,0 +1,76 @@
+<h1>Load balancing</h1>
+<p class="lead">One address outside, many servers inside. The load balancer decides who gets the next request, and above all, who doesn’t.</p>
+<h2>Methods</h2>
+<step-diagram name="load-balancer" heading="One in, many behind"></step-diagram>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Idea</th>
+<th>Good when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Round robin</strong></td>
+<td>in turn</td>
+<td>all requests are alike</td>
+</tr>
+<tr>
+<td><strong>Weighted</strong></td>
+<td>the strong get more</td>
+<td>different machines</td>
+</tr>
+<tr>
+<td><strong>Least requests</strong></td>
+<td>the freest</td>
+<td>requests of different length</td>
+</tr>
+<tr>
+<td><strong>Two at random</strong></td>
+<td>the freer of two</td>
+<td>many balancers without a common view</td>
+</tr>
+<tr>
+<td><strong>Hash</strong></td>
+<td>same key, same server</td>
+<td>local caches, connections</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>Short and long requests</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Short and long requests"><span class="k">import</span> heapq, random
+<span class="k">def</span> p99(choose, seed=<span class="n">1</span>, servers=<span class="n">10</span>, n=<span class="n">40_000</span>):
+    rng = random.Random(seed); free_at = [<span class="n">0.0</span>] * servers; queues = [[] <span class="k">for</span> _ <span class="k">in</span> range(servers)]; t, waits = <span class="n">0.0</span>, []
+    <span class="k">for</span> i <span class="k">in</span> range(n):
+        t += rng.expovariate(<span class="n">1</span> / <span class="n">1.5</span>)
+        work = <span class="n">200</span> <span class="k">if</span> rng.random() &#60; <span class="n">0.02</span> <span class="k">else</span> <span class="n">6</span>                      <span class="m"># ms: a few long ones</span>
+        <span class="k">for</span> q <span class="k">in</span> queues:
+            <span class="k">while</span> q <span class="k">and</span> q[<span class="n">0</span>] &#60;= t: heapq.heappop(q)
+        s = choose(i, [len(q) <span class="k">for</span> q <span class="k">in</span> queues], rng)
+        start = max(t, free_at[s]); free_at[s] = start + work; heapq.heappush(queues[s], free_at[s]); waits.append(start - t + work)
+    <span class="k">return</span> sorted(waits)[n * <span class="n">99</span> // <span class="n">100</span>]
+print(<span class="s">f&#34;in turn:         p99 {p99(lambda i, q, r: i % len(q)):.0f} ms&#34;</span>)
+print(<span class="s">f&#34;least requests:  p99 {p99(lambda i, q, r: q.index(min(q))):.0f} ms&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Short and long requests">in turn:         p99 530 ms
+least requests:  p99 200 ms</pre></figure>
+<p>In turn, some requests queue behind a long one although a neighbour is free.</p>
+<h2>Health checks</h2>
+<ul>
+<li><strong>Active:</strong> every few seconds, call <code>/ready</code>.</li>
+<li><strong>Passive:</strong> whoever delivers many errors is taken out.</li>
+</ul>
+<p>Take care of two things. First, <strong>if all are sick, send to all</strong>. Then the check is probably wrong, and nobody is better than somebody. Second, a new server is cold: give it traffic slowly (<em>slow start</em>).</p>
+<h2>Sticky sessions</h2>
+<p>“This user always goes to server 3.” It helps if state lies on the server, and takes away the freedom to replace it. Better: state into Redis.</p>
+<h2>Who balances the load balancer?</h2>
+<ul>
+<li>Two of them with a shared address: if one fails, the other takes over.</li>
+<li><strong>DNS</strong> with several addresses.</li>
+<li><strong>Anycast:</strong> the same address in many places in the world, and the network leads to the nearest.</li>
+</ul>
+<p>Typically in layers: DNS or anycast → layer 4 → layer 7 → server.</p>
+<h2>Across regions</h2>
+<p>DNS leads users to the nearest region (<em>geo DNS</em>). If a region fails, the entry changes, but some devices remember old answers longer than they should. Anycast switches faster.</p>
+<div class="remember"><p>Least requests is a good default. Don’t trust checks blindly, warm up new servers, and keep state off the servers.</p></div>
+<quick-check><p>Requests take between 5 ms and 2 s. Which method fits better?</p><ul><li>Round robin</li><li right>Least requests</li><li>Alphabetical</li></ul><div>In turn, a server with several long requests gets just as many new ones. “Least” notices that it’s busy.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://aws.amazon.com/builders-library/implementing-health-checks/">AWS Builders' Library: Implementing health checks</a></li><li><a href="https://samwho.dev/load-balancing/">Sam Rose: Load balancing, a visual explanation</a></li><li><a href="https://research.google/pubs/maglev-a-fast-and-reliable-software-network-load-balancer/">Google: Maglev, a fast and reliable network load balancer</a></li></ul>

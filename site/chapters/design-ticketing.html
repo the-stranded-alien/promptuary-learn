@@ -1,0 +1,55 @@
+<h1>Design ticket sales for a stadium</h1>
+<p class="lead">50,000 seats, two million people, 10 o’clock sharp. The question isn’t how to serve everybody. It’s how to say no to most of them, kindly and quickly, and to sell each seat exactly once.</p>
+<h2>Requirements</h2>
+<ul>
+<li>Never sell a seat twice.</li>
+<li>Fair: who’s early gets a chance, and bots don’t.</li>
+<li>The site must not go down.</li>
+<li>Normal events alongside must be unaffected.</li>
+</ul>
+<figure class="example"><figcaption><b>How many need to get through?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: How many need to get through?">people, seats = <span class="n">2_000_000</span>, <span class="n">50_000</span>
+buy_seconds, at_once = <span class="n">240</span>, <span class="n">5_000</span>
+print(<span class="s">f&#34;requests in the first minute: {people * 10 / 60:,.0f}/s if each loads 10 things&#34;</span>)
+print(<span class="s">f&#34;with {at_once:,} inside at a time: {at_once / buy_seconds:.0f} let in per second, sold out after about {seats / 2 / (at_once / buy_seconds) / 60:.0f} minutes&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: How many need to get through?">requests in the first minute: 333,333/s if each loads 10 things
+with 5,000 inside at a time: 21 let in per second, sold out after about 20 minutes</pre></figure>
+<p>(Two tickets each, and everybody who gets in buys.) A normal database handles 21 purchases a second easily. The two million <em>outside</em> are the problem.</p>
+<h2>Design</h2>
+<step-diagram name="ticketing" heading="A waiting room in front"></step-diagram>
+<ol>
+<li><strong>Static pages from the CDN.</strong> The countdown too. None of this reaches your servers.</li>
+<li><strong>Waiting room.</strong> Everyone gets a place. It runs separately and is very simple.</li>
+<li><strong>Admission</strong> in exactly the amount the shop can handle: a signed ticket, valid for ten minutes.</li>
+<li><strong>Shop:</strong> choose a seat, <a href="#lld-booking">hold it</a> for five minutes, pay.</li>
+<li><strong>PostgreSQL</strong> decides about each seat.</li>
+</ol>
+<h2>The waiting room</h2>
+<p>Whoever comes <em>before</em> 10 o’clock gets a <strong>random</strong> place when it begins. Whoever comes later, behind them. This takes away the advantage of loading the page at 9:59:59.999, and the need to press “reload”.</p>
+<figure class="example"><figcaption><b>Places and admission</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Places and admission"><span class="k">import</span> hashlib, hmac, random
+rng = random.Random(<span class="n">1</span>)
+early, late = [<span class="s">f&#34;early{i}&#34;</span> <span class="k">for</span> i <span class="k">in</span> range(<span class="n">5</span>)], [<span class="s">&#34;late0&#34;</span>, <span class="s">&#34;late1&#34;</span>]
+rng.shuffle(early); place = {u: n <span class="k">for</span> n, u <span class="k">in</span> enumerate(early + late, <span class="n">1</span>)}
+KEY, admitted = <span class="s">b&#34;demo&#34;</span>, <span class="n">0</span>
+<span class="k">def</span> let_in(n): <span class="k">global</span> admitted; admitted += n
+<span class="k">def</span> ticket(user, now): <span class="k">return</span> hmac.new(KEY, <span class="s">f&#34;{user}|{now + 600}&#34;</span>.encode(), <span class="s">&#34;sha256&#34;</span>).hexdigest()[:<span class="n">12</span>] <span class="k">if</span> place[user] &#60;= admitted <span class="k">else</span> <span class="s">f&#34;{place[user] - admitted} ahead of you&#34;</span>
+let_in(<span class="n">3</span>); print({u: ticket(u, <span class="n">0</span>) <span class="k">for</span> u <span class="k">in</span> place})</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Places and admission">{'early2': '18e7f2575ea3', 'early3': '7309563dd229', 'early4': '55aad0464a63', 'early0': '1 ahead of you', 'early1': '2 ahead of you', 'late0': '3 ahead of you', 'late1': '4 ahead of you'}</pre></figure>
+<p>The display only needs <em>one number for all</em>: “admitted up to 14,300”. It can come from the CDN and be five seconds old. Everybody calculates their own position from it. So two million people waiting cost almost nothing.</p>
+<p>Never promise a time, only show the number. And say honestly when it’s sold out.</p>
+<h2>The seats</h2>
+<ul>
+<li><code>UPDATE … WHERE held_until &lt; now()</code> decides, one row per seat.</li>
+<li>The plan with free seats is only a <em>view</em>, one second old. If somebody chooses a seat that’s gone: “just taken, here’s the next one”.</li>
+<li>“Best available seat” instead of choosing by yourself saves many collisions. <code>SKIP LOCKED</code> gives each a different one.</li>
+</ul>
+<h2>Against bots</h2>
+<p>Accounts with a confirmed phone number, a limit per card and account, admission bound to the account, checks when joining the queue. Perfect it won’t be. Personalised tickets take away the profit from resale.</p>
+<h2>The rest</h2>
+<ul>
+<li><strong>Payment provider:</strong> ask beforehand if it can handle the peak. A second one in reserve.</li>
+<li><strong>Separate</strong> the large event: its own machines, so that the theatre next door can still sell.</li>
+<li><strong>Practise</strong> with a load test, and turn off everything unnecessary on the day.</li>
+<li>Double click on “buy”: an <a href="#idempotency">idempotency key</a>.</li>
+</ul>
+<div class="remember"><p>A waiting room protects the shop, one number is enough for everybody waiting, and the database guards every single seat.</p></div>
+<quick-check><p>What makes it possible for two million people waiting to cost almost nothing?</p><ul><li>A large database</li><li right>Everybody asks for the same, cacheable number and works out their position from it</li><li>WebSockets for all</li></ul><div>A personal answer for each would be two million calculations. A common one comes from the CDN.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://blog.cloudflare.com/building-waiting-room-on-workers-and-durable-objects/">Cloudflare: Building Waiting Room</a></li><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/ticketmaster">Hello Interview: Design Ticketmaster</a></li></ul>

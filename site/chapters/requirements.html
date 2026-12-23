@@ -1,0 +1,62 @@
+<h1>From wish to requirement</h1>
+<p class="lead">The most expensive mistake is building the wrong thing well. A few good questions at the start save weeks.</p>
+<h2>Ask for the problem</h2>
+<p>“We need an export to Excel” is a solution. Ask: <em>What do you do with it?</em> “Every Monday I check which invoices are open.” Perhaps a list on Monday morning is better, and easier.</p>
+<p>Ask <strong>why</strong> several times. Watch people at work instead of only asking them. They forget to mention the detours they’ve got used to.</p>
+<h2>Write it down so it can be checked</h2>
+<figure class="example"><figcaption><b>As a story</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: As a story">As a bookkeeper I want to see unpaid invoices older than 30 days,
+so that I can remind customers.
+
+Done when:
+- the list shows customer, amount, due date, days late, oldest first
+- a paid invoice disappears within a minute
+- with none, it says &#34;Everything is paid&#34;
+- only bookkeepers can open it</pre></figure>
+<p>The last lines are <strong>acceptance criteria</strong>. They make tests, and they prevent the discussion about whether it is finished. Ask especially about: none, very many, wrong input, no permission, twice at once.</p>
+<h2>What nobody says aloud</h2>
+<p><strong>Non-functional</strong> requirements shape the design more than features do:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Not</th>
+<th>But</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speed</td>
+<td>“fast”</td>
+<td>95% of pages under 300 ms</td>
+</tr>
+<tr>
+<td>Amount</td>
+<td>“many users”</td>
+<td>2,000 at once, 5 million orders</td>
+</tr>
+<tr>
+<td>Availability</td>
+<td>“always”</td>
+<td>99.9%, maintenance at night allowed</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>“safe”</td>
+<td>at most 5 minutes lost, back within an hour</td>
+</tr>
+<tr>
+<td>Law</td>
+<td></td>
+<td>keep for ten years, delete on request</td>
+</tr>
+</tbody>
+</table></div>
+<h2>The smallest useful version</h2>
+<p>Cut a <strong>vertical slice</strong>: from the button to the database, but only for one case. Not “first all tables, then all APIs, then all pages”, or for months there is nothing to try. After the first slice you know if the idea holds.</p>
+<p><strong>MVP</strong> doesn’t mean “bad version one”. It is the smallest version from which you <em>learn</em> something.</p>
+<h2>Sometimes: don’t build</h2>
+<p>Could a spreadsheet, a purchased product or a changed rule do the job? Code costs for as long as it lives. The best feature is often the one you leave out.</p>
+<div class="remember"><p>Understand the problem, write checkable criteria, put numbers on qualities, and deliver a thin slice early.</p></div>
+<quick-check><p>“The page must be fast.” What do you do with it?</p><ul><li>Build it as fast as possible</li><li right>Agree on a number, for example 95% of requests under 300 ms with 500 users at once</li><li>Ignore it</li></ul><div>Only a number can be tested. And it decides whether you need a cache at all.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://basecamp.com/shapeup">Shape Up, Ryan Singer (free)</a></li><li><a href="https://www.mountaingoatsoftware.com/agile/user-stories">Mountain Goat Software: User stories</a></li><li><a href="https://www.svpg.com/books/inspired-how-to-create-tech-products-customers-love-2nd-edition/">Marty Cagan: Inspired</a></li></ul>

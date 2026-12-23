@@ -1,0 +1,76 @@
+<h1>Analytics and column stores</h1>
+<p class="lead">“Show order 42” and “revenue by country and month for five years” are opposite questions. A database that is good at one is usually poor at the other.</p>
+<h2>OLTP and OLAP</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th><strong>OLTP</strong> transactions</th>
+<th><strong>OLAP</strong> analysis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reads</td>
+<td>a few whole rows</td>
+<td>a few columns of very many rows</td>
+</tr>
+<tr>
+<td>Writes</td>
+<td>many small ones</td>
+<td>large loads</td>
+</tr>
+<tr>
+<td>Users</td>
+<td>customers</td>
+<td>analysts, dashboards</td>
+</tr>
+<tr>
+<td>Stored by</td>
+<td>row</td>
+<td>column</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Columns</h2>
+<step-diagram name="row-column" heading="The same table, two ways"></step-diagram>
+<figure class="example"><figcaption><b>Why columns win at analysis</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Why columns win at analysis"><span class="k">import</span> sys, zlib
+n = <span class="n">100_000</span>
+country = [[<span class="s">&#34;DE&#34;</span>, <span class="s">&#34;FR&#34;</span>, <span class="s">&#34;IN&#34;</span>][i * <span class="n">3</span> // n] <span class="k">for</span> i <span class="k">in</span> range(n)]        <span class="m"># sorted by country</span>
+cents = [<span class="n">500</span> + i % <span class="n">7</span> <span class="k">for</span> i <span class="k">in</span> range(n)]
+rows = <span class="s">&#34;&#34;</span>.join(<span class="s">f&#34;{i},{c},{p},some long description;&#34;</span> <span class="k">for</span> i, (c, p) <span class="k">in</span> enumerate(zip(country, cents))).encode()
+col = <span class="s">&#34;&#34;</span>.join(country).encode()
+print(<span class="s">f&#34;whole rows: {len(rows):&#62;9,} bytes to read&#34;</span>)
+print(<span class="s">f&#34;one column: {len(col):&#62;9,} bytes, compressed {len(zlib.compress(col)):,}&#34;</span>)
+runs = [(v, country.count(v)) <span class="k">for</span> v <span class="k">in</span> (<span class="s">&#34;DE&#34;</span>, <span class="s">&#34;FR&#34;</span>, <span class="s">&#34;IN&#34;</span>)]
+print(<span class="s">&#34;as runs:  &#34;</span>, runs)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Why columns win at analysis">whole rows: 3,488,890 bytes to read
+one column:   200,000 bytes, compressed 228
+as runs:   [('DE', 33334), ('FR', 33333), ('IN', 33333)]</pre></figure>
+<ul>
+<li><strong>Read less:</strong> only the columns in the query.</li>
+<li><strong>Compress:</strong> equal values lie together.</li>
+<li><strong>Skip:</strong> each block stores its smallest and largest value. If you look for 2026 and a block ends in 2024, it isn’t opened.</li>
+<li><strong>Vectorised:</strong> thousands of values at a time, with <a href="#modern-processors">SIMD</a>.</li>
+</ul>
+<p>Changing a single row is expensive in return.</p>
+<h2>The tools</h2>
+<ul>
+<li><strong>DuckDB:</strong> the “SQLite of analysis”. A library that queries files on your laptop, up to hundreds of gigabytes.</li>
+<li><strong>ClickHouse:</strong> very fast, for live dashboards.</li>
+<li><strong>BigQuery, Snowflake, Redshift, Databricks:</strong> in the cloud, with storage separate from compute.</li>
+</ul>
+<p><strong>Parquet</strong> is the open file format. <strong>Apache Iceberg</strong> and Delta Lake add transactions and history to a folder full of Parquet files. This is called a <strong>lakehouse</strong>.</p>
+<h2>The star schema</h2>
+<p>In the middle a large <strong>fact table</strong>: one row per sale. Around it small <strong>dimensions</strong>: customer, product, date, shop. The analyst joins the facts with dimensions and groups. Here, repeating data on purpose is right.</p>
+<p>If a customer moves: do old sales belong to the old city? For that, dimensions keep history, with a new row and a period (<em>slowly changing dimension, type 2</em>).</p>
+<h2>The way there</h2>
+<ul>
+<li><strong>ETL:</strong> extract, transform, load.</li>
+<li><strong>ELT:</strong> load first, then transform with SQL inside the warehouse. Usual today, often with <strong>dbt</strong>: every step is a SQL file in Git, with tests.</li>
+<li><strong>CDC:</strong> changes flow continuously.</li>
+</ul>
+<p>Don’t run reports on your main database. A replica is the first step, a warehouse the second.</p>
+<div class="remember"><p>Rows for transactions, columns for analysis. Read few columns, compress, skip blocks. Keep analysis away from the main database.</p></div>
+<quick-check><p>Why does a column store compress better?</p><ul><li>It uses a newer algorithm</li><li right>Values of the same kind lie next to each other, often equal or similar</li><li>It leaves out rows</li></ul><div>A thousand times “DE” in a row becomes “DE × 1000”.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://duckdb.org/why_duckdb">DuckDB: Why DuckDB</a></li><li><a href="https://www.vldb.org/archives/website/2005/program/paper/thu/p553-stonebraker.pdf">C-Store: A column-oriented DBMS</a></li><li><a href="https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/">Fundamentals of Data Engineering, Reis and Housley</a></li><li><a href="https://docs.getdbt.com/docs/introduction">dbt: What is dbt?</a></li></ul>

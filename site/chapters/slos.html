@@ -1,0 +1,45 @@
+<h1>Service levels and error budgets</h1>
+<p class="lead">100% is the wrong target. Nobody notices the difference between 99.99% and 100% because their phone loses the network more often than that. But the last hundredth would cost you all new features.</p>
+<h2>Three letters</h2>
+<ul>
+<li><strong>SLI,</strong> indicator: what we measure. <em>Share of requests that succeed in under 300 ms.</em></li>
+<li><strong>SLO,</strong> objective: what we want. <em>99.9% over 28 days.</em></li>
+<li><strong>SLA,</strong> agreement: a contract with consequences. Always weaker than the SLO.</li>
+</ul>
+<p>Measure as close to the user as possible, and measure what matters: “can order”, not “server is running”.</p>
+<h2>The error budget</h2>
+<p>If 99.9% is good enough, 0.1% may fail. That is a <strong>budget</strong> you can spend: on risk, experiments, speed.</p>
+<figure class="example"><figcaption><b>How much may go wrong?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: How much may go wrong?">requests = <span class="n">30_000_000</span>
+<span class="k">for</span> slo <span class="k">in</span> (<span class="n">0.99</span>, <span class="n">0.999</span>, <span class="n">0.9999</span>):
+    print(<span class="s">f&#34;{slo:.2%}: {requests * (1 - slo):&#62;9,.0f} failed requests, or {28 * 24 * 60 * (1 - slo):&#62;6.1f} minutes in 28 days&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: How much may go wrong?">99.00%:   300,000 failed requests, or  403.2 minutes in 28 days
+99.90%:    30,000 failed requests, or   40.3 minutes in 28 days
+99.99%:     3,000 failed requests, or    4.0 minutes in 28 days</pre></figure>
+<step-diagram name="error-budget" heading="Full budget, empty budget"></step-diagram>
+<ul>
+<li>Budget left: deliver quickly, try things.</li>
+<li>Budget used up: stability first, risky changes wait.</li>
+</ul>
+<p>It ends the eternal argument between “faster!” and “more stable!”, because both sides look at the same number.</p>
+<h2>Alert by burn rate</h2>
+<p>“Error rate over 1%” either wakes you for nothing or too late. Better: <em>how quickly is the budget burning?</em></p>
+<figure class="example"><figcaption><b>Burn rate</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Burn rate">slo, window = <span class="n">0.999</span>, <span class="n">28</span> * <span class="n">24</span>
+<span class="k">def</span> burn(error_rate): <span class="k">return</span> error_rate / (<span class="n">1</span> - slo)
+<span class="k">for</span> e <span class="k">in</span> (<span class="n">0.0005</span>, <span class="n">0.002</span>, <span class="n">0.0144</span>, <span class="n">0.10</span>):
+    b = burn(e); print(<span class="s">f&#34;errors {e:6.2%}: burn rate {b:5.1f}, budget gone in {window / b:6.1f} hours&#34;</span>, <span class="s">&#34;→ wake someone&#34;</span> <span class="k">if</span> b &#62;= <span class="n">14</span> <span class="k">else</span> <span class="s">&#34;→ ticket&#34;</span> <span class="k">if</span> b &#62; <span class="n">1</span> <span class="k">else</span> <span class="s">&#34;&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Burn rate">errors  0.05%: burn rate   0.5, budget gone in 1344.0 hours 
+errors  0.20%: burn rate   2.0, budget gone in  336.0 hours → ticket
+errors  1.44%: burn rate  14.4, budget gone in   46.7 hours → wake someone
+errors 10.00%: burn rate 100.0, budget gone in    6.7 hours → wake someone</pre></figure>
+<p>A rate of 1 uses exactly the whole budget by the end of the period. Google recommends waking somebody from about 14.4: then 2% of a monthly budget is gone within one hour.</p>
+<h2>Toil</h2>
+<p><strong>Toil</strong> is work by hand that repeats, could be automated and leaves nothing behind: restarting servers, creating accounts. Google’s SRE teams limit it to half their time. The rest goes into making it disappear.</p>
+<h2>Starting</h2>
+<ol>
+<li>Choose <strong>one</strong> important journey, such as the order.</li>
+<li>Measure four weeks: how good are we today?</li>
+<li>Set the target slightly below, not at a wish.</li>
+<li>Agree <em>beforehand</em> what happens when the budget is used up. Without this agreement, it’s only a number on a dashboard.</li>
+</ol>
+<div class="remember"><p>Measure what users feel, set a target below 100%, and use the rest as a budget for speed and risk.</p></div>
+<quick-check><p>The error budget for this month is used up. What does that mean?</p><ul><li>Someone will be fired</li><li right>Reliability now goes before new features until the budget recovers</li><li>The target must be lowered</li></ul><div>It is an agreement and not a punishment. If the target is wrong again and again, talk about it, but not in the middle of a bad month.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://sre.google/sre-book/service-level-objectives/">Google SRE book: Service level objectives</a></li><li><a href="https://sre.google/workbook/alerting-on-slos/">Google SRE workbook: Alerting on SLOs</a></li></ul>

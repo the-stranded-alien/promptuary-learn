@@ -1,0 +1,76 @@
+<h1>Estimating</h1>
+<p class="lead">Five minutes of arithmetic tells you whether you need one server or a thousand. It isn’t about accuracy, only about the number of zeros.</p>
+<h2>Numbers to remember</h2>
+<ul>
+<li>A day has about <strong>100,000 seconds</strong> (86,400).</li>
+<li>1 million per day ≈ <strong>12 per second</strong>. The peak is two to ten times as high.</li>
+<li>1 KB × 1 million = 1 GB. 1 KB × 1 billion = 1 TB.</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr>
+<th>One server can, roughly</th>
+<td></td>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web application</td>
+<td>1,000 to 10,000 requests/s</td>
+</tr>
+<tr>
+<td>PostgreSQL, simple queries</td>
+<td>10,000 to 50,000 reads/s, several thousand writes/s</td>
+</tr>
+<tr>
+<td>Redis</td>
+<td>100,000 operations/s</td>
+</tr>
+<tr>
+<td>Kafka broker</td>
+<td>hundreds of MB/s</td>
+</tr>
+<tr>
+<td>Open WebSocket connections</td>
+<td>100,000 and more</td>
+</tr>
+</tbody>
+</table></div>
+<p>Today’s machines are large: 100 cores, terabytes of memory, SSDs with millions of operations per second. Many “big data” problems fit on one of them.</p>
+<live-chart name="latency-map" heading="How long things take"></live-chart>
+<h2>An example</h2>
+<p><em>A photo service: 10 million daily users, each uploads one photo every five days and looks at 50.</em></p>
+<figure class="example"><figcaption><b>Do the sums</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Do the sums">users, day = <span class="n">10_000_000</span>, <span class="n">86_400</span>
+uploads, views = users / <span class="n">5</span>, users * <span class="n">50</span>
+print(<span class="s">f&#34;uploads: {uploads / day:&#62;8,.0f} per second, peak ×3 = {3 * uploads / day:,.0f}&#34;</span>)
+print(<span class="s">f&#34;views:   {views / day:&#62;8,.0f} per second, peak ×3 = {3 * views / day:,.0f}   → {views / uploads:.0f} views per upload&#34;</span>)
+size = <span class="n">0</span>.5e6
+print(<span class="s">f&#34;storage: {uploads * size * 365 / 1e12:&#62;8,.0f} TB per year, with small versions and copies about double&#34;</span>)
+print(<span class="s">f&#34;traffic: {views * size / day * 8 / 1e9:&#62;8,.0f} Gbit/s on average if every view loads the full picture&#34;</span>)
+print(<span class="s">f&#34;metadata at 500 bytes: {uploads * 500 * 365 / 1e9:,.0f} GB per year&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Do the sums">uploads:       23 per second, peak ×3 = 69
+views:      5,787 per second, peak ×3 = 17,361   → 250 views per upload
+storage:      365 TB per year, with small versions and copies about double
+traffic:       23 Gbit/s on average if every view loads the full picture
+metadata at 500 bytes: 365 GB per year</pre></figure>
+<p>What follows from it?</p>
+<ul>
+<li>70 uploads per second: harmless for a database.</li>
+<li><strong>Reading is the theme:</strong> 250 times as much. So CDN and small versions.</li>
+<li>Photos belong in object storage; metadata fits easily in one PostgreSQL.</li>
+<li>23 Gbit/s must not go through your servers.</li>
+</ul>
+<p>The numbers have <em>decided</em> something. That’s what they are for. Otherwise, leave them out.</p>
+<h2>Little’s law</h2>
+<p><em>Requests at the same time = requests per second × duration.</em></p>
+<p>2,000 per second at 100 ms each: 200 at the same time. If each needs a database connection for 10 ms, you need about 20 connections. If the duration rises to 1 s because a partner is slow, it’s suddenly 2,000 at once. That is why things tip over.</p>
+<h2>Techniques</h2>
+<ol>
+<li>Round boldly: 86,400 → 10⁵.</li>
+<li>Work with powers of ten: 10⁷ users × 50 = 5 × 10⁸; divided by 10⁵ = 5 × 10³ per second.</li>
+<li>State assumptions aloud.</li>
+<li>Check for sense: more photos per second than people on earth? A zero too many.</li>
+</ol>
+<div class="remember"><p>100,000 seconds per day, a peak of several times the average, and then ask: what does the number decide?</p></div>
+<quick-check><p>50 million requests per day, peak five times as high. How many per second at the peak?</p><ul><li>About 600</li><li right>About 3,000</li><li>About 50,000</li></ul><div>50 million ÷ 100,000 = 500 (exactly 580) on average, times five gives about 3,000. One or a few servers.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://colin-scott.github.io/personal_website/research/interactive_latency.html">Jeff Dean: Numbers everyone should know, interactive</a></li><li><a href="https://github.com/sirupsen/napkin-math">Simon Eskildsen: Napkin math</a></li></ul>

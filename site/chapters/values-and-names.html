@@ -1,0 +1,76 @@
+<h1>Values, types and names</h1>
+<p class="lead">Everything a program works with is a value. Every value has a type, and the type decides what you can do with it.</p>
+<h2>The basic types</h2>
+<figure class="example"><figcaption><b>Ask a value what it is</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Ask a value what it is"><span class="k">for</span> value <span class="k">in</span> (<span class="n">42</span>, <span class="n">3.14</span>, <span class="s">&#34;hello&#34;</span>, <span class="k">True</span>, <span class="k">None</span>):
+    print(repr(value), <span class="s">&#34;is&#34;</span>, type(value).__name__)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Ask a value what it is">42 is int
+3.14 is float
+'hello' is str
+True is bool
+None is NoneType</pre></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Holds</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code></td>
+<td>whole numbers, of any size in Python</td>
+<td>counting, ids, money in cents</td>
+</tr>
+<tr>
+<td><code>float</code></td>
+<td>numbers with a point, about 15 to 17 digits</td>
+<td>measuring</td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td>text</td>
+<td>names, messages</td>
+</tr>
+<tr>
+<td><code>bool</code></td>
+<td><code>True</code> or <code>False</code></td>
+<td>decisions</td>
+</tr>
+<tr>
+<td><code>None</code></td>
+<td>“nothing here”</td>
+<td>a missing value</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same sign can mean different things for different types:</p>
+<figure class="example"><figcaption><b>Types decide the meaning</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Types decide the meaning">print(<span class="n">2</span> + <span class="n">3</span>, <span class="s">&#34;2&#34;</span> + <span class="s">&#34;3&#34;</span>, <span class="s">&#34;ha&#34;</span> * <span class="n">3</span>)
+print(int(<span class="s">&#34;2&#34;</span>) + <span class="n">3</span>, str(<span class="n">2</span>) + <span class="s">&#34;3&#34;</span>)
+print(<span class="n">7</span> / <span class="n">2</span>, <span class="n">7</span> // <span class="n">2</span>, <span class="n">7</span> % <span class="n">2</span>, <span class="n">2</span> ** <span class="n">10</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Types decide the meaning">5 23 hahaha
+5 23
+3.5 3 1 1024</pre></figure>
+<p><code>/</code> divides, <code>//</code> divides and drops the rest, <code>%</code> gives the rest, <code>**</code> is a power. The rest, called <strong>modulo</strong>, is more useful than it looks: <code>n % 2 == 0</code> asks whether <code>n</code> is even, and <code>hour % 24</code> wraps a clock.</p>
+<h2>A name is a label, not a box</h2>
+<p>A <strong>variable</strong> is a name that points to a value. Two names can point to the same value. That matters as soon as the value can change:</p>
+<figure class="example"><figcaption><b>Two names, one list</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two names, one list">a = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>]
+b = a          <span class="m"># a second name for the same list</span>
+c = a.copy()   <span class="m"># a new list</span>
+b.append(<span class="n">4</span>)
+print(a, b, c)
+print(a <span class="k">is</span> b, a <span class="k">is</span> c)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two names, one list">[1, 2, 3, 4] [1, 2, 3, 4] [1, 2, 3]
+True False</pre></figure>
+<p>Numbers and strings can’t change, so sharing them is harmless. Lists and dictionaries can. “I changed it here and it changed over there” is one of the most common surprises for beginners, and for experienced people too.</p>
+<h2>Good names</h2>
+<p>Names are for people. <code>d</code> could be anything; <code>days_until_due</code> needs no comment. Use nouns for values, verbs for functions (<code>send_invoice</code>), and a question for true or false (<code>is_paid</code>).</p>
+<h2>Computers and decimals</h2>
+<figure class="example"><figcaption><b>Not a bug</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Not a bug">print(<span class="n">0.1</span> + <span class="n">0.2</span>)
+print(<span class="n">0.1</span> + <span class="n">0.2</span> == <span class="n">0.3</span>)
+print(round(<span class="n">0.1</span> + <span class="n">0.2</span>, <span class="n">2</span>) == <span class="n">0.3</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Not a bug">0.30000000000000004
+False
+True</pre></figure>
+<p>A <code>float</code> is stored in binary, and 0.1 has no exact binary form, just as 1/3 has no exact decimal form. So never compare floats with <code>==</code>, and never store money in them. <a href="#numbers-in-memory">Numbers in a computer</a> shows why.</p>
+<div class="remember"><p>A value has a type, and the type gives meaning to the operations. A variable is a name for a value, and two names can share one value.</p></div>
+<quick-check><p>After <code>x = [1]</code>, <code>y = x</code>, <code>y.append(2)</code>, what is <code>x</code>?</p><ul><li><code>[1]</code></li><li right><code>[1, 2]</code></li><li>An error</li></ul><div>Both names point to the same list. <code>y = x</code> copies the label, not the list.</div></quick-check>
+<quick-check><p>Which is the best way to store the price 19.99 in a shop?</p><ul><li><code>19.99</code> as a float</li><li right><code>1999</code>, a whole number of cents</li><li><code>&quot;19.99&quot;</code> as text</li></ul><div>Whole numbers are exact. Decimal types work too. Floats collect tiny errors that show up in sums.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.python.org/3/library/stdtypes.html">Python docs: Built-in types</a></li><li><a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python docs: Floating-point arithmetic, issues and limitations</a></li><li><a href="https://nedbatchelder.com/text/names.html">Ned Batchelder: Facts and myths about Python names and values</a></li></ul>

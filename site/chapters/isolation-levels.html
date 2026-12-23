@@ -1,0 +1,91 @@
+<h1>Isolation and MVCC</h1>
+<p class="lead">“Transactions behave as if they ran one after another.” That is the ideal. In truth, databases allow exceptions by default, for speed. You must know which.</p>
+<h2>What can go wrong</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Anomaly</th>
+<th>Story</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dirty read</strong></td>
+<td>you see what another hasn’t confirmed yet, and may take back</td>
+</tr>
+<tr>
+<td><strong>Non-repeatable read</strong></td>
+<td>you read a row twice and get two values</td>
+</tr>
+<tr>
+<td><strong>Phantom</strong></td>
+<td>you count twice, and new rows have appeared</td>
+</tr>
+<tr>
+<td><strong>Lost update</strong></td>
+<td>two read, calculate, write: one change is gone</td>
+</tr>
+<tr>
+<td><strong>Write skew</strong></td>
+<td>two check the same rule, change <em>different</em> rows, and break it together</td>
+</tr>
+</tbody>
+</table></div>
+<h2>The levels</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Allows</th>
+<td></td>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read committed</td>
+<td>all but dirty reads</td>
+<td>default in PostgreSQL, Oracle, SQL Server</td>
+</tr>
+<tr>
+<td>Repeatable read</td>
+<td>write skew, in PostgreSQL</td>
+<td>a fixed picture from the start</td>
+</tr>
+<tr>
+<td>Serializable</td>
+<td>nothing</td>
+<td>as if one after another</td>
+</tr>
+</tbody>
+</table></div>
+<p>The names don’t mean the same everywhere. MySQL’s default is “repeatable read” and behaves differently from PostgreSQL’s. Read your database’s manual.</p>
+<h2>Write skew</h2>
+<p>At least one doctor must be on call. Ada and Bo both are, and both want to leave at the same moment:</p>
+<figure class="example"><figcaption><b>Both checks were right</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Both checks were right">on_call = {<span class="s">&#34;ada&#34;</span>, <span class="s">&#34;bo&#34;</span>}
+
+<span class="k">def</span> wants_to_leave(name, picture):              <span class="m"># each works with a picture from the start</span>
+    <span class="k">return</span> len(picture) &#62;= <span class="n">2</span>
+
+picture_a, picture_b = set(on_call), set(on_call)      <span class="m"># two transactions, same moment</span>
+<span class="k">if</span> wants_to_leave(<span class="s">&#34;ada&#34;</span>, picture_a): on_call.discard(<span class="s">&#34;ada&#34;</span>)
+<span class="k">if</span> wants_to_leave(<span class="s">&#34;bo&#34;</span>, picture_b): on_call.discard(<span class="s">&#34;bo&#34;</span>)
+print(<span class="s">&#34;on call:&#34;</span>, on_call <span class="k">or</span> <span class="s">&#34;nobody&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Both checks were right">on call: nobody</pre></figure>
+<p>Each changed a different row, so no lock helped. Only <strong>serializable</strong> notices. PostgreSQL then stops one with the error 40001, and <strong>your program must run the whole transaction again</strong>. Alternatively, lock what the decision depends on: <code>SELECT … FOR UPDATE</code> on all doctors, or on one row that stands for the shift.</p>
+<h2>How it works: MVCC</h2>
+<p><strong>Multi-version concurrency control:</strong> a change doesn’t overwrite. It writes a <em>new version</em> of the row. Each transaction sees the versions that belong to its point in time.</p>
+<step-diagram name="mvcc" heading="Two versions of a row"></step-diagram>
+<figure class="example"><figcaption><b>Versions in miniature</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Versions in miniature">versions = [(<span class="s">&#34;price 10&#34;</span>, <span class="n">1</span>, <span class="n">5</span>), (<span class="s">&#34;price 12&#34;</span>, <span class="n">5</span>, <span class="k">None</span>)]        <span class="m"># content, from, to (transaction number)</span>
+<span class="k">def</span> visible(at): <span class="k">return</span> next(v <span class="k">for</span> v, start, end <span class="k">in</span> versions <span class="k">if</span> start &#60;= at <span class="k">and</span> (end <span class="k">is</span> <span class="k">None</span> <span class="k">or</span> at &#60; end))
+print(<span class="s">&#34;transaction 3 sees&#34;</span>, visible(<span class="n">3</span>), <span class="s">&#34;| transaction 7 sees&#34;</span>, visible(<span class="n">7</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Versions in miniature">transaction 3 sees price 10 | transaction 7 sees price 12</pre></figure>
+<p><strong>Readers never block writers, and writers never block readers.</strong> A backup of an hour sees one consistent moment while the shop goes on selling.</p>
+<p>The price: old versions must be cleared away. PostgreSQL calls this <strong>VACUUM</strong>. A transaction that stays open for hours prevents it, and tables swell. That is why forgotten open transactions are dangerous.</p>
+<h2>What to choose</h2>
+<ul>
+<li><strong>Read committed</strong> plus <code>UPDATE … WHERE</code> conditions, <code>FOR UPDATE</code> and constraints: right for most.</li>
+<li><strong>Serializable</strong> when rules span several rows and a mistake is expensive. Plan for repeats.</li>
+<li>A <code>UNIQUE</code> or <code>EXCLUDE</code> constraint beats all levels, if the rule can be expressed that way. For example, “no two bookings of the same room overlap” works directly in PostgreSQL.</li>
+</ul>
+<div class="remember"><p>The default allows anomalies. Know write skew, let constraints hold what they can, and repeat after serialization errors.</p></div>
+<quick-check><p>Why don’t long reports block the shop in PostgreSQL?</p><ul><li>Reports have low priority</li><li right>They read old row versions while new ones are being written</li><li>They read from a copy</li></ul><div>That is MVCC. The report sees the state at its start, and nobody waits.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL docs: Transaction isolation</a></li><li><a href="https://github.com/ept/hermitage">Hermitage: Testing transaction isolation levels</a></li><li><a href="https://www.microsoft.com/en-us/research/publication/a-critique-of-ansi-sql-isolation-levels/">Berenson and others: A critique of ANSI SQL isolation levels</a></li></ul>

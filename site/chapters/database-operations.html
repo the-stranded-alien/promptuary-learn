@@ -1,0 +1,111 @@
+<h1>Databases in production</h1>
+<p class="lead">A database runs well for months, then one innocent migration stops the whole company. These are the habits that prevent it.</p>
+<h2>Migrations without a break</h2>
+<p><code>ALTER TABLE</code> needs a lock. Most take only milliseconds. The danger is the <strong>queue</strong>: your <code>ALTER</code> waits behind a long report, and <em>everybody else waits behind you</em>.</p>
+<figure class="example"><figcaption><b>Always like this in PostgreSQL</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Always like this in PostgreSQL"><span class="k">SET</span> lock_timeout = <span class="s">&#39;2s&#39;</span>;                     <span class="m">-- rather give up than hold up everybody</span>
+<span class="k">ALTER</span> <span class="k">TABLE</span> orders <span class="k">ADD</span> <span class="k">COLUMN</span> note <span class="k">text</span>;     <span class="m">-- quick: nothing is rewritten</span></pre></figure>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Dangerous</th>
+<th>Safe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CREATE INDEX</code></td>
+<td><code>CREATE INDEX CONCURRENTLY</code></td>
+</tr>
+<tr>
+<td><code>ADD CONSTRAINT … CHECK</code></td>
+<td>first <code>NOT VALID</code>, later <code>VALIDATE CONSTRAINT</code></td>
+</tr>
+<tr>
+<td><code>SET NOT NULL</code></td>
+<td>first a valid <code>CHECK (x IS NOT NULL)</code>, then set it</td>
+</tr>
+<tr>
+<td>Change the type of a column</td>
+<td>new column, copy, switch</td>
+</tr>
+<tr>
+<td><code>UPDATE</code> of 50 million rows</td>
+<td>portions of a few thousand, with pauses</td>
+</tr>
+<tr>
+<td>Rename a column</td>
+<td><a href="#database-access">expand and contract</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Tools such as <strong>squawk</strong> check migrations in CI.</p>
+<h2>Backfill in portions</h2>
+<figure class="example"><figcaption><b>Small steps</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Small steps"><span class="k">import</span> sqlite3
+db = sqlite3.connect(<span class="s">&#34;:memory:&#34;</span>)
+db.execute(<span class="s">&#34;CREATE TABLE u(id INTEGER PRIMARY KEY, email TEXT, email_low TEXT)&#34;</span>)
+db.executemany(<span class="s">&#34;INSERT INTO u(email) VALUES(?)&#34;</span>, [(<span class="s">f&#34;User{i}@X.com&#34;</span>,) <span class="k">for</span> i <span class="k">in</span> range(<span class="n">2500</span>)])
+last, steps = <span class="n">0</span>, <span class="n">0</span>
+<span class="k">while</span> <span class="k">True</span>:
+    ids = [r[<span class="n">0</span>] <span class="k">for</span> r <span class="k">in</span> db.execute(<span class="s">&#34;SELECT id FROM u WHERE id &#62; ? ORDER BY id LIMIT 1000&#34;</span>, (last,))]
+    <span class="k">if</span> <span class="k">not</span> ids: <span class="k">break</span>
+    db.execute(<span class="s">&#34;UPDATE u SET email_low = lower(email) WHERE id BETWEEN ? AND ?&#34;</span>, (ids[<span class="n">0</span>], ids[-<span class="n">1</span>])); db.commit()
+    last, steps = ids[-<span class="n">1</span>], steps + <span class="n">1</span>
+print(steps, <span class="s">&#34;short transactions, missing:&#34;</span>, db.execute(<span class="s">&#34;SELECT COUNT(*) FROM u WHERE email_low IS NULL&#34;</span>).fetchone()[<span class="n">0</span>])</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Small steps">3 short transactions, missing: 0</pre></figure>
+<p>It can be stopped and continued, and nobody waits long.</p>
+<h2>Backups</h2>
+<ul>
+<li><strong>RPO:</strong> how much may be lost? With log archiving, seconds.</li>
+<li><strong>RTO:</strong> how long may it take? Restoring 5 TB takes hours.</li>
+<li><strong>3-2-1:</strong> three copies, two kinds of storage, one elsewhere. One of them can’t be changed or deleted, not even with administrator rights (against ransomware).</li>
+<li><strong>Restore automatically every month</strong> and check that the data is right. In 2017, GitLab lost about six hours of data and found that several of its backup methods had not worked.</li>
+</ul>
+<h2>What to watch</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connections used</td>
+<td>when they run out, everything stops</td>
+</tr>
+<tr>
+<td>Longest open transaction</td>
+<td>blocks and prevents cleaning</td>
+</tr>
+<tr>
+<td>Replication lag</td>
+<td>old data, loss at a failover</td>
+</tr>
+<tr>
+<td>Hit rate of the buffer pool</td>
+<td>is the memory enough?</td>
+</tr>
+<tr>
+<td>Free disk space</td>
+<td>a full database stops, hard</td>
+</tr>
+<tr>
+<td>Age of the oldest transaction id</td>
+<td>PostgreSQL must renew them in time</td>
+</tr>
+<tr>
+<td>Slowest queries by total time</td>
+<td>where to improve</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Everyday safety</h2>
+<ul>
+<li>Nobody works in production with an administrator account by default.</li>
+<li>Read-only access for looking. Changes as a script, seen by a second person.</li>
+<li><code>statement_timeout</code>, so that a forgotten query ends.</li>
+<li>Different colours in the terminal for test and production. It sounds silly and prevents disasters.</li>
+</ul>
+<div class="remember"><p>Short locks, small portions, tested restores. Watch connections, open transactions and disk space.</p></div>
+<quick-check><p>Your <code>ALTER TABLE</code> would take 5 ms, and yet the site stood still for two minutes. Why?</p><ul><li><code>ALTER</code> is slow</li><li right>It waited for a long query, and all others queued up behind it</li><li>The disk was full</li></ul><div>A waiting lock request blocks later ones. With <code>lock_timeout</code>, it gives up after two seconds, and you try again.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/">GitLab: Postmortem of the database outage of January 31, 2017</a></li><li><a href="https://www.postgresql.org/docs/current/backup.html">PostgreSQL docs: Backup and restore</a></li><li><a href="https://squawkhq.com/">Squawk: A linter for Postgres migrations</a></li></ul>

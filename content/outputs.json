@@ -1,0 +1,1290 @@
+{
+"003f72e5e51d2a87": {
+"ok": true,
+"out": "at random: 19.37\nimproved:  5.13"
+},
+"00839353b9f9c355": {
+"ok": true,
+"out": "100 2048 rows, longest: 1"
+},
+"00e149cf01ea1895": {
+"ok": true,
+"out": "False True\neditor lacks: {'delete'}"
+},
+"015a9786f6158e23": {
+"ok": true,
+"out": "[\n  'text of root/0/0: Basket: 1 → Basket: 2',\n  'add <li>milk</li> at root/1/1'\n]"
+},
+"01ae389538223511": {
+"ok": true,
+"out": "(0, 0, 1) p\n(0, 1, 1) .card p\n(0, 1, 2) main .card p\n(0, 2, 1) .card.sale p\n(1, 0, 1) #shop p"
+},
+"01c7da629abb8630": {
+"ok": true,
+"out": "Ada sees: ats | Bo sees: ats\nwithout transforming, X lands differently: Xat vs aXt"
+},
+"02f534359a8122f0": {
+"ok": true,
+"out": "requests in the first minute: 333,333/s if each loads 10 things\nwith 5,000 inside at a time: 21 let in per second, sold out after about 20 minutes"
+},
+"031cc774b6d21c6b": {
+"ok": true,
+"out": "['page 1', 'page 2', 'page 3']"
+},
+"0344a8a0daaa34e3": {
+"ok": true,
+"out": "[0, 10, 20, 30, 40, 50] most at once: 2"
+},
+"035e737073a03dfe": {
+"ok": true,
+"out": "ok, left: 70\nrefused: amount must be positive, got -5\nrefused: cannot withdraw 500, only 100 left"
+},
+"03b2ab6b6540687b": {
+"ok": true,
+"out": "{'A': 3, 'B': 37, 'C': 2} → C"
+},
+"05e5ecda63e03db3": {
+"ok": true,
+"out": "one after another: 530 s\nin parallel:       300 s"
+},
+"06ff2dbeef153a6a": {
+"ok": true,
+"out": "email to ada\ntest sees: ['bo']"
+},
+"08e1ce87c6087324": {
+"ok": true,
+"out": "1 None 3"
+},
+"094eeb55f0b12ac9": {
+"ok": true,
+"out": "{'id': 1, 'total': 5800} ['thanks for order 1']"
+},
+"0a12ab1945bad7cb": {
+"ok": true,
+"out": "('SELECT * FROM orders WHERE cents > ? AND status = ? LIMIT 5', [1000, 'open'])"
+},
+"0a861d0b86f7976e": {
+"ok": true,
+"out": "0b100 the lowest set bit\n0b101000 without it\nFalse True is it a power of two?\n3 bits are set\n2 appears only once"
+},
+"0adc9ba85166e076": {
+"ok": true,
+"out": "one letter -0.0 bits per byte, compressed to less than 2%\ntext       4.4 bits per byte, compressed to less than 2%\nrandom     8.0 bits per byte, compressed to about 100%"
+},
+"0b499d20abd8a4da": {
+"ok": true,
+"out": "adding up the likely values: 30 days\n50% of cases are done within 47 days\n85% of cases are done within 52 days\n95% of cases are done within 55 days\ndone in 30 days or fewer: 0.0%"
+},
+"0be942a3aa8f43a5": {
+"ok": true,
+"out": "[(10, True, False), (24, True, False), (26, False, False), (30, False, True)]"
+},
+"0cfc9537655de547": {
+"ok": true,
+"out": "fixed size: 196 of 196 blocks are new\nby content: 1 of 141 blocks are new"
+},
+"0e5455282c2b0b79": {
+"ok": true,
+"out": "4 → 1\n5 → 4\n1 → 0\n10 → 6\nhow many 4s: 3"
+},
+"12f81480ef3fd703": {
+"ok": true,
+"out": "your own: about €1110 a month, managed: about €400"
+},
+"12f896abbdb65813": {
+"ok": true,
+"out": "fixed batches: 20,000 steps, continuous: 6,190 steps → 3.2× the throughput"
+},
+"15165fcd1b172811": {
+"ok": true,
+"out": "10 990 1000"
+},
+"15177cf73b796925": {
+"ok": true,
+"out": "s3:GetObject     shop/a.pdf  allowed\ns3:DeleteObject  shop/a.pdf  denied (explicitly)\ns3:GetObject     bank/x      denied (nobody allowed it)"
+},
+"164cb4f5091bbc20": {
+"ok": true,
+"out": "id  customer  day\n--  --------  -----\n3   Ada       02-10\n4   Bo        03-01"
+},
+"16b40a06d033c37b": {
+"ok": true,
+"out": "unique by birthday, sex and postcode: 4 of 4\nby decade and region:                 2 of 4"
+},
+"172097b89d5930c1": {
+"ok": true,
+"out": "order 7: €29"
+},
+"17908c9a4ecea92b": {
+"ok": true,
+"out": "0 https://a.org/1\n1 https://b.org/1\n2 https://a.org/2\n3 None\n4 https://a.org/3"
+},
+"18cec859e9cae6ba": {
+"ok": true,
+"out": "    100,000 requests: function $   0.10, containers $36\n 10,000,000 requests: function $  10.33, containers $36\n 30,000,000 requests: function $  31.00, containers $36\n100,000,000 requests: function $ 103.33, containers $36"
+},
+"18dce03bd3dc37dd": {
+"ok": true,
+"out": "one after another: 300 ms\ntogether:          100 ms"
+},
+"191526c5247e81ce": {
+"ok": true,
+"out": "2 pots cost €58\nstring number boolean undefined object object function"
+},
+"19baaaa9fe0c9a62": {
+"ok": true,
+"out": "[(3, 'ada', 'more tea'), (2, 'star', 'hello all'), (1, 'ada', 'tea time')] \n [(2, 'star', 'hello all')]"
+},
+"1a7584889480936d": {
+"ok": true,
+"out": "['LOAD_FAST_BORROW_LOAD_FAST_BORROW', 'BINARY_OP', 'LOAD_SMALL_INT', 'BINARY_OP', 'RETURN_VALUE']"
+},
+"1a790def1ca868ce": {
+"ok": true,
+"out": "{'DE': 40, 'FR': 20}"
+},
+"1b35355b8ed42a42": {
+"ok": true,
+"out": "['0s tick', '5s once', '6s shaky worked', '10s tick', '20s tick', '30s tick']"
+},
+"1b85baa743602585": {
+"ok": true,
+"out": "signal received, last request finished, connections closed"
+},
+"1c79dc9a7d783c05": {
+"ok": true,
+"out": "['product 1', 'product 2', 'product 1', 'product 3']\nqueries sent: [[1, 2, 3]]"
+},
+"1c9c9da81de9ce47": {
+"ok": true,
+"out": "a b c \n0 1 2 \n11 years"
+},
+"1e9e35e006c06aff": {
+"ok": true,
+"out": "[1, 3]\n1500\n3"
+},
+"1f26acadc1ff9440": {
+"ok": true,
+"out": "glued:      [('ada', 'A1'), ('bo', 'B2')]\nparameter:  []"
+},
+"21288c4c950caa3b": {
+"ok": true,
+"out": "sent | already sent | [42]"
+},
+"21c789b902cbce83": {
+"ok": true,
+"out": "[['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]\n[] [['']]"
+},
+"221b9635ac67d476": {
+"ok": true,
+"out": "['hi', 'tea?', 'at four', 'ok']"
+},
+"2264013e1187d284": {
+"ok": true,
+"out": "1 load for 50 requests"
+},
+"23a753f1d5087be6": {
+"ok": true,
+"out": "done\nnothing happened: CHECK constraint failed: cents>=0\n[('Ada', 700), ('Bo', 300)]"
+},
+"2728e7c417ce328b": {
+"ok": true,
+"out": "[1, 2, 3, 8]"
+},
+"274ee501fb5ad06a": {
+"ok": true,
+"out": "386 pages/s, 0.3 Gbit/s, 20 TB of compressed text a month\nat 2 s per page: 772 downloads at the same time"
+},
+"27683b554603d84c": {
+"ok": true,
+"out": "n =   100:     4,950 steps against 100\nn =  1000:   499,500 steps against 1,000\nn =  4000: 7,998,000 steps against 4,000"
+},
+"27c7ffbfd9c3a163": {
+"ok": true,
+"out": "(6, 'looked in 2') (2, 'looked in 4') (None, 'looked in 4') files: 3\n[{'a': 6, 'c': 2, 'd': 5, 'e': 7, 'f': 8, 'x': 1, 'y': 2}]"
+},
+"2903c6f18cb30478": {
+"ok": true,
+"out": "5,000 random texts survive the round trip"
+},
+"2921c92fbf2a8985": {
+"ok": true,
+"out": "6"
+},
+"2a076bd9da65419f": {
+"ok": true,
+"out": "CP: error: can't reach the other side\nAP: 10 left (may be old)"
+},
+"2a10f18cc4ecbe1e": {
+"ok": true,
+"out": "kitten sitting 3\ncache cash 2\nsame same 0"
+},
+"2a3e95a55619f3e3": {
+"ok": true,
+"out": "b is lost, rebuilt from a and parity: two cups"
+},
+"2b7ae2d3d6ff40ac": {
+"ok": true,
+"out": "one queue:       the code waits 8 minutes behind the campaign\nits own queue:   0.1 seconds"
+},
+"2bbbdb38cb0e831d": {
+"ok": true,
+"out": "True"
+},
+"2c9c9c5d28fb18d7": {
+"ok": true,
+"out": "b'helloworld'"
+},
+"2d64f16d7e5ad8db": {
+"ok": true,
+"out": "create: 39/s, follow: 3,858/s, in 5 years 6 billion links, 3 TB\ncodes with 7 characters of 62: 3.5 trillion"
+},
+"2da1df6bc0634598": {
+"ok": true,
+"out": "[215, 0, 1, 0, 0, 1, 0, -1] → small numbers need few bits"
+},
+"2e5a5f45443849f0": {
+"ok": true,
+"out": "one by one: 101\nwith a join: 1"
+},
+"2e5fa70ee8f8bcdf": {
+"ok": true,
+"out": "(1, 1.26, 'Brown teapot for two cups of tea')\n(2, 0.84, 'Green tea from Japan, tea for every day')\n(3, 0.77, 'How to clean a teapot')"
+},
+"2f4d897207f2d184": {
+"ok": true,
+"out": "f  crashes (2f+1)  liars (3f+1)\n1  3               4\n2  5               7\n3  7               10\n10 21              31\ntwo groups of 3 among 4 share at least 2 nodes, so at least 1 honest one"
+},
+"313f47b95068e9d3": {
+"ok": true,
+"out": "one argument: photo.png; echo HACKED\n/srv/uploads/cats/1.png | refused"
+},
+"31ffeab9e1fcd404": {
+"ok": true,
+"out": "176 of 1,000 differ, all with {3} items"
+},
+"33811eb349047924": {
+"ok": true,
+"out": "depth  path\n-----  -----------------------\n0      home\n1      home/photos\n2      home/photos/2026\n3      home/photos/2026/summer\n1      home/work"
+},
+"34345ce69df2428c": {
+"ok": true,
+"out": "count is 1\nname is Ada\ncount is 2"
+},
+"343727863df67a7a": {
+"ok": true,
+"out": "<li>tea</li><li>milk</li><li>jam</li>\n<li>milk</li><li>jam</li>"
+},
+"34ab6dd405d2913a": {
+"ok": true,
+"out": "error: 2.8% with 4096 registers"
+},
+"35f4ef5d53a2e754": {
+"ok": true,
+"out": "132 44 (8 bits overflow)"
+},
+"368dddeece6f1140": {
+"ok": true,
+"out": "{'sub': 'user_7', 'role': 'customer', 'exp': 1000}\nrefused: expired\nrefused: changed\nanyone can read it: {\"sub\": \"user_7\", \"role\": \"customer\", \"exp\": 1000}"
+},
+"369558c0213ffaf3": {
+"ok": true,
+"out": "{'the': 3, 'cat': 1, 'and': 2, 'dog': 1, 'bird': 1}\n{3: ['and', 'cat', 'dog', 'the'], 4: ['bird']}"
+},
+"372379d28c8af346": {
+"ok": true,
+"out": "1 None 3"
+},
+"37ede59620d98dd4": {
+"ok": true,
+"out": "searching for tea"
+},
+"390f22179f5a92f7": {
+"ok": true,
+"out": "20971548672 20971548673 True\nread back: 5000 ms after the start, machine 7, number 0"
+},
+"39e4ea4da1c4a2ad": {
+"ok": true,
+"out": "ok\nok\nrefused: token 33 is old, 34 is current"
+},
+"3a20bd8326ab88a7": {
+"ok": true,
+"out": "average 100 jobs each. The fullest server with 1 choice: 124 and with 2: 102"
+},
+"3a64632fb0f645d7": {
+"ok": true,
+"out": "    10: page 0, offset 10 → 3735562\n  5000: page 1, offset 904 → 152456\n 20500: page 5, offset 20 → 1638420\n  9000: page fault, page 2 isn't there"
+},
+"3a6e970ba8a4f815": {
+"ok": true,
+"out": "b'one' b'two' two messages stay two messages"
+},
+"3ad0588e19cb9801": {
+"ok": true,
+"out": "can become leader: ['A', 'B', 'C']"
+},
+"3bfbf465b46e0aef": {
+"ok": true,
+"out": "ada pays bo 5: found after 5,016 tries, 00001ae26bea…\nbo pays cy 2: found after 18,114 tries, 0000e5fad234…"
+},
+"3cbf2ce980b091ba": {
+"ok": true,
+"out": "0.1000000000000000055511151231257827021181583404541015625\nTrue\nFalse\nFalse inf\n1.0 but 1.0"
+},
+"3e5a440dbf3d9230": {
+"ok": true,
+"out": "[20, 30, 40, 50, 60, 70, 80] height 3\n35 to 65: [40, 50, 60]\ninserted in sorted order: height 7"
+},
+"3f05a03072ee63bd": {
+"ok": true,
+"out": "with the value:    1\nwith a function:   4"
+},
+"404cda6af8c10b27": {
+"ok": true,
+"out": "without a check: results for t \nwith a check:    results for tea"
+},
+"4148b3dc1558ae70": {
+"ok": true,
+"out": "Rex makes a sound false\ntrue true"
+},
+"41de1349335278aa": {
+"ok": true,
+"out": "[1, 3, 2, 5, 9, 8]\n[1, 2, 3, 5, 8, 9]"
+},
+"41e64e0e9964c1e4": {
+"ok": true,
+"out": "✓ flight\n✓ payment\n✗ hotel - no rooms\n↩ payment\n↩ flight\nundone"
+},
+"4245539f26ed112a": {
+"ok": true,
+"out": "True"
+},
+"4408648f0dee31df": {
+"ok": true,
+"out": "Eiffel Tower  u09tunqu\nTrocadéro     u09tunfx\nLouvre        u09tvny1\nTokyo Tower   xn76ggrq\njust left and right of Greenwich: gcpuzzrc u10hbp21"
+},
+"44ae8e1575179efa": {
+"ok": true,
+"out": "cancelled in time\nthe group failed: no route"
+},
+"44d61c0749e43b82": {
+"ok": true,
+"out": "{\"id\": 1, \"name\": \"Teapot\", \"cents\": 2900}\n404 {\"error\": \"not found\"}"
+},
+"483fdaf2dea2949d": {
+"ok": true,
+"out": "random order: 50% right\nsorted:       100% right"
+},
+"4862d0d196a7e425": {
+"ok": true,
+"out": "Ada { city: 'London', age: 36 } 37 36\n[ 1, 10, 5 ] [ 1, 5, 10 ] [ 5, 1, 10 ]\n30"
+},
+"48c1cbe6347c73d5": {
+"ok": true,
+"out": "1 no this 1"
+},
+"49188ee34af95a23": {
+"ok": true,
+"out": "40"
+},
+"496b72781a9cde90": {
+"ok": true,
+"out": "name\n-----\nglass\n\nname\n--------\nstrainer\n\nevery_row  known  total  replaced\n---------  -----  -----  --------\n3          2      4      0\n\ntrap\n----"
+},
+"49c50604847a9996": {
+"ok": true,
+"out": "65536 True False\n['10.0.0.0/18', '10.0.64.0/18', '10.0.128.0/18', '10.0.192.0/18']\nlab office internet"
+},
+"49c994592bd40370": {
+"ok": true,
+"out": "[[], ['tea'], ['milk'], ['tea', 'milk'], ['jam'], ['tea', 'jam'], ['milk', 'jam'], ['tea', 'milk', 'jam']]"
+},
+"4ad2bdad8c936f62": {
+"ok": true,
+"out": "modulo:            80% move\nwith fixed slots:  20% move"
+},
+"4b6c03ee018fc591": {
+"ok": true,
+"out": "€31.00 [ '€13.90', '€22.90' ]"
+},
+"4ba4495dad377efb": {
+"ok": true,
+"out": "no: ['A2'] taken\nno: the hold has expired\nenjoy the film | already paid\n100 clicks on one seat, 1 winner"
+},
+"4bd108030213fa2c": {
+"ok": true,
+"out": "('*', 'price', ('+', 1.0, 'rate'))\n300.0\n['push price', 'push 1.0', 'push rate', '+', '*']\nerror: unexpected *"
+},
+"4c8deaf0517ccca2": {
+"ok": true,
+"out": "['early', 'late']"
+},
+"4dc241d6bd1877d3": {
+"ok": true,
+"out": "21% moved, all of them from E: {'E'}"
+},
+"4ea32a59311ae20b": {
+"ok": true,
+"out": "[100002, 100001, 100000]"
+},
+"4f5023c0fde12c7e": {
+"ok": true,
+"out": "  16 bytes per value: 1,382 GB per day\n 1.4 bytes per value:   121 GB per day\nraw, 15 days          129,600 points per series\n5 minutes, 90 days     25,920 points per series\n1 hour, 2 years        17,520 points per series"
+},
+"507b510abb7968c8": {
+"ok": true,
+"out": "on its way: ZX81"
+},
+"52656618f91899c9": {
+"ok": true,
+"out": "N=3 W=2 R=2: overlap, survives 1 failures\nN=3 W=3 R=1: overlap, survives 0 failures\nN=3 W=1 R=1: may miss it, survives 2 failures\nN=5 W=3 R=3: overlap, survives 2 failures\nN=5 W=2 R=3: may miss it, survives 2 failures"
+},
+"53d17aef03ebf045": {
+"ok": true,
+"out": "America/New_York  Dec 23, 2026, 5:30 PM\nEurope/London     23 Dec 2026, 22:30\nAsia/Kolkata      24 दिस॰ 2026, 4:00 am"
+},
+"54855ead1f050a1e": {
+"ok": true,
+"out": "the app:   tokens\nthe thief: refused"
+},
+"54b6afb6ea4a8f3c": {
+"ok": true,
+"out": "(3, 11)"
+},
+"579732729910376e": {
+"ok": true,
+"out": "average 165 ms | p50 80 | p95 100 | p99 3290\na page with 40 such calls hits a slow one in 70% of cases"
+},
+"57dfcb1f4dc01693": {
+"ok": true,
+"out": "[20, 'refused', 25]"
+},
+"58162ad766dc8735": {
+"ok": true,
+"out": "page reloads, reads from a follower: nothing here\nreads its own writes from the leader: Nice teapot!\na moment later, follower:           Nice teapot!"
+},
+"588459c3b1b2b4e9": {
+"ok": true,
+"out": "4 free\n6 half price\n17 half price\n18 full price"
+},
+"594c28b2d8a65fb9": {
+"ok": true,
+"out": "narrow rows, 100 B:    123,457 pages\nwide rows, 2,000 B:  2,500,000 pages\nB-tree levels with 300 keys per page: 3"
+},
+"5b6cd4d65a736f93": {
+"ok": true,
+"out": "  0s bestsellers (failed)\n  1s bestsellers (failed)\n  2s bestsellers (failed)\n  3s bestsellers (open, not even asked)\n 20s bestsellers (open, not even asked)\n 33s live recommendations"
+},
+"5ba1f0219c72d0df": {
+"ok": true,
+"out": "[1, 2, 3, 4] [1, 2, 3, 4] [1, 2, 3]\nTrue False"
+},
+"5ba3addbc0599d30": {
+"ok": true,
+"out": "kept: price 10 | truly last: price 12"
+},
+"5c5c3b4dc0c1bd6f": {
+"ok": true,
+"out": "6 100"
+},
+"5c73491f5673ba8f": {
+"ok": true,
+"out": "timeout  1.5 s:  183 false alarms in a day, a real failure noticed after 1.5 s\ntimeout    3 s:  145 false alarms in a day, a real failure noticed after 3 s\ntimeout    5 s:   85 false alarms in a day, a real failure noticed after 5 s\ntimeout   10 s:    0 false alarms in a day, a real failure noticed after 10 s"
+},
+"5ef71ee1d661113e": {
+"ok": true,
+"out": "[(5, 5), (5, 2, 2, 1), (5, 2, 1, 1, 1), (5, 1, 1, 1, 1, 1), (2, 2, 2, 2, 2), (2, 2, 2, 2, 1, 1), (2, 2, 2, 1, 1, 1, 1), (2, 2, 1, 1, 1, 1, 1, 1), (2, 1, 1, 1, 1, 1, 1, 1, 1), (1, 1, 1, 1, 1, 1, 1, 1, 1, 1)]"
+},
+"5efe8ef1de97b88f": {
+"ok": true,
+"out": "[0, 7]"
+},
+"5f11c18379092350": {
+"ok": true,
+"out": "stops: [5, 9, 8, 6, 1] in 14 floors"
+},
+"6023d5bb2d997110": {
+"ok": true,
+"out": "ce013625030ba8dba906f756967f9e9ca394464a\n4effa19f4f75f846c3229b9dbdbad14eff362f32"
+},
+"60ad2f2a741f6fe9": {
+"ok": true,
+"out": "en 0:other 1:one 2:other 5:other 11:other 22:other 100:other\npl 0:many 1:one 2:few 5:many 11:many 22:few 100:many\nar 0:zero 1:one 2:two 5:few 11:many 22:many 100:other\nja 0:other 1:other 2:other 5:other 11:other 22:other 100:other\n1 message | 3 messages | 3 wiadomości"
+},
+"6249ec5b582871b4": {
+"ok": true,
+"out": "2 [0, 1, 2, 1, 1, 2, 2, 2, 2, 3, 3]"
+},
+"6284d3abcd6df477": {
+"ok": true,
+"out": "['a', 'c']"
+},
+"645f013a04c9d891": {
+"ok": true,
+"out": "['car', 'card', 'care', 'cart'] []"
+},
+"64b4eceae36655f9": {
+"ok": true,
+"out": "(200, {'id': 1})\n(409, {'code': 'out_of_stock', 'detail': '2 are left'})\nLOG for us: ZeroDivisionError division by zero\n(500, {'code': 'internal', 'detail': \"Something went wrong. It isn't your fault.\"})"
+},
+"64bd01162527840d": {
+"ok": true,
+"out": "green tea\ntea\ngreen tea"
+},
+"681edbfff672893d": {
+"ok": true,
+"out": "version 8\nconflict: kept as “notes (conflicted copy, phone).txt”"
+},
+"682683af434a175a": {
+"ok": true,
+"out": "one object, last name gone: True\na circle, both names gone:       False\nafter the cycle collector:       True"
+},
+"6871f4c48e5e2d1f": {
+"ok": true,
+"out": "[True, True, True, True, True, False, False]\n[True, True, False] True"
+},
+"6b78de777e7f68f2": {
+"ok": true,
+"out": "7 moves: 1:A→C 2:A→B 1:C→B 3:A→C 1:B→A 2:B→C 1:A→C\n10 discs need 1023 moves"
+},
+"6bfe7f5d45afb0d9": {
+"ok": true,
+"out": "{'DE': 40, 'FR': 20}"
+},
+"6c4c4b566a6967c3": {
+"ok": true,
+"out": "ADA LOVELACE 1915 Lon\nAda Lovelace | London\n        Ada Lovelace|3.14|1,234,567|007\nTrue A. Lovelace"
+},
+"6c5b36f11b32eb90": {
+"ok": true,
+"out": "name    euros\n------  -----\nSencha  8.9\nAssam   6.5\n\nname\n-----------\nBrown Betty\nSencha\n\nkind\n----\npot\ntea\ntool"
+},
+"6d13272045bdb39a": {
+"ok": true,
+"out": "1920 bytes → 97 bytes, 0.8 per value"
+},
+"6db567d419acfdf1": {
+"ok": true,
+"out": "booked\nalready booked\nbooked\n{'provider': 8000, 'seller:ada': -7600, 'our fee': -400} sum: 0\nrefused: doesn't add up to zero"
+},
+"6dfbf0fd79f23a0a": {
+"ok": true,
+"out": "1\n2\n3 promise\n4 next promise\n5 timer"
+},
+"6ee2ab13879f6cb9": {
+"ok": true,
+"out": "customer  total\n--------  -----\nBo        6200"
+},
+"6fc891cc65287a9a": {
+"ok": true,
+"out": "page_1\n------\n5\n4\n\npage_2_by_offset\n----------------\n4\n3\n\npage_2_by_cursor\n----------------\n3\n2"
+},
+"6fdfca1881cd2ddc": {
+"ok": true,
+"out": "changes to the busiest row: 100000 → 6425\nreading adds up 16 rows: 100000"
+},
+"7288db48ef1587f9": {
+"ok": true,
+"out": "partition 0 ['ada-0', 'ada-2', 'ada-5']\npartition 1 []\npartition 2 ['bo-1', 'cy-3', 'bo-4']\nmail reads 6\nmail reads ['cy-6'] | statistics starts and reads 7"
+},
+"73b5fdcefaf7b465": {
+"ok": true,
+"out": "public-a   10.0.0.0/20     4,096 addresses\npublic-b   10.0.16.0/20    4,096 addresses\nprivate-a  10.0.32.0/20    4,096 addresses\nprivate-b  10.0.48.0/20    4,096 addresses\ndata-a     10.0.64.0/20    4,096 addresses\ndata-b     10.0.80.0/20    4,096 addresses"
+},
+"740753b5a772b331": {
+"ok": true,
+"out": "True False False"
+},
+"758fb7882b027438": {
+"ok": true,
+"out": "in turn:         p99 530 ms\nleast requests:  p99 200 ms"
+},
+"75cb626f9332e7d4": {
+"ok": true,
+"out": "uploads:       23 per second, peak ×3 = 69\nviews:      5,787 per second, peak ×3 = 17,361   → 250 views per upload\nstorage:      365 TB per year, with small versions and copies about double\ntraffic:       23 Gbit/s on average if every view loads the full picture\nmetadata at 500 bytes: 365 GB per year"
+},
+"79f38fbc62c3586b": {
+"ok": true,
+"out": "True False"
+},
+"7a60e002604e9534": {
+"ok": true,
+"out": "average 100 per server; fullest at random: 129 | best of two: 101"
+},
+"7abe5092f92e5187": {
+"ok": true,
+"out": "700\nonly 700 available"
+},
+"7b11cc1c7c910596": {
+"ok": true,
+"out": "('plan',) None"
+},
+"7b439123fd43db7f": {
+"ok": true,
+"out": "18 bytes of message, 26 with the UDP header\n51000 → 53 b'GET / HTTP/1.1'"
+},
+"7cc6ee11b55f5960": {
+"ok": true,
+"out": "1100 900 2000"
+},
+"7d233e336f2da8a8": {
+"ok": true,
+"out": "user 7 cancels 1042"
+},
+"7dbb7929bc6ecfab": {
+"ok": true,
+"out": "{\"name\": \"Ada\", \"tags\": [\"maths\", \"code\"], \"active\": true, \"boss\": null}\nTrue\nnot JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+},
+"7eee37357b1bfe40": {
+"ok": true,
+"out": "first come, first served: finished after 110.0, first reaction after 70.0\nshortest first:           finished after  50.0, first reaction after 10.0\nround robin, 1 each:      finished after  59.7, first reaction after  1.0"
+},
+"7fb9b3657e5f9d2b": {
+"ok": true,
+"out": "[('2026-12-23', 'disk full'), ('2026-12-25', 'no route')]"
+},
+"7fc0a8bcd8832370": {
+"ok": true,
+"out": "{'early2': '18e7f2575ea3', 'early3': '7309563dd229', 'early4': '55aad0464a63', 'early0': '1 ahead of you', 'early1': '2 ahead of you', 'late0': '3 ahead of you', 'late1': '4 ahead of you'}"
+},
+"80c0ba0c2d14d374": {
+"ok": true,
+"out": "[1, 2, 4, 8, 16, 32, 33, 34, 35, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]\npackets sent in the first 5 round trips: 31"
+},
+"80e4d892dee2cdb1": {
+"ok": true,
+"out": "refused: insert money first\nrefused: 30 cents missing\n('Tea', [50, 20])\nrefused: A1 is sold out\n[100]"
+},
+"81d823ef6f43dc22": {
+"ok": true,
+"out": "['Home', 'Park', 'Mall', 'Work']"
+},
+"8220c2d9b9c03f34": {
+"ok": true,
+"out": "1210"
+},
+"844364f9e3ece9f4": {
+"ok": true,
+"out": "6765 with 21891 calls\n2880067194370816120 with 91 calls"
+},
+"85ad891f4d0e1443": {
+"ok": true,
+"out": "expected loss: one object every 10,000 years"
+},
+"85ee80ef1f973999": {
+"ok": true,
+"out": "150 to 151 ms: all stand at the same moment, again and again\n150 to 300 ms: 92.1% decided in the first round"
+},
+"8644d894f7867db1": {
+"ok": true,
+"out": "92 solutions after 15,720 tries instead of 16,777,216\nQ.......\n....Q...\n.......Q\n.....Q..\n..Q.....\n......Q.\n.Q......\n...Q...."
+},
+"865e47400b2beea8": {
+"ok": true,
+"out": "4 tests, 0 failed"
+},
+"8798bbad99978368": {
+"ok": true,
+"out": "write with one down: True | read: (['tea', 'pot'], 'all agree')\nafter its return:    (['tea', 'pot'], 'all agree')\nan old copy:         (['tea', 'pot'], \"repaired ['D']\")"
+},
+"89b20caae409f5d6": {
+"ok": true,
+"out": "C1 V1\nfull for CAR\n90 minutes cost 500 cents\nfree again: C1"
+},
+"89b7eb926e15d47a": {
+"ok": true,
+"out": "[ 3, 3, 3 ] [ 0, 1, 2 ]"
+},
+"89f2fa7aa27ae133": {
+"ok": true,
+"out": "start\nchild: I am new\nparent: my child ended with 7"
+},
+"8d9f1dd4640c770e": {
+"ok": true,
+"out": "1,tea\n2,pot"
+},
+"8eb09635d65d3d10": {
+"ok": true,
+"out": "batch of  1: 1000 allowed (limit 1000), 5,000 calls to Redis for the 5,000 requests\nbatch of 10: 1000 allowed (limit 1000), 4,100 calls to Redis for the 5,000 requests\nbatch of 50: 1000 allowed (limit 1000), 4,020 calls to Redis for the 5,000 requests"
+},
+"8fc3ee716f584f50": {
+"ok": true,
+"out": "NewOrder(product=7, quantity=2, email='ada@example.com')\n{'product': 'must be a whole number', 'quantity': 'must be from 1 to 20', 'email': \"isn't an email address\"}"
+},
+"9029488814b19de6": {
+"ok": true,
+"out": "Error: CHECK constraint failed: status IN ('open','paid','sent')\n\nError: UNIQUE constraint failed: customer.email"
+},
+"903a318e20214ff5": {
+"ok": true,
+"out": "5307 ['/home/ada/book.txt']\n['/home/ada/tmp/a.log']\ncan't move a folder into itself"
+},
+"90792bd162cf11f5": {
+"ok": true,
+"out": "-2147483648\nthe middle, done carelessly: -397483648\nthe middle, done well: 1750000000"
+},
+"90d588c4fffd808a": {
+"ok": true,
+"out": "ok | refused, balance is 200\nnow:      {'balance': 200, 'open': True}\nback then: {'balance': 1000, 'open': True}\na new question about old data: 2 withdrawals"
+},
+"933b074da80e9bf3": {
+"ok": true,
+"out": "none     −0\n10%      −600\n3 for 2  −2000\nbest     −2000"
+},
+"9391a8d00243780b": {
+"ok": true,
+"out": "identical in 180 cases"
+},
+"93be2c5e9689ee91": {
+"ok": true,
+"out": "True names: 2\nhello"
+},
+"93cc236decbef4e9": {
+"ok": true,
+"out": "{'and': 2, 'honey': 1, 'milk': 2, 'tea': 3}"
+},
+"93fd5c4c86c83e89": {
+"ok": true,
+"out": "a b\n['d', 'e', 'c'] next out: c"
+},
+"945fec34589689d9": {
+"ok": true,
+"out": "9"
+},
+"946b18ac1747e84b": {
+"ok": true,
+"out": "True\nFalse\nTrue"
+},
+"956e6cfa8e04ff74": {
+"ok": true,
+"out": "1,157 posts/s, 23,148 feeds/s\nfan-out on write: 231,481 inserts/s with 200 followers on average\nfan-out on read:  6,944,444 lookups/s with 300 followed\none post by someone with 100 million followers = 100 million inserts"
+},
+"95725aabdd7996f6": {
+"ok": true,
+"out": "5 23 hahaha\n5 23\n3.5 3 1 1024"
+},
+"962188aa562d5d5e": {
+"ok": true,
+"out": "connection 0 says b'hello'\nconnection 2 says b'hi'\nand connection 1 cost us nothing"
+},
+"966dcca182aba29e": {
+"ok": true,
+"out": "True False"
+},
+"96dd1d595a86583c": {
+"ok": true,
+"out": "transaction 3 sees price 10 | transaction 7 sees price 12"
+},
+"97115aed59bce6a1": {
+"ok": true,
+"out": "requests in the busiest tenth of a second after a blip, 1,000 clients:\n  fixed pause:         3000\n  doubling:            1000\n  doubling + jitter:   198"
+},
+"993d9c2ba48554c4": {
+"ok": true,
+"out": "[50, 10, 2, 1]\n[4, 1, 1] but [3, 3] is better"
+},
+"9b84485fbfb4dbab": {
+"ok": true,
+"out": "3628800 2.4e+18\nlottery, 6 of 49: 13983816\n8 small letters  2.1e+11 possibilities, 38 bits\n4 words of 7776  3.7e+15 possibilities, 52 bits\nUUID v4          5.3e+36 possibilities, 122 bits"
+},
+"9cf4fb01d657edcb": {
+"ok": true,
+"out": "[4, 3.1]"
+},
+"9dd6cdc0b4619b08": {
+"ok": true,
+"out": "1 → 2 → 3\n3 → 2 → 1"
+},
+"9fc45dde9d196da6": {
+"ok": true,
+"out": "start            ['pod-1', 'pod-2', 'pod-3']\nnothing changed  ['pod-1', 'pod-2', 'pod-3']\npod-2 dies       ['pod-1', 'pod-3', 'pod-4']\nscale down       ['pod-1']"
+},
+"a05f590bfbf9c606": {
+"ok": true,
+"out": "all checks passed"
+},
+"a0bf243b5776cc47": {
+"ok": true,
+"out": "{'ada': 334, 'bo': 333, 'cy': 333}\n{'ada': 20500, 'bo': -1500, 'cy': -7000, 'di': -12000}\ndi → ada: 120.00\ncy → ada: 70.00\nbo → ada: 15.00"
+},
+"a1183075d3e54292": {
+"ok": true,
+"out": "by position: [ 'milk: note for tea', 'jam: -' ]\nby id:       [ 'milk: -', 'jam: -' ]"
+},
+"a1e51b67e1650b87": {
+"ok": true,
+"out": "customer  day    cents  running  change  place\n--------  -----  -----  -------  ------  -----\nAda       01-03  2900   2900     NULL    2\nAda       02-10  450    3350     -2450   5\nAda       03-09  700    4050     250     4\nBo        01-04  1200   1200     NULL    3\nBo        03-01  5000   6200     3800    1"
+},
+"a246a680e2456549": {
+"ok": true,
+"out": "13"
+},
+"a29a7baaada180b1": {
+"ok": true,
+"out": "Hello, world. 2 + 2 is 4."
+},
+"a3db39be4a2eccea": {
+"ok": true,
+"out": "['milk', 'tea'] ['milk', 'tea']"
+},
+"a4609a9ba20ec527": {
+"ok": true,
+"out": "3 3"
+},
+"a4bf871d8c5113ad": {
+"ok": true,
+"out": "disk after the crash: {'ada': 70, 'bo': 30}\nafter recovery:       {'ada': 60, 'bo': 40}"
+},
+"a4deecc646596c8a": {
+"ok": true,
+"out": "worker 1: resize cat.jpg\n  1s: broken\n 10s: nothing visible\n 31s: broken\n 62s: broken\n 93s: nothing visible\ndead letters: ['broken']"
+},
+"a52ce7dd094427fd": {
+"ok": true,
+"out": "True False\n0b101 = 5\n['rwx', 'r-x', 'r--']"
+},
+"a57f1a45b40c51a2": {
+"ok": true,
+"out": "13 0b11001000 0xc8 255\n00101111 is 2 = 0010 and F = 1111\nthe colour #FEAA02 is 254 170 2"
+},
+"a677a874988e9069": {
+"ok": true,
+"out": "+ create cache\n- destroy old-server\n~ change bucket"
+},
+"a7e33501d76be698": {
+"ok": true,
+"out": "whole rows: 3,488,890 bytes to read\none column:   200,000 bytes, compressed 228\nas runs:   [('DE', 33334), ('FR', 33333), ('IN', 33333)]"
+},
+"a7ed934659e37905": {
+"ok": true,
+"out": "kind  n  cheapest  average\n----  -  --------  -------\ntea   3  650       913\npot   2  2900      3400"
+},
+"a8ec22acaf08b208": {
+"ok": true,
+"out": "rectangle: True | square: False"
+},
+"a918cfeae215fcc1": {
+"ok": true,
+"out": "paid out 160, balance: 20"
+},
+"aa6f00149e5d5103": {
+"ok": true,
+"out": "['tea', 'milk'] ['tea', 'milk']\n['tea'] ['milk']"
+},
+"aa831787427acc33": {
+"ok": true,
+"out": "most of the time is spent in: has_duplicates"
+},
+"aaac06b093f65eb1": {
+"ok": true,
+"out": "int True\nb'hello'\nb'through a pipe'"
+},
+"ac48e66b4669ce38": {
+"ok": true,
+"out": "32  bits:  1e+05 ids 6.9e-01  1e+09 ids 1.0e+00\n64  bits:  1e+05 ids 2.7e-10  1e+09 ids 2.7e-02\n122  bits:  1e+05 ids 0.0e+00  1e+09 ids 0.0e+00"
+},
+"acff82c3181c6fe0": {
+"ok": true,
+"out": "finished the current work after 3 rounds, then left"
+},
+"ae0d4d29881236ca": {
+"ok": true,
+"out": "wrong\n-----\n9000\n\nid  items  paid\n--  -----  ----\n1   3      3000"
+},
+"ae6e327c4602324c": {
+"ok": true,
+"out": "pay   {\"step\":\"cart\",\"items\":0}\nadd   {\"step\":\"cart\",\"items\":1}\nnext  {\"step\":\"address\",\"items\":1}\nadd   {\"step\":\"address\",\"items\":1}\npay   {\"step\":\"paid\",\"items\":1}"
+},
+"aef49a0adc6a72b5": {
+"ok": true,
+"out": "send mail for 42\n  one listener failed: division by zero\nupdate stock for 42\nsend mail for 43\n  one listener failed: division by zero"
+},
+"af0b2eacf5a7ca54": {
+"ok": true,
+"out": "red S; red M; red L; blue S; blue M; blue L; \n 6 combinations"
+},
+"af50c793ba62c919": {
+"ok": true,
+"out": "[0, 3, 4, 8, 9, 14, 23, 25, 31] 19 19"
+},
+"af587847790a249c": {
+"ok": true,
+"out": "   6 Mbit/s → 720p  loaded in 1.7 s,  4.0 s in reserve\n   6 Mbit/s → 720p  loaded in 1.7 s,  6.3 s in reserve\n   7 Mbit/s → 1080p loaded in 2.9 s,  7.5 s in reserve\n  30 Mbit/s → 4K    loaded in 2.1 s,  9.3 s in reserve\n  30 Mbit/s → 4K    loaded in 2.1 s, 11.2 s in reserve\n 1.2 Mbit/s → 360p  loaded in 2.7 s, 12.5 s in reserve\n 1.2 Mbit/s → 360p  loaded in 2.7 s, 13.9 s in reserve\n   6 Mbit/s → 720p  loaded in 1.7 s, 16.2 s in reserve"
+},
+"b049c7662c07601f": {
+"ok": true,
+"out": "true true true true\nfalse false false\nfalse false true"
+},
+"b11048b8107db73e": {
+"ok": true,
+"out": " 1 in a row:  1.0% hit a slow one, and with four nines each → 99.990% available\n 3 in a row:  2.8% hit a slow one, and with four nines each → 99.970% available\n10 in a row:  9.7% hit a slow one, and with four nines each → 99.900% available"
+},
+"b24c840d51bee49c": {
+"ok": true,
+"out": "[('OrderSubmitted', 42, 2900)]\nrefused: already submitted\nrefused: an empty order"
+},
+"b2865fa511c4faec": {
+"ok": true,
+"out": "[(0, 1), (1, 0), (1, 1)] so (0, 0) can't happen, in theory"
+},
+"b32edaa12c725582": {
+"ok": true,
+"out": "    1,000,000 rows: binary tree 20 levels, B-tree with 300 children 3\n1,000,000,000 rows: binary tree 30 levels, B-tree with 300 children 4"
+},
+"b38174a3a7b10b08": {
+"ok": true,
+"out": "    10 nodes:  8.0 rounds, with 3 calls each  3.2, and 30% lost messages  3.6\n   100 nodes: 11.8 rounds, with 3 calls each  5.6, and 30% lost messages  7.0\n  1000 nodes: 18.0 rounds, with 3 calls each  8.6, and 30% lost messages 10.6\n  5000 nodes: 22.8 rounds, with 3 calls each  9.6, and 30% lost messages 12.8"
+},
+"b3fcf12deb3c9e0e": {
+"ok": true,
+"out": "   1 servers:   1.0× ██\n   8 servers:   6.5× █████████████\n  32 servers:  13.2× ██████████████████████████\n  44 servers:  13.6× ███████████████████████████\n  64 servers:  13.0× ██████████████████████████\n 128 servers:   9.9× ████████████████████"
+},
+"b4dc7aa4af2f9015": {
+"ok": true,
+"out": "same password, same hash? False\nTrue False"
+},
+"b5bbbd3c17eae895": {
+"ok": true,
+"out": "9e01577 shout\n539af34 first\n7 objects: 2 commits, 2 trees, 3 blobs. a.txt is stored once."
+},
+"b6419da57dae107f": {
+"ok": true,
+"out": "3 2\n6"
+},
+"b65aa0ce51a42fd9": {
+"ok": true,
+"out": "{'a': '0', 'c': '100', 'd': '101', 'b': '110', 'r': '111'} 23 bits instead of 88"
+},
+"b6b9d7a7054fd53c": {
+"ok": true,
+"out": "True\nFalse - new, then old again"
+},
+"b6cfd611bd22bc48": {
+"ok": true,
+"out": "The tickets cost 120"
+},
+"b7f1656f5a185ea9": {
+"ok": true,
+"out": "99.00%:   300,000 failed requests, or  403.2 minutes in 28 days\n99.90%:    30,000 failed requests, or   40.3 minutes in 28 days\n99.99%:     3,000 failed requests, or    4.0 minutes in 28 days"
+},
+"b83b5ba445f3d932": {
+"ok": true,
+"out": "id  parent  notused  detail\n--  ------  -------  -----------\n2   0       216      SCAN orders\n\nid  parent  notused  detail\n--  ------  -------  ---------------------------------------------------------\n3   0       62       SEARCH orders USING INDEX orders_customer (customer_id=?)\n\nid  parent  notused  detail\n--  ------  -------  ---------------------------------------------------------\n5   0       62       SEARCH orders USING INDEX orders_customer (customer_id=?)\n\nid  parent  notused  detail\n--  ------  -------  -----------\n2   0       216      SCAN orders"
+},
+"b8db445c28db199b": {
+"ok": true,
+"out": "1 milk\n2 bread\n3 tea"
+},
+"b9a84c351380ddab": {
+"ok": true,
+"out": "ZeroDivisionError: division by zero\n['<module> line 10', 'report line 7', 'average line 4']"
+},
+"baf34b70d8bccdbb": {
+"ok": true,
+"out": "accepted\nrefused: wrong signature\nrefused: too old, maybe recorded and replayed"
+},
+"bcc3ba06beed6e90": {
+"ok": true,
+"out": "name  cents\n----  -----\nAda   2900\nAda   450\nBo    1200\n\nError: FOREIGN KEY constraint failed"
+},
+"bdc80e5fc341e17b": {
+"ok": true,
+"out": "True"
+},
+"bf476f9ce7dae471": {
+"ok": true,
+"out": "0.10% → 0.20%, z =  1.0: continue\n0.10% → 1.20%, z = 10.4: STOP"
+},
+"bf6b9359a488cfc0": {
+"ok": true,
+"out": "traffic: 10 Tbit/s on average\nuploads: 500 TB per day at 100 MB each, before all the versions"
+},
+"bf98a58d18161dc6": {
+"ok": true,
+"out": "on call: nobody"
+},
+"c0bb7b16f1a29abf": {
+"ok": true,
+"out": "4 characters, 8 bytes\nb'n\\xc3\\xa9 \\xf0\\x9f\\x98\\x80'\nTrue\nÃ©"
+},
+"c0dba46ef5af9345": {
+"ok": true,
+"out": "([0, 0, 1, 2], [0, 5, 7])"
+},
+"c0ecc0618633554b": {
+"ok": true,
+"out": "failed: server is down\nspinner off"
+},
+"c28a923579a5f4e5": {
+"ok": true,
+"out": "  ride 1: ana says no\nride 1 → ben\n  ride 2: ana is being asked by someone else\n  ride 2: ben is being asked by someone else\nride 2 → cem"
+},
+"c34336e0c2eb8c60": {
+"ok": true,
+"out": "Mallard: flies, quack\nRubber duck: stays on the ground, squeak"
+},
+"c395eff7f34a4285": {
+"ok": true,
+"out": "  attempt 1 failed\n  attempt 2 failed\n2900\n2900 from the cache"
+},
+"c57eaa6b1862ad29": {
+"ok": true,
+"out": "as HTML it runs:   <p>Nice! <img src=x onerror=\"steal(document.cookie)\"></p>\nescaped, it's text: <p>Nice! &#60;img src=x onerror=&#34;steal(document.cookie)&#34;&#62;</p>"
+},
+"c7db46eacadbe478": {
+"ok": true,
+"out": "#767676 on #FFFFFF  4.54 passes\n#999999 on #FFFFFF  2.85 fails\n#FEAA02 on #FFFFFF  1.92 fails\n#000000 on #FEAA02 10.96 passes"
+},
+"c85848291ddd00af": {
+"ok": true,
+"out": "1100"
+},
+"c85856d382f149a8": {
+"ok": true,
+"out": "0.30000000000000004\nFalse\nTrue"
+},
+"c87582e496dadf52": {
+"ok": true,
+"out": "{'a': ['b', 'c'], 'b': ['a', 'd'], 'c': ['a', 'd'], 'd': ['b', 'c']}\na [0, 1, 1, 0]\nb [1, 0, 0, 1]\nc [1, 0, 0, 1]\nd [0, 1, 1, 0]"
+},
+"c8a66c4d859a1b62": {
+"ok": true,
+"out": "['fetch', 'build', 'test', 'deploy']\nloop among ['a', 'b']"
+},
+"c9900ed1ff6a59f3": {
+"ok": true,
+"out": "a before b\nconcurrent: a conflict\nafter merging: {'laptop': 2, 'phone': 2}"
+},
+"cacb413cf837e232": {
+"ok": true,
+"out": "p99 alone: 603 ms, with a second request after 16 ms: 26 ms, for 2% more load"
+},
+"cae75c171e019449": {
+"ok": true,
+"out": "abc wke"
+},
+"cb3a059777d201f2": {
+"ok": true,
+"out": "1200\n1070"
+},
+"cb982a58c67210a8": {
+"ok": true,
+"out": "paid | not allowed: cancel while sent\nends: ['cancelled', 'refunded', 'sent']"
+},
+"cc25e12fbd125cc6": {
+"ok": true,
+"out": "Error: CHECK constraint failed: cents >= 0\n\nname  cents\n----  -----\nAda   1000\nBo    0"
+},
+"cc7c2972e744b57a": {
+"ok": true,
+"out": "    1 machines: something fails today with   0.1%\n   10 machines: something fails today with   1.0%\n  100 machines: something fails today with   9.5%\n 1000 machines: something fails today with  63.2%\n 5000 machines: something fails today with  99.3%"
+},
+"cd18a1184044c22e": {
+"ok": true,
+"out": "running 5 × 12 hours: 64% saved\nafter the change: 44% of the old bill"
+},
+"cf9766a665aa8c19": {
+"ok": true,
+"out": "same results, half the indentation"
+},
+"d0fa651a05882afd": {
+"ok": true,
+"out": "first moves: 20\ncheckmate (fool's mate)\nstalemate"
+},
+"d1c00bb57d2a7496": {
+"ok": true,
+"out": "age is 36\nage is Ada"
+},
+"d1f81247508dce3e": {
+"ok": true,
+"out": "compile main.o\nskip    lib.o\nlink    app\n--- after changing lib.h\ncompile main.o\ncompile lib.o\nlink    app"
+},
+"d271e7fbbe80f88a": {
+"ok": true,
+"out": "errors  0.05%: burn rate   0.5, budget gone in 1344.0 hours \nerrors  0.20%: burn rate   2.0, budget gone in  336.0 hours → ticket\nerrors  1.44%: burn rate  14.4, budget gone in   46.7 hours → wake someone\nerrors 10.00%: burn rate 100.0, budget gone in    6.7 hours → wake someone"
+},
+"d272c21c7b67af4a": {
+"ok": true,
+"out": "planner A made 2 | planner B made 0\nw1 takes (1, 100) | w2 takes (2, 100) | w3 finds None\nw1 dies; 40 s later w3 takes over (1, 100)"
+},
+"d28a47538235452b": {
+"ok": true,
+"out": "30 hits, 4 misses: 88% fewer queries"
+},
+"d327243183baea3b": {
+"ok": true,
+"out": "f(a[1], {b})   True\n(]             False\n((             False"
+},
+"d32f8be2808ee608": {
+"ok": true,
+"out": "[1, 2, 3, 5, 8, 9]\n[('Al', 1), ('Bo', 2), ('Cy', 2)]"
+},
+"d56725a3ac9d2513": {
+"ok": true,
+"out": "['B', 'C', 'D']"
+},
+"d6411994dd5952dc": {
+"ok": true,
+"out": "window 0-5: 3\n  f, far too late: window 0 is already closed → correct it or drop it\nwindow 5-10: 2"
+},
+"da32c2275bbbb3a3": {
+"ok": true,
+"out": "healthy:                     1000 requests/s\n10% hang for 30 s:             16 requests/s\n10% hang, timeout after 1 s:  345 requests/s"
+},
+"dad95c9ae4f1010e": {
+"ok": true,
+"out": "3 short transactions, missing: 0"
+},
+"dae5b3b24bc7c109": {
+"ok": true,
+"out": "two steps: 4 of 6 orders lose an update\none locked step: 0 of 2 orders lose an update"
+},
+"db282fd190cbdd9c": {
+"ok": true,
+"out": "32 bits                  1e+05 ids: 6.9e-01, 1e+09 ids: 1.0e+00, 1e+12 ids: 1.0e+00\n64 bits                  1e+05 ids: 2.7e-10, 1e+09 ids: 2.7e-02, 1e+12 ids: 1.0e+00\nUUIDv4, 122 random bits  1e+05 ids: 9.4e-28, 1e+09 ids: 9.4e-20, 1e+12 ids: 9.4e-14"
+},
+"dc6c8384f4e7e067": {
+"ok": true,
+"out": "orders/api.py:2 must not use billing.internal.tables"
+},
+"dd5b472052eb4de2": {
+"ok": true,
+"out": "no user, and no crash"
+},
+"dd8bd333ed7aac28": {
+"ok": true,
+"out": "[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"
+},
+"de206f9051c911a9": {
+"ok": true,
+"out": "['Di', 'Bo', 'Ada', 'Cy']"
+},
+"de5b31da5a437f3a": {
+"ok": true,
+"out": "name  cents\n----  -----\nAda   450\nAda   2900\nBo    1200\n\nname  cents\n----  -----\nAda   450\nAda   2900\nBo    1200\nCy    NULL\n\nnever_ordered\n-------------\nCy"
+},
+"dfc170cde5bce08e": {
+"ok": true,
+"out": "     10 items, room for      16, 1.50 copies per item\n   1000 items, room for    1024, 1.02 copies per item\n 100000 items, room for  131072, 1.31 copies per item"
+},
+"dff0cb70ffc59396": {
+"ok": true,
+"out": "done\nRecursionError: maximum recursion depth exceeded\nlimit: 1000"
+},
+"e0d7c149b2f859bf": {
+"ok": true,
+"out": "row by row:       4096 slow reads\ncolumn by column: 65536 slow reads"
+},
+"e20af58c2662acdf": {
+"ok": true,
+"out": "21"
+},
+"e28511c5b8cbf606": {
+"ok": true,
+"out": "INFO    login request_id=r7 user=ada password=***\nERROR   payment failed request_id=r7 order=42\nfile: {\"level\": \"error\", \"msg\": \"payment failed\", \"request_id\": \"r7\", \"order\": 42}"
+},
+"e3e09c05578c21f0": {
+"ok": true,
+"out": "810"
+},
+"e417f8022e76fd3d": {
+"ok": true,
+"out": "(201, 'charge_1')\n(201, 'charge_1') again, after a timeout\n(422, 'this key was used for something else')\ncharged: [5000]"
+},
+"e44aa5c54a6ff1ff": {
+"ok": true,
+"out": "50 0\nno theme"
+},
+"e5266035506e3aeb": {
+"ok": true,
+"out": "[ 'orders v1', 'orders v1', 'orders v1' ]\norders v2 after 2 requests"
+},
+"e5badf69319a5001": {
+"ok": true,
+"out": "['user', 'orders', 'ads']\nabout 0.3 s, not 0.6"
+},
+"e6c1bf63795f0c45": {
+"ok": true,
+"out": "10 6"
+},
+"e7755a19e70a1ec5": {
+"ok": true,
+"out": "{'A': 0, 'C': 1, 'B': 3, 'D': 4}"
+},
+"e804519406061e69": {
+"ok": true,
+"out": "five services at 99.9% in a row: 99.501%\ntwo servers at 99%, side by side: 99.990%"
+},
+"e8adbb168e8fadf1": {
+"ok": true,
+"out": "2 1 undefined"
+},
+"e9eed02718b0bebe": {
+"ok": true,
+"out": "peak: 347 questions/s, 138,889 tokens/s out\nat 40 tokens/s per answer: each takes 10 s → 3,472 answers at the same time\nper day: $35,000"
+},
+"ece84396459de98d": {
+"ok": true,
+"out": "3bc7de32111cf297803a4d9d278053ba\nd3baa6f637226fc8e8a8b9ac39e3e9d8\nFalse\n43 characters of real randomness"
+},
+"ed2bb38022b55d0f": {
+"ok": true,
+"out": "misses among members: 0\nfalse alarms: 0.8% with 10 bits per item"
+},
+"ede8e6ca0c918beb": {
+"ok": true,
+"out": "SqlRooms ['booked', 'taken', 'in the past']\nMemoryRooms ['booked', 'taken', 'in the past']"
+},
+"ef0e799165d5a68e": {
+"ok": true,
+"out": "['00000G8', '00000G9', '00000GA'] → ['fJfVXaa', '78LH7tP', 'Yx12iCE']\nand back: 1001 | 100,000 codes, different: 100000"
+},
+"f0f150fcb7b78c36": {
+"ok": true,
+"out": "(150, 30)"
+},
+"f161a1b09086877f": {
+"ok": true,
+"out": "30 40 [10, 20] [10, 20, 30, 40] 100\n36 unknown ['ada', 'alan', 'grace']\n{'a', 'b'} {2, 3} {1, 2, 3} {1, 3}"
+},
+"f1d5711ecad25841": {
+"ok": true,
+"out": "43\ntea isn't a number\nAB 7"
+},
+"f35857a34ddef57b": {
+"ok": true,
+"out": "42 is int\n3.14 is float\n'hello' is str\nTrue is bool\nNone is NoneType"
+},
+"f5bb5b7e14cba092": {
+"ok": true,
+"out": "19\n29"
+},
+"f6485dcf1024ccf4": {
+"ok": true,
+"out": "926 writes per second on average, about 3,704 at the peak\n8.8 TB of text per year"
+},
+"f712fe78b6ab992a": {
+"ok": true,
+"out": "delivered: [(1, 'order 1 placed'), (1, 'order 1 placed')]\nhandled:  ['order 1 placed']"
+},
+"fac7374ea6fe8fbc": {
+"ok": true,
+"out": "479 1996 everyone at 5% is still in at 20%: True"
+},
+"fb4b406919ac3893": {
+"ok": true,
+"out": "  1 points per server: fullest 2.7×, emptiest 0.0× the average; 27% moved after a failure\n200 points per server: fullest 1.2×, emptiest 0.9× the average; 12% moved after a failure\nmodulo: 90% moved"
+},
+"fb8132b7e9958930": {
+"ok": true,
+"out": "1.234,50 €\n23 December 2026\nyesterday\na ä z"
+},
+"fbca0269214b3ab2": {
+"ok": true,
+"out": "'te' ['teapot', 'team', 'teapot glass']\n'Tea ' ['teapot', 'team', 'teapot glass']\n'teap' ['teapot', 'teapot glass']\n'x' []\n25 beginnings for 5 searches"
+},
+"fe5fefb53da0a92b": {
+"ok": true,
+"out": "[1, 4, 9, 16, 25]"
+}
+}

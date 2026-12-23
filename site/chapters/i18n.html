@@ -1,0 +1,46 @@
+<h1>Languages and regions</h1>
+<p class="lead">Translating isn’t replacing words. Other languages have longer words, other plurals, other directions, other calendars. Preparing for this at the start is cheap, and later it is not.</p>
+<h2>Never glue sentences together</h2>
+<p><code>&quot;You have &quot; + n + &quot; messages&quot;</code> can’t be translated: the order of words differs, and so do the plurals. English has two forms, Arabic six, Japanese one.</p>
+<figure class="example"><figcaption><b>Plurals in four languages</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Plurals in four languages"><span class="k">for</span> (<span class="k">const</span> lang <span class="k">of</span> [<span class="s">&#34;en&#34;</span>, <span class="s">&#34;pl&#34;</span>, <span class="s">&#34;ar&#34;</span>, <span class="s">&#34;ja&#34;</span>]) {
+  <span class="k">const</span> rule = <span class="k">new</span> Intl.PluralRules(lang);
+  console.log(lang, [<span class="n">0</span>, <span class="n">1</span>, <span class="n">2</span>, <span class="n">5</span>, <span class="n">11</span>, <span class="n">22</span>, <span class="n">100</span>].map((n) =&#62; <span class="s">`${n}:${rule.select(n)}`</span>).join(<span class="s">&#34; &#34;</span>));
+}
+<span class="k">const</span> messages = { en: { one: <span class="s">&#34;# message&#34;</span>, other: <span class="s">&#34;# messages&#34;</span> }, pl: { one: <span class="s">&#34;# wiadomość&#34;</span>, few: <span class="s">&#34;# wiadomości&#34;</span>, many: <span class="s">&#34;# wiadomości&#34;</span>, other: <span class="s">&#34;# wiadomości&#34;</span> } };
+<span class="k">const</span> say = (lang, n) =&#62; messages[lang][<span class="k">new</span> Intl.PluralRules(lang).select(n)].replace(<span class="s">&#34;#&#34;</span>, n);
+console.log(say(<span class="s">&#34;en&#34;</span>, <span class="n">1</span>), <span class="s">&#34;|&#34;</span>, say(<span class="s">&#34;en&#34;</span>, <span class="n">3</span>), <span class="s">&#34;|&#34;</span>, say(<span class="s">&#34;pl&#34;</span>, <span class="n">3</span>));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Plurals in four languages">en 0:other 1:one 2:other 5:other 11:other 22:other 100:other
+pl 0:many 1:one 2:few 5:many 11:many 22:few 100:many
+ar 0:zero 1:one 2:two 5:few 11:many 22:many 100:other
+ja 0:other 1:other 2:other 5:other 11:other 22:other 100:other
+1 message | 3 messages | 3 wiadomości</pre></figure>
+<p>Use whole messages with places for values. The <strong>ICU format</strong> is the standard: <code>{count, plural, one {# message} other {# messages}}</code>.</p>
+<h2>Dates and time</h2>
+<ul>
+<li>Store moments in <strong>UTC</strong>. Show them in the reader’s time zone.</li>
+<li>But a <em>future</em> appointment “at 9:00 in Paris” must be stored with its <strong>zone name</strong> (<code>Europe/Paris</code>), because governments change the rules.</li>
+<li>A birthday has no time zone. It is a date, not a moment.</li>
+<li>A day doesn’t always have 24 hours: clocks change.</li>
+</ul>
+<figure class="example"><figcaption><b>One moment, three places</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: One moment, three places"><span class="k">const</span> moment = <span class="k">new</span> Date(<span class="s">&#34;2026-12-23T22:30:00Z&#34;</span>);
+<span class="k">for</span> (<span class="k">const</span> [lang, zone] <span class="k">of</span> [[<span class="s">&#34;en-US&#34;</span>, <span class="s">&#34;America/New_York&#34;</span>], [<span class="s">&#34;en-GB&#34;</span>, <span class="s">&#34;Europe/London&#34;</span>], [<span class="s">&#34;hi-IN&#34;</span>, <span class="s">&#34;Asia/Kolkata&#34;</span>]])
+  console.log(zone.padEnd(<span class="n">17</span>), <span class="k">new</span> Intl.DateTimeFormat(lang, { dateStyle: <span class="s">&#34;medium&#34;</span>, timeStyle: <span class="s">&#34;short&#34;</span>, timeZone: zone }).format(moment).replace(/\u202f/g, <span class="s">&#34; &#34;</span>));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: One moment, three places">America/New_York  Dec 23, 2026, 5:30 PM
+Europe/London     23 Dec 2026, 22:30
+Asia/Kolkata      24 दिस॰ 2026, 4:00 am</pre></figure>
+<p>The new <strong>Temporal</strong> API gives JavaScript separate types for a moment, a date and a time in a zone. It is arriving in browsers.</p>
+<h2>Right to left</h2>
+<p>Arabic and Hebrew run from right to left, and the whole layout turns around. Use <strong>logical</strong> properties: <code>margin-inline-start</code> instead of <code>margin-left</code>, <code>text-align: start</code> instead of <code>left</code>. Then <code>dir=&quot;rtl&quot;</code> does the rest.</p>
+<h2>More traps</h2>
+<ul>
+<li>German and Finnish words are up to twice as long. Don’t fix the width of buttons.</li>
+<li>Names: not everybody has a first and a last name. One field “Full name” is safer.</li>
+<li>Sorting: ä comes in another place in Swedish than in German. Use <code>Intl.Collator</code>.</li>
+<li>Pictures with text in them can’t be translated.</li>
+<li>Flags stand for countries, not for languages.</li>
+</ul>
+<h2>Test without translators</h2>
+<p><strong>Pseudo-localisation</strong> turns “Save” into “[Šåvé one two]”. You see at once what isn’t translatable, what is too narrow, and which signs are missing.</p>
+<p>Give each language its own address (<code>/de/teapots</code>), link them with <code>hreflang</code>, and set <code>lang</code> on the page. Don’t force a language on people because of their location.</p>
+<div class="remember"><p>Whole messages, plural rules, UTC plus zones, logical properties. Let <code>Intl</code> do the work.</p></div>
+<quick-check><p>How do you store “the meeting is on 5 June at 9:00 in Paris”, a year ahead?</p><ul><li>As a UTC time</li><li right>As a local time together with the zone <code>Europe/Paris</code></li><li>As 9:00 without a zone</li></ul><div>If the rules for clocks change, people still meet at nine on the wall clock. A fixed UTC moment would then be wrong.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.w3.org/International/techniques/developing-specs">W3C: Internationalization techniques</a></li><li><a href="https://unicode-org.github.io/icu/userguide/format_parse/messages/">Unicode: ICU message format</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl">MDN: Intl</a></li></ul>

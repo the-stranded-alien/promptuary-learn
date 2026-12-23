@@ -1,0 +1,44 @@
+<h1>What it costs</h1>
+<p class="lead">The cloud bill is a design document. It shows what your architecture really does. Engineers decide on it with every line.</p>
+<h2>What you pay for</h2>
+<ol>
+<li><strong>Compute:</strong> time × size, whether used or not.</li>
+<li><strong>Storage:</strong> GB × month.</li>
+<li><strong>Traffic:</strong> out to the internet, between regions, <em>between zones</em>.</li>
+<li><strong>Requests</strong> and managed services.</li>
+</ol>
+<h2>Where the money lies</h2>
+<p>Most find savings in the same places:</p>
+<ul>
+<li><strong>Things that nobody uses:</strong> forgotten test machines, disks without a computer, old snapshots.</li>
+<li><strong>Too large:</strong> a machine at 5% load. Look at two weeks of measurements and halve it.</li>
+<li><strong>Test runs around the clock.</strong> Switched off at night and at the weekend, you save about two thirds.</li>
+<li><strong>On-demand price for the base load.</strong> Reserve what always runs.</li>
+<li><strong>Logs.</strong> Many companies pay more for logs and metrics than for the application.</li>
+<li><strong>NAT and traffic between zones.</strong></li>
+</ul>
+<figure class="example"><figcaption><b>Nights and weekends</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Nights and weekends">hours_week = <span class="n">168</span>; work = <span class="n">5</span> * <span class="n">12</span>
+print(<span class="s">f&#34;running 5 × 12 hours: {1 - work / hours_week:.0%} saved&#34;</span>)
+on_demand, reserved, spot = <span class="n">1.00</span>, <span class="n">0.60</span>, <span class="n">0.30</span>           <span class="m"># relative prices, rounded</span>
+base, day, batch = <span class="n">10</span>, <span class="n">6</span>, <span class="n">8</span>                            <span class="m"># machines</span>
+before = (base + day + batch) * on_demand
+after = base * reserved + day * on_demand * work / hours_week + batch * spot
+print(<span class="s">f&#34;after the change: {after / before:.0%} of the old bill&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Nights and weekends">running 5 × 12 hours: 64% saved
+after the change: 44% of the old bill</pre></figure>
+<h2>Unit cost</h2>
+<p>“The bill rose by 30%” says nothing. “The cost <em>per order</em> fell from 4 to 3 cents” says a lot. Growth may cost something. Costs per customer that rise are a warning.</p>
+<h2>FinOps in small</h2>
+<ol>
+<li><strong>Tags</strong> on everything: team, service, environment. Without them, nobody knows whom to ask.</li>
+<li><strong>Alarm</strong> at unusual daily costs, not at the end of the month.</li>
+<li>Costs visible for those who cause them, next to the performance figures.</li>
+<li>Estimate the cost in every <a href="#writing-docs">design document</a>.</li>
+<li>A regular hour for clearing up.</li>
+</ol>
+<p>An endless loop between a function and a queue can cost thousands overnight. So set <strong>upper limits</strong> for everything that scales by itself.</p>
+<h2>Saving on the wrong side</h2>
+<p>Two weeks of an engineer’s work to save 40 euros a month isn’t worth it. And don’t save on backups. First the largest items, which are nearly always three or four.</p>
+<div class="remember"><p>Switch off, make smaller, reserve the base load, watch traffic and logs. Measure cost per customer and set upper limits.</p></div>
+<quick-check><p>Which measure usually saves most in a test environment at once?</p><ul><li>A different language</li><li right>Switching it off at night and at the weekend</li><li>Compressing pictures</li></ul><div>A week has 168 hours, of which about 60 are working time. The rest is paid for nothing.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.finops.org/framework/">FinOps Foundation: Framework</a></li><li><a href="https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html">AWS Well-Architected: Cost optimization</a></li></ul>

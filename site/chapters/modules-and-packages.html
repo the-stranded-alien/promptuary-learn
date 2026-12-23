@@ -1,0 +1,53 @@
+<h1>Modules, packages and projects</h1>
+<p class="lead">One file is fine for a hundred lines. After that, a program needs rooms: files with a clear purpose, and a way to use other people’s code safely.</p>
+<h2>A file is a module</h2>
+<figure class="example"><figcaption><b>A small project</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A small project">shop/
+  pyproject.toml     what the project is and what it needs
+  src/shop/
+    __init__.py
+    prices.py        rules about money
+    orders.py        uses prices
+    cli.py           the command people run
+  tests/
+    test_prices.py</pre></figure>
+<p>In <code>orders.py</code>, <code>from shop.prices import with_tax</code> makes that function available. Group files by <strong>what they are about</strong>, not by what they are: <code>orders</code>, <code>prices</code> and <code>customers</code> tell a story. <code>helpers</code>, <code>utils</code> and <code>misc</code> collect dust.</p>
+<h2>The standard library</h2>
+<p>Before you write or install something, look at what comes with the language. Python has dates, CSV, SQLite, HTTP, compression, statistics and more. Fewer dependencies mean fewer things that can break.</p>
+<h2>Using other people’s code</h2>
+<p>A <strong>package manager</strong> downloads libraries and the libraries they need: <code>pip</code> and <code>uv</code> for Python, <code>npm</code> for JavaScript, <code>cargo</code> for Rust, Maven and Gradle for Java.</p>
+<p>Give every project its own set of packages, so that two projects can use different versions of the same library:</p>
+<figure class="example"><figcaption><b>A project of its own</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A project of its own">uv init shop &#38;&#38; cd shop
+uv add httpx         <span class="m"> # writes it to pyproject.toml, and the exact version to uv.lock</span>
+uv run python -c <span class="s">&#34;import httpx; print(httpx.__version__)&#34;</span></pre></figure>
+<p>There are two files with different jobs. The <strong>manifest</strong> (<code>pyproject.toml</code>, <code>package.json</code>) says what you accept: “version 2 or newer”. The <strong>lockfile</strong> (<code>uv.lock</code>, <code>package-lock.json</code>) records exactly what was installed, down to a fingerprint of each file. Commit both. The lockfile is why it works on your colleague’s machine and on the server too.</p>
+<h2>Version numbers</h2>
+<p>Most packages follow <strong>semantic versioning</strong>, <code>MAJOR.MINOR.PATCH</code>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.4.1 → 2.4.2</td>
+<td>A bug fix. Should be safe</td>
+</tr>
+<tr>
+<td>2.4.1 → 2.5.0</td>
+<td>Something new, nothing taken away</td>
+</tr>
+<tr>
+<td>2.4.1 → 3.0.0</td>
+<td>Something you use may have changed</td>
+</tr>
+</tbody>
+</table></div>
+<p>It is a promise made by people, so tests still matter.</p>
+<h2>Before adding a dependency</h2>
+<p>Every dependency is code you are responsible for and didn’t write. Ask: Is it maintained? How many packages does it pull in? Could I write the ten lines I need? Is the licence fine? Is the name spelled right? Attackers publish packages with names one letter off. See <a href="#supply-chain">the software supply chain</a>.</p>
+<div class="remember"><p>Split code by topic, isolate each project’s packages, commit the lockfile, and treat each dependency as a decision.</p></div>
+<quick-check><p>Why commit the lockfile?</p><ul><li>It makes the program faster</li><li right>Everybody, and the server, installs exactly the same versions</li><li>The package manager requires it</li></ul><div>The manifest allows a range. Without the lockfile, two people who install on different days can get different code.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://packaging.python.org/en/latest/">Python Packaging User Guide</a></li><li><a href="https://semver.org/">Semantic Versioning 2.0.0</a></li><li><a href="https://docs.astral.sh/uv/guides/projects/">uv documentation: Working on projects</a></li></ul>

@@ -1,0 +1,50 @@
+<h1>Identity and permissions</h1>
+<p class="lead">In the cloud, every click and every program is an API call, and IAM decides on each one. A mistake here opens everything.</p>
+<h2>Who may do what with which?</h2>
+<figure class="example"><figcaption><b>An AWS policy</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: An AWS policy">{
+  <span class="s">&#34;Effect&#34;</span>: <span class="s">&#34;Allow&#34;</span>,
+  <span class="s">&#34;Action&#34;</span>: [<span class="s">&#34;s3:GetObject&#34;</span>, <span class="s">&#34;s3:PutObject&#34;</span>],
+  <span class="s">&#34;Resource&#34;</span>: <span class="s">&#34;arn:aws:s3:::shop-uploads/invoices/*&#34;</span>,
+  <span class="s">&#34;Condition&#34;</span>: { <span class="s">&#34;Bool&#34;</span>: { <span class="s">&#34;aws:SecureTransport&#34;</span>: <span class="s">&#34;true&#34;</span> } }
+}</pre></figure>
+<ul>
+<li><strong>Principal:</strong> who? A person, a program, another account.</li>
+<li><strong>Action:</strong> what? <code>s3:GetObject</code>.</li>
+<li><strong>Resource:</strong> with which?</li>
+<li><strong>Condition:</strong> under what circumstances?</li>
+</ul>
+<figure class="example"><figcaption><b>How the decision is made</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: How the decision is made"><span class="k">from</span> fnmatch <span class="k">import</span> fnmatch
+<span class="k">def</span> decide(policies, action, resource):
+    hits = [p[<span class="s">&#34;effect&#34;</span>] <span class="k">for</span> p <span class="k">in</span> policies <span class="k">if</span> fnmatch(action, p[<span class="s">&#34;action&#34;</span>]) <span class="k">and</span> fnmatch(resource, p[<span class="s">&#34;resource&#34;</span>])]
+    <span class="k">return</span> <span class="s">&#34;denied (explicitly)&#34;</span> <span class="k">if</span> <span class="s">&#34;deny&#34;</span> <span class="k">in</span> hits <span class="k">else</span> <span class="s">&#34;allowed&#34;</span> <span class="k">if</span> <span class="s">&#34;allow&#34;</span> <span class="k">in</span> hits <span class="k">else</span> <span class="s">&#34;denied (nobody allowed it)&#34;</span>
+policies = [{<span class="s">&#34;effect&#34;</span>: <span class="s">&#34;allow&#34;</span>, <span class="s">&#34;action&#34;</span>: <span class="s">&#34;s3:*&#34;</span>, <span class="s">&#34;resource&#34;</span>: <span class="s">&#34;shop/*&#34;</span>}, {<span class="s">&#34;effect&#34;</span>: <span class="s">&#34;deny&#34;</span>, <span class="s">&#34;action&#34;</span>: <span class="s">&#34;s3:Delete*&#34;</span>, <span class="s">&#34;resource&#34;</span>: <span class="s">&#34;*&#34;</span>}]
+<span class="k">for</span> a, r <span class="k">in</span> [(<span class="s">&#34;s3:GetObject&#34;</span>, <span class="s">&#34;shop/a.pdf&#34;</span>), (<span class="s">&#34;s3:DeleteObject&#34;</span>, <span class="s">&#34;shop/a.pdf&#34;</span>), (<span class="s">&#34;s3:GetObject&#34;</span>, <span class="s">&#34;bank/x&#34;</span>)]: print(<span class="s">f&#34;{a:16} {r:11} {decide(policies, a, r)}&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: How the decision is made">s3:GetObject     shop/a.pdf  allowed
+s3:DeleteObject  shop/a.pdf  denied (explicitly)
+s3:GetObject     bank/x      denied (nobody allowed it)</pre></figure>
+<p>Nothing is allowed by default. An explicit <strong>deny</strong> beats every allow.</p>
+<h2>Roles rather than keys</h2>
+<p>An access key in a file is a password that never expires and turns up in Git. Instead, a program gets a <strong>role</strong>: the platform gives it credentials that change after a few hours by themselves.</p>
+<ul>
+<li>Machine, container, function: a role attached to it.</li>
+<li>CI such as GitHub Actions: through <strong>OIDC</strong>, the pipeline proves who it is and gets a role for this run. No stored key.</li>
+<li>People: single sign-on with a second factor, and roles for a limited time.</li>
+</ul>
+<step-diagram name="cloud-role" heading="Short-lived access instead of a key"></step-diagram>
+<h2>Least privilege, in practice</h2>
+<ol>
+<li>Start with little and add what is missing, not the other way round.</li>
+<li>Look at what is really used. The providers have analysers for it.</li>
+<li><code>&quot;Action&quot;: &quot;*&quot;</code> and <code>&quot;Resource&quot;: &quot;*&quot;</code> together: only for real administrators.</li>
+<li>Limits from above: organisation rules that even an administrator can’t get round, for instance “only in the EU” or “nobody switches off the audit log”.</li>
+<li><strong>Accounts as walls.</strong> Separate accounts for production, test and logs are the strongest separation. A mistake in one stays there.</li>
+</ol>
+<p>Careful with <em>indirect</em> rights: whoever may start a machine <strong>with any role</strong> effectively has all roles (<code>iam:PassRole</code>).</p>
+<h2>Emergency and record</h2>
+<ul>
+<li>A <strong>break-glass</strong> access for emergencies, sealed. Every use sets off an alarm.</li>
+<li><strong>Audit log</strong> (CloudTrail and others) into a separate account where nobody can delete it.</li>
+</ul>
+<div class="remember"><p>Forbidden by default, roles rather than keys, separate accounts, and an audit log that can’t be deleted.</p></div>
+<quick-check><p>How should a GitHub Actions workflow get access to AWS?</p><ul><li>An access key in the repository’s secrets</li><li right>Through OIDC, with a role that lasts only for this run</li><li>With the administrator’s password</li></ul><div>What isn’t stored can’t be stolen. And the role can be limited to one repository and one branch.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html">AWS: Security best practices in IAM</a></li><li><a href="https://docs.github.com/en/actions/concepts/security/openid-connect">GitHub docs: OpenID Connect in cloud providers</a></li></ul>

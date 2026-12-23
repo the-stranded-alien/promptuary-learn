@@ -1,0 +1,60 @@
+<h1>Design file sync</h1>
+<p class="lead">You save on the laptop, and a second later it’s on the phone. You’ve changed one word in a 1 GB file. Surely the whole file isn’t sent again?</p>
+<h2>Requirements</h2>
+<ul>
+<li>Files on all devices, also offline, with older versions, sharing.</li>
+<li>100 million users, 10 GB on average: an exabyte.</li>
+<li>Never lose data. Conflicts must be visible.</li>
+</ul>
+<h2>Blocks</h2>
+<p>Cut files into blocks of about 4 MB and name each by its <strong>hash</strong>.</p>
+<step-diagram name="file-sync" heading="Files are lists of blocks"></step-diagram>
+<ul>
+<li>Changed? Only the new blocks are sent.</li>
+<li>The same block twice, even with different users? Stored once (<strong>deduplication</strong>).</li>
+<li>Interrupted? Go on with the next block.</li>
+<li>Damaged? The hash shows it.</li>
+</ul>
+<p>But if you insert <em>one byte at the beginning</em>, all fixed blocks shift. The solution: let the <strong>content</strong> decide where to cut.</p>
+<figure class="example"><figcaption><b>Cut by content</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Cut by content"><span class="k">import</span> hashlib, random
+rng = random.Random(<span class="n">1</span>); data = bytes(rng.randrange(<span class="n">256</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">200_000</span>))
+T = [rng.getrandbits(<span class="n">32</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">256</span>)]
+fixed = <span class="k">lambda</span> d, n=<span class="n">1024</span>: [d[i:i + n] <span class="k">for</span> i <span class="k">in</span> range(<span class="n">0</span>, len(d), n)]
+<span class="k">def</span> by_content(d, mask=<span class="n">1023</span>, low=<span class="n">256</span>):
+    out, start, h = [], <span class="n">0</span>, <span class="n">0</span>
+    <span class="k">for</span> i, b <span class="k">in</span> enumerate(d):
+        h = ((h &#60;&#60; <span class="n">1</span>) + T[b]) &#38; 0xFFFFFFFF                       <span class="m"># depends on the last 32 bytes only</span>
+        <span class="k">if</span> i - start &#62;= low <span class="k">and</span> h &#38; mask == <span class="n">0</span>: out.append(d[start:i + <span class="n">1</span>]); start = i + <span class="n">1</span>
+    <span class="k">return</span> out + [d[start:]]
+names = <span class="k">lambda</span> blocks: {hashlib.sha256(b).digest() <span class="k">for</span> b <span class="k">in</span> blocks}
+changed = <span class="s">b&#34;X&#34;</span> + data                                            <span class="m"># one byte at the front</span>
+<span class="k">for</span> name, cut <span class="k">in</span> ((<span class="s">&#34;fixed size&#34;</span>, fixed), (<span class="s">&#34;by content&#34;</span>, by_content)):
+    a, b = names(cut(data)), names(cut(changed)); print(<span class="s">f&#34;{name}: {len(b - a)} of {len(b)} blocks are new&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Cut by content">fixed size: 196 of 196 blocks are new
+by content: 1 of 141 blocks are new</pre></figure>
+<h2>Design</h2>
+<ul>
+<li><strong>Metadata</strong> in a relational database: <code>file(id, folder, name, version)</code>, <code>version(id, blocks[])</code>, sharded by user or team. Transactions matter here.</li>
+<li><strong>Blocks</strong> in object storage, with the hash as the name. They never change.</li>
+<li><strong>Notifying:</strong> “something is new for you”, through a long-lived connection. It carries no content. The device then asks: <em>everything after my position 8,812</em>, just like <a href="#design-chat">the chat</a>.</li>
+</ul>
+<p><strong>The order when uploading:</strong> first all blocks, <em>then</em> the new version in the metadata, in one transaction. So nobody ever sees a file whose blocks are missing.</p>
+<h2>Conflicts</h2>
+<p>Laptop and phone change the same file offline. Each says when uploading: “my change is based on version 7”.</p>
+<figure class="example"><figcaption><b>Based on which version?</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Based on which version?"><span class="k">class</span> Server:
+    <span class="k">def</span> __init__(self): self.files = {<span class="s">&#34;notes.txt&#34;</span>: (<span class="n">7</span>, <span class="s">&#34;tea&#34;</span>)}
+    <span class="k">def</span> upload(self, name, based_on, text, device):
+        v, _ = self.files[name]
+        <span class="k">if</span> based_on == v: self.files[name] = (v + <span class="n">1</span>, text); <span class="k">return</span> <span class="s">f&#34;version {v + 1}&#34;</span>
+        copy = <span class="s">f&#34;notes (conflicted copy, {device}).txt&#34;</span>; self.files[copy] = (<span class="n">1</span>, text)
+        <span class="k">return</span> <span class="s">f&#34;conflict: kept as “{copy}”&#34;</span>
+s = Server(); print(s.upload(<span class="s">&#34;notes.txt&#34;</span>, <span class="n">7</span>, <span class="s">&#34;tea, milk&#34;</span>, <span class="s">&#34;laptop&#34;</span>)); print(s.upload(<span class="s">&#34;notes.txt&#34;</span>, <span class="n">7</span>, <span class="s">&#34;tea, jam&#34;</span>, <span class="s">&#34;phone&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Based on which version?">version 8
+conflict: kept as “notes (conflicted copy, phone).txt”</pre></figure>
+<p>A file sync doesn’t understand the content, so it keeps <strong>both</strong> and lets the person decide. Merging inside a document needs <a href="#crdts">CRDTs</a> or something similar.</p>
+<h2>The hard part is the client</h2>
+<p>It watches the file system, which behaves differently on every system: upper and lower case, forbidden characters, files that are being written at this moment, a folder moved while its content changes. Dropbox rewrote its sync engine from the ground up and tested it with millions of random sequences, in which any failure can be repeated exactly.</p>
+<h2>Clearing up</h2>
+<p>A block may only be deleted when <em>no</em> version refers to it any more. Count references, or mark and sweep, with a waiting period of some days. Mistakes here are irreversible.</p>
+<div class="remember"><p>Content-defined blocks named by hash, first the blocks and then the metadata, a position per device, and conflicts are kept rather than swallowed.</p></div>
+<quick-check><p>Why are the blocks uploaded before the metadata?</p><ul><li>They’re larger</li><li right>Otherwise another device might see a version whose content doesn’t exist yet</li><li>The order doesn’t matter</li></ul><div>If something breaks off, only unused blocks remain, and those can be cleared away. The reverse would be a broken file.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://dropbox.tech/infrastructure/rewriting-the-heart-of-our-sync-engine">Dropbox: Rewriting the heart of our sync engine</a></li><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/dropbox">Hello Interview: Design Dropbox</a></li></ul>

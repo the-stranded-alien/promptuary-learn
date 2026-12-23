@@ -1,0 +1,57 @@
+<h1>How browsers work</h1>
+<p class="lead">A browser turns text into pixels, sixty or more times a second. If you know the steps, you know which changes are cheap and which make a page stutter.</p>
+<step-diagram name="render-pipeline" heading="From HTML to pixels"></step-diagram>
+<h2>The steps</h2>
+<ol>
+<li><strong>Parse.</strong> HTML becomes the DOM, CSS becomes a set of rules.</li>
+<li><strong>Style.</strong> For each element, find out which rules win.</li>
+<li><strong>Layout.</strong> Work out the size and place of each box.</li>
+<li><strong>Paint.</strong> List what to draw: background, text, border.</li>
+<li><strong>Composite.</strong> Put layers together, on the graphics card.</li>
+</ol>
+<p>CSS <strong>blocks drawing</strong>: the browser doesn’t show a page without styles. A classic <code>&lt;script&gt;</code> blocks <em>reading</em>, because it could change the page. So use <code>type=&quot;module&quot;</code> or <code>defer</code>.</p>
+<h2>What does a change cost?</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You change</th>
+<th>Must be done again</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>width</code>, <code>top</code>, <code>font-size</code>, text</td>
+<td>layout, paint, composite</td>
+</tr>
+<tr>
+<td><code>color</code>, <code>box-shadow</code></td>
+<td>paint, composite</td>
+</tr>
+<tr>
+<td><code>transform</code>, <code>opacity</code></td>
+<td>only composite</td>
+</tr>
+</tbody>
+</table></div>
+<p>For smooth movement, animate <code>transform</code> and <code>opacity</code>. A box that moves with <code>left</code> recalculates the layout at every step. With <code>transform</code>, the graphics card just moves a picture.</p>
+<h2>Layout thrashing</h2>
+<figure class="example"><figcaption><b>Bad and good</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Bad and good"><span class="k">for</span> (<span class="k">const</span> el <span class="k">of</span> items) el.style.width = el.offsetWidth + <span class="n">10</span> + <span class="s">&#34;px&#34;</span>;   <span class="m">// read, write, read, write …</span>
+
+<span class="k">const</span> widths = items.map((el) =&#62; el.offsetWidth);                       <span class="m">// read everything</span>
+items.forEach((el, i) =&#62; (el.style.width = widths[i] + <span class="n">10</span> + <span class="s">&#34;px&#34;</span>));     <span class="m">// then write everything</span></pre></figure>
+<p>Reading <code>offsetWidth</code> after a change forces a layout <em>now</em>. In a loop, that is a layout for every item.</p>
+<h2>One main thread</h2>
+<p>JavaScript, style, layout and most of the painting share <strong>one thread</strong>. While your script calculates for 300 ms, no click works. For 60 pictures a second, there are 16 ms for everything. Tasks longer than 50 ms are called <strong>long tasks</strong>. Cut them up, or move the work to a <a href="#browser-apis">web worker</a>.</p>
+<h2>Many processes</h2>
+<p>Modern browsers give each site its own process (<strong>site isolation</strong>). A crash hits one tab only, and a malicious page can’t read another site’s memory.</p>
+<h2>Help the browser</h2>
+<ul>
+<li><code>content-visibility: auto</code> skips what is off the screen.</li>
+<li><code>contain: layout</code> promises that changes inside don’t affect the outside.</li>
+<li>Very long lists: draw only the visible rows (<strong>virtualisation</strong>).</li>
+</ul>
+<p>The performance panel in the developer tools shows all this on a timeline: purple is layout, green is paint, yellow is script.</p>
+<div class="remember"><p>Style, layout, paint, composite. Animate <code>transform</code> and <code>opacity</code>, read before you write, and keep the main thread free.</p></div>
+<quick-check><p>Which animation is smoothest?</p><ul><li>Changing <code>left</code> from 0 to 200px</li><li right>Changing <code>transform</code> from <code>translateX(0)</code> to <code>translateX(200px)</code></li><li>Changing <code>margin-left</code></li></ul><div><code>transform</code> needs neither layout nor paint. The other two calculate the positions of the page again for every picture.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.chrome.com/blog/inside-browser-part1">Chrome: Inside look at a modern web browser</a></li><li><a href="https://web.dev/articles/rendering-performance">web.dev: Rendering performance</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path">MDN: Critical rendering path</a></li></ul>

@@ -1,0 +1,79 @@
+<h1>Why databases exist</h1>
+<p class="lead">You could store orders in a file. It works until two people write at once, the power fails, or someone asks “how many teapots did we sell in March?” Databases solve exactly these problems.</p>
+<h2>What a database gives you</h2>
+<ul>
+<li><strong>Questions</strong> in a language, without writing a program for each.</li>
+<li><strong>Many at once,</strong> without damaging each other’s work.</li>
+<li><strong>Safety:</strong> what is confirmed survives a crash.</li>
+<li><strong>Rules:</strong> no order without a customer, no two users with the same email.</li>
+<li><strong>Speed:</strong> one row in a billion within a millisecond.</li>
+</ul>
+<h2>The relational idea</h2>
+<p>Data lives in <strong>tables</strong>. A row is one thing, a column one property. Tables refer to each other by <strong>keys</strong>.</p>
+<figure class="example"><figcaption><b>Two tables that belong together</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two tables that belong together"><span class="k">CREATE</span> <span class="k">TABLE</span> customer (id <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>, name <span class="k">TEXT</span> <span class="k">NOT</span> <span class="k">NULL</span>, email <span class="k">TEXT</span> <span class="k">UNIQUE</span>);
+<span class="k">CREATE</span> <span class="k">TABLE</span> orders   (id <span class="k">INTEGER</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>, customer_id <span class="k">INTEGER</span> <span class="k">NOT</span> <span class="k">NULL</span> <span class="k">REFERENCES</span> customer(id), cents <span class="k">INTEGER</span> <span class="k">NOT</span> <span class="k">NULL</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> customer <span class="k">VALUES</span> (<span class="n">1</span>, <span class="s">&#39;Ada&#39;</span>, <span class="s">&#39;ada@example.com&#39;</span>), (<span class="n">2</span>, <span class="s">&#39;Bo&#39;</span>, <span class="s">&#39;bo@example.com&#39;</span>);
+<span class="k">INSERT</span> <span class="k">INTO</span> orders <span class="k">VALUES</span> (<span class="n">10</span>, <span class="n">1</span>, <span class="n">2900</span>), (<span class="n">11</span>, <span class="n">1</span>, <span class="n">450</span>), (<span class="n">12</span>, <span class="n">2</span>, <span class="n">1200</span>);
+<span class="k">SELECT</span> customer.name, orders.cents <span class="k">FROM</span> orders <span class="k">JOIN</span> customer <span class="k">ON</span> customer.id = orders.customer_id;
+<span class="k">INSERT</span> <span class="k">INTO</span> orders <span class="k">VALUES</span> (<span class="n">13</span>, <span class="n">99</span>, <span class="n">100</span>);  <span class="m">-- fails</span></pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two tables that belong together">name  cents
+----  -----
+Ada   2900
+Ada   450
+Bo    1200
+
+Error: FOREIGN KEY constraint failed</pre></figure>
+<p>The last line was refused, because there is no customer 99. The database guards the rule, whatever program writes.</p>
+<p>Edgar Codd described this model in 1970. His central thought: you say <strong>what</strong> you want, not <strong>how</strong> to get it. The database chooses the way and may choose a better one tomorrow, without a change in your program.</p>
+<h2>Kinds of databases</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Good at</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Relational</strong></td>
+<td>nearly everything</td>
+<td>PostgreSQL, MySQL, SQLite</td>
+</tr>
+<tr>
+<td><strong>Key-value</strong></td>
+<td>very fast lookups</td>
+<td>Redis, DynamoDB</td>
+</tr>
+<tr>
+<td><strong>Document</strong></td>
+<td>nested data of varying shape</td>
+<td>MongoDB</td>
+</tr>
+<tr>
+<td><strong>Wide column</strong></td>
+<td>enormous amounts of writes</td>
+<td>Cassandra</td>
+</tr>
+<tr>
+<td><strong>Column store</strong></td>
+<td>analysis over billions of rows</td>
+<td>ClickHouse, BigQuery, DuckDB</td>
+</tr>
+<tr>
+<td><strong>Graph</strong></td>
+<td>long chains of relations</td>
+<td>Neo4j</td>
+</tr>
+<tr>
+<td><strong>Search</strong></td>
+<td>text and relevance</td>
+<td>Elasticsearch, OpenSearch</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Take PostgreSQL unless you have a reason not to.</strong> It also does JSON, full-text search, geography, queues and vectors well enough for most companies. <a href="#choosing-a-database">Choosing a database</a> returns to this.</p>
+<p><strong>SQLite</strong> isn’t a server but a library with one file. It is in every phone and browser and is right for apps, tools, tests and small websites.</p>
+<div class="remember"><p>A database gives questions, safety, rules and speed. Relational is the default, and PostgreSQL is a good first answer.</p></div>
+<quick-check><p>What is a foreign key for?</p><ul><li>It makes queries faster</li><li right>It guarantees that the row you refer to exists</li><li>It encrypts the column</li></ul><div>It is a rule, checked on each write. Speed comes from indexes, which are something else.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.seas.upenn.edu/~zives/03f/cis550/codd.pdf">Codd: A relational model of data for large shared data banks</a></li><li><a href="https://15445.courses.cs.cmu.edu/">CMU 15-445: Database Systems</a></li><li><a href="https://www.sqlite.org/whentouse.html">SQLite: Appropriate uses</a></li></ul>

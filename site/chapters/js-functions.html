@@ -1,0 +1,76 @@
+<h1>Functions, closures and this</h1>
+<p class="lead">Functions in JavaScript are values, they remember where they were born, and <code>this</code> depends on how you call them. These three facts explain most of the language.</p>
+<h2>Closures</h2>
+<p>A function keeps the names around it alive, even after the outer function has ended.</p>
+<figure class="example"><figcaption><b>Private state</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Private state"><span class="k">function</span> counter() {
+  <span class="k">let</span> n = <span class="n">0</span>;
+  <span class="k">return</span> { up: () =&#62; ++n, value: () =&#62; n };
+}
+<span class="k">const</span> a = counter(), b = counter();
+a.up(); a.up(); b.up();
+console.log(a.value(), b.value(), a.n);</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Private state">2 1 undefined</pre></figure>
+<p>Nobody outside can touch <code>n</code>. Event handlers, React hooks and modules all rest on this.</p>
+<p>A useful closure: run a function only when things have calmed down.</p>
+<figure class="example"><figcaption><b>Debounce</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Debounce"><span class="k">const</span> debounce = (fn, ms) =&#62; { <span class="k">let</span> t; <span class="k">return</span> (...args) =&#62; { clearTimeout(t); t = setTimeout(() =&#62; fn(...args), ms); }; };
+<span class="k">const</span> search = debounce((text) =&#62; console.log(<span class="s">&#34;searching for&#34;</span>, text), <span class="n">20</span>);
+<span class="k">for</span> (<span class="k">const</span> text <span class="k">of</span> [<span class="s">&#34;t&#34;</span>, <span class="s">&#34;te&#34;</span>, <span class="s">&#34;tea&#34;</span>]) search(text);        <span class="m">// three keys, one search</span></pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Debounce">searching for tea</pre></figure>
+<h2>A closure catches the name, not the value</h2>
+<figure class="example"><figcaption><b>The old trap</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The old trap"><span class="k">const</span> fns = [];
+<span class="k">for</span> (<span class="k">var</span> i = <span class="n">0</span>; i &#60; <span class="n">3</span>; i++) fns.push(() =&#62; i);     <span class="m">// one i for all</span>
+<span class="k">const</span> good = [];
+<span class="k">for</span> (<span class="k">let</span> j = <span class="n">0</span>; j &#60; <span class="n">3</span>; j++) good.push(() =&#62; j);    <span class="m">// a new j each round</span>
+console.log(fns.map((f) =&#62; f()), good.map((f) =&#62; f()));</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The old trap">[ 3, 3, 3 ] [ 0, 1, 2 ]</pre></figure>
+<p>In React, the same effect is called a <strong>stale closure</strong>: a handler that still sees the value from an earlier drawing.</p>
+<h2>this</h2>
+<p><code>this</code> isn’t decided where a function is written but <strong>how it is called</strong>:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th><code>this</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>obj.method()</code></td>
+<td><code>obj</code>, what is before the dot</td>
+</tr>
+<tr>
+<td><code>fn()</code></td>
+<td><code>undefined</code> in modules</td>
+</tr>
+<tr>
+<td><code>new Thing()</code></td>
+<td>the new object</td>
+</tr>
+<tr>
+<td><code>fn.call(x)</code>, <code>fn.bind(x)</code></td>
+<td><code>x</code></td>
+</tr>
+<tr>
+<td>arrow function</td>
+<td>the <code>this</code> around it, always</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="example"><figcaption><b>Losing this</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Losing this"><span class="k">class</span> Basket {
+  items = [<span class="s">&#34;tea&#34;</span>];
+  count() { <span class="k">return</span> <span class="k">this</span>?.items?.length ?? <span class="s">&#34;no this&#34;</span>; }
+  countArrow = () =&#62; <span class="k">this</span>.items.length;
+}
+<span class="k">const</span> basket = <span class="k">new</span> Basket(), { count, countArrow } = basket;
+console.log(basket.count(), count(), countArrow());</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Losing this">1 no this 1</pre></figure>
+<p>If you pass a method on, as in <code>button.onclick = basket.count</code>, the object in front of the dot is lost. Use an arrow function: <code>() =&gt; basket.count()</code>.</p>
+<h2>Prototypes: what classes really are</h2>
+<p>Every object has a link to another, its <strong>prototype</strong>. If a property is missing, JavaScript looks there, then in the prototype’s prototype, and so on.</p>
+<figure class="example"><figcaption><b>Looking up the chain</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Looking up the chain"><span class="k">class</span> Animal { speak() { <span class="k">return</span> <span class="s">`${this.name} makes a sound`</span>; } }
+<span class="k">class</span> Dog <span class="k">extends</span> Animal { constructor(name) { <span class="k">super</span>(); <span class="k">this</span>.name = name; } }
+<span class="k">const</span> rex = <span class="k">new</span> Dog(<span class="s">&#34;Rex&#34;</span>);
+console.log(rex.speak(), Object.hasOwn(rex, <span class="s">&#34;speak&#34;</span>));
+console.log(Object.getPrototypeOf(rex) === Dog.prototype, Object.getPrototypeOf(Dog.prototype) === Animal.prototype);</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Looking up the chain">Rex makes a sound false
+true true</pre></figure>
+<p><code>class</code> is a comfortable way of writing this. Methods exist once, on the prototype, for all objects. Fields marked with <code>#</code> are truly private.</p>
+<div class="remember"><p>Closures keep names alive. <code>this</code> is what stands before the dot when you call. Arrow functions take <code>this</code> from around them.</p></div>
+<quick-check><p><code>setTimeout(user.greet, 100)</code> prints <code>Hello undefined</code>. Why?</p><ul><li><code>setTimeout</code> is too quick</li><li right>The method is passed without its object, so <code>this</code> isn’t <code>user</code></li><li><code>greet</code> has no <code>return</code></li></ul><div>Only the function is handed over. Write <code>setTimeout(() =&gt; user.greet(), 100)</code>.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures">MDN: Closures</a></li><li><a href="https://github.com/getify/You-Dont-Know-JS">You Don't Know JS: Scope and closures (free)</a></li><li><a href="https://javascript.info/object-methods">javascript.info: Object methods, &quot;this&quot;</a></li></ul>

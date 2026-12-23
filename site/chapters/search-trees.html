@@ -1,0 +1,76 @@
+<h1>Trees and binary search trees</h1>
+<p class="lead">A tree is data with one parent and several children: folders, web pages, companies, code. A <em>search</em> tree adds an order and keeps everything sorted while you insert and delete.</p>
+<h2>Words</h2>
+<p>The top is the <strong>root</strong>. Nodes without children are <strong>leaves</strong>. The <strong>height</strong> is the longest way down. A <strong>binary</strong> tree has at most two children for each node.</p>
+<h2>The rule of a search tree</h2>
+<p>Everything on the left is smaller, everything on the right is larger. For <em>every</em> node. So one comparison tells you which side to forget.</p>
+<figure class="example"><figcaption><b>Insert, search, walk in order</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Insert, search, walk in order"><span class="k">class</span> Node:
+    <span class="k">def</span> __init__(self, key): self.key, self.left, self.right = key, <span class="k">None</span>, <span class="k">None</span>
+
+<span class="k">def</span> insert(node, key):
+    <span class="k">if</span> node <span class="k">is</span> <span class="k">None</span>: <span class="k">return</span> Node(key)
+    <span class="k">if</span> key &#60; node.key: node.left = insert(node.left, key)
+    <span class="k">elif</span> key &#62; node.key: node.right = insert(node.right, key)
+    <span class="k">return</span> node
+
+<span class="k">def</span> in_order(node):
+    <span class="k">return</span> in_order(node.left) + [node.key] + in_order(node.right) <span class="k">if</span> node <span class="k">else</span> []
+
+<span class="k">def</span> between(node, low, high):
+    <span class="k">if</span> <span class="k">not</span> node: <span class="k">return</span> []
+    left = between(node.left, low, high) <span class="k">if</span> node.key &#62; low <span class="k">else</span> []
+    right = between(node.right, low, high) <span class="k">if</span> node.key &#60; high <span class="k">else</span> []
+    <span class="k">return</span> left + ([node.key] <span class="k">if</span> low &#60;= node.key &#60;= high <span class="k">else</span> []) + right
+
+<span class="k">def</span> height(node): <span class="k">return</span> <span class="n">1</span> + max(height(node.left), height(node.right)) <span class="k">if</span> node <span class="k">else</span> <span class="n">0</span>
+
+root = <span class="k">None</span>
+<span class="k">for</span> k <span class="k">in</span> [<span class="n">50</span>, <span class="n">30</span>, <span class="n">70</span>, <span class="n">20</span>, <span class="n">40</span>, <span class="n">60</span>, <span class="n">80</span>]: root = insert(root, k)
+print(in_order(root), <span class="s">&#34;height&#34;</span>, height(root))
+print(<span class="s">&#34;35 to 65:&#34;</span>, between(root, <span class="n">35</span>, <span class="n">65</span>))
+
+line = <span class="k">None</span>
+<span class="k">for</span> k <span class="k">in</span> range(<span class="n">1</span>, <span class="n">8</span>): line = insert(line, k)
+print(<span class="s">&#34;inserted in sorted order: height&#34;</span>, height(line))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Insert, search, walk in order">[20, 30, 40, 50, 60, 70, 80] height 3
+35 to 65: [40, 50, 60]
+inserted in sorted order: height 7</pre></figure>
+<p>If the tree is bushy, the height is about <span class="m"><math><mrow><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>n</mi></mrow></math></span>. But insert sorted data and it becomes a linked list with height <span class="m"><math><mi>n</mi></math></span>. That happens with real data, such as growing ids. So we need trees that <a href="#balanced-trees">balance themselves</a>.</p>
+<h2>Four ways to visit every node</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Visit</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pre-order</strong></td>
+<td>node, left, right</td>
+<td>copying a tree, printing folders</td>
+</tr>
+<tr>
+<td><strong>In-order</strong></td>
+<td>left, node, right</td>
+<td>sorted output</td>
+</tr>
+<tr>
+<td><strong>Post-order</strong></td>
+<td>left, right, node</td>
+<td>deleting, sizes of folders, evaluating formulas</td>
+</tr>
+<tr>
+<td><strong>Level order</strong></td>
+<td>row by row, with a queue</td>
+<td>the shortest way down</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first three are <strong>depth-first</strong>, the last is <strong>breadth-first</strong>.</p>
+<h2>Check a tree the right way</h2>
+<p>A common interview trap: comparing each node only with its children is not enough. A 65 in the left part of 50 may look fine next to its parent. Every node has a lowest and highest allowed value from <em>all</em> its ancestors, so pass both limits down.</p>
+<div class="remember"><p>Smaller left, larger right, at every node. In-order gives sorted output. Without balancing, sorted input ruins it.</p></div>
+<quick-check><p>Which order prints a binary search tree sorted?</p><ul><li>Pre-order</li><li right>In-order</li><li>Level order</li></ul><div>Everything smaller comes first (left), then the node, then everything larger (right).</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/lecture-6-binary-trees-part-1/">MIT 6.006 Lecture 6: Binary trees</a></li><li><a href="https://visualgo.net/en/bst">VisuAlgo: Binary search tree</a></li></ul>

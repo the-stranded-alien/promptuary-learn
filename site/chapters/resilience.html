@@ -1,0 +1,63 @@
+<h1>Resilience</h1>
+<p class="lead">In a system of many parts, something is always broken. Resilience means that <em>your</em> users notice as little of it as possible, and that you don’t make things worse.</p>
+<h2>1. Timeout</h2>
+<p>Every call needs one. How long? Look at the 99.9th percentile and add something. And pass on the <em>remaining</em> time: if the user waits 2 seconds at most, a service three levels down shouldn’t still be calculating after 5 (<strong>deadline propagation</strong>).</p>
+<h2>2. Retry, carefully</h2>
+<p>Only for passing faults (timeout, 503), only if <a href="#idempotency">repeating is safe</a>, at most two or three times, with growing pauses <strong>and chance</strong>.</p>
+<figure class="example"><figcaption><b>Why randomness is needed</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Why randomness is needed"><span class="k">import</span> random
+<span class="k">from</span> collections <span class="k">import</span> Counter
+rng = random.Random(<span class="n">1</span>)
+<span class="k">def</span> busiest(delay): <span class="k">return</span> max(Counter(int(delay(n) * <span class="n">10</span>) <span class="k">for</span> _ <span class="k">in</span> range(<span class="n">1000</span>) <span class="k">for</span> n <span class="k">in</span> range(<span class="n">3</span>)).values())
+print(<span class="s">&#34;requests in the busiest tenth of a second after a blip, 1,000 clients:&#34;</span>)
+print(<span class="s">&#34;  fixed pause:        &#34;</span>, busiest(<span class="k">lambda</span> n: <span class="n">1</span>))
+print(<span class="s">&#34;  doubling:           &#34;</span>, busiest(<span class="k">lambda</span> n: <span class="n">2</span> ** n))
+print(<span class="s">&#34;  doubling + jitter:  &#34;</span>, busiest(<span class="k">lambda</span> n: rng.uniform(<span class="n">0</span>, <span class="n">2</span> ** n)))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Why randomness is needed">requests in the busiest tenth of a second after a blip, 1,000 clients:
+  fixed pause:         3000
+  doubling:            1000
+  doubling + jitter:   198</pre></figure>
+<p>Without chance, all come back at the same moment and knock the service over again.</p>
+<p>With a <strong>retry budget</strong>: at most 10% of requests may be repeats. If more fail, repeating won’t help any more anyway.</p>
+<h2>3. Circuit breaker</h2>
+<p>If a service keeps failing, stop asking for a while. It recovers, and you don’t waste time.</p>
+<step-diagram name="circuit-breaker" heading="Closed, open, half-open"></step-diagram>
+<figure class="example"><figcaption><b>A circuit breaker</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A circuit breaker"><span class="k">class</span> Breaker:
+    <span class="k">def</span> __init__(self, limit=<span class="n">3</span>, rest=<span class="n">30</span>): self.limit, self.rest, self.fails, self.opened = limit, rest, <span class="n">0</span>, <span class="k">None</span>
+    <span class="k">def</span> call(self, fn, now, fallback):
+        <span class="k">if</span> self.opened <span class="k">is</span> <span class="k">not</span> <span class="k">None</span> <span class="k">and</span> now - self.opened &#60; self.rest: <span class="k">return</span> <span class="s">f&#34;{fallback} (open, not even asked)&#34;</span>
+        <span class="k">try</span>: r = fn()
+        <span class="k">except</span> Exception:
+            self.fails += <span class="n">1</span>
+            <span class="k">if</span> self.fails &#62;= self.limit: self.opened = now
+            <span class="k">return</span> <span class="s">f&#34;{fallback} (failed)&#34;</span>
+        self.fails, self.opened = <span class="n">0</span>, <span class="k">None</span>
+        <span class="k">return</span> r
+b, up = Breaker(), <span class="k">False</span>
+<span class="k">def</span> service():
+    <span class="k">if</span> <span class="k">not</span> up: <span class="k">raise</span> ConnectionError
+    <span class="k">return</span> <span class="s">&#34;live recommendations&#34;</span>
+<span class="k">for</span> now <span class="k">in</span> (<span class="n">0</span>, <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">20</span>, <span class="n">33</span>): up = now &#62; <span class="n">25</span>; print(<span class="s">f&#34;{now:&#62;3}s&#34;</span>, b.call(service, now, <span class="s">&#34;bestsellers&#34;</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A circuit breaker">  0s bestsellers (failed)
+  1s bestsellers (failed)
+  2s bestsellers (failed)
+  3s bestsellers (open, not even asked)
+ 20s bestsellers (open, not even asked)
+ 33s live recommendations</pre></figure>
+<h2>4. Bulkhead</h2>
+<p>Ships have separate compartments, so that one leak doesn’t sink them. Give each dependency its own, limited pool. If the slow partner uses up <em>its</em> 10 connections, 40 remain for everything else.</p>
+<h2>5. Fallback</h2>
+<ul>
+<li>An older answer from the cache.</li>
+<li>A simpler one: bestsellers instead of personal recommendations.</li>
+<li>Leave it out: the page without reviews.</li>
+<li>Accept and do later: a queue.</li>
+</ul>
+<p>Ask of each dependency: <em>do we need it for the most important thing?</em> Selling without recommendations is possible. Selling without prices isn’t.</p>
+<h2>6. Shed load</h2>
+<p>If too much comes in, refuse part of it <strong>at once</strong> and serve the rest well. More in <a href="#rate-limiting">Limits</a>.</p>
+<h2>Cascading failure</h2>
+<live-chart name="cascade" heading="Load, and what comes out"></live-chart>
+<p>One server fails, the others take over its load, exceed their limit, get slow, clients repeat, more load. Soon everything is down, <em>and it doesn’t come back</em>, although the original cause has long gone: the repeats alone keep it down (<strong>metastable failure</strong>). The way out is usually to take away load and let it in again slowly.</p>
+<p>Against it: limits on concurrency, retry budgets, reserves, and an upper bound on queues.</p>
+<div class="remember"><p>Timeout always, repeat rarely and with chance, stop asking when it’s hopeless, separate pools, and have a plan B.</p></div>
+<quick-check><p>A dependency has been failing completely for ten minutes. What does the circuit breaker bring?</p><ul><li>It repairs the dependency</li><li right>Answers come at once from the fallback instead of after a timeout, and the dependency can recover</li><li>It repeats faster</li></ul><div>Without it, each request waits for the timeout, and the pile of waiting requests brings your service down too.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS Builders' Library: Timeouts, retries and backoff with jitter</a></li><li><a href="https://pragprog.com/titles/mnee2/release-it-second-edition/">Release It!, 2nd edition, Michael Nygard</a></li><li><a href="https://sre.google/sre-book/addressing-cascading-failures/">Google SRE book: Addressing cascading failures</a></li><li><a href="https://sigops.org/s/conferences/hotos/2021/papers/hotos21-s11-bronson.pdf">Bronson and others: Metastable failures in distributed systems</a></li></ul>

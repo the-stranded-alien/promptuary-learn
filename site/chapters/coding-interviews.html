@@ -1,0 +1,151 @@
+<h1>Solving problems under pressure</h1>
+<p class="lead">Coding interviews test a narrow skill: solve a small problem in 40 minutes while talking. It can be practised, and the method is useful outside interviews as well.</p>
+<h2>A schedule for 40 minutes</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Minutes</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 to 5</td>
+<td><strong>Understand.</strong> Repeat the problem. Ask about sizes, empty input, duplicates, negative numbers. Make two examples</td>
+</tr>
+<tr>
+<td>5 to 12</td>
+<td><strong>Plan.</strong> Say the simple solution and its cost. Then look for the wasted work</td>
+</tr>
+<tr>
+<td>12 to 30</td>
+<td><strong>Write.</strong> Clear names, small functions</td>
+</tr>
+<tr>
+<td>30 to 38</td>
+<td><strong>Test.</strong> Walk through an example with your finger. Then the edges</td>
+</tr>
+<tr>
+<td>38 to 40</td>
+<td><strong>Sum up.</strong> Time, memory, what you would do with more time</td>
+</tr>
+</tbody>
+</table></div>
+<p>Say what you think. A person who is silent for 15 minutes can’t get help and can’t get credit.</p>
+<h2>Let the size tell you</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Input size</th>
+<th>Cost that fits in a second</th>
+<th>Think of</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>up to 12</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo form="postfix" stretchy="false">!</mo><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>all orders</td>
+</tr>
+<tr>
+<td>up to 20</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mn>2</mn><mi>n</mi></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>subsets, bit masks</td>
+</tr>
+<tr>
+<td>up to 500</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>dynamic programming on ranges</td>
+</tr>
+<tr>
+<td>up to 5,000</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>pairs, two-sequence tables</td>
+</tr>
+<tr>
+<td>up to a million</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>sort, heap, binary search</td>
+</tr>
+<tr>
+<td>more</td>
+<td><span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> or <span class="m"><math><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+<td>one pass, hash table, formula</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Let the words tell you</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You read</th>
+<th>Try</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“sorted”</td>
+<td>binary search, two pointers</td>
+</tr>
+<tr>
+<td>“all combinations”</td>
+<td>backtracking</td>
+</tr>
+<tr>
+<td>“how many ways”, “best value”</td>
+<td>dynamic programming</td>
+</tr>
+<tr>
+<td>“k largest”, “next event”</td>
+<td>heap</td>
+</tr>
+<tr>
+<td>“continuous piece”</td>
+<td>sliding window, prefix sums</td>
+</tr>
+<tr>
+<td>“shortest number of steps”</td>
+<td>BFS</td>
+</tr>
+<tr>
+<td>“depends on”, “before”</td>
+<td>topological sort</td>
+</tr>
+<tr>
+<td>“groups”, “connected”</td>
+<td>union-find, DFS</td>
+</tr>
+<tr>
+<td>“starts with”</td>
+<td>trie</td>
+</tr>
+<tr>
+<td>“nested”, “matching”</td>
+<td>stack</td>
+</tr>
+</tbody>
+</table></div>
+<h2>An example, thought through</h2>
+<p><em>Group words that are anagrams of each other.</em></p>
+<p>Simple: compare every pair, sort both words each time. For <span class="m"><math><mi>n</mi></math></span> words that is quadratic. <strong>Where is the waste?</strong> The same word is sorted again and again. <strong>What do anagrams share?</strong> The same letters. So make something equal for all of them, and use it as a key.</p>
+<figure class="example"><figcaption><b>Group by what they share</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Group by what they share"><span class="k">def</span> group(words):
+    groups = {}
+    <span class="k">for</span> w <span class="k">in</span> words: groups.setdefault(<span class="s">&#34;&#34;</span>.join(sorted(w)), []).append(w)
+    <span class="k">return</span> list(groups.values())
+
+print(group([<span class="s">&#34;eat&#34;</span>, <span class="s">&#34;tea&#34;</span>, <span class="s">&#34;tan&#34;</span>, <span class="s">&#34;ate&#34;</span>, <span class="s">&#34;nat&#34;</span>, <span class="s">&#34;bat&#34;</span>]))
+print(group([]), group([<span class="s">&#34;&#34;</span>]))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Group by what they share">[['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]
+[] [['']]</pre></figure>
+<p>“Find a key that is equal for things that belong together” is a pattern that solves dozens of problems.</p>
+<h2>How to practise</h2>
+<ul>
+<li>By pattern, not at random: ten problems with sliding windows, then ten with heaps.</li>
+<li>Stop after 30 minutes without progress. Read the solution, understand it, and write it again the next day <em>from memory</em>.</li>
+<li>100 problems understood beat 500 copied.</li>
+<li>Do some aloud, with a friend and a timer.</li>
+</ul>
+<p>Senior interviews also test <a href="#lld-method">low-level design</a>, <a href="#design-method">system design</a> and stories about your work.</p>
+<div class="remember"><p>Understand, plan, write, test, and talk the whole time. The size of the input tells you which cost is allowed.</p></div>
+<quick-check><p>The problem says n can be 200,000. Your idea compares every pair. What now?</p><ul><li>Write it, computers are fast</li><li right>Look for the repeated work, because 20 billion pairs are too many</li><li>Ask for a smaller input</li></ul><div>Aim for n log n: sort first, or remember what you have seen in a hash table.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://neetcode.io/practice">NeetCode: Practice by pattern</a></li><li><a href="https://www.techinterviewhandbook.org/">Tech Interview Handbook</a></li><li><a href="https://leetcode.com/">LeetCode</a></li></ul>

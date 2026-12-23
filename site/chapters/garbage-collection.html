@@ -1,0 +1,63 @@
+<h1>Garbage collection</h1>
+<p class="lead">You create objects and never say when you are done. Somebody else cleans up. How do they know, and what does it cost you?</p>
+<h2>Way 1: count references</h2>
+<p>Each object counts how many point to it. At zero, it goes at once. Python, Swift and C++’s <code>shared_ptr</code> do this. It is simple and immediate. Its weakness is circles:</p>
+<figure class="example"><figcaption><b>A circle keeps itself alive</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A circle keeps itself alive"><span class="k">import</span> gc, weakref
+gc.disable()
+<span class="k">class</span> Node: <span class="k">pass</span>
+
+a = Node(); alive = weakref.ref(a)
+<span class="k">del</span> a; print(<span class="s">&#34;one object, last name gone:&#34;</span>, alive() <span class="k">is</span> <span class="k">None</span>)
+
+a, b = Node(), Node(); a.other, b.other = b, a
+alive = weakref.ref(a); <span class="k">del</span> a, b
+print(<span class="s">&#34;a circle, both names gone:      &#34;</span>, alive() <span class="k">is</span> <span class="k">None</span>)
+gc.collect(); print(<span class="s">&#34;after the cycle collector:      &#34;</span>, alive() <span class="k">is</span> <span class="k">None</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A circle keeps itself alive">one object, last name gone: True
+a circle, both names gone:       False
+after the cycle collector:       True</pre></figure>
+<p>So Python has a second collector for circles.</p>
+<h2>Way 2: follow the links</h2>
+<p>Begin at the <strong>roots</strong>: global values and the stack. Mark everything you can reach. The rest is garbage. This is <strong>mark and sweep</strong>, and circles are no problem.</p>
+<step-diagram name="mark-sweep" heading="Who can still be reached?"></step-diagram>
+<h2>Most objects die young</h2>
+<p>Nearly all objects live for a very short time: a string for one request, a temporary list. So collectors divide memory into <strong>generations</strong>. The young area is small and cleaned often and quickly, by copying the few survivors out. Who survives several rounds moves to the old area, which is rarely cleaned.</p>
+<p>Allocating in the young area is very cheap: move a pointer. That is why creating many short-lived objects is fine in Java, and long-lived caches are more costly.</p>
+<h2>Pauses</h2>
+<p>Early collectors stopped the program for the whole time, seconds for large heaps. Modern ones work beside it. Java’s <strong>G1</strong> aims for pauses that you set. <strong>ZGC</strong> and Go’s collector stay below a millisecond, and pay with some processor time.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Costs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Short pauses</td>
+<td>processor time</td>
+</tr>
+<tr>
+<td>Little processor time</td>
+<td>longer pauses</td>
+</tr>
+<tr>
+<td>Little memory</td>
+<td>more frequent collections</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can have two of three. A collector is comfortable with two to three times the memory that is really in use.</p>
+<h2>In practice</h2>
+<ol>
+<li><strong>First look, then turn knobs.</strong> Turn on the collector’s log. If it takes less than 5% of the time, look elsewhere.</li>
+<li><strong>Memory that grows after each full collection</strong> is a leak: something reachable that nobody needs. Take two heap snapshots and compare them.</li>
+<li><strong>Usual suspects:</strong> caches without a limit, listeners never removed, static maps, values attached to threads in a pool.</li>
+<li><strong>Create less</strong> in hot loops, before you tune.</li>
+<li>In a container, tell the runtime about the memory limit, and leave room beside the heap for threads and native memory.</li>
+</ol>
+<p><strong>Weak references</strong> point to something without keeping it alive. They are good for “extra information about an object” and for some caches.</p>
+<p>Rust shows that it can be done without a collector: the compiler works out where each value ends. Discord moved a service from Go to Rust because the collector had to walk through a huge cache every two minutes and made a peak in the response time each time.</p>
+<div class="remember"><p>Reachable means alive. Most objects die young, so collect the young often. You trade pauses, processor time and memory.</p></div>
+<quick-check><p>After each collection, a little more memory stays in use than before. What is it?</p><ul><li>Normal behaviour</li><li right>A leak: objects that are still reachable but no longer needed</li><li>A collector that is too slow</li></ul><div>Look at what stays <em>after</em> a full collection. If this line rises over days, take heap snapshots and compare.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://docs.oracle.com/en/java/javase/21/gctuning/introduction-garbage-collection-tuning.html">Oracle: HotSpot garbage collection tuning guide</a></li><li><a href="https://go.dev/doc/gc-guide">Go documentation: A guide to the Go garbage collector</a></li><li><a href="https://discord.com/blog/why-discord-is-switching-from-go-to-rust">Discord: Why Discord is switching from Go to Rust</a></li></ul>

@@ -1,0 +1,56 @@
+<h1>Builds and dependencies</h1>
+<p class="lead">A build turns source files into something that runs. For one file it is one command. For a thousand it is a question: what must be done again, and in which order?</p>
+<h2>A graph of steps</h2>
+<p>Every build is a graph. Each result needs some inputs, and those may be results themselves. A build tool walks the graph and redoes only what is out of date.</p>
+<figure class="example"><figcaption><b>A build tool in twenty lines</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: A build tool in twenty lines">steps = {                       <span class="m"># result: (what it needs, how to make it)</span>
+    <span class="s">&#34;app&#34;</span>:     ([<span class="s">&#34;main.o&#34;</span>, <span class="s">&#34;lib.o&#34;</span>], <span class="s">&#34;link&#34;</span>),
+    <span class="s">&#34;main.o&#34;</span>:  ([<span class="s">&#34;main.c&#34;</span>, <span class="s">&#34;lib.h&#34;</span>], <span class="s">&#34;compile&#34;</span>),
+    <span class="s">&#34;lib.o&#34;</span>:   ([<span class="s">&#34;lib.c&#34;</span>, <span class="s">&#34;lib.h&#34;</span>], <span class="s">&#34;compile&#34;</span>),
+}
+changed = {<span class="s">&#34;main.c&#34;</span>}            <span class="m"># what you edited</span>
+
+<span class="k">def</span> build(target, done=<span class="k">None</span>):
+    done = {} <span class="k">if</span> done <span class="k">is</span> <span class="k">None</span> <span class="k">else</span> done
+    <span class="k">if</span> target <span class="k">in</span> done: <span class="k">return</span> done[target]
+    <span class="k">if</span> target <span class="k">not</span> <span class="k">in</span> steps:
+        done[target] = target <span class="k">in</span> changed
+        <span class="k">return</span> done[target]
+    needs, how = steps[target]
+    dirty = any([build(n, done) <span class="k">for</span> n <span class="k">in</span> needs])
+    print(<span class="s">f&#34;{how:8}{target}&#34;</span> <span class="k">if</span> dirty <span class="k">else</span> <span class="s">f&#34;{&#39;skip&#39;:8}{target}&#34;</span>)
+    done[target] = dirty
+    <span class="k">return</span> dirty
+
+build(<span class="s">&#34;app&#34;</span>)
+changed = {<span class="s">&#34;lib.h&#34;</span>}; print(<span class="s">&#34;--- after changing lib.h&#34;</span>)
+build(<span class="s">&#34;app&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: A build tool in twenty lines">compile main.o
+skip    lib.o
+link    app
+--- after changing lib.h
+compile main.o
+compile lib.o
+link    app</pre></figure>
+<p>This is the idea of <code>make</code>, from 1976. Modern tools such as Bazel, Nx, Turborepo, Gradle and Buck2 add two things: they compare <strong>content</strong> instead of file dates, and they share a <strong>cache</strong>, so what a colleague built this morning you simply download.</p>
+<h2>Repeatable builds</h2>
+<p>The same source should give the same result, today and next year, here and on the server. Things that break this:</p>
+<ul>
+<li>versions that float (“latest”),</li>
+<li>the time or the folder name written into the result,</li>
+<li>a tool installed on one machine only,</li>
+<li>downloading something during the build.</li>
+</ul>
+<p>Lockfiles, containers and tools that forbid undeclared inputs solve most of it. If the result is the same byte for byte, anybody can check that a published program really comes from its source.</p>
+<h2>When dependencies disagree</h2>
+<p>Your app needs A and B. A needs <code>log 1.x</code>, B needs <code>log 2.x</code>. This is the <strong>diamond problem</strong>.</p>
+<ul>
+<li><strong>npm</strong> installs both versions, each where it is needed. Larger, but it works.</li>
+<li><strong>Python and Java</strong> normally load one version, so the package manager must find one that suits everybody, or refuse.</li>
+<li><strong>Go</strong> picks the lowest version that satisfies all.</li>
+</ul>
+<p>Finding versions that satisfy every rule is a hard puzzle in general, as hard as any in the class NP. That is why solving dependencies sometimes takes a while.</p>
+<h2>One repository or many</h2>
+<p>A <strong>monorepo</strong> holds many projects in one repository. One change can update a library and everybody who uses it. In return, it needs a build tool that only builds and tests what a change touches. Many <strong>separate repositories</strong> keep teams independent, and make changes across them slow. Both work. What hurts is a monorepo without good tooling, or fifty repositories that must always change together.</p>
+<div class="remember"><p>A build is a graph. Redo only what changed, name every input, and fix every version.</p></div>
+<quick-check><p>Changing one header file causes 400 files to be compiled again. Why?</p><ul><li>The build tool is broken</li><li right>All 400 depend on it, directly or through others</li><li>Headers are always compiled twice</li></ul><div>The graph says that their result could differ. Splitting a header that everybody uses is a classic way to speed up a build.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://www.gnu.org/software/make/manual/make.html">GNU Make manual</a></li><li><a href="https://bazel.build/basics/build-systems">Bazel: Build basics, why a build system?</a></li><li><a href="https://reproducible-builds.org/">Reproducible Builds</a></li><li><a href="https://research.swtch.com/version-sat">Russ Cox: Version SAT</a></li></ul>

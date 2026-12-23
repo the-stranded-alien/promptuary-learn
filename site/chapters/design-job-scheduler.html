@@ -1,0 +1,69 @@
+<h1>Design a job scheduler for a company</h1>
+<p class="lead">“Every night at two”, “in 15 minutes”, “after this one”: ten million jobs a day on a thousand machines. None may be forgotten, and none should run twice.</p>
+<h2>Requirements</h2>
+<ul>
+<li>Once, repeated (cron), with dependencies.</li>
+<li>10 million a day, at midnight 100,000 in the same minute.</li>
+<li>Start at most a few seconds late.</li>
+<li>Survive the failure of any machine.</li>
+<li>“At least once” and no more than one at the same time.</li>
+</ul>
+<h2>Design</h2>
+<step-diagram name="job-scheduler" heading="Plan, distribute, carry out"></step-diagram>
+<p>Three separate roles:</p>
+<ol>
+<li><strong>Planner:</strong> what is due? Creates <em>runs</em>.</li>
+<li><strong>Queue:</strong> what’s waiting to be done?</li>
+<li><strong>Workers:</strong> do it.</li>
+</ol>
+<figure class="example"><figcaption><b>The two tables</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The two tables"><span class="k">CREATE</span> <span class="k">TABLE</span> job (id <span class="k">bigint</span> <span class="k">PRIMARY</span> <span class="k">KEY</span>, owner <span class="k">text</span>, cron <span class="k">text</span>, payload <span class="k">jsonb</span>, next_run <span class="k">timestamptz</span>, enabled bool);
+<span class="k">CREATE</span> <span class="k">INDEX</span> <span class="k">ON</span> job (next_run) <span class="k">WHERE</span> enabled;
+<span class="k">CREATE</span> <span class="k">TABLE</span> run (job_id <span class="k">bigint</span>, scheduled_for <span class="k">timestamptz</span>, state <span class="k">text</span>, attempt <span class="k">int</span>, worker <span class="k">text</span>, lease_until <span class="k">timestamptz</span>,
+                  <span class="k">PRIMARY</span> <span class="k">KEY</span> (job_id, scheduled_for));</pre></figure>
+<p><strong>The primary key does the main work:</strong> for each job and point in time, there can be only one run. Two planners that wake up at the same time can’t do any damage.</p>
+<h2>The planner</h2>
+<figure class="example"><figcaption><b>Two planners, one run</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Two planners, one run"><span class="k">import</span> sqlite3
+db = sqlite3.connect(<span class="s">&#34;:memory:&#34;</span>, isolation_level=<span class="k">None</span>)
+db.executescript(<span class="s">&#34;CREATE TABLE job(id INTEGER PRIMARY KEY, every INT, next_run INT); CREATE TABLE run(job_id INT, at INT, state TEXT DEFAULT &#39;waiting&#39;, worker TEXT, lease INT, PRIMARY KEY(job_id, at)); INSERT INTO job VALUES(1,60,100),(2,3600,100);&#34;</span>)
+<span class="k">def</span> plan(now):
+    made = <span class="n">0</span>
+    <span class="k">for</span> id_, every, at <span class="k">in</span> db.execute(<span class="s">&#34;SELECT * FROM job WHERE next_run &#60;= ?&#34;</span>, (now,)).fetchall():
+        db.execute(<span class="s">&#34;BEGIN IMMEDIATE&#34;</span>)
+        made += db.execute(<span class="s">&#34;INSERT INTO run(job_id, at) VALUES(?,?) ON CONFLICT DO NOTHING&#34;</span>, (id_, at)).rowcount
+        db.execute(<span class="s">&#34;UPDATE job SET next_run = ? WHERE id = ? AND next_run = ?&#34;</span>, (at + every * ((now - at) // every + <span class="n">1</span>), id_, at))
+        db.execute(<span class="s">&#34;COMMIT&#34;</span>)
+    <span class="k">return</span> made
+<span class="k">def</span> claim(worker, now):
+    r = db.execute(<span class="m">&#34;&#34;&#34;UPDATE run SET state=&#39;running&#39;, worker=?, lease=? WHERE rowid = (SELECT rowid FROM run WHERE state=&#39;waiting&#39;
+        OR (state=&#39;running&#39; AND lease &#60; ?) ORDER BY at LIMIT 1) RETURNING job_id, at&#34;&#34;&#34;</span>, (worker, now + <span class="n">30</span>, now)).fetchone()
+    <span class="k">return</span> r
+print(<span class="s">&#34;planner A made&#34;</span>, plan(<span class="n">100</span>), <span class="s">&#34;| planner B made&#34;</span>, plan(<span class="n">100</span>))
+print(<span class="s">&#34;w1 takes&#34;</span>, claim(<span class="s">&#34;w1&#34;</span>, <span class="n">101</span>), <span class="s">&#34;| w2 takes&#34;</span>, claim(<span class="s">&#34;w2&#34;</span>, <span class="n">101</span>), <span class="s">&#34;| w3 finds&#34;</span>, claim(<span class="s">&#34;w3&#34;</span>, <span class="n">101</span>))
+print(<span class="s">&#34;w1 dies; 40 s later w3 takes over&#34;</span>, claim(<span class="s">&#34;w3&#34;</span>, <span class="n">141</span>))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Two planners, one run">planner A made 2 | planner B made 0
+w1 takes (1, 100) | w2 takes (2, 100) | w3 finds None
+w1 dies; 40 s later w3 takes over (1, 100)</pre></figure>
+<h2>The worker</h2>
+<p>It holds a <strong>lease</strong> and extends it while it works. If it dies, the lease runs out and another takes over. If it was only slow, <em>two</em> run for a moment. So a <a href="#leases-and-locks">fencing number</a> for writes, or idempotent jobs.</p>
+<h2>Midnight</h2>
+<p>Everybody writes <code>0 0 * * *</code>. Remedies:</p>
+<ul>
+<li>Spread out: a fixed, random offset per job within some minutes, if the owner allows it.</li>
+<li>Start machines <em>before</em> midnight.</li>
+<li>Limits per team, so that one with 50,000 jobs doesn’t block the others (<a href="#multi-tenancy">fair queues</a>).</li>
+<li>Priorities.</li>
+</ul>
+<h2>Time is difficult</h2>
+<ul>
+<li>“Every day at 2:30”: on one day in spring there’s no 2:30, and in autumn there are two. Store the time zone and decide what applies. Or use UTC.</li>
+<li>The system was down for three hours. Catch up on everything, only the last, or nothing? Let the owner decide per job.</li>
+</ul>
+<h2>Growing</h2>
+<p>One PostgreSQL manages 10 million runs a day (120 per second) without trouble. Partition <code>run</code> by day, so that old ones can be dropped. Beyond that: divide jobs by hash over several databases, each with its own planner.</p>
+<h2>Dependencies</h2>
+<p>A workflow is a <a href="#graph-algorithms">directed graph without circles</a>. When a run ends, look: which successors now have no open predecessors? Airflow, Dagster and Temporal have this ready-made.</p>
+<h2>For the users</h2>
+<p>What people really want: <em>why didn’t my job run?</em> So a history, logs, a button “run again”, and an alarm if it failed <strong>or didn’t start at all</strong>.</p>
+<div class="remember"><p>Planning, waiting and doing are separate. A unique key per job and time prevents repeats, leases catch dead workers.</p></div>
+<quick-check><p>Two planners start at the same moment. What prevents double runs?</p><ul><li>A pause between them</li><li right>The primary key of job and planned time</li><li>The queue notices it</li></ul><div>The second insert finds the row already there and does nothing. No election of a leader is needed for it.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://sre.google/sre-book/distributed-periodic-scheduling/">Google SRE book: Distributed periodic scheduling with cron</a></li><li><a href="https://www.hellointerview.com/learn/system-design/problem-breakdowns/job-scheduler">Hello Interview: Design a job scheduler</a></li><li><a href="https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html">Apache Airflow: Architecture overview</a></li></ul>

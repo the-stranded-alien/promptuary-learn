@@ -1,0 +1,67 @@
+<h1>Fast pages</h1>
+<p class="lead">People leave slow pages. Speed can be measured, and a handful of causes explain most of it.</p>
+<h2>Three numbers</h2>
+<p>Google’s <strong>Core Web Vitals</strong> describe what people feel. They count for 75% of visits:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<td></td>
+<th>Question</th>
+<th>Good</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LCP</strong> Largest Contentful Paint</td>
+<td>When do I see the main thing?</td>
+<td>≤ 2.5 s</td>
+</tr>
+<tr>
+<td><strong>INP</strong> Interaction to Next Paint</td>
+<td>Does it react when I press?</td>
+<td>≤ 200 ms</td>
+</tr>
+<tr>
+<td><strong>CLS</strong> Cumulative Layout Shift</td>
+<td>Do things jump around?</td>
+<td>≤ 0.1</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Lab and field</h2>
+<p><strong>Lighthouse</strong> in your developer tools is a <em>lab</em> test: one device, one moment, good for finding causes. <strong>Real user monitoring</strong> is the <em>field</em>: your users, their phones, their networks. The field counts. The library <code>web-vitals</code> measures it in a few lines.</p>
+<h2>Repair LCP</h2>
+<p>Split it into four parts: the server’s answer, waiting before the picture starts to load, loading it, drawing it. The second is often the longest: the browser finds the main picture too late.</p>
+<ul>
+<li>Put the main picture in the HTML, not in CSS or JavaScript.</li>
+<li><code>&lt;img fetchpriority=&quot;high&quot;&gt;</code>, and never <code>loading=&quot;lazy&quot;</code> for it.</li>
+<li>Pages from a CDN, HTML quickly and complete.</li>
+<li><code>&lt;link rel=&quot;preconnect&quot;&gt;</code> for another server you need for sure.</li>
+<li>Fonts from your own server, with <code>font-display: swap</code>.</li>
+</ul>
+<h2>Repair INP</h2>
+<p>The main thread is busy when somebody clicks.</p>
+<ul>
+<li>Send less JavaScript. Look at third parties first: chat bubbles, tag managers, tests.</li>
+<li>Cut long tasks. In between, let the browser breathe:</li>
+</ul>
+<figure class="example"><figcaption><b>JavaScript</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: JavaScript"><span class="k">for</span> (<span class="k">const</span> [i, item] <span class="k">of</span> items.entries()) {
+  process(item);
+  <span class="k">if</span> (i % <span class="n">100</span> === <span class="n">0</span>) <span class="k">await</span> scheduler.<span class="k">yield</span>();    <span class="m">// clicks may go first</span>
+}</pre></figure>
+<ul>
+<li>First show a reaction, then do the work.</li>
+</ul>
+<h2>Repair CLS</h2>
+<ul>
+<li><code>width</code> and <code>height</code> for pictures and videos.</li>
+<li>Reserve room for banners and advertisements.</li>
+<li>Never push something in above what people are reading.</li>
+</ul>
+<h2>A budget</h2>
+<p>Speed gets lost by a thousand small additions. Write down limits, for instance <em>at most 170 KB of compressed JavaScript for the first view</em>, and let the build fail above them.</p>
+<live-chart name="js-cost" heading="What JavaScript costs on different phones"></live-chart>
+<div class="remember"><p>Measure real users, find the slowest of the three numbers, repair its largest part, and guard it with a budget.</p></div>
+<quick-check><p>Lighthouse gives 98 points, but real visitors have a poor LCP. Whom do you believe?</p><ul><li>Lighthouse</li><li right>The visitors</li><li>Neither</li></ul><div>Your laptop on office Wi-Fi isn’t a three-year-old phone on a train. The lab helps to find the cause and doesn’t set the grade.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://web.dev/articles/vitals">web.dev: Web Vitals</a></li><li><a href="https://web.dev/learn/performance">web.dev: Learn Performance</a></li><li><a href="https://web.dev/articles/optimize-lcp">web.dev: Optimize Largest Contentful Paint</a></li></ul>

@@ -1,0 +1,65 @@
+<h1>Recursion</h1>
+<p class="lead">A recursive function calls itself on a smaller version of the same problem. It feels strange for a week, and then you see it everywhere: folders in folders, comments under comments, formulas in formulas.</p>
+<h2>Two parts</h2>
+<p>Every recursion has a <strong>base case</strong>, small enough to answer directly, and a <strong>recursive step</strong>, which makes the problem smaller.</p>
+<figure class="example"><figcaption><b>Sum a nested list</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Sum a nested list"><span class="k">def</span> total(items):
+    result = <span class="n">0</span>
+    <span class="k">for</span> x <span class="k">in</span> items:
+        result += total(x) <span class="k">if</span> isinstance(x, list) <span class="k">else</span> x
+    <span class="k">return</span> result
+
+print(total([<span class="n">1</span>, [<span class="n">2</span>, <span class="n">3</span>], [<span class="n">4</span>, [<span class="n">5</span>, [<span class="n">6</span>]]]]))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Sum a nested list">21</pre></figure>
+<p>Try this with loops only. You would need to know how deep the nesting goes. Recursion doesn’t care.</p>
+<h2>The leap of faith</h2>
+<p>Don’t follow every call in your head. Ask two questions:</p>
+<ol>
+<li>Is the smallest case right?</li>
+<li><em>If</em> the function works for the smaller parts, does this step combine them correctly?</li>
+</ol>
+<p>If both are yes, the whole thing is right. That is a proof by <strong>induction</strong>, the mathematical twin of recursion.</p>
+<figure class="example"><figcaption><b>The towers of Hanoi</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: The towers of Hanoi"><span class="k">def</span> hanoi(n, start, goal, spare):
+    <span class="k">if</span> n == <span class="n">0</span>:
+        <span class="k">return</span> []
+    <span class="k">return</span> hanoi(n - <span class="n">1</span>, start, spare, goal) + [(n, start, goal)] + hanoi(n - <span class="n">1</span>, spare, goal, start)
+
+moves = hanoi(<span class="n">3</span>, <span class="s">&#34;A&#34;</span>, <span class="s">&#34;C&#34;</span>, <span class="s">&#34;B&#34;</span>)
+print(len(moves), <span class="s">&#34;moves:&#34;</span>, <span class="s">&#34; &#34;</span>.join(<span class="s">f&#34;{n}:{a}→{b}&#34;</span> <span class="k">for</span> n, a, b <span class="k">in</span> moves))
+print(<span class="s">&#34;10 discs need&#34;</span>, <span class="n">2</span>**<span class="n">10</span> - <span class="n">1</span>, <span class="s">&#34;moves&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: The towers of Hanoi">7 moves: 1:A→C 2:A→B 1:C→B 3:A→C 1:B→A 2:B→C 1:A→C
+10 discs need 1023 moves</pre></figure>
+<p>To move three discs, move two out of the way, move the big one, and move the two back on top. You never had to think about <em>how</em> the two are moved.</p>
+<h2>The price</h2>
+<p>Each call waits on the stack until the inner one is done, and the stack is limited.</p>
+<figure class="example"><figcaption><b>Too deep</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Too deep"><span class="k">import</span> sys
+
+<span class="k">def</span> count_down(n):
+    <span class="k">return</span> <span class="s">&#34;done&#34;</span> <span class="k">if</span> n == <span class="n">0</span> <span class="k">else</span> count_down(n - <span class="n">1</span>)
+
+print(count_down(<span class="n">500</span>))
+<span class="k">try</span>:
+    count_down(<span class="n">10</span>**<span class="n">6</span>)
+<span class="k">except</span> RecursionError <span class="k">as</span> e:
+    print(<span class="s">&#34;RecursionError:&#34;</span>, e)
+print(<span class="s">&#34;limit:&#34;</span>, sys.getrecursionlimit())</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Too deep">done
+RecursionError: maximum recursion depth exceeded
+limit: 1000</pre></figure>
+<p>Some languages reuse the same place on the stack when the call is the very last thing a function does (a <strong>tail call</strong>). Python, Java and most JavaScript engines don’t. For deep problems, use a loop with your own list as the stack.</p>
+<h2>Doing the same work twice</h2>
+<figure class="example"><figcaption><b>Remember the answers</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Remember the answers"><span class="k">from</span> functools <span class="k">import</span> cache
+
+calls = <span class="n">0</span>
+<span class="k">def</span> slow(n):
+    <span class="k">global</span> calls; calls += <span class="n">1</span>
+    <span class="k">return</span> n <span class="k">if</span> n &#60; <span class="n">2</span> <span class="k">else</span> slow(n - <span class="n">1</span>) + slow(n - <span class="n">2</span>)
+<span class="d">
+@cache</span>
+<span class="k">def</span> fast(n):
+    <span class="k">return</span> n <span class="k">if</span> n &#60; <span class="n">2</span> <span class="k">else</span> fast(n - <span class="n">1</span>) + fast(n - <span class="n">2</span>)
+
+print(slow(<span class="n">20</span>), <span class="s">&#34;with&#34;</span>, calls, <span class="s">&#34;calls&#34;</span>)
+print(fast(<span class="n">90</span>), <span class="s">&#34;with&#34;</span>, fast.cache_info().misses, <span class="s">&#34;calls&#34;</span>)</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Remember the answers">6765 with 21891 calls
+2880067194370816120 with 91 calls</pre></figure>
+<p>Remembering results is called <strong>memoisation</strong>. It turns an impossible calculation into an instant one, and it is the doorway to <a href="#dynamic-programming">dynamic programming</a>.</p>
+<div class="remember"><p>Handle the smallest case, make the problem smaller, trust the rest. Use recursion for nested data, and a loop when the depth could be huge.</p></div>
+<quick-check><p>What happens when a recursive function has no base case?</p><ul><li>It returns None</li><li right>It calls itself until the stack is full, then fails</li><li>The compiler refuses it</li></ul><div>Nothing ever stops the calls. Python raises RecursionError, C programs crash with a stack overflow.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/6515/sicp.zip/full-text/book/book-Z-H-11.html">Structure and Interpretation of Computer Programs, 1.2 Procedures and the processes they generate</a></li><li><a href="https://www.composingprograms.com/pages/17-recursive-functions.html">Composing Programs: Recursive functions</a></li></ul>

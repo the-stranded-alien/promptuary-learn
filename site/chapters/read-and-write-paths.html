@@ -1,0 +1,38 @@
+<h1>Reading and writing separately</h1>
+<p class="lead">Draw a system in two pictures: the way of a write, and the way of a read. Most good designs come from making the two different on purpose.</p>
+<h2>The write path: accept, then process</h2>
+<step-diagram name="write-read-paths" heading="Two ways through the same system"></step-diagram>
+<ol>
+<li>Check, and store the <em>one truth</em> safely.</li>
+<li>Answer.</li>
+<li>Everything else afterwards, through events: search index, counters, notifications, feeds.</li>
+</ol>
+<p>The question is always: <em>what must have happened before I say “done”?</em> As little as possible, but that much for certain.</p>
+<h2>The read path: find it ready-made</h2>
+<p>Reads should <em>look something up</em> and not work something out. So whatever is expensive is prepared beforehand:</p>
+<ul>
+<li><strong>Materialised views:</strong> the answer as a table.</li>
+<li><strong>Counters</strong> instead of <code>COUNT(*)</code>.</li>
+<li><strong>Prepared pages</strong> in the cache or CDN.</li>
+</ul>
+<h2>Hot rows</h2>
+<p>A video with a million likes per minute: everyone wants to change <em>the same row</em>, one after another.</p>
+<figure class="example"><figcaption><b>Divide a hot counter</b></figcaption><pre class="code" tabindex="0" role="region" aria-label="Code: Divide a hot counter"><span class="k">import</span> random
+<span class="k">from</span> collections <span class="k">import</span> Counter
+rng = random.Random(<span class="n">1</span>)
+one, sharded = Counter(), Counter()
+<span class="k">for</span> _ <span class="k">in</span> range(<span class="n">100_000</span>): one[<span class="s">&#34;likes&#34;</span>] += <span class="n">1</span>; sharded[<span class="s">f&#34;likes#{rng.randrange(16)}&#34;</span>] += <span class="n">1</span>
+print(<span class="s">&#34;changes to the busiest row:&#34;</span>, max(one.values()), <span class="s">&#34;→&#34;</span>, max(sharded.values()))
+print(<span class="s">&#34;reading adds up 16 rows:&#34;</span>, sum(sharded.values()))</pre><p class="recorded">Output</p><pre class="out" tabindex="0" role="region" aria-label="Output of: Divide a hot counter">changes to the busiest row: 100000 → 6425
+reading adds up 16 rows: 100000</pre></figure>
+<p>Three ways: divide the counter, collect in memory and write once per second, or count events from a <a href="#stream-processing">stream</a>. In each case, the number shown may be a few seconds old. Nobody minds.</p>
+<h2>Write in batches</h2>
+<p>A thousand inserts one at a time are a thousand <code>fsync</code>. In a batch, it’s one. Collect for up to 10 ms or 500 entries: a little more delay, a multiple of the throughput. Databases, Kafka and network cards all do it.</p>
+<h2>Long polling, SSE, WebSocket</h2>
+<p>How does the result reach the user? Asking again every five seconds is often good enough. If not, see <a href="#realtime-protocols">Real-time protocols</a>.</p>
+<h2>Hotspots everywhere</h2>
+<p>The celebrity, the viral post, midnight, the first of the month. Averages hide them. Ask of each design: <em>what if everybody wants the same thing at the same moment?</em></p>
+<div class="remember"><p>Write down little and safely, do the rest later. When reading, look up instead of calculating. Divide what is hot.</p></div>
+<quick-check><p>What must have happened before the shop says “order received”?</p><ul><li>The confirmation mail is sent and the statistics are updated</li><li right>The order is stored safely, including the note of what’s still to be done</li><li>Everything</li></ul><div>Mail and statistics may come a second later. But if the order gets lost, you’ve lied to the customer.</div></quick-check>
+<h2>Sources and further reading</h2>
+<ul class="links"><li><a href="https://martin.kleppmann.com/2015/03/04/turning-the-database-inside-out.html">Martin Kleppmann: Turning the database inside out</a></li><li><a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html">AWS: Best practices for designing partition keys, write sharding</a></li></ul>
